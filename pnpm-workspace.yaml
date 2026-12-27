@@ -1,0 +1,20 @@
+savePrefix: ''
+allowBuilds:
+  fsevents: false
+overrides:
+  # workbox-build pins a glob with known advisories. Remove once it ships a patched range.
+  workbox-build>glob: 15.0.17
+  # The TanStack lint plugins reach typescript-eslint, which declares TypeScript <6.1.
+  typescript:peer: '7'
+permissions:
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/router-plugin':
+    skills: false
+minimumReleaseAgeExclude:
+  - '@tanstack/eslint-plugin-query@5.108.11'
+  - '@tanstack/query-core@5.108.11'
+  - '@tanstack/react-query@5.108.11'
+  - glob@15.0.17
+  - knip@6.59.0
+  - minimatch@11.0.28
