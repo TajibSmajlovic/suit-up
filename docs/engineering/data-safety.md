@@ -1,0 +1,51 @@
+# Data safety
+
+The phone holds the only copy of the wardrobe. There is no server to restore it from.
+
+## Database versions
+
+`src/data/database.ts` owns the version number. To change what is stored:
+
+1. Raise `DATABASE_VERSION` and add an `if (oldVersion < n)` step that converts existing records. Old
+   steps stay as they are: a test compares an upgraded database with a new one.
+2. Extend the test in `src/data/database.browser.test.ts` with frozen records of the version you are
+   leaving. Never edit frozen records: they stand for data that is already on the phone.
+3. Try the upgrade once by hand: load the sample with the old code, then open the app with the new code.
+
+A new property on an item needs a new version too, because records are parsed strictly when read. A
+record that does not parse stops the screen with an error instead of showing wrong clothes.
+
+When two windows are open, the old one closes its connection as soon as the new one needs to upgrade.
+
+## Writes
+
+Everything that belongs together is written in one transaction, as `storeItem` does with an item and its
+drawing. Writing the same thing twice leaves the same data.
+
+## App updates
+
+The service worker downloads an update in the background, and the update starts when the app is next
+opened after being fully closed. Code never changes under an open screen.
+
+## Data from outside
+
+An import package, a backup and a pasted item are untrusted, also when the owner made them:
+
+- Parse all of it before writing anything. A file that cannot be read changes nothing in the wardrobe.
+- Limit the number of files, the size of each file and the total size after unpacking.
+- Use names from a zip only to look up entries in that zip.
+- Show pictures only through `<img>`, where an SVG cannot run code.
+
+## Private data
+
+- Photos and clothes never leave the phone, unless the owner exports them.
+- Location is asked for when the forecast needs it, and only rounded coordinates go to Open-Meteo.
+- Errors and logs hold ids, never names, notes or coordinates.
+
+## Before real clothes go in
+
+Three things must exist, because the data is tied to the address of the app and to one browser:
+
+- [ ] A permanent address. Moving the app to another address starts with an empty wardrobe.
+- [ ] Export to a backup file, and a restore that was tried on another browser.
+- [ ] A request for persistent storage (`navigator.storage.persist()`), so the browser does not clear it.

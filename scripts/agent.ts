@@ -1,10 +1,10 @@
 /** Runs one development server for this checkout: `start`, `logs` and `stop`. */
 import { spawn } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { mkdirSync, openSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { setTimeout as wait } from 'node:timers/promises'
 
+import { CHECKOUT_NUMBER, PORT_COUNT } from './lib/checkout.ts'
 import {
   forgetRuntime,
   isRunning,
@@ -17,7 +17,6 @@ import {
 } from './lib/runtime.ts'
 
 const FIRST_PORT = 5200
-const PORT_COUNT = 700
 const START_TIMEOUT_MS = 20_000
 const STOP_TIMEOUT_MS = 5000
 const POLL_MS = 100
@@ -104,10 +103,8 @@ function readLog(): string {
  * asks for the same port every time, so its wardrobe survives a restart and no other checkout sees it.
  */
 async function findFreePort(): Promise<number> {
-  const preferred = createHash('sha256').update(process.cwd()).digest().readUInt16BE() % PORT_COUNT
-
   for (let offset = 0; offset < PORT_COUNT; offset += 1) {
-    const port = FIRST_PORT + ((preferred + offset) % PORT_COUNT)
+    const port = FIRST_PORT + ((CHECKOUT_NUMBER + offset) % PORT_COUNT)
     // oxlint-disable-next-line no-await-in-loop -- The first free port ends the search.
     if (await isFree(port)) return port
   }

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4183
+import { CHECKOUT_NUMBER } from './scripts/lib/checkout.ts'
+
+const PORT = 4200 + CHECKOUT_NUMBER
 const baseURL = `http://localhost:${PORT}`
 
 /** Runs against the production build, because only that build has the service worker. */

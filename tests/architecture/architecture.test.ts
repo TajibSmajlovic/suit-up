@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
+
 import { RuleTester } from 'oxlint/plugins-dev'
-import { describe, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import plugin from '../../tools/lint/architecture.ts'
 
@@ -54,4 +56,18 @@ new RuleTester().run('architecture', plugin.rules.architecture, {
     { ...from('features/wardrobe/list.tsx', "import 'idb'"), errors: violation('data-access') },
     { ...from('domain/item.ts', "import 'react'"), errors: violation('pure-domain') },
   ],
+})
+
+describe('docs/engineering/boundaries.md', () => {
+  const document = readFileSync('docs/engineering/boundaries.md', 'utf8')
+
+  it.each([
+    'module-placement',
+    'layer-direction',
+    'feature-isolation',
+    'data-access',
+    'pure-domain',
+  ])('explains %s, because its message links there', (rule) => {
+    expect(document).toContain(`\n## ${rule}\n`)
+  })
 })

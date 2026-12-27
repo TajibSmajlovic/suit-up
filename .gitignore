@@ -4,7 +4,7 @@ dist/
 .tanstack/
 test-results/
 playwright-report/
-.vitest-attachments/
+.vitest/
 *.tsbuildinfo
 .DS_Store
 .env*

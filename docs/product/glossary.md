@@ -1,0 +1,56 @@
+# Glossary
+
+The owner talks in Bosnian, and everything official is in English. Use the same English word in code, documents
+and the interface. The import package uses exactly these values.
+
+## Product
+
+| Bosnian                              | English                              |
+| ------------------------------------ | ------------------------------------ |
+| komad                                | item                                 |
+| ormar                                | wardrobe                             |
+| outfit, prijedlog                    | outfit, suggestion                   |
+| sloj: osnovni, srednji, vanjski      | layer: base, middle, outer           |
+| dodatak                              | accessory                            |
+| prilika: posao, date, relax          | occasion: `work`, `date`, `relax`    |
+| stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored` |
+| zaključaj, zamijeni, bez ovoga       | lock, replace, without               |
+| automatski, nosim, bez               | automatic, wear, without             |
+| ponovo                               | again                                |
+| obukao sam ovo                       | I wore this                          |
+| paket, uvezi                         | package, import                      |
+| rezervna kopija, vrati               | backup, restore                      |
+| crtež, fotografija                   | drawing, photo                       |
+| namjesti na avataru                  | adjust on the figure                 |
+
+## Types
+
+| Bosnian                              | English                                       |
+| ------------------------------------ | --------------------------------------------- |
+| majica, košulja                      | `t-shirt`, `shirt`                            |
+| džemper, polu-zip, duks, sako        | `sweater`, `half-zip`, `sweatshirt`, `blazer` |
+| jakna, kaput                         | `jacket`, `coat`                              |
+| hlače, farmerke, šorts               | `trousers`, `jeans`, `shorts`                 |
+| patike, cipele, čizme                | `sneakers`, `shoes`, `boots`                  |
+| kapa (i kačket), šal, rukavice, kaiš | `hat`, `scarf`, `gloves`, `belt`              |
+| naočale, sat, torba, kišobran        | `glasses`, `watch`, `bag`, `umbrella`         |
+
+## Properties
+
+| Bosnian                         | English                        | Values                                                                                                                                               |
+| ------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| naziv, vrsta                    | name, type                     |                                                                                                                                                      |
+| glavna boja, druga boja         | primary color, secondary color | see below                                                                                                                                            |
+| uzorak                          | pattern                        | jednobojno `solid`, pruge `stripes`, karo `checks`, print `print`                                                                                    |
+| materijal                       | material                       | pamuk `cotton`, lan `linen`, vuna `wool`, koža `leather`, antilop `suede`, teksas `denim`, sintetika `synthetic`, Gore-Tex `gore-tex`, drugo `other` |
+| toplina                         | warmth                         | lagano `light`, srednje `medium`, toplo `warm`                                                                                                       |
+| formalnost                      | formality                      | 1 to 5                                                                                                                                               |
+| nepromočivost                   | waterproofing                  | ne `none`, djelimično `partial`, da `full`                                                                                                           |
+| brend, datum kupovine, napomena | brand, purchase date, notes    |                                                                                                                                                      |
+| provjeri                        | needs review                   |                                                                                                                                                      |
+
+## Colors
+
+crna `black`, bijela `white`, siva `gray`, tamnosiva `dark-gray`, teget `navy`, plava `blue`, svijetloplava
+`light-blue`, zelena `green`, maslinasta `olive`, smeđa `brown`, bež `beige`, bordo `burgundy`, crvena `red`,
+žuta `yellow`

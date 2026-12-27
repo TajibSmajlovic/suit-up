@@ -24,9 +24,7 @@ const ITEM_FROM_VERSION_1 = {
   status: 'stored',
 }
 
-afterEach(() => deleteDB(DATABASE))
-
-test('a wardrobe saved by version 1 opens in the current version', async () => {
+async function saveWithVersion1(): Promise<void> {
   const old = await openDB(DATABASE, 1, {
     upgrade(database) {
       database.createObjectStore('items', { keyPath: 'id' })
@@ -36,6 +34,23 @@ test('a wardrobe saved by version 1 opens in the current version', async () => {
   await old.put('items', ITEM_FROM_VERSION_1)
   await old.put('images', new Blob(['drawing']), ITEM_FROM_VERSION_1.drawingId)
   old.close()
+}
+
+async function readShape() {
+  const database = await openDatabase(DATABASE)
+  const stores = Array.from(database.objectStoreNames, (name) => {
+    const { keyPath, indexNames } = database.transaction(name).store
+    return { name, keyPath, indexes: Array.from(indexNames) }
+  })
+  database.close()
+
+  return stores
+}
+
+afterEach(() => deleteDB(DATABASE))
+
+test('a wardrobe saved by version 1 opens in the current version', async () => {
+  await saveWithVersion1()
 
   const current = await openDatabase(DATABASE)
   const [coat] = await readItems(current)
@@ -46,6 +61,15 @@ test('a wardrobe saved by version 1 opens in the current version', async () => {
   expect(await drawing.text()).toBe('drawing')
 
   current.close()
+})
+
+test('an upgraded wardrobe has the same shape as a new one', async () => {
+  const newShape = await readShape()
+  await deleteDB(DATABASE)
+
+  await saveWithVersion1()
+
+  expect(await readShape()).toEqual(newShape)
 })
 
 test('an item is stored together with its drawing, or not at all', async () => {
