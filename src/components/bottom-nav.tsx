@@ -10,7 +10,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={copy.nav.label}
-      className="fixed inset-x-0 bottom-0 mx-auto max-w-md [view-transition-name:navigation] above-screens"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 mx-auto max-w-md"
     >
       <NavBackground />
 

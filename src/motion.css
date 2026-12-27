@@ -54,9 +54,12 @@
   background-color: var(--background);
 }
 
-/* For what belongs to no screen and stays still. It also needs a view-transition-name. */
+/* Holds what belongs to no screen and stays still. As one picture of the whole phone it stays sharp. */
 @utility above-screens {
-  view-transition-class: above-screens;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: above-screens;
 }
 
 /* Without a name, the page itself stays live. A picture of it would swallow every tap. */
@@ -77,14 +80,14 @@
   view-transition-class: close;
 }
 
-::view-transition-group(.above-screens) {
+::view-transition-group(above-screens) {
   z-index: 1;
   animation: none;
 }
-::view-transition-old(.above-screens) {
+::view-transition-old(above-screens) {
   display: none;
 }
-::view-transition-new(.above-screens) {
+::view-transition-new(above-screens) {
   animation: none;
 }
 

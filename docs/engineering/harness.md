@@ -12,7 +12,7 @@ the map, the checks, the running app and the plans. Read this when you change on
 | Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                   |
 | Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                             |
 | Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type and status, never in the real wardrobe, never in a production build |
-| Procedures     | `.agents/skills/`, linked into `.claude/skills/`                                            | `pnpm docs:check` reads them too                                                               |
+| Procedures     | `.agents/skills/`. `.claude/skills` is one link to that folder, so nothing is written twice | `pnpm docs:check` reads them too                                                               |
 | Plans and debt | `docs/plans/`                                                                               | `pnpm agent:gc` reports old plans and unused code, and changes nothing                         |
 
 ## When you change it

@@ -16,13 +16,15 @@ function AppShell() {
   return (
     <>
       <HeadContent />
-      {IS_MOCK && <MockLabel />}
       <div className="mx-auto max-w-md overflow-x-clip">
         <main className="screen px-6 pt-8.5 pb-[calc(var(--spacing-nav)+1.5rem)]">
           <Outlet />
         </main>
       </div>
-      <BottomNav />
+      <div className="above-screens">
+        {IS_MOCK && <MockLabel />}
+        <BottomNav />
+      </div>
     </>
   )
 }
@@ -30,7 +32,7 @@ function AppShell() {
 /** It sits in the empty space above every title, so the screen below looks as it does for real. */
 function MockLabel() {
   return (
-    <p className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground [view-transition-name:mock-label] above-screens">
+    <p className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground">
       {copy.mockLabel}
     </p>
   )

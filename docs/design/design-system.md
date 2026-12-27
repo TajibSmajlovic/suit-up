@@ -58,7 +58,8 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
 - **The new screen is live at once.** Only the leaving screen is a picture. A picture takes no taps, so
   everything with a `view-transition-name` is dead until the transition ends: keep names few and
   transitions short.
-- The navigation stays still. Anything else that belongs to no screen gets `above-screens` and a name.
+- The navigation stays still. What belongs to no screen goes beside it, into `above-screens` in
+  `src/routes/__root.tsx`.
 - Everything that can be pressed gets `press`: it shrinks a little under the finger and springs back.
 - Motion inside a screen explains a change: with "Again" only the unlocked items move, and the locked ones
   stay still. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
