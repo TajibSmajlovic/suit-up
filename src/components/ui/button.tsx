@@ -2,8 +2,7 @@ import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 
-/** Also styles a link that looks like a button: `<Link className={buttonVariants()}>`. */
-export const buttonVariants = cva(
+const variants = cva(
   'press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap data-disabled:pointer-events-none data-disabled:bg-disabled data-disabled:text-disabled-foreground',
   {
     variants: {
@@ -21,9 +20,13 @@ export const buttonVariants = cva(
   },
 )
 
-type ButtonProps = Omit<ButtonPrimitive.Props, 'className'> &
-  VariantProps<typeof buttonVariants> & { className?: string }
+type ButtonStyle = VariantProps<typeof variants> & { className?: string | undefined }
+
+/** Also styles a link that looks like a button: `<Link className={buttonVariants()}>`. */
+export const buttonVariants = (style?: ButtonStyle): string => cn(variants(style))
+
+type ButtonProps = Omit<ButtonPrimitive.Props, 'className'> & ButtonStyle
 
 export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <ButtonPrimitive className={cn(buttonVariants({ variant, size }), className)} {...props} />
+  return <ButtonPrimitive className={buttonVariants({ variant, size, className })} {...props} />
 }

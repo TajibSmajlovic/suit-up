@@ -52,6 +52,7 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
 | Into a screen that lies on another, as Settings       | It slides in from the right, with the times and curve of Android        |
 | Out of it, with Back or its own link                  | The same in reverse                                                     |
 | After a Back gesture that Android has animated itself | Nothing more                                                            |
+| Into an item and out of it                            | The same slide, while its drawing grows into the page or shrinks back   |
 
 `/wardrobe/42` lies on `/wardrobe` by its address. A screen outside the tabs lies on Today.
 
@@ -65,8 +66,19 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
   stay still. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
   only.
 - With reduced motion, a fade replaces every movement.
-- An item will grow from its drawing in the list into its page: the same `view-transition-name` on both
-  drawings, only during that navigation, and unique on the screen. Two equal names cancel the animation.
+- A drawing grows when it has `data-grows` with the id of its item, and that id is in one of the two
+  addresses. `src/lib/replace-screen.ts` names it only for that navigation, because two equal names on a
+  screen cancel the animation.
+
+## Asking and answering
+
+- **A choice** opens a sheet from the bottom: `src/components/ui/sheet.tsx`. One value closes it at once, and
+  several values have "Done". A swipe down, Back, Escape and a tap beside it close it.
+- **The result of an action** that is not visible by itself is a toast: `showToast`. It holds at most one
+  button, stays for 7 seconds, and a new one replaces the old one.
+- **The main action of a long screen** stays above the navigation: `BottomActions`.
+- **A way back** is a `BackLink`. It goes back in the history when it can, so the list keeps its filters and
+  its place.
 
 ## States to design and check
 
@@ -75,5 +87,5 @@ item without a drawing (a dashed box with a camera), a white item, a black item,
 
 ## Decided when needed
 
-Color swatches for the filter need values for dark-gray, blue, olive and yellow; the others are drawn. The
-icon of the app is a placeholder.
+The icon of the app is a placeholder. The swatches for dark gray, blue, olive and yellow were not drawn, so
+their `--garment-*` values in `src/app.css` are our own.

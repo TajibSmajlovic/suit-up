@@ -17,7 +17,7 @@ several can run at once. Tell the owner the exact address.
 - It shows mock clothes, marked "Mock data". The owner's own clothes appear only under `pnpm dev`, so leave that
   server to the owner.
 - A new browser tab or Playwright context starts with all 20 mock items. A reload keeps what you changed.
-- `/wardrobe?mock=empty` starts with an empty wardrobe. Add another start to `MOCK_WARDROBES` in
+- `/wardrobe?mock=empty` starts with an empty wardrobe, and `?mock=many` with 120 items. Add another start to `MOCK_WARDROBES` in
   `src/data/mock/mock-wardrobe.ts` when a state is hard to reach by hand.
 - `pnpm agent:logs` shows the server and the browser's errors together.
 - `pnpm agent:stop` stops only this checkout's server. Stop it when you finish.

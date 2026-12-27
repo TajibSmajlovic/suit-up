@@ -1,0 +1,66 @@
+import { expect, test } from 'vitest'
+
+import { finishItem, newItemDraft, type ItemDraft } from './item-draft.ts'
+import { itemTypes } from './item-types.ts'
+import { imageIdSchema, itemIdSchema } from './item.ts'
+
+const started = newItemDraft(itemIdSchema.parse('3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713'))
+
+const filledIn: ItemDraft = {
+  ...started,
+  drawingId: imageIdSchema.parse('6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11'),
+  name: '  Camel coat ',
+  type: 'coat',
+  primaryColor: 'beige',
+  warmth: 'warm',
+  waterproofing: 'none',
+  formality: 4,
+  occasions: ['work'],
+}
+
+test('a new item is asked for its properties one after another', () => {
+  expect(finishItem(started)).toEqual({ missing: 'drawingId' })
+  expect(finishItem({ ...filledIn, name: ' ' })).toEqual({ missing: 'name' })
+  expect(finishItem({ ...filledIn, occasions: [] })).toEqual({ missing: 'occasions' })
+})
+
+test('a finished item is clean, and its texts have no space around them', () => {
+  expect(finishItem({ ...filledIn, brand: ' ', notes: 'Dry clean only ' })).toEqual({
+    item: {
+      ...filledIn,
+      name: 'Camel coat',
+      pattern: 'solid',
+      notes: 'Dry clean only',
+      status: 'clean',
+    },
+  })
+})
+
+test('a property that the type does not have is left out', () => {
+  expect(finishItem({ ...filledIn, type: 'belt' })).toEqual({
+    item: {
+      id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+      drawingId: '6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11',
+      name: 'Camel coat',
+      type: 'belt',
+      primaryColor: 'beige',
+      pattern: 'solid',
+      formality: 4,
+      occasions: ['work'],
+      status: 'clean',
+    },
+  })
+})
+
+test('a property is asked for only when the type has it', () => {
+  const { warmth: _warmth, waterproofing: _waterproofing, ...dry } = filledIn
+
+  expect(finishItem({ ...dry, type: 'coat' })).toEqual({ missing: 'warmth' })
+  expect(finishItem({ ...dry, type: 'coat', warmth: 'warm' })).toEqual({ missing: 'waterproofing' })
+  expect(finishItem({ ...dry, type: 'shirt', warmth: 'warm' })).toHaveProperty('item')
+  expect(finishItem({ ...dry, type: 'watch' })).toHaveProperty('item')
+})
+
+test.for(itemTypes)('nothing is missing from a filled in %s', (type) => {
+  expect(finishItem({ ...filledIn, type })).toHaveProperty('item.type', type)
+})

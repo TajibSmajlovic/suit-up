@@ -55,8 +55,14 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            // As on a phone that is not set to English, so text in the phone's language stands out.
-            provider: playwright({ contextOptions: { locale: 'bs-BA' } }),
+            provider: playwright({
+              contextOptions: {
+                // As on a phone that is not set to English, so text in the phone's language stands out.
+                locale: 'bs-BA',
+                // A click waits until its target stands still. Motion is tested in tests/e2e.
+                reducedMotion: 'reduce',
+              },
+            }),
             viewport: { width: 384, height: 832 },
             instances: [{ browser: 'chromium' }],
           },

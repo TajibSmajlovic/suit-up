@@ -4,6 +4,7 @@ import { HeadContent, Link, Outlet, createRootRouteWithContext } from '@tanstack
 import { BottomNav } from '@/components/bottom-nav.tsx'
 import { EmptyState } from '@/components/screen.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
+import { Toaster } from '@/components/ui/toaster.tsx'
 import { IS_MOCK } from '@/data/database.ts'
 import { copy } from '@/lib/copy.ts'
 
@@ -24,6 +25,7 @@ function AppShell() {
       <div className="above-screens">
         {IS_MOCK && <MockLabel />}
         <BottomNav />
+        <Toaster />
       </div>
     </>
   )

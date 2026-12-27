@@ -1,8 +1,8 @@
 import * as z from 'zod'
 
-import { typesWithWeather } from './item-types.ts'
+import { itemTypes, typesWithWeather } from './item-types.ts'
 
-const COLORS = [
+export const COLORS = [
   'black',
   'white',
   'gray',
@@ -19,9 +19,9 @@ const COLORS = [
   'yellow',
 ] as const
 
-const PATTERNS = ['solid', 'stripes', 'checks', 'print'] as const
+export const PATTERNS = ['solid', 'stripes', 'checks', 'print'] as const
 
-const MATERIALS = [
+export const MATERIALS = [
   'cotton',
   'linen',
   'wool',
@@ -33,16 +33,22 @@ const MATERIALS = [
   'other',
 ] as const
 
-const OCCASIONS = ['work', 'date', 'relax'] as const
+export const OCCASIONS = ['work', 'date', 'relax'] as const
 
 /** `clean` items can be suggested. `laundry` and `stored` items stay in the wardrobe but cannot. */
-const ITEM_STATUSES = ['clean', 'laundry', 'stored'] as const
+export const ITEM_STATUSES = ['clean', 'laundry', 'stored'] as const
 
 /** Relative to the same type: a `warm` t-shirt is still cooler than a `light` coat. */
-const warmth = z.enum(['light', 'medium', 'warm'])
-const waterproofing = z.enum(['none', 'partial', 'full'])
+export const WARMTHS = ['light', 'medium', 'warm'] as const
+export const WATERPROOFINGS = ['none', 'partial', 'full'] as const
 
-const itemIdSchema = z.uuid().brand('ItemId')
+/** 1 is sport and home, 5 is black tie. */
+export const FORMALITIES = [1, 2, 3, 4, 5] as const
+
+const warmth = z.enum(WARMTHS)
+const waterproofing = z.enum(WATERPROOFINGS)
+
+export const itemIdSchema = z.uuid().brand('ItemId')
 export const imageIdSchema = z.uuid().brand('ImageId')
 
 const sharedProperties = {
@@ -54,8 +60,7 @@ const sharedProperties = {
   secondaryColor: z.enum(COLORS).optional(),
   pattern: z.enum(PATTERNS),
   material: z.enum(MATERIALS).optional(),
-  /** 1 is sport and home, 5 is black tie. */
-  formality: z.literal([1, 2, 3, 4, 5]),
+  formality: z.literal(FORMALITIES),
   occasions: z.array(z.enum(OCCASIONS)).min(1),
   brand: z.string().optional(),
   purchaseDate: z.iso.date().optional(),
@@ -83,4 +88,23 @@ export const itemSchema = z.discriminatedUnion('type', [
 ])
 
 export type Item = z.infer<typeof itemSchema>
+export type ItemId = z.infer<typeof itemIdSchema>
 export type ImageId = z.infer<typeof imageIdSchema>
+
+const everyProperty = z.object({
+  ...sharedProperties,
+  type: z.enum(itemTypes),
+  warmth,
+  waterproofing,
+})
+
+/** Every property that an item of some type can have. */
+export type ItemProperties = z.infer<typeof everyProperty>
+
+export type Color = Item['primaryColor']
+export type ItemStatus = Item['status']
+
+/** The pictures an item points to. They are stored, replaced and deleted together with it. */
+export function imageIdsOf({ drawingId, photoId }: Item): ImageId[] {
+  return photoId ? [drawingId, photoId] : [drawingId]
+}

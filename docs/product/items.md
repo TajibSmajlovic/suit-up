@@ -40,6 +40,26 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 - **Occasions** are the owner's own choice for each item. Formality then checks the whole outfit.
 - **Material** is optional and only helps, for example against denim on denim.
 
+## Pictures
+
+- **Picture** is required and shows the item everywhere. A drawing looks best, and a photo works until there
+  is one.
+- **Photo** is optional and shows how the item looks in reality. On the item page a tap swaps the two.
+
+Before a picture is stored it is made smaller, up to 1000 px, and loses its hidden data such as the place
+where it was taken.
+
+## Entering by hand
+
+The main button always leads forward: it names the first property that is missing and opens it, and becomes
+"Save" when nothing is. Changing the type hides the properties that the new type does not have, and keeps
+their values in case the type is changed back.
+
+## Filters
+
+An item has to match the occasion, one of the chosen colors and one of the chosen statuses. The second color
+counts too. Only colors that are in the wardrobe are offered.
+
 ## Status
 
 `clean` items can be suggested. `laundry` items wait until they are marked clean. `stored` items stay in

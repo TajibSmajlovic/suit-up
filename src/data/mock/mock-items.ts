@@ -207,7 +207,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   },
   {
     drawing: 'sunglasses',
-    name: 'Sunglasses',
+    name: 'Black sunglasses',
     type: 'glasses',
     primaryColor: 'black',
     pattern: 'solid',
@@ -217,7 +217,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   },
   {
     drawing: 'watch',
-    name: 'Watch',
+    name: 'Steel watch',
     type: 'watch',
     primaryColor: 'brown',
     pattern: 'solid',

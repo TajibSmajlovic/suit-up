@@ -29,7 +29,7 @@ Skip the layers that the change does not touch.
 4. **`src/routes/`**: load in `loader`, read with `useSuspenseQuery`, put features together. State that Back
    should undo goes in the address, parsed with zod in `validateSearch`.
 
-`src/routes/wardrobe.tsx` with `src/features/wardrobe/` and `src/data/wardrobe.ts` is the example to follow.
+`src/routes/wardrobe/index.tsx` with `src/features/wardrobe/` and `src/data/wardrobe.ts` is the example to follow.
 For anything visible, use the skill `klozet-design` too.
 
 Add a shadcn component with `pnpm dlx shadcn@latest add <name>` and fit it to the design tokens.

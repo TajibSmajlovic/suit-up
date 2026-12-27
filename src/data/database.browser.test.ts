@@ -76,14 +76,13 @@ test('an item is stored together with its drawing, or not at all', async () => {
   const database = await openDatabase(DATABASE)
   const coat = itemSchema.parse(ITEM_FROM_VERSION_1)
   const cannotBeStored = { ...coat, notes: () => 'a function' }
+  const drawing = new Map([[coat.drawingId, new Blob(['drawing'])]])
 
   // @ts-expect-error A function is not a note, and IndexedDB refuses to store it.
-  await expect(storeItem(database, cannotBeStored, new Blob(['drawing']))).rejects.toThrow(
-    'could not be cloned',
-  )
+  await expect(storeItem(database, cannotBeStored, drawing)).rejects.toThrow('could not be cloned')
   expect(await database.count('images')).toBe(0)
 
-  await storeItem(database, coat, new Blob(['drawing']))
+  await storeItem(database, coat, drawing)
   expect(await database.count('images')).toBe(1)
 
   database.close()

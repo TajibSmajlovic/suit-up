@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createBrowserHistory,
   createRouter,
@@ -9,8 +9,8 @@ import {
 
 import { EmptyState } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
+import { showToast } from '@/components/ui/toaster.tsx'
 import { copy } from '@/lib/copy.ts'
-import { navigationType } from '@/lib/navigation-type.ts'
 import { replaceScreen } from '@/lib/replace-screen.ts'
 
 import { routeTree } from './routeTree.gen.ts'
@@ -27,6 +27,8 @@ window.addEventListener('popstate', (event) => {
 export function createAppRouter(history: RouterHistory = createBrowserHistory()) {
   // Queries read this phone's database, which works offline and changes only through this app.
   const queryClient = new QueryClient({
+    // Every write is a mutation, so none of them can fail in silence.
+    mutationCache: new MutationCache({ onError: () => showToast(copy.error.notSaved) }),
     defaultOptions: {
       queries: { networkMode: 'always', staleTime: Infinity, retry: false },
       mutations: { networkMode: 'always' },
@@ -62,7 +64,7 @@ function animateNavigation(router: AnyRouter) {
     const isAnimated = from !== undefined && from !== to && !phoneHasAnimated
     phoneHasAnimated = false
 
-    return isAnimated ? replaceScreen(navigationType(from, to), replace) : replace()
+    return isAnimated ? replaceScreen({ from, to }, replace) : replace()
   }
 }
 

@@ -26,6 +26,8 @@
     1
   );
   --ease-release: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Starts fast and settles slowly, for what follows a finger. */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* A control answers the finger at once and springs back when it lifts. */
@@ -44,6 +46,74 @@
     &:active {
       scale: none;
       opacity: 0.6;
+    }
+  }
+}
+
+/* A sheet follows the finger when it is swiped away, and leaves as fast as it was thrown. */
+@utility sheet {
+  transform: translateY(var(--drawer-swipe-movement-y));
+  transition: transform 300ms var(--ease-sheet);
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(100%);
+  }
+  &[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength) * 250ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+    transition-duration: 150ms;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}
+
+@utility sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--backdrop);
+  opacity: calc(1 - var(--drawer-swipe-progress));
+  transition: opacity 250ms ease-out;
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+@utility toast {
+  transform: translate(var(--toast-swipe-movement-x), var(--toast-swipe-movement-y));
+  transition:
+    transform 250ms var(--ease-sheet),
+    opacity 150ms linear;
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  &[data-starting-style] {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-starting-style] {
+      transform: none;
     }
   }
 }
@@ -127,6 +197,38 @@
   .screen[data-arriving='close'] {
     --shift: -96px;
     animation: shift-in 450ms var(--ease-screen);
+  }
+}
+
+/*
+ * The drawing of an item grows from the list into its page, and shrinks on the way back. Both screens
+ * have the same drawing, so only the larger one is shown, and it stays sharp.
+ */
+[data-growing] {
+  view-transition-name: growing-drawing;
+}
+[data-growing='larger'] {
+  view-transition-class: larger;
+}
+[data-growing='smaller'] {
+  view-transition-class: smaller;
+}
+::view-transition-group(growing-drawing) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-sheet);
+}
+::view-transition-old(growing-drawing),
+::view-transition-new(growing-drawing) {
+  animation: none;
+}
+::view-transition-old(.larger),
+::view-transition-new(.smaller),
+::view-transition-old(growing-drawing):only-child {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(growing-drawing) {
+    animation: none;
   }
 }
 

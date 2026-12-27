@@ -47,7 +47,8 @@ export const HistoryIcon = () => (
   </Icon>
 )
 
-export const SettingsIcon = () => (
+/** Opens what can be adjusted: the settings, or the filters. */
+export const SlidersIcon = () => (
   <Icon>
     <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
     <circle cx="16" cy="7" r="2.6" />
@@ -58,6 +59,31 @@ export const SettingsIcon = () => (
 export const BackIcon = () => (
   <Icon>
     <path d="M15 5l-7 7 7 7" />
+  </Icon>
+)
+
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Icon>
+)
+
+export const SmallCloseIcon = () => (
+  <Icon size={16}>
+    <path d="M5 5l14 14M19 5 5 19" />
+  </Icon>
+)
+
+export const CheckIcon = () => (
+  <Icon>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icon>
+)
+
+export const CameraIcon = () => (
+  <Icon>
+    <path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+    <circle cx="12" cy="13.2" r="3.6" />
   </Icon>
 )
 

@@ -20,7 +20,15 @@ When two windows are open, the old one closes its connection as soon as the new 
 ## Writes
 
 Everything that belongs together is written in one transaction, as `storeItem` does with an item and its
-drawing. Writing the same thing twice leaves the same data.
+pictures. Writing the same thing twice leaves the same data.
+
+## Backup
+
+`src/data/backup.ts` writes a zip with `backup.json` and the pictures, so it can be opened on any computer.
+A restore replaces the whole wardrobe in one transaction, or changes nothing.
+
+A backup has a version of its own. When the stored shape of an item changes, raise it, and keep reading every
+older version: the file may be the only copy left.
 
 ## App updates
 
@@ -47,5 +55,6 @@ An import package, a backup and a pasted item are untrusted, also when the owner
 Three things must exist, because the data is tied to the address of the app and to one browser:
 
 - [ ] A permanent address. Moving the app to another address starts with an empty wardrobe.
-- [ ] Export to a backup file, and a restore that was tried on another browser.
-- [ ] A request for persistent storage (`navigator.storage.persist()`), so the browser does not clear it.
+- [x] Export to a backup file, and a restore that was tried on another browser.
+- [x] A request for persistent storage (`navigator.storage.persist()`), so the browser does not clear it. It
+      is made with every saved item, because Chrome grants it only to an app that is used or installed.

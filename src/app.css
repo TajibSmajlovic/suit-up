@@ -25,6 +25,23 @@
   /* `input` outlines controls. `border` is decoration only, because it is too faint for a control. */
   --input: #5d6e7b;
   --border: #9fb0bc;
+  --backdrop: rgb(18 38 58 / 0.45);
+
+  /* The colors clothes come in, for the round swatches. Names as in src/domain/item.ts. */
+  --garment-black: #232326;
+  --garment-white: #ffffff;
+  --garment-gray: #8b9096;
+  --garment-dark-gray: #4c5157;
+  --garment-navy: #26365a;
+  --garment-blue: #3f6fae;
+  --garment-light-blue: #8fb1d6;
+  --garment-green: #4d6650;
+  --garment-olive: #7a7547;
+  --garment-brown: #7d4b2a;
+  --garment-beige: #c4ab84;
+  --garment-burgundy: #6d2433;
+  --garment-red: #a8452f;
+  --garment-yellow: #d9b13b;
 }
 
 @theme inline {

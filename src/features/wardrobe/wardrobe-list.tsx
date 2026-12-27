@@ -1,10 +1,12 @@
-import { LaundryIcon, StoredIcon } from '@/components/icons.tsx'
+import { Link } from '@tanstack/react-router'
+
 import type { Section } from '@/domain/item-types.ts'
 import type { Item } from '@/domain/item.ts'
 import { groupBySection } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
 
-import { ItemDrawing } from './item-drawing.tsx'
+import { ItemDrawing } from './item-picture.tsx'
+import { ItemStatusLabel } from './item-status-label.tsx'
 
 const DRAWING_HEIGHT = {
   hats: 'h-20',
@@ -23,24 +25,19 @@ export function WardrobeList({ items }: { items: readonly Item[] }) {
       </h2>
       <ul className="-mx-4 grid grid-cols-3 gap-x-2 gap-y-4">
         {sectionItems.map((item) => (
-          <li key={item.id} className="flex min-w-0 flex-col items-center text-center text-sm">
-            <ItemDrawing imageId={item.drawingId} className={`w-full ${DRAWING_HEIGHT[section]}`} />
-            <span className="mt-2 font-medium wrap-anywhere">{item.name}</span>
-            <ItemStatus status={item.status} />
+          <li key={item.id} className="min-w-0">
+            <Link
+              to="/wardrobe/$itemId"
+              params={{ itemId: item.id }}
+              className="flex press flex-col items-center rounded-2xl text-center text-sm"
+            >
+              <ItemDrawing item={item} className={`w-full ${DRAWING_HEIGHT[section]}`} />
+              <span className="mt-2 font-medium wrap-anywhere">{item.name}</span>
+              <ItemStatusLabel status={item.status} />
+            </Link>
           </li>
         ))}
       </ul>
     </section>
   ))
-}
-
-function ItemStatus({ status }: Pick<Item, 'status'>) {
-  if (status === 'clean') return null
-
-  return (
-    <span className="flex items-center gap-1 font-semibold">
-      {status === 'laundry' ? <LaundryIcon /> : <StoredIcon />}
-      {copy.wardrobe.statuses[status]}
-    </span>
-  )
 }

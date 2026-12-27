@@ -50,7 +50,7 @@ export const ITEM_TYPES = {
   umbrella: { slot: 'umbrella', section: 'accessories', weather: 'none' },
 } as const satisfies Record<string, ItemTypeTraits>
 
-type ItemType = keyof typeof ITEM_TYPES
+export type ItemType = keyof typeof ITEM_TYPES
 
 type TypeWithWeather<W extends WeatherProperties> = {
   [Type in ItemType]: (typeof ITEM_TYPES)[Type]['weather'] extends W ? Type : never
@@ -58,8 +58,10 @@ type TypeWithWeather<W extends WeatherProperties> = {
 
 const isItemType = (name: string): name is ItemType => Object.hasOwn(ITEM_TYPES, name)
 
+export const itemTypes: readonly ItemType[] = Object.keys(ITEM_TYPES).filter(isItemType)
+
 export function typesWithWeather<W extends WeatherProperties>(weather: W): TypeWithWeather<W>[] {
-  return Object.keys(ITEM_TYPES)
-    .filter(isItemType)
-    .filter((type): type is TypeWithWeather<W> => ITEM_TYPES[type].weather === weather)
+  return itemTypes.filter(
+    (type): type is TypeWithWeather<W> => ITEM_TYPES[type].weather === weather,
+  )
 }

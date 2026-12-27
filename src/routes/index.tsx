@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
-import { SettingsIcon } from '@/components/icons.tsx'
+import { SlidersIcon } from '@/components/icons.tsx'
 import { Screen } from '@/components/screen.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
 import { itemsQuery } from '@/data/wardrobe.ts'
@@ -38,7 +38,7 @@ function SettingsLink() {
       aria-label={copy.today.openSettings}
       className={buttonVariants({ variant: 'ghost', size: 'icon', className: '-mt-1.5 -mr-3' })}
     >
-      <SettingsIcon />
+      <SlidersIcon />
     </Link>
   )
 }

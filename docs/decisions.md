@@ -35,4 +35,9 @@ These are ours and can change without asking, as long as the product stays the s
 | Our own screen change instead of the router's            | The router turns both screens into pictures, which lose taps for as long as they move             |
 | Pictures in their own store                              | A list reads the items without loading every picture                                              |
 | Mock clothes in a database of their own, on another port | They can never mix with real ones, and both can run at once                                       |
+| fflate for the backup file                               | A zip opens on any computer, and the import package will be one too                               |
+| A restore replaces the wardrobe instead of merging       | The result is always exactly what is in the file. It asks first when there is something to lose   |
+| The day of the last backup is in `localStorage`          | It describes this phone, not the wardrobe, so it must not travel with a backup                    |
+| The main button of the form is never disabled            | A gray button does not say what is missing. This one says it and opens it                         |
+| Two picture inputs, camera and gallery                   | The picture picker of Android offers no camera                                                    |
 | No analytics or error reporting                          | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |

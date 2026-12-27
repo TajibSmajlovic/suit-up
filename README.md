@@ -18,6 +18,7 @@ pnpm dev
 | Your own clothes, empty at first    | `pnpm dev`, http://localhost:5180         |
 | Made-up clothes, marked "Mock data" | `pnpm dev:mock`, http://localhost:5181    |
 | A wardrobe with nothing in it       | http://localhost:5181/wardrobe?mock=empty |
+| A wardrobe with 120 items           | http://localhost:5181/wardrobe?mock=many  |
 
 Both can run at once. Each has its own database, so mock clothes never mix with yours. The addresses are
 fixed because the browser keeps a wardrobe per address: on another port yours would look empty.

@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest'
 
 import { itemSchema, type Item } from './item.ts'
-import { groupBySection } from './wardrobe.ts'
+import {
+  filterItems,
+  groupBySection,
+  toggle,
+  wardrobeFiltersSchema,
+  type WardrobeFilters,
+} from './wardrobe.ts'
 
 test('items are listed head to toe, and sections without items are left out', () => {
   const sneakers = item({
@@ -24,6 +30,60 @@ test('items are listed head to toe, and sections without items are left out', ()
     { section: 'footwear', names: ['Sneakers'] },
     { section: 'accessories', names: ['Watch'] },
   ])
+})
+
+test('in a section the same types stand together, by name', () => {
+  const names = ['Čista', 'Bijela', 'Crna'].map((name) =>
+    item({ name, type: 'shirt', warmth: 'light' }),
+  )
+  const tShirt = item({ name: 'Žuta', type: 't-shirt', warmth: 'light' })
+
+  const [tops] = groupBySection([...names, tShirt])
+
+  expect(tops?.items.map(({ name }) => name)).toEqual(['Žuta', 'Bijela', 'Crna', 'Čista'])
+})
+
+const wardrobe = [
+  item({ name: 'Navy belt', type: 'belt', primaryColor: 'navy', occasions: ['work'] }),
+  item({ name: 'Black belt', type: 'belt', primaryColor: 'black', status: 'stored' }),
+  item({
+    name: 'White bag with navy stripes',
+    type: 'bag',
+    primaryColor: 'white',
+    secondaryColor: 'navy',
+    occasions: ['relax', 'date'],
+    status: 'laundry',
+  }),
+]
+
+test.for<{ filters: WardrobeFilters; names: string[] }>([
+  { filters: {}, names: ['Navy belt', 'Black belt', 'White bag with navy stripes'] },
+  { filters: { occasion: 'date' }, names: ['White bag with navy stripes'] },
+  { filters: { colors: ['navy'] }, names: ['Navy belt', 'White bag with navy stripes'] },
+  {
+    filters: { colors: ['navy', 'black'] },
+    names: ['Navy belt', 'Black belt', 'White bag with navy stripes'],
+  },
+  {
+    filters: { statuses: ['laundry', 'stored'] },
+    names: ['Black belt', 'White bag with navy stripes'],
+  },
+  { filters: { occasion: 'work', colors: ['navy'], statuses: ['clean'] }, names: ['Navy belt'] },
+])('$filters leaves $names', ({ filters, names }) => {
+  expect(filterItems(wardrobe, filters).map(({ name }) => name)).toEqual(names)
+})
+
+test('a filter without any value left is no filter', () => {
+  expect(toggle(undefined, 'navy')).toEqual(['navy'])
+  expect(toggle(['navy'], 'black')).toEqual(['navy', 'black'])
+  expect(toggle(['navy', 'black'], 'navy')).toEqual(['black'])
+  expect(toggle(['black'], 'black')).toBeUndefined()
+})
+
+test('a filter that the app does not know is ignored', () => {
+  expect(wardrobeFiltersSchema.parse({ occasion: 'wedding', colors: ['navy'] })).toEqual({
+    colors: ['navy'],
+  })
 })
 
 function item(properties: Record<string, unknown>): Item {

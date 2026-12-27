@@ -1,0 +1,124 @@
+import { Link } from '@tanstack/react-router'
+import { useState, type ReactNode } from 'react'
+
+import { BottomActions } from '@/components/screen.tsx'
+import { Button, buttonVariants } from '@/components/ui/button.tsx'
+import type { Item, ItemStatus } from '@/domain/item.ts'
+import { copy } from '@/lib/copy.ts'
+import { formatDay } from '@/lib/format-day.ts'
+
+import { ItemDrawing, ItemPicture } from './item-picture.tsx'
+import { ItemStatusLabel } from './item-status-label.tsx'
+
+type ItemDetailsProps = { item: Item; onStatusChange: (status: ItemStatus) => void }
+
+export function ItemDetails({ item, onStatusChange }: ItemDetailsProps) {
+  const [showsPhoto, setShowsPhoto] = useState(false)
+  const { drawingId, photoId } = item
+
+  return (
+    <>
+      {photoId && showsPhoto ? (
+        <div className="flex h-[44dvh] items-center justify-center">
+          <ItemPicture imageId={photoId} className="max-h-full max-w-full rounded-3xl" />
+        </div>
+      ) : (
+        <ItemDrawing item={item} className="mx-auto h-[44dvh] w-full max-w-[280px]" />
+      )}
+
+      <div className="mt-6 flex items-start gap-5">
+        {photoId && (
+          <SmallPicture
+            label={showsPhoto ? copy.item.showDrawing : copy.item.showPhoto}
+            onPress={() => setShowsPhoto(!showsPhoto)}
+          >
+            {showsPhoto ? (
+              <ItemPicture imageId={drawingId} className="size-full object-contain p-1" />
+            ) : (
+              <ItemPicture imageId={photoId} className="size-full object-cover" />
+            )}
+          </SmallPicture>
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-heading wrap-anywhere">{item.name}</h1>
+          <ItemStatusLabel status={item.status} />
+          <Facts item={item} />
+        </div>
+      </div>
+
+      <BottomActions>
+        <StatusButtons status={item.status} onChange={onStatusChange} />
+        <Link
+          to="/wardrobe/$itemId/edit"
+          params={{ itemId: item.id }}
+          className={buttonVariants({ variant: 'secondary', className: 'px-5' })}
+        >
+          {copy.item.edit}
+        </Link>
+      </BottomActions>
+    </>
+  )
+}
+
+type SmallPictureProps = { label: string; onPress: () => void; children: ReactNode }
+
+/** The other picture of the item. A tap swaps it with the large one. */
+function SmallPicture({ label, onPress, children }: SmallPictureProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onPress}
+      className="h-22 w-18 shrink-0 press overflow-hidden rounded-2xl bg-card"
+    >
+      {children}
+    </button>
+  )
+}
+
+function Facts({ item }: { item: Item }) {
+  const { formality, occasions, brand, material, purchaseDate, notes } = item
+  const kind = [copy.types[item.type], material && copy.materials[material], brand]
+  const weather = [
+    'warmth' in item && copy.item.warmth(copy.warmths[item.warmth]),
+    'waterproofing' in item && copy.waterproofings[item.waterproofing],
+  ]
+  const level = [copy.item.formality(formality), copy.formalities[formality].name]
+
+  return (
+    <div className="mt-1 wrap-anywhere">
+      <p>{joinFacts(kind)}</p>
+      <p>{joinFacts(weather)}</p>
+      <p>{joinFacts(level)}</p>
+      <p className="text-muted-foreground">
+        {copy.item.occasions(occasions.map((occasion) => copy.occasions[occasion]))}
+      </p>
+      {purchaseDate && (
+        <p className="text-muted-foreground">{copy.item.bought(formatDay(purchaseDate))}</p>
+      )}
+      {notes && <p className="mt-3">{notes}</p>}
+    </div>
+  )
+}
+
+const joinFacts = (facts: readonly (string | false | undefined)[]) =>
+  facts.filter(Boolean).join(' · ')
+
+type StatusButtonsProps = { status: ItemStatus; onChange: (status: ItemStatus) => void }
+
+/** Offers the two statuses the item does not have now. */
+function StatusButtons({ status, onChange }: StatusButtonsProps) {
+  const labels = {
+    clean: status === 'laundry' ? copy.item.isClean : copy.item.takeOut,
+    laundry: copy.item.toLaundry,
+    stored: copy.item.store,
+  } as const satisfies Record<ItemStatus, string>
+
+  return (['clean', 'laundry', 'stored'] as const)
+    .filter((other) => other !== status)
+    .map((other) => (
+      <Button key={other} variant="secondary" className="px-5" onClick={() => onChange(other)}>
+        {labels[other]}
+      </Button>
+    ))
+}

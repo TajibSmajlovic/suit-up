@@ -31,6 +31,64 @@ test('the wardrobe lists stored items by section, with their drawing and status'
   await expect.poll(() => widthOf(drawing.element())).toBeGreaterThan(100)
 })
 
+test('an item sent to the laundry is found with a filter', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+
+  await app.getByRole('link', { name: 'Rain jacket' }).click()
+  await app.getByRole('button', { name: 'To the laundry' }).click()
+  await expect.element(app.getByRole('button', { name: 'It is clean' })).toBeVisible()
+  await app.getByRole('link', { name: 'Wardrobe' }).first().click()
+
+  await app.getByRole('link', { name: 'Filters' }).click()
+  await app.getByRole('button', { name: 'Green' }).click()
+  await app.getByRole('button', { name: 'In the laundry' }).click()
+  await app.getByRole('link', { name: 'Show 1 item' }).click()
+
+  await expect.element(app.getByRole('link', { name: 'Rain jacket In the laundry' })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Green half-zip' })).not.toBeInTheDocument()
+
+  await app.getByRole('link', { name: 'Remove the filter Green' }).click()
+  await app.getByRole('link', { name: 'Remove the filter In the laundry' }).click()
+  await expect.element(app.getByRole('link', { name: 'Green half-zip' })).toBeVisible()
+})
+
+test('Undo brings back a deleted item with its picture', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+  const jacket = app.getByRole('link', { name: 'Rain jacket' })
+
+  await jacket.click()
+  await app.getByRole('link', { name: 'Edit' }).click()
+  await app.getByRole('button', { name: 'Delete item' }).click()
+  await expect.element(app.getByRole('link', { name: 'Green half-zip' })).toBeVisible()
+  await expect.element(jacket).not.toBeInTheDocument()
+
+  await app.getByRole('button', { name: 'Undo' }).click()
+
+  await expect.element(jacket).toBeVisible()
+  const drawing = jacket.getByRole('presentation')
+  await expect.poll(() => widthOf(drawing.element())).toBeGreaterThan(100)
+})
+
+test('leaving a changed item asks first, and does not save it', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+  const name = app.getByRole('textbox', { name: 'Name' })
+
+  await app.getByRole('link', { name: 'Rain jacket' }).click()
+  await app.getByRole('link', { name: 'Edit' }).click()
+  await name.fill('Raincoat')
+  await app.getByRole('link', { name: 'Back' }).click()
+  await app.getByRole('button', { name: 'Stay here' }).click()
+  await expect.element(name).toHaveValue('Raincoat')
+
+  await app.getByRole('link', { name: 'Back' }).click()
+  await app.getByRole('button', { name: 'Leave' }).click()
+
+  await expect.element(app.getByRole('heading', { name: 'Rain jacket' })).toBeVisible()
+})
+
 async function openApp(path: string) {
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }))
 

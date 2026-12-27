@@ -1,11 +1,14 @@
-import { queryOptions } from '@tanstack/react-query'
+import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
 import * as z from 'zod'
 
-import { itemSchema, type ImageId, type Item } from '@/domain/item.ts'
+import { imageIdsOf, itemSchema, type ImageId, type Item } from '@/domain/item.ts'
 
 import { connect, type KlozetDatabase } from './database.ts'
 
 const storedItems = z.array(itemSchema)
+
+/** A picture never changes under its id: a new picture gets a new id. */
+export type Pictures = ReadonlyMap<ImageId, Blob>
 
 export const itemsQuery = queryOptions({
   queryKey: ['items'],
@@ -17,6 +20,32 @@ export const imageQuery = (id: ImageId) =>
     queryKey: ['images', id],
     queryFn: async () => readImage(await connect(), id),
   })
+
+type ItemWithNewPictures = { item: Item; newPictures?: Pictures }
+
+export const saveItemMutation = mutationOptions({
+  mutationFn: async ({ item, newPictures }: ItemWithNewPictures) => {
+    await storeItem(await connect(), item, newPictures)
+    askToKeepData()
+  },
+  onSuccess: (_result, _variables, _context, { client }) => refreshItems(client),
+})
+
+/** Gives back the pictures, so that saving the item with them undoes it. */
+export const deleteItemMutation = mutationOptions({
+  mutationFn: async (item: Item) => deleteItem(await connect(), item),
+  onSuccess: (_result, _variables, _context, { client }) => refreshItems(client),
+})
+
+/** The list is read again before the next screen shows it, so it never opens with an old one. */
+export function refreshItems(client: QueryClient): Promise<void> {
+  return client.invalidateQueries({ queryKey: itemsQuery.queryKey, refetchType: 'all' })
+}
+
+/** Without this the browser may clear everything when the phone runs out of space. */
+function askToKeepData(): void {
+  void navigator.storage.persist()
+}
 
 export async function readItems(database: KlozetDatabase): Promise<Item[]> {
   return storedItems.parse(await database.getAll('items'))
@@ -30,19 +59,53 @@ export async function readImage(database: KlozetDatabase, id: ImageId): Promise<
 }
 
 /**
- * Stores both or neither. The item goes first: when it cannot be stored nothing has been written
- * yet, and any write that fails later cancels the whole transaction.
+ * Adds or replaces an item together with its new pictures, and drops the pictures it no longer uses.
+ * Everything is stored or nothing. The item goes first: when it cannot be stored nothing has been
+ * written yet, and any write that fails later cancels the whole transaction.
  */
 export async function storeItem(
   database: KlozetDatabase,
   item: Item,
-  drawing: Blob,
+  newPictures: Pictures = new Map(),
 ): Promise<void> {
   const transaction = database.transaction(['items', 'images'], 'readwrite')
+  const items = transaction.objectStore('items')
+  const images = transaction.objectStore('images')
+
+  const imageIds = imageIdsOf(item)
+  const previous = await items.get(item.id)
+  const unusedIds = previous ? imageIdsOf(previous).filter((id) => !imageIds.includes(id)) : []
 
   await Promise.all([
-    transaction.objectStore('items').put(item),
-    transaction.objectStore('images').put(drawing, item.drawingId),
+    items.put(item),
+    ...imageIds.flatMap((id) => {
+      const picture = newPictures.get(id)
+
+      return picture ? [images.put(picture, id)] : []
+    }),
+    ...unusedIds.map((id) => images.delete(id)),
     transaction.done,
   ])
+}
+
+export async function deleteItem(database: KlozetDatabase, item: Item): Promise<Pictures> {
+  const transaction = database.transaction(['items', 'images'], 'readwrite')
+  const images = transaction.objectStore('images')
+  const imageIds = imageIdsOf(item)
+
+  const pictures = new Map<ImageId, Blob>()
+  await Promise.all(
+    imageIds.map(async (id) => {
+      const picture = await images.get(id)
+      if (picture) pictures.set(id, picture)
+    }),
+  )
+
+  await Promise.all([
+    transaction.objectStore('items').delete(item.id),
+    ...imageIds.map((id) => images.delete(id)),
+    transaction.done,
+  ])
+
+  return pictures
 }

@@ -10,6 +10,7 @@ import { MOCK_ITEMS, type MockItem } from './mock-items.ts'
 const MOCK_WARDROBES: ReadonlyMap<string, readonly MockItem[]> = new Map([
   ['full', MOCK_ITEMS],
   ['empty', []],
+  ['many', Array.from({ length: 6 }, () => MOCK_ITEMS).flat()],
 ])
 
 /** Remembers for one browser tab which wardrobe it started from. */
@@ -37,6 +38,7 @@ export async function startMockWardrobe(): Promise<void> {
     throw new Error(`There is no mock wardrobe named ${name}. Use one of: ${names}.`)
   }
 
+  localStorage.clear()
   await deleteDB(MOCK_DATABASE_NAME)
   const database = await openDatabase(MOCK_DATABASE_NAME)
   await storeMockItems(database, items)
@@ -60,7 +62,8 @@ export async function storeMockItems(
         drawingId: mockId('b', index),
       })
 
-      await storeItem(database, item, new Blob([svg], { type: 'image/svg+xml' }))
+      const picture = new Blob([svg], { type: 'image/svg+xml' })
+      await storeItem(database, item, new Map([[item.drawingId, picture]]))
     }),
   )
 }
