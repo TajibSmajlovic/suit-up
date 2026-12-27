@@ -1,0 +1,135 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "promise", "vitest"],
+  "jsPlugins": [
+    "./tools/lint/architecture.ts",
+    "@tanstack/eslint-plugin-query",
+    "@tanstack/eslint-plugin-router"
+  ],
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "klozet/architecture": "error",
+    "import/no-cycle": "error",
+    "@tanstack/query/exhaustive-deps": "error",
+    "@tanstack/query/stable-query-client": "error",
+    "@tanstack/router/create-route-property-order": "error",
+    "react/jsx-no-literals": "error",
+    "react/exhaustive-deps": "error",
+    "react/rules-of-hooks": "error",
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/consistent-type-imports": "error",
+    "no-console": "error",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+          },
+          {
+            "name": "indexedDB",
+            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+          },
+          {
+            "name": "localStorage",
+            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+          },
+          {
+            "name": "sessionStorage",
+            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+          },
+          {
+            "name": "caches",
+            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/data/**"],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
+    },
+    {
+      "files": ["src/domain/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "Date",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the time as an argument. See docs/engineering/boundaries.md#pure-domain"
+          },
+          {
+            "name": "fetch",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+          },
+          {
+            "name": "indexedDB",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+          },
+          {
+            "name": "localStorage",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+          },
+          {
+            "name": "crypto",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the random value as an argument. See docs/engineering/boundaries.md#pure-domain"
+          },
+          {
+            "name": "window",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+          },
+          {
+            "name": "document",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "pure-domain: the same input must always give the same result. Fix: take the random value as an argument. See docs/engineering/boundaries.md#pure-domain"
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/routes/**"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["src/routeTree.gen.ts", "dist"]
+}

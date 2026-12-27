@@ -1,0 +1,81 @@
+import type { ReactNode } from 'react'
+
+/** Icons drawn for design G1. They are decorative, so the control around them carries the label. */
+function Icon({ children, size = 24 }: { children: ReactNode; size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      {children}
+    </svg>
+  )
+}
+
+export const TodayIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+  </Icon>
+)
+
+export const WardrobeIcon = () => (
+  <Icon>
+    <rect x="4.5" y="3" width="15" height="16" rx="1.5" />
+    <path d="M12 3v16M9.5 10v2M14.5 10v2M7 19v2M17 19v2" />
+  </Icon>
+)
+
+export const AddIcon = () => (
+  <Icon>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+)
+
+export const HistoryIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Icon>
+)
+
+export const SettingsIcon = () => (
+  <Icon>
+    <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+    <circle cx="16" cy="7" r="2.6" />
+    <circle cx="8" cy="17" r="2.6" />
+  </Icon>
+)
+
+export const BackIcon = () => (
+  <Icon>
+    <path d="M15 5l-7 7 7 7" />
+  </Icon>
+)
+
+export const LaundryIcon = () => (
+  <Icon size={16}>
+    <path d="M12 3.5s-6 6.6-6 10.9a6 6 0 0 0 12 0C18 10.1 12 3.5 12 3.5Z" />
+  </Icon>
+)
+
+export const StoredIcon = () => (
+  <Icon size={16}>
+    <path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4" />
+  </Icon>
+)
+
+export const BowTieIcon = () => (
+  <Icon size={30}>
+    <path d="M10 10.5 3.5 7v10l6.5-3.5zM14 10.5 20.5 7v10L14 13.5z" />
+    <rect x="10" y="9.8" width="4" height="4.4" rx="1" />
+  </Icon>
+)

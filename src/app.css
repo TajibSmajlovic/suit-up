@@ -1,2 +1,84 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
+
+/*
+ * Design direction G1. The app has one light theme on purpose: docs/design/design-system.md.
+ * tests/theme/contrast.test.ts checks every text and control pair below.
+ */
+:root {
+  color-scheme: light;
+
+  --background: #dfe7ec;
+  --foreground: #12263a;
+  --card: #ffffff;
+  --card-foreground: #12263a;
+  --primary: #12263a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #12263a;
+  --muted-foreground: #4b5c6a;
+  --brand: #cf3a12;
+  --brand-foreground: #ffffff;
+  --disabled: #5d6e7b;
+  --disabled-foreground: #ffffff;
+  /* `input` outlines controls. `border` is decoration only, because it is too faint for a control. */
+  --input: #5d6e7b;
+  --border: #9fb0bc;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+}
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+
+  /* Sizes are in rem so they follow the text size set on the phone. */
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 700;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.27;
+  --text-heading--font-weight: 700;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.22;
+  --text-section--font-weight: 600;
+
+  /* The navigation is a drawn shape, so it keeps its size in px and only its labels grow. */
+  --spacing-nav: 112px;
+  --text-nav: min(0.875rem, 17px);
+  --text-nav--line-height: 18px;
+
+  --drop-shadow-garment: 0 2px 3px rgb(18 38 58 / 0.16);
+  --drop-shadow-nav: 0 -3px 8px rgb(18 38 58 / 0.08);
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

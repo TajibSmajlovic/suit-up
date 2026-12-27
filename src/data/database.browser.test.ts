@@ -1,0 +1,80 @@
+import { deleteDB, openDB } from 'idb'
+import { afterEach, expect, test } from 'vitest'
+
+import { imageIdSchema, itemSchema } from '@/domain/item.ts'
+
+import { openDatabase } from './database.ts'
+import { readImage, readItems, storeItem } from './wardrobe.ts'
+
+const DATABASE = 'klozet-test'
+
+/** Exactly what version 1 wrote. Never edit it: it stands for data that is already on the phone. */
+const ITEM_FROM_VERSION_1 = {
+  id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+  drawingId: '6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11',
+  name: 'Camel coat',
+  type: 'coat',
+  primaryColor: 'beige',
+  pattern: 'solid',
+  material: 'wool',
+  warmth: 'warm',
+  waterproofing: 'none',
+  formality: 4,
+  occasions: ['work', 'date'],
+  status: 'stored',
+}
+
+afterEach(() => deleteDB(DATABASE))
+
+test('a wardrobe saved by version 1 opens in the current version', async () => {
+  const old = await openDB(DATABASE, 1, {
+    upgrade(database) {
+      database.createObjectStore('items', { keyPath: 'id' })
+      database.createObjectStore('images')
+    },
+  })
+  await old.put('items', ITEM_FROM_VERSION_1)
+  await old.put('images', new Blob(['drawing']), ITEM_FROM_VERSION_1.drawingId)
+  old.close()
+
+  const current = await openDatabase(DATABASE)
+  const [coat] = await readItems(current)
+
+  expect(coat).toMatchObject({ name: 'Camel coat', type: 'coat', status: 'stored' })
+
+  const drawing = await readImage(current, imageIdSchema.parse(ITEM_FROM_VERSION_1.drawingId))
+  expect(await drawing.text()).toBe('drawing')
+
+  current.close()
+})
+
+test('an item is stored together with its drawing, or not at all', async () => {
+  const database = await openDatabase(DATABASE)
+  const coat = itemSchema.parse(ITEM_FROM_VERSION_1)
+  const cannotBeStored = { ...coat, notes: () => 'a function' }
+
+  // @ts-expect-error A function is not a note, and IndexedDB refuses to store it.
+  await expect(storeItem(database, cannotBeStored, new Blob(['drawing']))).rejects.toThrow(
+    'could not be cloned',
+  )
+  expect(await database.count('images')).toBe(0)
+
+  await storeItem(database, coat, new Blob(['drawing']))
+  expect(await database.count('images')).toBe(1)
+
+  database.close()
+})
+
+test('an open app makes room when a newer version upgrades the database', async () => {
+  let closed = false
+  await openDatabase(DATABASE, () => {
+    closed = true
+  })
+
+  const newer = await openDB(DATABASE, 1000)
+
+  expect(newer.version).toBe(1000)
+  expect(closed).toBe(true)
+
+  newer.close()
+})

@@ -1,0 +1,65 @@
+/** Where an item sits in an outfit. An outfit holds at most one item per slot. */
+type Slot =
+  | 'base'
+  | 'middle'
+  | 'outer'
+  | 'bottom'
+  | 'footwear'
+  | 'hat'
+  | 'scarf'
+  | 'gloves'
+  | 'belt'
+  | 'glasses'
+  | 'watch'
+  | 'bag'
+  | 'umbrella'
+
+export const SECTIONS = ['hats', 'outerwear', 'tops', 'bottoms', 'footwear', 'accessories'] as const
+
+/** The heading an item is listed under in the wardrobe. */
+export type Section = (typeof SECTIONS)[number]
+
+/** The weather properties an item of this type must have. */
+type WeatherProperties = 'none' | 'warmth' | 'warmth-and-waterproofing'
+
+type ItemTypeTraits = Readonly<{ slot: Slot; section: Section; weather: WeatherProperties }>
+
+/** Everything the app knows about a type. Adding a type means adding one row here. */
+export const ITEM_TYPES = {
+  't-shirt': { slot: 'base', section: 'tops', weather: 'warmth' },
+  shirt: { slot: 'base', section: 'tops', weather: 'warmth' },
+  sweater: { slot: 'middle', section: 'tops', weather: 'warmth' },
+  'half-zip': { slot: 'middle', section: 'tops', weather: 'warmth' },
+  sweatshirt: { slot: 'middle', section: 'tops', weather: 'warmth' },
+  blazer: { slot: 'middle', section: 'tops', weather: 'warmth' },
+  jacket: { slot: 'outer', section: 'outerwear', weather: 'warmth-and-waterproofing' },
+  coat: { slot: 'outer', section: 'outerwear', weather: 'warmth-and-waterproofing' },
+  trousers: { slot: 'bottom', section: 'bottoms', weather: 'warmth' },
+  jeans: { slot: 'bottom', section: 'bottoms', weather: 'warmth' },
+  shorts: { slot: 'bottom', section: 'bottoms', weather: 'warmth' },
+  sneakers: { slot: 'footwear', section: 'footwear', weather: 'warmth-and-waterproofing' },
+  shoes: { slot: 'footwear', section: 'footwear', weather: 'warmth-and-waterproofing' },
+  boots: { slot: 'footwear', section: 'footwear', weather: 'warmth-and-waterproofing' },
+  hat: { slot: 'hat', section: 'hats', weather: 'warmth' },
+  scarf: { slot: 'scarf', section: 'accessories', weather: 'warmth' },
+  gloves: { slot: 'gloves', section: 'accessories', weather: 'warmth' },
+  belt: { slot: 'belt', section: 'accessories', weather: 'none' },
+  glasses: { slot: 'glasses', section: 'accessories', weather: 'none' },
+  watch: { slot: 'watch', section: 'accessories', weather: 'none' },
+  bag: { slot: 'bag', section: 'accessories', weather: 'none' },
+  umbrella: { slot: 'umbrella', section: 'accessories', weather: 'none' },
+} as const satisfies Record<string, ItemTypeTraits>
+
+type ItemType = keyof typeof ITEM_TYPES
+
+type TypeWithWeather<W extends WeatherProperties> = {
+  [Type in ItemType]: (typeof ITEM_TYPES)[Type]['weather'] extends W ? Type : never
+}[ItemType]
+
+const isItemType = (name: string): name is ItemType => Object.hasOwn(ITEM_TYPES, name)
+
+export function typesWithWeather<W extends WeatherProperties>(weather: W): TypeWithWeather<W>[] {
+  return Object.keys(ITEM_TYPES)
+    .filter(isItemType)
+    .filter((type): type is TypeWithWeather<W> => ITEM_TYPES[type].weather === weather)
+}

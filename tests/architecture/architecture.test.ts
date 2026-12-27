@@ -1,0 +1,57 @@
+import { RuleTester } from 'oxlint/plugins-dev'
+import { describe, it } from 'vitest'
+
+import plugin from '../../tools/lint/architecture.ts'
+
+RuleTester.describe = describe
+RuleTester.it = it
+
+const from = (file: string, code: string) => ({
+  name: `${file}: ${code}`,
+  filename: `/app/src/${file}`,
+  code,
+})
+const violation = (rule: string) => [
+  { message: new RegExp(`^${rule}: .+ Fix: .+ See docs/.+#${rule}$`) },
+]
+
+new RuleTester().run('architecture', plugin.rules.architecture, {
+  valid: [
+    from('routes/wardrobe.tsx', "import '@/features/wardrobe/list.tsx'"),
+    from('features/wardrobe/list.tsx', "import './item.tsx'"),
+    from('features/wardrobe/list.tsx', "import '@/domain/item.ts'"),
+    from('data/wardrobe.ts', "import 'idb'"),
+    from('domain/item.ts', "import 'zod'"),
+    from('main.tsx', "import './router.tsx'"),
+  ],
+  invalid: [
+    {
+      ...from('features/today/outfit.tsx', "import '@/features/wardrobe/list.tsx'"),
+      errors: violation('feature-isolation'),
+    },
+    {
+      ...from('features/today/outfit.tsx', "import '../wardrobe/list.tsx'"),
+      errors: violation('feature-isolation'),
+    },
+    {
+      ...from('features/today/outfit.tsx', "export * from '@/routes/index.tsx'"),
+      errors: violation('layer-direction'),
+    },
+    {
+      ...from('components/card.tsx', "import '@/data/wardrobe.ts'"),
+      errors: violation('layer-direction'),
+    },
+    {
+      ...from('data/wardrobe.ts', "export { a } from '@/features/wardrobe/list.tsx'"),
+      errors: violation('layer-direction'),
+    },
+    {
+      ...from('domain/item.ts', "import('../data/wardrobe.ts')"),
+      errors: violation('layer-direction'),
+    },
+    { ...from('lib/copy.ts', "import '../router.tsx'"), errors: violation('layer-direction') },
+    { ...from('utils/date.ts', 'export const a = 1'), errors: violation('module-placement') },
+    { ...from('features/wardrobe/list.tsx', "import 'idb'"), errors: violation('data-access') },
+    { ...from('domain/item.ts', "import 'react'"), errors: violation('pure-domain') },
+  ],
+})
