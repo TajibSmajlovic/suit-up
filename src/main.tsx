@@ -14,6 +14,12 @@ if (IS_MOCK) {
 const root = document.getElementById('root')
 if (!root) throw new Error('index.html has no #root element.')
 
+// A long press on a link would open the menu of the browser.
+document.addEventListener('contextmenu', (event) => {
+  const isOnLink = event.target instanceof Element && event.target.closest('a')
+  if (event.pointerType === 'touch' && isOnLink) event.preventDefault()
+})
+
 createRoot(root).render(
   <StrictMode>
     <RouterProvider router={createAppRouter()} />

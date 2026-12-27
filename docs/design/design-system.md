@@ -42,11 +42,30 @@ and follow the text size of the phone, so every screen has to work at 130 %.
 
 ## Motion
 
-Motion explains a change: with "Again" only the unlocked items move, and the locked ones stay still.
+The app moves as an Android app does. The values are in `src/motion.css`.
 
-- Tabs switch without animation. A press scales to 0.97 in 100 to 150 ms.
-- Everything else takes less than 300 ms with ease-out, on `transform` and `opacity` only.
-- With reduced motion, a crossfade replaces movement.
+Changing the screen needs no work: `src/router.tsx` animates every navigation by its addresses.
+
+| Navigation                                            | Motion                                                                  |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| Between tabs                                          | The old screen fades out, then the new one fades in. Tabs have no order |
+| Into a screen that lies on another, as Settings       | It slides in from the right, with the times and curve of Android        |
+| Out of it, with Back or its own link                  | The same in reverse                                                     |
+| After a Back gesture that Android has animated itself | Nothing more                                                            |
+
+`/wardrobe/42` lies on `/wardrobe` by its address. A screen outside the tabs lies on Today.
+
+- **The new screen is live at once.** Only the leaving screen is a picture. A picture takes no taps, so
+  everything with a `view-transition-name` is dead until the transition ends: keep names few and
+  transitions short.
+- The navigation stays still. Anything else that belongs to no screen gets `above-screens` and a name.
+- Everything that can be pressed gets `press`: it shrinks a little under the finger and springs back.
+- Motion inside a screen explains a change: with "Again" only the unlocked items move, and the locked ones
+  stay still. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
+  only.
+- With reduced motion, a fade replaces every movement.
+- An item will grow from its drawing in the list into its page: the same `view-transition-name` on both
+  drawings, only during that navigation, and unique on the screen. Two equal names cancel the animation.
 
 ## States to design and check
 

@@ -5,13 +5,13 @@ type ScreenProps = { title: string; action?: ReactNode; children: ReactNode }
 /** The frame every tab shares: a title, one optional action beside it, and the content. */
 export function Screen({ title, action, children }: ScreenProps) {
   return (
-    <main className="px-6 pt-8.5 pb-6">
+    <>
       <header className="flex items-start justify-between">
         <h1 className="text-title">{title}</h1>
         {action}
       </header>
       {children}
-    </main>
+    </>
   )
 }
 

@@ -3,14 +3,25 @@ import {
   createBrowserHistory,
   createRouter,
   useRouter,
+  type AnyRouter,
   type RouterHistory,
 } from '@tanstack/react-router'
 
 import { EmptyState } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { copy } from '@/lib/copy.ts'
+import { navigationType } from '@/lib/navigation-type.ts'
+import { replaceScreen } from '@/lib/replace-screen.ts'
 
 import { routeTree } from './routeTree.gen.ts'
+
+/** Android can move the old screen away itself during a Back gesture. Animating it again would flash. */
+let phoneHasAnimated = false
+
+// The router changes the screen in a listener of its own, so this one has to be added first.
+window.addEventListener('popstate', (event) => {
+  phoneHasAnimated = event.hasUAVisualTransition
+})
 
 /** The whole app. Tests pass their own history, the browser uses the address bar. */
 export function createAppRouter(history: RouterHistory = createBrowserHistory()) {
@@ -22,7 +33,7 @@ export function createAppRouter(history: RouterHistory = createBrowserHistory())
     },
   })
 
-  return createRouter({
+  const router = createRouter({
     routeTree,
     history,
     context: { queryClient },
@@ -35,6 +46,24 @@ export function createAppRouter(history: RouterHistory = createBrowserHistory())
     defaultErrorComponent: ScreenError,
     scrollRestoration: true,
   })
+  animateNavigation(router)
+
+  return router
+}
+
+/**
+ * The router's own view transitions turn both screens into pictures, which take no taps until the
+ * animation ends.
+ */
+function animateNavigation(router: AnyRouter) {
+  router.startViewTransition = (replace) => {
+    const from = router.stores.resolvedLocation.get()?.pathname
+    const to = router.latestLocation.pathname
+    const isAnimated = from !== undefined && from !== to && !phoneHasAnimated
+    phoneHasAnimated = false
+
+    return isAnimated ? replaceScreen(navigationType(from, to), replace) : replace()
+  }
 }
 
 declare module '@tanstack/react-router' {
@@ -47,12 +76,10 @@ function ScreenError() {
   const { invalidate } = useRouter()
 
   return (
-    <main className="px-6">
-      <EmptyState
-        title={copy.error.title}
-        text={copy.error.text}
-        action={<Button onClick={() => void invalidate()}>{copy.error.action}</Button>}
-      />
-    </main>
+    <EmptyState
+      title={copy.error.title}
+      text={copy.error.text}
+      action={<Button onClick={() => void invalidate()}>{copy.error.action}</Button>}
+    />
   )
 }

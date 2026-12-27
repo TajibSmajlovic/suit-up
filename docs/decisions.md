@@ -12,6 +12,7 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | TanStack Router and Query instead of React Router                | Typed routes and search, one ecosystem for screens and data                   | 2026-12-27 |
 | Three layers and automatic accessories in the first version      | The owner wears a shirt under a half-zip and wants accessories from the start | 2026-12-27 |
 | Separate commands for real and mock data in development          | The owner knows it from another project: it is always clear what is real      | 2026-12-27 |
+| It moves as an Android app from the start                        | The owner wants a web app that looks and behaves as a native one              | 2026-12-27 |
 | The whole harness from the start                                 | Later features should take only a few prompts                                 | 2026-12-27 |
 | Clothes come in one file, prepared outside the app               | No AI inside the app, and no key to protect                                   | 2026-12-27 |
 | Design G1, one light theme                                       | Chosen among drawn directions                                                 | 2026-12-27 |
@@ -31,6 +32,7 @@ These are ours and can change without asking, as long as the product stays the s
 | React Compiler                                           | Memoization by hand is not needed, so do not add `useMemo` or `useCallback` for speed             |
 | An app update waits until the app is closed              | Code never changes under an open screen. The cost: an update arrives one start later              |
 | Item types in one table, the schema built from it        | A new type is one row, and wrong combinations of properties cannot be stored                      |
+| Our own screen change instead of the router's            | The router turns both screens into pictures, which lose taps for as long as they move             |
 | Pictures in their own store                              | A list reads the items without loading every picture                                              |
 | Mock clothes in a database of their own, on another port | They can never mix with real ones, and both can run at once                                       |
 | No analytics or error reporting                          | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |

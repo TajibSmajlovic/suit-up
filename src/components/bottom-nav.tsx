@@ -1,13 +1,17 @@
-import { Link, type LinkOptions } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import type { MouseEvent, ReactNode } from 'react'
 
 import { copy } from '@/lib/copy.ts'
+import type { TabPath } from '@/lib/navigation-type.ts'
 
 import { AddIcon, BowTieIcon, HistoryIcon, TodayIcon, WardrobeIcon } from './icons.tsx'
 
 export function BottomNav() {
   return (
-    <nav aria-label={copy.nav.label} className="fixed inset-x-0 bottom-0 mx-auto max-w-md">
+    <nav
+      aria-label={copy.nav.label}
+      className="fixed inset-x-0 bottom-0 mx-auto max-w-md [view-transition-name:navigation] above-screens"
+    >
       <NavBackground />
 
       <div className="relative grid h-nav grid-cols-5">
@@ -23,19 +27,30 @@ export function BottomNav() {
   )
 }
 
-type TabProps = { to: NonNullable<LinkOptions['to']>; icon: ReactNode; label: string }
+type TabProps = { to: TabPath; icon: ReactNode; label: string }
 
 function Tab({ to, icon, label }: TabProps) {
   return (
     <Link
       to={to}
       activeOptions={{ exact: to === '/' }}
-      className="flex flex-col items-center justify-end gap-[6px] pb-[17px] text-nav font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-brand"
+      onClick={scrollUpIfHere}
+      className="flex press flex-col items-center justify-end gap-[6px] pb-[17px] text-nav font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-brand"
     >
       {icon}
       {label}
     </Link>
   )
+}
+
+/** On a phone, a tap on the tab you are on leads back to the top of it. */
+function scrollUpIfHere(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.currentTarget.pathname !== window.location.pathname) return
+
+  // The router would put the page back where it was.
+  event.preventDefault()
+  const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: isCalm ? 'instant' : 'smooth' })
 }
 
 /** Disabled until the Suit up feature exists: docs/plans/active/v1.md. */

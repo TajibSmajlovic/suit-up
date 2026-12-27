@@ -4,7 +4,7 @@ import { cn } from 'cn'
 
 /** Also styles a link that looks like a button: `<Link className={buttonVariants()}>`. */
 export const buttonVariants = cva(
-  'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap transition-transform duration-150 ease-out select-none active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 data-disabled:pointer-events-none data-disabled:bg-disabled data-disabled:text-disabled-foreground',
+  'press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap data-disabled:pointer-events-none data-disabled:bg-disabled data-disabled:text-disabled-foreground',
   {
     variants: {
       variant: {

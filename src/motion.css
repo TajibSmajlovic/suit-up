@@ -1,0 +1,149 @@
+/*
+ * How screens and controls move. The rules behind it: docs/design/design-system.md#motion.
+ *
+ * src/lib/replace-screen.ts marks the two screens of a navigation. The leaving one becomes a picture
+ * on top, the arriving one is the real page below it.
+ */
+@theme {
+  /* Android's own curve for changing a screen, fast_out_extra_slow_in, drawn as a line. */
+  --ease-screen: linear(
+    0,
+    0.015 4.3%,
+    0.057 8.1%,
+    0.119 11.1%,
+    0.194 13.4%,
+    0.277 15.1%,
+    0.361 16.2%,
+    0.51 17.9%,
+    0.594 19.1%,
+    0.669 20.8%,
+    0.738 23.2%,
+    0.803 26.9%,
+    0.863 32.4%,
+    0.918 41.1%,
+    0.962 54.3%,
+    0.991 75.1%,
+    1
+  );
+  --ease-release: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* A control answers the finger at once and springs back when it lifts. */
+@utility press {
+  transition:
+    scale 250ms var(--ease-release),
+    color 150ms;
+
+  &:active {
+    scale: 0.96;
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+      opacity: 0.6;
+    }
+  }
+}
+
+/* Its picture has to hide the next screen, so a screen covers the phone and is not transparent. */
+@utility screen {
+  min-height: 100dvh;
+  background-color: var(--background);
+}
+
+/* For what belongs to no screen and stays still. It also needs a view-transition-name. */
+@utility above-screens {
+  view-transition-class: above-screens;
+}
+
+/* Without a name, the page itself stays live. A picture of it would swallow every tap. */
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+
+.screen[data-leaving] {
+  view-transition-name: leaving-screen;
+}
+.screen[data-leaving='open'] {
+  view-transition-class: open;
+}
+.screen[data-leaving='close'] {
+  view-transition-class: close;
+}
+
+::view-transition-group(.above-screens) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-old(.above-screens) {
+  display: none;
+}
+::view-transition-new(.above-screens) {
+  animation: none;
+}
+
+/* Tabs are equals, so nothing slides: the old screen is gone before the new one appears. */
+::view-transition-old(leaving-screen) {
+  animation: fade-out 60ms linear both;
+}
+.screen[data-arriving] {
+  animation: fade-in 150ms 50ms ease-out backwards;
+}
+
+/*
+ * The distances, times and curve of Android's activity_open_* and activity_close_* animations. The
+ * leaving screen is invisible long before 450 ms, so its picture ends there and covers nothing. The
+ * shadow continues its background over the strip it has left, as Android does.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.open) {
+    --shift: -80px;
+    box-shadow: 80px 0 var(--background);
+    animation:
+      shift-out 133ms cubic-bezier(0.8, 0.1, 0.35, 0.8) both,
+      fade-out 83ms 50ms linear both;
+  }
+  .screen[data-arriving='open'] {
+    --shift: 96px;
+    animation: shift-in 450ms var(--ease-screen);
+  }
+
+  ::view-transition-old(.close) {
+    --shift: 76px;
+    box-shadow: -76px 0 var(--background);
+    animation:
+      shift-out 118ms cubic-bezier(0.8, 0.05, 0.5, 0.8) both,
+      fade-out 83ms 35ms linear both;
+  }
+  .screen[data-arriving='close'] {
+    --shift: -96px;
+    animation: shift-in 450ms var(--ease-screen);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes shift-in {
+  from {
+    translate: var(--shift);
+  }
+}
+@keyframes shift-out {
+  to {
+    translate: var(--shift);
+  }
+}

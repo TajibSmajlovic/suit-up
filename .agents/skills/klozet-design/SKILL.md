@@ -20,6 +20,8 @@ and broken.
   `src/lib/copy.ts`.
 - Colors, text sizes and shadows come from tokens. A new value gets a token, and a new color pair gets a row
   in `tests/theme/contrast.test.ts`.
+- Screens already move when they change. What can be pressed gets the class `press`. Read "Motion" in the
+  design system before you animate anything else.
 
 ## 3. Check it with your eyes
 
@@ -30,6 +32,7 @@ Take screenshots at 384 × 832 as the skill `klozet-verify` describes, and compa
 - [ ] A white and a black item are both clearly visible
 - [ ] The last content clears the bottom navigation
 - [ ] Every target is at least 48 × 48, and reachable with the keyboard with a visible focus
+- [ ] New motion was seen in pictures of the middle of it, also with reduced motion
 - [ ] The words follow the design system
 
 Done when: every line is checked on a screenshot, not in the code.

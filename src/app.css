@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
+@import './motion.css';
 
 /*
  * Design direction G1. The app has one light theme on purpose: docs/design/design-system.md.
@@ -78,7 +79,15 @@
     outline-offset: 2px;
   }
 
-  button {
+  /* The page still stretches at its ends, but pulling it down does not reload the app. */
+  html {
+    overscroll-behavior: contain;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+    user-select: none;
   }
 }

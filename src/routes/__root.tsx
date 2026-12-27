@@ -17,8 +17,10 @@ function AppShell() {
     <>
       <HeadContent />
       {IS_MOCK && <MockLabel />}
-      <div className="mx-auto max-w-md pb-nav">
-        <Outlet />
+      <div className="mx-auto max-w-md overflow-x-clip">
+        <main className="screen px-6 pt-8.5 pb-[calc(var(--spacing-nav)+1.5rem)]">
+          <Outlet />
+        </main>
       </div>
       <BottomNav />
     </>
@@ -28,7 +30,7 @@ function AppShell() {
 /** It sits in the empty space above every title, so the screen below looks as it does for real. */
 function MockLabel() {
   return (
-    <p className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground">
+    <p className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground [view-transition-name:mock-label] above-screens">
       {copy.mockLabel}
     </p>
   )
@@ -36,15 +38,13 @@ function MockLabel() {
 
 function NotFound() {
   return (
-    <main className="px-6">
-      <EmptyState
-        title={copy.notFound.title}
-        action={
-          <Link to="/" className={buttonVariants()}>
-            {copy.notFound.action}
-          </Link>
-        }
-      />
-    </main>
+    <EmptyState
+      title={copy.notFound.title}
+      action={
+        <Link to="/" className={buttonVariants()}>
+          {copy.notFound.action}
+        </Link>
+      }
+    />
   )
 }

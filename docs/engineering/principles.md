@@ -20,12 +20,12 @@ else will, so check it yourself.
 
 A test calls the code as its user does and compares the result with a literal value.
 
-| What                                                       | Where                                   | Runs in  |
-| ---------------------------------------------------------- | --------------------------------------- | -------- |
-| Product rules                                              | beside the rule, `*.test.ts`            | Node     |
-| Database, and screens with real data                       | beside the code, `*.browser.test.ts(x)` | Chromium |
-| Theme contrast, lint rules and scripts                     | `tests/`                                | Node     |
-| What only a production build can show, such as offline use | `tests/e2e/`                            | Chromium |
+| What                                                              | Where                                   | Runs in  |
+| ----------------------------------------------------------------- | --------------------------------------- | -------- |
+| Product rules                                                     | beside the rule, `*.test.ts`            | Node     |
+| Database, and screens with real data                              | beside the code, `*.browser.test.ts(x)` | Chromium |
+| Theme contrast, lint rules and scripts                            | `tests/`                                | Node     |
+| What only the whole app shows, such as offline use, Back and taps | `tests/e2e/`                            | Chromium |
 
 A new end-to-end test needs a risk that the faster kinds cannot cover.
 
