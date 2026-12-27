@@ -48,11 +48,11 @@ Lint enforces the direction of imports and names the fix.
 
 ```bash
 pnpm install       # once per checkout
-pnpm agent:start   # one server for this checkout, prints its address
+pnpm agent:start   # one server with mock clothes for this checkout, prints its address
 pnpm agent:logs    # server and browser errors together
 pnpm agent:stop
 pnpm check         # every fast check at once, a few seconds
-pnpm verify        # check, production build and the offline test
+pnpm verify        # check, production build and its tests
 ```
 
 Share the exact address after each start, so the owner can follow along.

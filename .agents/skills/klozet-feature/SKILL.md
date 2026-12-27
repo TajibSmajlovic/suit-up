@@ -23,7 +23,8 @@ Skip the layers that the change does not touch.
 1. **`src/domain/`**: the rule as a pure function with a test beside it. Start with the types, so that a
    wrong state cannot be written.
 2. **`src/data/`**: a query with `queryOptions`, or a write in one transaction. Changing what is stored means
-   reading [Data safety](../../../docs/engineering/data-safety.md) first.
+   reading [Data safety](../../../docs/engineering/data-safety.md) first. Whatever comes from outside gets a
+   [mock beside it](../../../docs/engineering/harness.md#real-and-mock-data).
 3. **`src/features/<name>/`**: components that take plain values and callbacks. Texts go to `src/lib/copy.ts`.
 4. **`src/routes/`**: load in `loader`, read with `useSuspenseQuery`, put features together. State that Back
    should undo goes in the address, parsed with zod in `validateSearch`.

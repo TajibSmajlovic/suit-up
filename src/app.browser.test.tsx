@@ -4,7 +4,8 @@ import { expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
 
 import { connect } from './data/database.ts'
-import { loadSample } from './data/sample/sample-wardrobe.ts'
+import { MOCK_ITEMS } from './data/mock/mock-items.ts'
+import { storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { createAppRouter } from './router.tsx'
 
 test('an empty wardrobe leads to adding clothes', async () => {
@@ -16,7 +17,7 @@ test('an empty wardrobe leads to adding clothes', async () => {
 })
 
 test('the wardrobe lists stored items by section, with their drawing and status', async () => {
-  await loadSample(await connect())
+  await storeMockItems(await connect(), MOCK_ITEMS)
 
   const app = await openApp('/wardrobe')
   const tops = app.getByRole('region', { name: 'Tops' })

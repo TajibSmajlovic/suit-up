@@ -55,7 +55,8 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            // As on a phone that is not set to English, so text in the phone's language stands out.
+            provider: playwright({ contextOptions: { locale: 'bs-BA' } }),
             viewport: { width: 384, height: 832 },
             instances: [{ browser: 'chromium' }],
           },

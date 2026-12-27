@@ -10,7 +10,7 @@ else will, so check it yourself.
 | Types are never forced. `any`, `!` and unsafe `as` are errors.                                                                         | lint         |
 | Product rules are functions in `src/domain/`, and thresholds sit together as named values.                                             | lint, review |
 | Every interface text is in `src/lib/copy.ts`.                                                                                          | lint         |
-| Every color, text size and shadow is a token in `src/app.css`.                                                                         | review       |
+| Every color, text size and shadow is a token in `src/app.css`.                                                                         | lint, review |
 | Code that nothing uses is deleted. Something is exported when a second file needs it.                                                  | knip         |
 | A repeated shape becomes shared on its third use. Two similar places are cheaper than a wrong abstraction.                             | review       |
 | A new package needs a reason that the platform or a current package does not cover. Versions are exact.                                | review       |
@@ -28,3 +28,6 @@ A test calls the code as its user does and compares the result with a literal va
 | What only a production build can show, such as offline use | `tests/e2e/`                            | Chromium |
 
 A new end-to-end test needs a risk that the faster kinds cannot cover.
+
+Browser tests run as on a phone set to Bosnian. A date or number that follows the phone's language instead of
+the app's then shows up in the test.

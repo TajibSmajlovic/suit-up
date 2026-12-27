@@ -1,23 +1,15 @@
 import type * as z from 'zod'
 
-import { itemSchema } from '@/domain/item.ts'
+import type { itemSchema } from '../../domain/item.ts'
 
-import { connect, type KlozetDatabase } from '../database.ts'
-import { storeItem } from '../wardrobe.ts'
-
-type SampleItem = DistributiveOmit<z.input<typeof itemSchema>, 'id' | 'drawingId'> & {
+/** `drawing` names a file in `src/assets/drawings/`. */
+export type MockItem = DistributiveOmit<z.input<typeof itemSchema>, 'id' | 'drawingId'> & {
   drawing: string
 }
 type DistributiveOmit<T, Key extends PropertyKey> = T extends unknown ? Omit<T, Key> : never
 
-const DRAWINGS = import.meta.glob<string>('/src/assets/drawings/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
-
-/** One item of nearly every type, with all three statuses and one very long name. */
-const SAMPLE_ITEMS: readonly SampleItem[] = [
+/** Clothes that nobody owns, with all three statuses and one very long name. */
+export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'white-t-shirt',
     name: 'White T-shirt',
@@ -257,32 +249,3 @@ const SAMPLE_ITEMS: readonly SampleItem[] = [
     status: 'clean',
   },
 ]
-
-/** Opening any screen with `?sample` in the address fills the wardrobe. Development only. */
-export async function loadSampleOnRequest(): Promise<void> {
-  if (!new URLSearchParams(window.location.search).has('sample')) return
-
-  await loadSample(await connect())
-}
-
-/** Ids are fixed, so loading the sample twice leaves the same wardrobe. */
-export async function loadSample(database: KlozetDatabase): Promise<void> {
-  await Promise.all(
-    SAMPLE_ITEMS.map(async ({ drawing, ...properties }, index) => {
-      const svg = DRAWINGS[`/src/assets/drawings/${drawing}.svg`]
-      if (!svg) throw new Error(`There is no drawing named ${drawing}.`)
-
-      const item = itemSchema.parse({
-        ...properties,
-        id: sampleId('a', index),
-        drawingId: sampleId('b', index),
-      })
-
-      await storeItem(database, item, new Blob([svg], { type: 'image/svg+xml' }))
-    }),
-  )
-}
-
-function sampleId(kind: 'a' | 'b', index: number): string {
-  return `00000000-0000-4000-${kind}000-${String(index).padStart(12, '0')}`
-}

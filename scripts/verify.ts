@@ -1,5 +1,5 @@
 /**
- * `check` runs every fast check at once. `full` adds the production build and the offline test.
+ * `check` runs every fast check at once. `full` adds the production build and its tests.
  * A passing step prints one line, a failing step prints its whole output.
  */
 import { spawn } from 'node:child_process'
@@ -40,8 +40,8 @@ const BUILD: Step = {
   hint: 'Reproduce it with `pnpm build`.',
 }
 
-const OFFLINE: Step = {
-  name: 'offline',
+const PRODUCTION: Step = {
+  name: 'production',
   command: pnpm('test:e2e', '--trace', 'off'),
   hint: 'Run `pnpm test:e2e` to keep a trace of the failure in test-results/.',
 }
@@ -54,7 +54,7 @@ const results = [
   ...(await Promise.all([...FAST_STEPS.map(run), ...(isFull ? [run(BUILD)] : [])])),
 ]
 const buildPassed = results.some(({ step, passed }) => step === BUILD && passed)
-if (buildPassed) results.push(await run(OFFLINE))
+if (buildPassed) results.push(await run(PRODUCTION))
 
 const failures = results.filter(({ passed }) => !passed)
 for (const { step, output } of failures) {

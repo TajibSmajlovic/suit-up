@@ -5,7 +5,8 @@
   "description": "A phone-first wardrobe app that suggests what to wear.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5180 --strictPort",
+    "dev:mock": "vite --port 5181 --strictPort --mode mock",
     "build": "vite build",
     "preview": "vite preview",
     "routes:generate": "node scripts/generate-routes.ts",

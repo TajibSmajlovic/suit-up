@@ -13,7 +13,14 @@ pnpm install
 pnpm dev
 ```
 
-Open `/wardrobe?sample` to fill the wardrobe with sample clothes.
+| To see                              | Use                                       |
+| ----------------------------------- | ----------------------------------------- |
+| Your own clothes, empty at first    | `pnpm dev`, http://localhost:5180         |
+| Made-up clothes, marked "Mock data" | `pnpm dev:mock`, http://localhost:5181    |
+| A wardrobe with nothing in it       | http://localhost:5181/wardrobe?mock=empty |
+
+Both can run at once. Each has its own database, so mock clothes never mix with yours. The addresses are
+fixed because the browser keeps a wardrobe per address: on another port yours would look empty.
 
 Before you call a change finished, run every check:
 

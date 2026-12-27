@@ -11,6 +11,7 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | Everything official is in English, talk is in Bosnian            | One language in code, documents and interface                                 | 2026-12-27 |
 | TanStack Router and Query instead of React Router                | Typed routes and search, one ecosystem for screens and data                   | 2026-12-27 |
 | Three layers and automatic accessories in the first version      | The owner wears a shirt under a half-zip and wants accessories from the start | 2026-12-27 |
+| Separate commands for real and mock data in development          | The owner knows it from another project: it is always clear what is real      | 2026-12-27 |
 | The whole harness from the start                                 | Later features should take only a few prompts                                 | 2026-12-27 |
 | Clothes come in one file, prepared outside the app               | No AI inside the app, and no key to protect                                   | 2026-12-27 |
 | Design G1, one light theme                                       | Chosen among drawn directions                                                 | 2026-12-27 |
@@ -20,15 +21,16 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 
 These are ours and can change without asking, as long as the product stays the same.
 
-| Decision                                                | Reason                                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| No server framework (TanStack Start)                    | Nothing to render or run on a server. The routes would move over if that changes                  |
-| Query over a hand-written store                         | It already does caching, loading and invalidation for IndexedDB reads                             |
-| oxlint and oxfmt instead of ESLint and Prettier         | One fast tool that also runs type-aware rules, the TanStack rules and our own                     |
-| Our own lint rule for boundaries                        | Built-in rules cannot say "one feature must not import another" with a message that names the fix |
-| shadcn components on Base UI, copied in when first used | We own the code, and unused components do not pile up                                             |
-| React Compiler                                          | Memoization by hand is not needed, so do not add `useMemo` or `useCallback` for speed             |
-| An app update waits until the app is closed             | Code never changes under an open screen. The cost: an update arrives one start later              |
-| Item types in one table, the schema built from it       | A new type is one row, and wrong combinations of properties cannot be stored                      |
-| Pictures in their own store                             | A list reads the items without loading every picture                                              |
-| No analytics or error reporting                         | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |
+| Decision                                                 | Reason                                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| No server framework (TanStack Start)                     | Nothing to render or run on a server. The routes would move over if that changes                  |
+| Query over a hand-written store                          | It already does caching, loading and invalidation for IndexedDB reads                             |
+| oxlint and oxfmt instead of ESLint and Prettier          | One fast tool that also runs type-aware rules, the TanStack rules and our own                     |
+| Our own lint rule for boundaries                         | Built-in rules cannot say "one feature must not import another" with a message that names the fix |
+| shadcn components on Base UI, copied in when first used  | We own the code, and unused components do not pile up                                             |
+| React Compiler                                           | Memoization by hand is not needed, so do not add `useMemo` or `useCallback` for speed             |
+| An app update waits until the app is closed              | Code never changes under an open screen. The cost: an update arrives one start later              |
+| Item types in one table, the schema built from it        | A new type is one row, and wrong combinations of properties cannot be stored                      |
+| Pictures in their own store                              | A list reads the items without loading every picture                                              |
+| Mock clothes in a database of their own, on another port | They can never mix with real ones, and both can run at once                                       |
+| No analytics or error reporting                          | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |

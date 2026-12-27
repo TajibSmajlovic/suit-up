@@ -4,6 +4,7 @@ import { HeadContent, Link, Outlet, createRootRouteWithContext } from '@tanstack
 import { BottomNav } from '@/components/bottom-nav.tsx'
 import { EmptyState } from '@/components/screen.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
+import { IS_MOCK } from '@/data/database.ts'
 import { copy } from '@/lib/copy.ts'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -15,11 +16,21 @@ function AppShell() {
   return (
     <>
       <HeadContent />
+      {IS_MOCK && <MockLabel />}
       <div className="mx-auto max-w-md pb-nav">
         <Outlet />
       </div>
       <BottomNav />
     </>
+  )
+}
+
+/** It sits in the empty space above every title, so the screen below looks as it does for real. */
+function MockLabel() {
+  return (
+    <p className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground">
+      {copy.mockLabel}
+    </p>
   )
 }
 

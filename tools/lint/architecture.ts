@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import type { Context, ESTree, Plugin } from '@oxlint/plugins'
+import type { Context, ESTree, Rule } from '@oxlint/plugins'
 
 /** The folders of src/, from top to bottom, and what each may import. */
 const MAY_IMPORT = new Map<string, readonly string[]>([
@@ -28,12 +28,7 @@ type ImportNode =
   | ESTree.ExportAllDeclaration
   | ESTree.ImportExpression
 
-const plugin = {
-  meta: { name: 'klozet' },
-  rules: { architecture: { create: checkFile } },
-} satisfies Plugin
-
-export default plugin
+export const architecture = { create: checkFile } satisfies Rule
 
 function checkFile(context: Context) {
   const sourceRoot = findSourceRoot(context.filename)

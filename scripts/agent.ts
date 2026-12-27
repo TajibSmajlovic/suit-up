@@ -1,4 +1,4 @@
-/** Runs one development server for this checkout: `start`, `logs` and `stop`. */
+/** Runs one development server with mock clothes for this checkout: `start`, `logs` and `stop`. */
 import { spawn } from 'node:child_process'
 import { mkdirSync, openSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -42,7 +42,8 @@ async function start(): Promise<void> {
   mkdirSync(STATE_FOLDER, { recursive: true })
   const port = await findFreePort()
   const log = openSync(LOG_FILE, 'w')
-  const server = spawn(process.execPath, [VITE, '--port', String(port), '--strictPort'], {
+  const options = ['--mode', 'mock', '--port', String(port), '--strictPort']
+  const server = spawn(process.execPath, [VITE, ...options], {
     detached: true,
     stdio: ['ignore', log, log],
   })
@@ -87,7 +88,7 @@ function printLogs(): void {
 
 function announce({ url }: Runtime, state: string): void {
   console.log(`Agent runtime ${state} at ${url}`)
-  console.log(`With sample clothes: ${url}/wardrobe?sample`)
+  console.log(`It shows mock clothes. Empty wardrobe: ${url}/wardrobe?mock=empty`)
 }
 
 function readLog(): string {

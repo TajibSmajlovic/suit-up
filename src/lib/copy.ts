@@ -1,6 +1,7 @@
 /** Every text the app shows. Components never hold text themselves, and lint checks that. */
 export const copy = {
   appName: 'Klozet',
+  mockLabel: 'Mock data',
   nav: {
     label: 'Main',
     today: 'Today',

@@ -32,7 +32,7 @@ filters. React state holds the rest. There is no other store.
 
 ## Entry points
 
-- `src/main.tsx` starts the app. In development it can load the sample wardrobe.
+- `src/main.tsx` starts the app. Under `pnpm dev:mock` it first fills the mock wardrobe.
 - `src/router.tsx` creates the router and the query client. Tests use the same function.
 - `src/routes/__root.tsx` holds the frame: the page column and the bottom navigation.
 - `src/routeTree.gen.ts` is generated from `src/routes/`. `pnpm routes:generate` rebuilds it.

@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     {
       name: 'phone',
-      use: { ...devices['Pixel 7'], viewport: { width: 384, height: 832 } },
+      use: { ...devices['Pixel 7'], viewport: { width: 384, height: 832 }, locale: 'bs-BA' },
     },
   ],
   webServer: {

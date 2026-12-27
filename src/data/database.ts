@@ -2,7 +2,12 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 import type { Item } from '@/domain/item.ts'
 
-const DATABASE_NAME = 'klozet'
+/** `pnpm dev:mock` shows made-up clothes. A production build never does. */
+export const IS_MOCK = import.meta.env.DEV && import.meta.env.MODE === 'mock'
+
+/** Mock clothes have a database of their own, so they never mix with real ones. */
+export const MOCK_DATABASE_NAME = 'klozet-mock'
+const DATABASE_NAME = IS_MOCK ? MOCK_DATABASE_NAME : 'klozet'
 
 /** Raise this together with a new step in `upgrade`. See docs/engineering/data-safety.md. */
 const DATABASE_VERSION = 1

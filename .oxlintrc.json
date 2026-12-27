@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "promise", "vitest"],
   "jsPlugins": [
-    "./tools/lint/architecture.ts",
+    "./tools/lint/klozet.ts",
     "@tanstack/eslint-plugin-query",
     "@tanstack/eslint-plugin-router"
   ],
@@ -43,6 +43,7 @@
     {
       "files": ["src/**"],
       "rules": {
+        "klozet/design-tokens": "error",
         "no-restricted-globals": [
           "error",
           {

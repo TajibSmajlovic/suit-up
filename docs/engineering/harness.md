@@ -3,16 +3,17 @@
 The harness is everything that lets an agent build a feature from a short prompt and prove that it works:
 the map, the checks, the running app and the plans. Read this when you change one of those parts.
 
-| Part           | Where                                                                         | What proves it                                                                              |
-| -------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Map            | `AGENTS.md`, at most 120 lines, with links to everything else                 | `pnpm docs:check`                                                                           |
-| Knowledge      | `docs/`, each fact in one place                                               | `pnpm docs:check` finds dead links, dead paths, unknown commands and documents nobody links |
-| Boundaries     | `tools/lint/architecture.ts`, `.oxlintrc.json`                                | `tests/architecture/architecture.test.ts`                                                   |
-| Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                    | `pnpm check`                                                                                |
-| Running app    | `scripts/agent.ts`: a port of its own per checkout, browser errors in the log | `pnpm agent:start`                                                                          |
-| Test data      | `src/data/sample/`, loaded with `?sample`                                     | the wardrobe tests use it                                                                   |
-| Procedures     | `.agents/skills/`, linked into `.claude/skills/`                              | `pnpm docs:check` reads them too                                                            |
-| Plans and debt | `docs/plans/`                                                                 | `pnpm agent:gc` reports old plans and unused code, and changes nothing                      |
+| Part           | Where                                                                                       | What proves it                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Map            | `AGENTS.md`, at most 120 lines, with links to everything else                               | `pnpm docs:check`                                                                              |
+| Knowledge      | `docs/`, each fact in one place                                                             | `pnpm docs:check` finds dead links, dead paths, unknown commands and documents nobody links    |
+| Boundaries     | `tools/lint/architecture.ts`, `.oxlintrc.json`                                              | `tests/architecture/architecture.test.ts`                                                      |
+| Design tokens  | `tools/lint/design-tokens.ts`                                                               | `tests/theme/design-tokens.test.ts`                                                            |
+| Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                   |
+| Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                             |
+| Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type and status, never in the real wardrobe, never in a production build |
+| Procedures     | `.agents/skills/`, linked into `.claude/skills/`                                            | `pnpm docs:check` reads them too                                                               |
+| Plans and debt | `docs/plans/`                                                                               | `pnpm agent:gc` reports old plans and unused code, and changes nothing                         |
 
 ## When you change it
 
@@ -24,8 +25,22 @@ the map, the checks, the running app and the plans. Read this when you change on
 - The runner has no exceptions list. Fix the finding, or change the rule for everyone.
 - Keep `pnpm check` under ten seconds. A slow check gets skipped.
 
+## Real and mock data
+
+`pnpm dev` shows real data and `pnpm dev:mock` shows made-up data. `IS_MOCK` in `src/data/database.ts` is the
+only switch, and only `src/data/`, `src/main.tsx` and the "Mock data" label read it. Screens and features never
+know which one they show.
+
+When a feature reads something from outside, such as the forecast, give it a mock in `src/data/mock/` in the
+same change. Mock mode then works without a network and reaches the states that are rare for real.
+
 ## Left out on purpose
 
+- **`CLAUDE.md`.** Claude Code reads `AGENTS.md` by itself, from version 2.1.277. A `CLAUDE.md` or
+  `CLAUDE.local.md` here or in a folder above turns that off, so add neither. A start with `--debug-file` logs
+  which file it loaded.
+- **Storybook.** With a handful of components, mock mode and the browser tests show every state. It pays off
+  when one component has many states of its own, which phase 5 may bring.
 - **Continuous integration.** There is no remote repository. When there is one, it runs `pnpm verify`.
 - **Logs, metrics and traces of a server.** There is no server. The browser log is in `pnpm agent:logs`.
 - **Scheduled cleanup.** Run `pnpm agent:gc` when a piece of work ends.

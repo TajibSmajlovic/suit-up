@@ -10,7 +10,7 @@ The phone holds the only copy of the wardrobe. There is no server to restore it 
    steps stay as they are: a test compares an upgraded database with a new one.
 2. Extend the test in `src/data/database.browser.test.ts` with frozen records of the version you are
    leaving. Never edit frozen records: they stand for data that is already on the phone.
-3. Try the upgrade once by hand: load the sample with the old code, then open the app with the new code.
+3. Try the upgrade once by hand in one tab: open mock clothes with the old code, then reload with the new code.
 
 A new property on an item needs a new version too, because records are parsed strictly when read. A
 record that does not parse stops the screen with an error instead of showing wrong clothes.

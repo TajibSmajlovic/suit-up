@@ -3,11 +3,12 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { IS_MOCK } from './data/database.ts'
 import { createAppRouter } from './router.tsx'
 
-if (import.meta.env.DEV) {
-  const { loadSampleOnRequest } = await import('./data/sample/sample-wardrobe.ts')
-  await loadSampleOnRequest()
+if (IS_MOCK) {
+  const { startMockWardrobe } = await import('./data/mock/mock-wardrobe.ts')
+  await startMockWardrobe()
 }
 
 const root = document.getElementById('root')

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { RuleTester } from 'oxlint/plugins-dev'
 import { describe, expect, it } from 'vitest'
 
-import plugin from '../../tools/lint/architecture.ts'
+import { architecture } from '../../tools/lint/architecture.ts'
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -17,7 +17,7 @@ const violation = (rule: string) => [
   { message: new RegExp(`^${rule}: .+ Fix: .+ See docs/.+#${rule}$`) },
 ]
 
-new RuleTester().run('architecture', plugin.rules.architecture, {
+new RuleTester().run('architecture', architecture, {
   valid: [
     from('routes/wardrobe.tsx', "import '@/features/wardrobe/list.tsx'"),
     from('features/wardrobe/list.tsx', "import './item.tsx'"),

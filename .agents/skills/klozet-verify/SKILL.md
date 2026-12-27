@@ -14,11 +14,13 @@ pnpm agent:start
 It prints the address of this checkout's server and is safe to repeat. Each checkout has its own port, so
 several can run at once. Tell the owner the exact address.
 
-- `/wardrobe?sample` fills the wardrobe with 20 sample items, in development only.
+- It shows mock clothes, marked "Mock data". The owner's own clothes appear only under `pnpm dev`, so leave that
+  server to the owner.
+- A new browser tab or Playwright context starts with all 20 mock items. A reload keeps what you changed.
+- `/wardrobe?mock=empty` starts with an empty wardrobe. Add another start to `MOCK_WARDROBES` in
+  `src/data/mock/mock-wardrobe.ts` when a state is hard to reach by hand.
 - `pnpm agent:logs` shows the server and the browser's errors together.
 - `pnpm agent:stop` stops only this checkout's server. Stop it when you finish.
-
-The data belongs to one browser and one port. A new Playwright context starts empty.
 
 ## Look at it
 
@@ -30,11 +32,11 @@ For text at 130 %, set `font-size: 130%` on `html`.
 
 ## Check it
 
-| When              | Run                                                                     |
-| ----------------- | ----------------------------------------------------------------------- |
-| While working     | `pnpm test:watch` or `pnpm exec vitest run <file>`                      |
-| After each step   | `pnpm check`: all fast checks in parallel, all problems at once         |
-| Before "finished" | `pnpm verify`: the same, then the production build and the offline test |
+| When              | Run                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| While working     | `pnpm test:watch` or `pnpm exec vitest run <file>`                                     |
+| After each step   | `pnpm check`: all fast checks in parallel, all problems at once                        |
+| Before "finished" | `pnpm verify`: the same, then the production build and its tests, offline use included |
 
 Offline use, installing and updates exist only in the production build: `pnpm build`, then `pnpm preview`.
 
@@ -50,7 +52,7 @@ Each check prints what is wrong and how to fix it. Read the first problem and fi
 ## Finished means
 
 - [ ] `pnpm verify` passes, and you say so with its result
-- [ ] You used the change in the running app, with sample data and with an empty wardrobe
+- [ ] You used the change in the running app, with mock clothes and with an empty wardrobe
 - [ ] There are no errors in `pnpm agent:logs`
 - [ ] The server is stopped, and `pnpm agent:gc` shows nothing you left behind
 - [ ] The report names what you did not check
