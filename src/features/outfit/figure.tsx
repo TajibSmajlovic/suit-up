@@ -66,10 +66,10 @@ const isPair = (item: WornItem) => slotOf(item) === 'gloves'
 /** Everything, for a path that says what to leave out of it. */
 const ALL = `M0 0H${FIGURE.width}V${FIGURE.height}H0Z`
 
-/** What stays of the top under the others. The trousers begin at 268, and the arms are left and right of them. */
+/** What stays of a piece under the others. The trousers begin at 268, and the arms are left and right of them. */
 const VISIBLE: Record<Exclude<Hidden, 'none'>, string> = {
   tucked: `${ALL}M66 274H174V${FIGURE.height}H66Z`,
-  sleeves: `M80 0H160V${FIGURE.height}H80Z`,
+  sleeves: `M76 0H164V${FIGURE.height}H76Z`,
   covered: 'M80 0H160V274H80Z',
 }
 
@@ -142,11 +142,11 @@ function Mannequin() {
       <ellipse cx="120" cy="581" rx="74" ry="7" className="fill-foreground opacity-12" />
       <path
         fill={`url(#${id})`}
-        d="M97 48Q96 20 120 20Q144 20 143 48Q142 66 131 77L131 92L160 101Q172 106 176 124L198 276Q202 296 196 308Q188 312 184 298L160 176L156 232L158 290L152 420L146 552L166 572Q168 580 158 580L130 580L127 560L121 340L119 340L113 560L110 580L82 580Q72 580 74 572L94 552L88 420L82 290L84 232L80 176L56 298Q52 312 44 308Q38 296 42 276L64 124Q68 106 80 101L109 92L109 77Q98 66 97 48Z"
+        d="M97 48Q96 20 120 20Q144 20 143 48Q142 66 134 74L134 92L160 101Q172 106 176 124L198 276Q202 296 196 308Q188 312 184 298L160 176L156 232L158 290L152 420L146 552L166 572Q168 580 158 580L130 580L127 560L121 340L119 340L113 560L110 580L82 580Q72 580 74 572L94 552L88 420L82 290L84 232L80 176L56 298Q52 312 44 308Q38 296 42 276L64 124Q68 106 80 101L106 92L106 74Q98 66 97 48Z"
       />
       <path
         className="fill-mannequin-shade opacity-50"
-        d="M109 78Q120 86 131 78L131 86Q120 94 109 86Z"
+        d="M106 75Q120 86 134 75L134 86Q120 94 106 86Z"
       />
     </>
   )

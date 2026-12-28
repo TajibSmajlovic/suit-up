@@ -248,8 +248,8 @@ function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Roun
   let hasWarmChoice = false
 
   forEachInside(pools, lastWorn, (inside, pieces) => {
-    // The other ones differ enough already, whatever goes on top.
-    const alike = shown.filter((other) => differences(pieces, other, INSIDE_SLOTS) < newPieces)
+    // Only a few get as far as being compared, and with a full wardrobe comparing all of them takes long.
+    let alike: readonly PieceIds[] | undefined
 
     for (const outer of outers) {
       const points = rate(inside, outer.traits, demands, situation.occasion)
@@ -258,6 +258,8 @@ function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Roun
       if (hasWarmChoice && !preferred) continue
       if (preferred === hasWarmChoice && points < best - CLOSE_TO_BEST) continue
 
+      // The other ones differ enough already, whatever goes on top.
+      alike ??= shown.filter((other) => differences(pieces, other, INSIDE_SLOTS) < newPieces)
       const outfit = { ...pieces, outer: outer.item }
       if (alike.some((other) => differences(outfit, other) < newPieces)) continue
 

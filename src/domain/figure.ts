@@ -23,10 +23,10 @@ const LAYERS: readonly Slot[] = [
 ]
 
 /**
- * What the other clothes hide of a piece:
+ * What the other clothes hide of a top or a middle layer:
  * - `none`: nothing.
  * - `tucked`: what goes into the trousers.
- * - `sleeves`: the arms, so that a wide shirt does not stick out of a narrow sweater.
+ * - `sleeves`: the arms, so that they do not show between the sleeve and the body of what is over them.
  * - `covered`: both.
  */
 export type Hidden = 'none' | 'tucked' | 'sleeves' | 'covered'
@@ -47,22 +47,21 @@ export function dress(outfit: Outfit, accessories: readonly Item[]): FigureLayer
   if (!pieces.every(isWearable)) return undefined
 
   const { base, middle, outer } = outfit
-  const hasSleevesOver = middle !== undefined || (outer !== undefined && outer.type !== 'vest')
+  const isUnderSleeves = outer !== undefined && outer.type !== 'vest'
   const isTuckedIn = middle !== undefined || base.type !== 'turtleneck'
   const order = (item: Item) =>
     // A top that is not tucked in falls over the trousers and the belt.
     item === base && !isTuckedIn ? LAYERS.indexOf('belt') + 0.5 : LAYERS.indexOf(slotOf(item))
 
+  const hiddenOf = (item: Item): Hidden => {
+    if (item === middle) return isUnderSleeves ? 'sleeves' : 'none'
+    if (item !== base) return 'none'
+    if (middle !== undefined || isUnderSleeves) return isTuckedIn ? 'covered' : 'sleeves'
+
+    return isTuckedIn ? 'tucked' : 'none'
+  }
+
   return [...pieces, ...accessories.filter(isWearable)]
     .toSorted((one, other) => order(one) - order(other))
-    .map((item) => ({
-      item,
-      hidden: slotOf(item) === 'base' ? hiddenOf(isTuckedIn, hasSleevesOver) : 'none',
-    }))
-}
-
-function hiddenOf(isTuckedIn: boolean, hasSleevesOver: boolean): Hidden {
-  if (isTuckedIn) return hasSleevesOver ? 'covered' : 'tucked'
-
-  return hasSleevesOver ? 'sleeves' : 'none'
+    .map((item) => ({ item, hidden: hiddenOf(item) }))
 }

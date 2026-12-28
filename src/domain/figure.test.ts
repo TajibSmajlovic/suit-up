@@ -53,7 +53,7 @@ test('a turtleneck falls over the trousers, unless a sweater or a blazer is over
   ])
 })
 
-test('a vest leaves the sleeves of a shirt visible, and a coat does not', () => {
+test('a vest leaves the sleeves below it visible, and a coat does not', () => {
   const base = top('shirt')
 
   expect(layersOf({ ...legs, base, outer: drawn('vest') }, [])).toContain('shirt: tucked')
@@ -64,6 +64,13 @@ test('a vest leaves the sleeves of a shirt visible, and a coat does not', () => 
     'trousers: none',
     'sweater: none',
     'vest: none',
+  ])
+  expect(layersOf({ ...legs, base, middle: top('sweater'), outer: drawn('coat') }, [])).toEqual([
+    'boots: none',
+    'shirt: covered',
+    'trousers: none',
+    'sweater: sleeves',
+    'coat: none',
   ])
 })
 
