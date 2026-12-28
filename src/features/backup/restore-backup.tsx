@@ -14,6 +14,10 @@ type RestoreBackupProps = {
   onRestored: (itemCount: number) => void
 }
 
+/** The message comes below the button, and there the navigation can cover it. */
+const scrollIntoSight = (message: HTMLElement | null) =>
+  message?.scrollIntoView({ block: 'nearest' })
+
 /** The button and everything after it. It asks first, unless there is surely nothing to lose. */
 export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
   const { mutate } = useMutation(restoreBackupMutation)
@@ -23,13 +27,14 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
   const [waiting, setWaiting] = useState<Backup>()
 
   async function open(file: File) {
+    // The next message is a new one, also when it says the same.
+    setProblem(undefined)
     const backup = await readBackup(file)
     if (!backup || backup === 'newer') {
       setProblem(backup ?? 'unreadable')
       return
     }
 
-    setProblem(undefined)
     if (itemCount === 0) restore(backup)
     else setWaiting(backup)
   }
@@ -51,7 +56,11 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
         onPick={(file) => void open(file)}
       />
       {problem && (
-        <p role="alert" className="w-full text-pretty">
+        <p
+          ref={scrollIntoSight}
+          role="alert"
+          className="w-full scroll-mb-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+1rem)] text-pretty"
+        >
           {copy.backup[problem]}
         </p>
       )}

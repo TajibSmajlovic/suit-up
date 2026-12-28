@@ -207,13 +207,15 @@ export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
   const warmth = warmthShare(inside, outer, demands)
   if (typeof warmth !== 'number') return warmth
 
-  return (
+  const points =
     POINTS.warmth * warmth +
     POINTS.colors * colorShare(all, inside.lostToLikeness) +
     POINTS.formality * (formalityRange(all) < FORMALITY_CLASH - 1 ? 1 : 0.5) +
     POINTS.freshness * (all.freshness / all.pieces) -
     lostPoints(inside.pieces, outer, demands)
-  )
+
+  // Clothes that the owner locked can lose more than they have, and still are an answer.
+  return Math.max(0, points)
 }
 
 /** More pieces never make up for it, so whoever tries combinations can stop early. */

@@ -214,6 +214,35 @@ test('a top that is worn alone comes out as often as one that goes with many swe
   expect(names.filter((name) => name === 'turtleneck')).toHaveLength(25)
 })
 
+describe('a turtleneck in the cold', () => {
+  const turtleneck = clothes('turtleneck', {
+    type: 'turtleneck',
+    primaryColor: 'burgundy',
+    warmth: 'warm',
+  })
+  const parka = clothes('parka', { type: 'jacket', warmth: 'warm', waterproofing: 'partial' })
+  const items = [turtleneck, lightBlueShirt, navySweater, grayTrousers, brownBoots, parka]
+  const weather: Weather = { coldest: -5, warmest: 1, sky: 'cloudy' }
+
+  test('is never under a sweater, as long as there is another top', () => {
+    const tops = outfitsFor({ items, weather }).map(({ base, middle }) => [base, middle])
+
+    expect(tops).toContainEqual([lightBlueShirt, navySweater])
+    expect(tops).not.toContainEqual([turtleneck, navySweater])
+  })
+
+  test('is under a sweater when the owner locks both, or has no other top', () => {
+    const locked = idsOf(turtleneck, navySweater)
+    const others = items.filter((item) => item !== lightBlueShirt)
+
+    expect(outfitFor({ items, weather, locked })).toMatchObject({
+      base: turtleneck,
+      middle: navySweater,
+    })
+    expect(outfitsFor({ items: others, weather }).map(({ base }) => base)).toContain(turtleneck)
+  })
+})
+
 describe('what the owner decided', () => {
   test('stays: a locked item is in every outfit', () => {
     const locked = idsOf(navySweater, blackShoes)

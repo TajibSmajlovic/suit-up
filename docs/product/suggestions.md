@@ -59,7 +59,7 @@ Then subtract for each of these:
 | Reason                                                                                                  | Points |
 | ------------------------------------------------------------------------------------------------------- | ------ |
 | A blazer under a vest                                                                                   | 15     |
-| A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it | 15     |
+| A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it | 40     |
 | A half-zip over a t-shirt or a long-sleeve top, because it belongs over the collar of a shirt or a polo | 5      |
 | In rain or snow, an outer layer with waterproofing `partial`, and the same for footwear                 | 2.5    |
 | In rain or snow, an outer layer with waterproofing `none` or no outer layer, and the same for footwear  | 5      |
@@ -68,6 +68,9 @@ A blazer makes a casual piece look more formal. The base under it and the outer 
 formal, as long as they are less formal than the blazer. So a t-shirt (2), a blazer (4), a jacket (2), chinos (3) and
 ankle boots (3) are only one level apart. The bottom and the footwear stay as they are. This counts for the points and for
 what is rejected in step 3, but not for accessories.
+
+An outfit never has less than 0 points. The 40 are so many that a turtleneck comes under a sweater only when the owner locks
+both or nothing else is left for the cold.
 
 An item that is not in the [history](#history) counts as fresh. The note under the occasion and "Not ideal, but it works"
 leave freshness out, because they are about how the clothes go together today.

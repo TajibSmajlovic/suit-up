@@ -13,8 +13,8 @@ export const POINTS = { warmth: 35, colors: 25, formality: 25, freshness: 15 } a
 export const LOST_POINTS = {
   /** A blazer goes under a jacket or a coat. */
   blazerUnderVest: 15,
-  /** It is worn alone or under a blazer, and a warm one only alone. */
-  turtleneckUnderMiddle: 15,
+  /** It is worn alone or under a blazer, and a warm one only alone. So much that it comes only when nothing else can. */
+  turtleneckUnderMiddle: 40,
   /** It belongs over a collar. */
   halfZipWithoutCollar: 5,
   /** In rain or snow, for the outer layer and for the footwear. No outer layer counts as `none`. */

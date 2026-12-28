@@ -218,14 +218,14 @@ describe('a turtleneck', () => {
   test.each([
     { over: 'nothing', middle: undefined, warmth: 'medium', points: 100 },
     { over: 'a blazer', middle: blazer, warmth: 'medium', points: 100 },
-    { over: 'a blazer', middle: blazer, warmth: 'warm', points: 85 },
+    { over: 'a blazer', middle: blazer, warmth: 'warm', points: 60 },
     {
       over: 'a sweater',
       middle: { ...navySweater, primaryColor: 'gray' },
       warmth: 'medium',
-      points: 85,
+      points: 60,
     },
-    { over: 'a zip sweatshirt', middle: zip, warmth: 'medium', points: 85 },
+    { over: 'a zip sweatshirt', middle: zip, warmth: 'medium', points: 60 },
   ] satisfies { over: string; middle: Item | undefined; warmth: string; points: number }[])(
     'that is $warmth, under $over, makes $points points',
     ({ middle, warmth, points }) => {
@@ -239,6 +239,20 @@ describe('a turtleneck', () => {
       expect(pointsOf(outfit, cool)).toBe(points)
     },
   )
+
+  test('never makes less than nothing, however bad the rest is', () => {
+    const casualSweater: Item = { ...navySweater, formality: 2 }
+    const outfit = {
+      base: turtleneck('light'),
+      middle: casualSweater,
+      outer: clothes('thin jacket', { type: 'jacket', warmth: 'medium', waterproofing: 'none' }),
+      bottom: grayTrousers,
+      footwear: clothes('suede shoes', { type: 'shoes', warmth: 'light', waterproofing: 'none' }),
+    }
+    const wornToday = new Map(Object.values(outfit).map(({ id }) => [id, 0]))
+
+    expect(rateOutfit(outfit, { ...rainy, coldest: -1.7 }, wornToday)).toBe(0)
+  })
 })
 
 const thickTShirt = clothes('thick t-shirt', { ...whiteTShirt, warmth: 'medium' })

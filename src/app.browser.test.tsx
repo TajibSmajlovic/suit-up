@@ -217,6 +217,30 @@ test('a restore also brings back a picture that was lost', async () => {
   await expect.element(row.getByRole('presentation')).toBeVisible()
 })
 
+const bottomOf = (element: Element) => element.getBoundingClientRect().bottom
+const topOfBowTie = () => document.querySelector('[data-bow-tie]')?.getBoundingClientRect().top ?? 0
+
+test.each([
+  { problem: 'a newer backup', file: newerBackup, says: /^A newer SuitUp made this backup/ },
+  { problem: 'another file', file: new File(['text'], 'other.zip'), says: /^This file is not/ },
+])(
+  'Settings shows the whole message about $problem, above the navigation',
+  async ({ file, says }) => {
+    await storeMockItems(await connect(), MOCK_ITEMS)
+    const app = await openApp('/settings')
+    const restore = app.getByLabelText('Restore')
+    const message = app.getByText(says)
+
+    await restore.upload(file)
+    await expect.element(message).toBeVisible()
+    expect(bottomOf(message.element())).toBeLessThan(topOfBowTie())
+
+    window.scrollTo(0, 0)
+    await restore.upload(file)
+    await expect.poll(() => bottomOf(message.element())).toBeLessThan(topOfBowTie())
+  },
+)
+
 test('a backup brings everything back when no screen opens', async () => {
   const database = await connect()
   await storeMockItems(database, MOCK_ITEMS)
