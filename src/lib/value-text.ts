@@ -1,0 +1,40 @@
+import { copy } from './copy.ts'
+import { formatDay } from './format-day.ts'
+
+/** An item as far as it is known, by the names that `copy` has for its values. */
+type Values = {
+  readonly name?: string | undefined
+  readonly type?: keyof typeof copy.types | undefined
+  readonly primaryColor?: keyof typeof copy.colors | undefined
+  readonly secondaryColor?: keyof typeof copy.colors | undefined
+  readonly pattern?: keyof typeof copy.patterns | undefined
+  readonly material?: keyof typeof copy.materials | undefined
+  readonly warmth?: keyof typeof copy.warmths | undefined
+  readonly waterproofing?: keyof typeof copy.waterproofings | undefined
+  readonly formality?: keyof typeof copy.formalities | undefined
+  readonly occasions?: readonly (keyof typeof copy.occasions)[] | undefined
+  readonly brand?: string | undefined
+  readonly purchaseDate?: string | undefined
+  readonly notes?: string | undefined
+}
+
+const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefined>> = {
+  name: ({ name }) => name,
+  type: ({ type }) => type && copy.types[type],
+  primaryColor: ({ primaryColor }) => primaryColor && copy.colors[primaryColor],
+  secondaryColor: ({ secondaryColor }) => secondaryColor && copy.colors[secondaryColor],
+  pattern: ({ pattern }) => pattern && copy.patterns[pattern],
+  material: ({ material }) => material && copy.materials[material],
+  warmth: ({ warmth }) => warmth && copy.warmths[warmth],
+  waterproofing: ({ waterproofing }) => waterproofing && copy.waterproofings[waterproofing],
+  formality: ({ formality }) => formality && `${formality}, ${copy.formalities[formality].name}`,
+  occasions: ({ occasions }) => occasions?.map((name) => copy.occasions[name]).join(', '),
+  brand: ({ brand }) => brand,
+  purchaseDate: ({ purchaseDate }) => purchaseDate && formatDay(purchaseDate),
+  notes: ({ notes }) => notes,
+}
+
+/** How the app writes the value of a property. Nothing when it is not known. */
+export function valueText(property: keyof Values, values: Values): string | undefined {
+  return TEXTS[property](values)
+}

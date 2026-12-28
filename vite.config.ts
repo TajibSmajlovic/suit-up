@@ -6,10 +6,14 @@ import { playwright } from '@vitest/browser-playwright'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
+import { contentSecurityPolicy } from './tools/content-security-policy.ts'
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   // Browser errors reach the server log, so `pnpm agent:logs` shows both sides.
   server: { forwardConsole: true },
+  // The security policy allows no `data:` address, and small files would become one.
+  build: { assetsInlineLimit: 0 },
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
@@ -35,6 +39,7 @@ export default defineConfig({
         ],
       },
     }),
+    contentSecurityPolicy(),
   ],
   test: {
     projects: [

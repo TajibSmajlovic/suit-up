@@ -4,7 +4,7 @@ import { itemSchema } from '@/domain/item.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
 import { MOCK_DATABASE_NAME, openDatabase, type AppDatabase } from '../database.ts'
-import { storeItem } from '../items.ts'
+import { storeItems } from '../items.ts'
 import { MOCK_ITEMS, MOCK_WARDROBE_NAMES, type MockItem } from './mock-items.ts'
 
 /** Open any screen with `?mock=<name>` to start from that wardrobe. */
@@ -63,9 +63,6 @@ export async function storeMockItems(
 
   await Promise.all(
     items.map(async ({ drawing, wardrobe = 'City flat', ...properties }, index) => {
-      const svg = DRAWINGS[`/src/assets/drawings/${drawing}.svg`]
-      if (!svg) throw new Error(`There is no drawing named ${drawing}.`)
-
       const item = itemSchema.parse({
         ...properties,
         id: mockId('a', index),
@@ -73,14 +70,20 @@ export async function storeMockItems(
         drawingId: mockId('b', index),
       })
 
-      const picture = new Blob([svg], { type: 'image/svg+xml' })
-      await storeItem(database, item, new Map([[item.drawingId, picture]]))
+      await storeItems(database, [item], new Map([[item.drawingId, mockDrawing(drawing)]]))
     }),
   )
 }
 
+export function mockDrawing(name: string): Blob {
+  const svg = DRAWINGS[`/src/assets/drawings/${name}.svg`]
+  if (!svg) throw new Error(`There is no drawing named ${name}.`)
+
+  return new Blob([svg], { type: 'image/svg+xml' })
+}
+
 /** The same item or wardrobe keeps its id in every tab, so a link to it keeps working. */
-function mockId(kind: '8' | 'a' | 'b', index: number): string {
+export function mockId(kind: '8' | '9' | 'a' | 'b', index: number): string {
   return `00000000-0000-4000-${kind}000-${String(index).padStart(12, '0')}`
 }
 

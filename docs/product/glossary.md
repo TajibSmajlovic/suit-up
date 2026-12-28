@@ -19,7 +19,7 @@ and the interface. The import package uses exactly these values.
 | automatski, nosim, bez               | automatic, wear, without             |
 | ponovo                               | again                                |
 | obukao sam ovo                       | I wore this                          |
-| paket, uvezi                         | package, import                      |
+| paket, uvezi, pregled                | package, import, review              |
 | rezervna kopija, vrati               | backup, restore                      |
 | crtež, fotografija                   | drawing, photo                       |
 | namjesti na avataru                  | adjust on the figure                 |

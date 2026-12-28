@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AddIndexRouteImport } from './routes/add/index'
+import { Route as AddAiRouteImport } from './routes/add/ai'
 import { Route as AddItemRouteImport } from './routes/add/item'
 import { Route as WardrobeIndexRouteImport } from './routes/wardrobe/index'
 import { Route as WardrobeItemIdRouteRouteImport } from './routes/wardrobe/$itemId/route'
@@ -20,6 +21,8 @@ import { Route as WardrobeEditRouteImport } from './routes/wardrobe/edit'
 import { Route as WardrobeFiltersRouteImport } from './routes/wardrobe/filters'
 import { Route as WardrobeMoveRouteImport } from './routes/wardrobe/move'
 import { Route as WardrobeNewRouteImport } from './routes/wardrobe/new'
+import { Route as AddReviewIndexRouteImport } from './routes/add/review/index'
+import { Route as AddReviewItemIdRouteImport } from './routes/add/review/$itemId'
 import { Route as WardrobeItemIdIndexRouteImport } from './routes/wardrobe/$itemId/index'
 import { Route as WardrobeItemIdEditRouteImport } from './routes/wardrobe/$itemId/edit'
 
@@ -41,6 +44,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const AddIndexRoute = AddIndexRouteImport.update({
   id: '/add/',
   path: '/add/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AddAiRoute = AddAiRouteImport.update({
+  id: '/add/ai',
+  path: '/add/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AddItemRoute = AddItemRouteImport.update({
@@ -78,6 +86,16 @@ const WardrobeNewRoute = WardrobeNewRouteImport.update({
   path: '/wardrobe/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AddReviewIndexRoute = AddReviewIndexRouteImport.update({
+  id: '/add/review/',
+  path: '/add/review/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AddReviewItemIdRoute = AddReviewItemIdRouteImport.update({
+  id: '/add/review/$itemId',
+  path: '/add/review/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WardrobeItemIdIndexRoute = WardrobeItemIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -94,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/wardrobe/$itemId': typeof WardrobeItemIdRouteRouteWithChildren
+  '/add/ai': typeof AddAiRoute
   '/add/item': typeof AddItemRoute
   '/wardrobe/edit': typeof WardrobeEditRoute
   '/wardrobe/filters': typeof WardrobeFiltersRoute
@@ -101,13 +120,16 @@ export interface FileRoutesByFullPath {
   '/wardrobe/new': typeof WardrobeNewRoute
   '/add/': typeof AddIndexRoute
   '/wardrobe/': typeof WardrobeIndexRoute
+  '/add/review/$itemId': typeof AddReviewItemIdRoute
   '/wardrobe/$itemId/edit': typeof WardrobeItemIdEditRoute
+  '/add/review/': typeof AddReviewIndexRoute
   '/wardrobe/$itemId/': typeof WardrobeItemIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
+  '/add/ai': typeof AddAiRoute
   '/add/item': typeof AddItemRoute
   '/wardrobe/edit': typeof WardrobeEditRoute
   '/wardrobe/filters': typeof WardrobeFiltersRoute
@@ -115,7 +137,9 @@ export interface FileRoutesByTo {
   '/wardrobe/new': typeof WardrobeNewRoute
   '/add': typeof AddIndexRoute
   '/wardrobe': typeof WardrobeIndexRoute
+  '/add/review/$itemId': typeof AddReviewItemIdRoute
   '/wardrobe/$itemId/edit': typeof WardrobeItemIdEditRoute
+  '/add/review': typeof AddReviewIndexRoute
   '/wardrobe/$itemId': typeof WardrobeItemIdIndexRoute
 }
 export interface FileRoutesById {
@@ -124,6 +148,7 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/wardrobe/$itemId': typeof WardrobeItemIdRouteRouteWithChildren
+  '/add/ai': typeof AddAiRoute
   '/add/item': typeof AddItemRoute
   '/wardrobe/edit': typeof WardrobeEditRoute
   '/wardrobe/filters': typeof WardrobeFiltersRoute
@@ -131,7 +156,9 @@ export interface FileRoutesById {
   '/wardrobe/new': typeof WardrobeNewRoute
   '/add/': typeof AddIndexRoute
   '/wardrobe/': typeof WardrobeIndexRoute
+  '/add/review/$itemId': typeof AddReviewItemIdRoute
   '/wardrobe/$itemId/edit': typeof WardrobeItemIdEditRoute
+  '/add/review/': typeof AddReviewIndexRoute
   '/wardrobe/$itemId/': typeof WardrobeItemIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -141,6 +168,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/settings'
     | '/wardrobe/$itemId'
+    | '/add/ai'
     | '/add/item'
     | '/wardrobe/edit'
     | '/wardrobe/filters'
@@ -148,13 +176,16 @@ export interface FileRouteTypes {
     | '/wardrobe/new'
     | '/add/'
     | '/wardrobe/'
+    | '/add/review/$itemId'
     | '/wardrobe/$itemId/edit'
+    | '/add/review/'
     | '/wardrobe/$itemId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/history'
     | '/settings'
+    | '/add/ai'
     | '/add/item'
     | '/wardrobe/edit'
     | '/wardrobe/filters'
@@ -162,7 +193,9 @@ export interface FileRouteTypes {
     | '/wardrobe/new'
     | '/add'
     | '/wardrobe'
+    | '/add/review/$itemId'
     | '/wardrobe/$itemId/edit'
+    | '/add/review'
     | '/wardrobe/$itemId'
   id:
     | '__root__'
@@ -170,6 +203,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/settings'
     | '/wardrobe/$itemId'
+    | '/add/ai'
     | '/add/item'
     | '/wardrobe/edit'
     | '/wardrobe/filters'
@@ -177,7 +211,9 @@ export interface FileRouteTypes {
     | '/wardrobe/new'
     | '/add/'
     | '/wardrobe/'
+    | '/add/review/$itemId'
     | '/wardrobe/$itemId/edit'
+    | '/add/review/'
     | '/wardrobe/$itemId/'
   fileRoutesById: FileRoutesById
 }
@@ -186,6 +222,7 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   SettingsRoute: typeof SettingsRoute
   WardrobeItemIdRouteRoute: typeof WardrobeItemIdRouteRouteWithChildren
+  AddAiRoute: typeof AddAiRoute
   AddItemRoute: typeof AddItemRoute
   WardrobeEditRoute: typeof WardrobeEditRoute
   WardrobeFiltersRoute: typeof WardrobeFiltersRoute
@@ -193,6 +230,8 @@ export interface RootRouteChildren {
   WardrobeNewRoute: typeof WardrobeNewRoute
   AddIndexRoute: typeof AddIndexRoute
   WardrobeIndexRoute: typeof WardrobeIndexRoute
+  AddReviewItemIdRoute: typeof AddReviewItemIdRoute
+  AddReviewIndexRoute: typeof AddReviewIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -223,6 +262,13 @@ declare module '@tanstack/react-router' {
       path: '/add'
       fullPath: '/add/'
       preLoaderRoute: typeof AddIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/add/ai': {
+      id: '/add/ai'
+      path: '/add/ai'
+      fullPath: '/add/ai'
+      preLoaderRoute: typeof AddAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/add/item': {
@@ -274,6 +320,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WardrobeNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/add/review/': {
+      id: '/add/review/'
+      path: '/add/review'
+      fullPath: '/add/review/'
+      preLoaderRoute: typeof AddReviewIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/add/review/$itemId': {
+      id: '/add/review/$itemId'
+      path: '/add/review/$itemId'
+      fullPath: '/add/review/$itemId'
+      preLoaderRoute: typeof AddReviewItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wardrobe/$itemId/': {
       id: '/wardrobe/$itemId/'
       path: '/'
@@ -309,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   SettingsRoute: SettingsRoute,
   WardrobeItemIdRouteRoute: WardrobeItemIdRouteRouteWithChildren,
+  AddAiRoute: AddAiRoute,
   AddItemRoute: AddItemRoute,
   WardrobeEditRoute: WardrobeEditRoute,
   WardrobeFiltersRoute: WardrobeFiltersRoute,
@@ -316,6 +377,8 @@ const rootRouteChildren: RootRouteChildren = {
   WardrobeNewRoute: WardrobeNewRoute,
   AddIndexRoute: AddIndexRoute,
   WardrobeIndexRoute: WardrobeIndexRoute,
+  AddReviewItemIdRoute: AddReviewItemIdRoute,
+  AddReviewIndexRoute: AddReviewIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

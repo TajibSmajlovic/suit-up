@@ -1,16 +1,9 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 
-import { Picture } from '@/components/picture.tsx'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import type { Pictures } from '@/data/items.ts'
-import {
-  finishItem,
-  hasWarmth,
-  hasWaterproofing,
-  type ItemDraft,
-  type RequiredProperty,
-} from '@/domain/item-draft.ts'
+import { canHave, finishItem, type ItemDraft, type RequiredProperty } from '@/domain/item-draft.ts'
 import { itemTypes } from '@/domain/item-types.ts'
 import {
   COLORS,
@@ -20,16 +13,17 @@ import {
   PATTERNS,
   WARMTHS,
   WATERPROOFINGS,
-  type ImageId,
   type Item,
 } from '@/domain/item.ts'
+import type { DescribedProperty } from '@/domain/package.ts'
 import { toggle, type Wardrobe } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
+import { valueText } from '@/lib/value-text.ts'
 
 import { ChoicePills } from './choice-pills.tsx'
 import { ColorSwatches } from './color-swatches.tsx'
 import { FormalityList } from './formality-list.tsx'
-import { ItemPicture } from './item-picture.tsx'
+import { DraftPicture } from './item-picture.tsx'
 import { LeaveGuard } from './leave-guard.tsx'
 import { PictureField } from './picture-field.tsx'
 import { PropertyField, TextField } from './property-field.tsx'
@@ -42,18 +36,28 @@ type SheetProperty =
   | 'secondaryColor'
   | 'material'
 
+const PICTURE = 'max-h-full max-w-full rounded-xl'
+
 type ItemFormProps = {
   /** What the form starts with. Later changes of it are ignored. */
   start: ItemDraft
+  /** The pictures of it that are not stored yet. */
+  startPictures?: Pictures
+  /** What an AI was not sure of. It is marked until it is changed or the form is saved. */
+  unsure?: readonly DescribedProperty[]
   wardrobes: readonly Wardrobe[]
   isSaving: boolean
+  saveText?: string
   onSave: (item: Item, newPictures: Pictures) => void
 }
 
-export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) {
+export function ItemForm(props: ItemFormProps) {
+  const { start, startPictures, unsure = [], wardrobes, isSaving, onSave } = props
+  const { saveText = copy.itemForm.save } = props
+
   const [draft, setDraft] = useState(start)
-  const [hasChanges, setHasChanges] = useState(false)
-  const [newPictures, setNewPictures] = useState<Pictures>(new Map())
+  const [changed, setChanged] = useState<ReadonlySet<string>>(new Set())
+  const [newPictures, setNewPictures] = useState<Pictures>(startPictures ?? new Map())
   const [openSheet, setOpenSheet] = useState<SheetProperty>()
   const nameInput = useRef<HTMLInputElement>(null)
 
@@ -63,7 +67,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
 
   function change(properties: Partial<ItemDraft>) {
     setDraft((current) => ({ ...current, ...properties }))
-    setHasChanges(true)
+    setChanged((current) => new Set([...current, ...Object.keys(properties)]))
   }
 
   function choose(properties: Partial<ItemDraft>) {
@@ -91,9 +95,18 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
     onOpenChange: (isOpen: boolean) => setOpenSheet(isOpen ? property : undefined),
   })
 
+  const isUnsure = (property: DescribedProperty) =>
+    unsure.includes(property) && !changed.has(property)
+
+  const described = <Property extends SheetProperty & DescribedProperty>(property: Property) => ({
+    ...sheet(property),
+    value: valueText(property, draft),
+    isUnsure: isUnsure(property),
+  })
+
   return (
     <form onSubmit={submit} className="mt-4">
-      <LeaveGuard hasChanges={hasChanges} />
+      <LeaveGuard hasChanges={changed.size > 0} />
 
       <div className="flex gap-4 pb-2">
         <PictureField
@@ -103,7 +116,12 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           onPick={(picture) => addPicture('drawingId', picture)}
         >
           {draft.drawingId && (
-            <DraftPicture id={draft.drawingId} newPictures={newPictures} growsWith={draft.id} />
+            <DraftPicture
+              imageId={draft.drawingId}
+              newPictures={newPictures}
+              data-grows={draft.id}
+              className={PICTURE}
+            />
           )}
         </PictureField>
         <PictureField
@@ -113,13 +131,16 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           onPick={(picture) => addPicture('photoId', picture)}
           onRemove={draft.photoId && (() => choose({ photoId: undefined }))}
         >
-          {draft.photoId && <DraftPicture id={draft.photoId} newPictures={newPictures} />}
+          {draft.photoId && (
+            <DraftPicture imageId={draft.photoId} newPictures={newPictures} className={PICTURE} />
+          )}
         </PictureField>
       </div>
 
       <TextField
         ref={nameInput}
         label={copy.properties.name}
+        isUnsure={isUnsure('name')}
         value={draft.name ?? ''}
         placeholder={copy.itemForm.missing.name}
         enterKeyHint="next"
@@ -135,7 +156,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           />
         </PropertyField>
       )}
-      <PropertyField {...sheet('type')} value={draft.type && copy.types[draft.type]}>
+      <PropertyField {...described('type')}>
         <ChoicePills
           options={itemTypes}
           names={copy.types}
@@ -143,10 +164,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           onPress={(type) => choose({ type })}
         />
       </PropertyField>
-      <PropertyField
-        {...sheet('primaryColor')}
-        value={draft.primaryColor && copy.colors[draft.primaryColor]}
-      >
+      <PropertyField {...described('primaryColor')}>
         <ColorSwatches
           colors={COLORS}
           chosen={asList(draft.primaryColor)}
@@ -160,7 +178,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           }}
         />
       </PropertyField>
-      <PropertyField {...sheet('pattern')} value={draft.pattern && copy.patterns[draft.pattern]}>
+      <PropertyField {...described('pattern')}>
         <ChoicePills
           options={PATTERNS}
           names={copy.patterns}
@@ -168,8 +186,8 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           onPress={(pattern) => choose({ pattern })}
         />
       </PropertyField>
-      {draft.type && hasWarmth(draft.type) && (
-        <PropertyField {...sheet('warmth')} value={draft.warmth && copy.warmths[draft.warmth]}>
+      {canHave(draft.type, 'warmth') && (
+        <PropertyField {...described('warmth')}>
           <ChoicePills
             options={WARMTHS}
             names={copy.warmths}
@@ -178,11 +196,8 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           />
         </PropertyField>
       )}
-      {draft.type && hasWaterproofing(draft.type) && (
-        <PropertyField
-          {...sheet('waterproofing')}
-          value={draft.waterproofing && copy.waterproofings[draft.waterproofing]}
-        >
+      {canHave(draft.type, 'waterproofing') && (
+        <PropertyField {...described('waterproofing')}>
           <ChoicePills
             options={WATERPROOFINGS}
             names={copy.waterproofings}
@@ -191,16 +206,10 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
           />
         </PropertyField>
       )}
-      <PropertyField
-        {...sheet('formality')}
-        value={draft.formality && `${draft.formality}, ${copy.formalities[draft.formality].name}`}
-      >
+      <PropertyField {...described('formality')}>
         <FormalityList chosen={draft.formality} onPress={(formality) => choose({ formality })} />
       </PropertyField>
-      <PropertyField
-        {...sheet('occasions')}
-        value={draft.occasions?.map((occasion) => copy.occasions[occasion]).join(', ')}
-      >
+      <PropertyField {...described('occasions')}>
         <ChoicePills
           options={OCCASIONS}
           names={copy.occasions}
@@ -216,11 +225,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
       </PropertyField>
 
       <h2 className="mt-6 mb-1 text-section">{copy.itemForm.optional}</h2>
-      <PropertyField
-        {...sheet('secondaryColor')}
-        isOptional
-        value={draft.secondaryColor && copy.colors[draft.secondaryColor]}
-      >
+      <PropertyField {...described('secondaryColor')} isOptional>
         <ColorSwatches
           colors={COLORS.filter((color) => color !== draft.primaryColor)}
           chosen={asList(draft.secondaryColor)}
@@ -228,11 +233,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
         />
         <ClearButton onPress={() => choose({ secondaryColor: undefined })} />
       </PropertyField>
-      <PropertyField
-        {...sheet('material')}
-        isOptional
-        value={draft.material && copy.materials[draft.material]}
-      >
+      <PropertyField {...described('material')} isOptional>
         <ChoicePills
           options={MATERIALS}
           names={copy.materials}
@@ -243,6 +244,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
       </PropertyField>
       <TextField
         label={copy.properties.brand}
+        isUnsure={isUnsure('brand')}
         value={draft.brand ?? ''}
         placeholder={copy.itemForm.none}
         onChange={(event) => change({ brand: event.target.value })}
@@ -250,11 +252,13 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
       <TextField
         type="date"
         label={copy.properties.purchaseDate}
+        isUnsure={isUnsure('purchaseDate')}
         value={draft.purchaseDate ?? ''}
         onChange={(event) => change({ purchaseDate: event.target.value || undefined })}
       />
       <TextField
         label={copy.properties.notes}
+        isUnsure={isUnsure('notes')}
         value={draft.notes ?? ''}
         placeholder={copy.itemForm.none}
         onChange={(event) => change({ notes: event.target.value })}
@@ -262,7 +266,7 @@ export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) 
 
       <BottomActions>
         <Button type="submit" disabled={isSaving} className="h-14 w-full">
-          {isMissing ? copy.itemForm.missing[result.missing] : copy.itemForm.save}
+          {isMissing ? copy.itemForm.missing[result.missing] : saveText}
         </Button>
       </BottomActions>
     </form>
@@ -274,20 +278,6 @@ function ClearButton({ onPress }: { onPress: () => void }) {
     <Button variant="ghost" className="mt-4 w-full" onClick={onPress}>
       {copy.itemForm.none}
     </Button>
-  )
-}
-
-type DraftPictureProps = { id: ImageId; newPictures: Pictures; growsWith?: string }
-
-/** A picture that was just chosen is not stored before the item is saved. */
-function DraftPicture({ id, newPictures, growsWith }: DraftPictureProps) {
-  const newPicture = newPictures.get(id)
-  const props = { className: 'max-h-full max-w-full rounded-xl', 'data-grows': growsWith }
-
-  return newPicture ? (
-    <Picture blob={newPicture} {...props} />
-  ) : (
-    <ItemPicture imageId={id} {...props} />
   )
 }
 

@@ -1,18 +1,15 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
-import { strFromU8, strToU8, unzipSync, zipSync, type Unzipped } from 'fflate'
+import { strToU8, zipSync } from 'fflate'
 import * as z from 'zod'
 
 import { imageIdSchema, imageIdsOf, itemSchema, type ImageId } from '@/domain/item.ts'
+import { MOST_ITEMS } from '@/domain/package.ts'
 import { wardrobesSchema } from '@/domain/wardrobe.ts'
 
 import { connect, type AppDatabase } from './database.ts'
 import { readImage, readItems, type Pictures } from './items.ts'
 import { readWardrobes, refreshAll } from './wardrobes.ts'
-
-/** Far above any real wardrobe, and low enough that a broken file cannot fill the phone's memory. */
-const MOST_ITEMS = 2000
-const LARGEST_FILE = 20 * 1024 ** 2
-const LARGEST_BACKUP = 500 * 1024 ** 2
+import { readJson, readZip } from './zip-file.ts'
 
 const CONTENTS_FILE = 'backup.json'
 const LAST_BACKUP = 'suitup-last-backup'
@@ -99,16 +96,14 @@ async function packPicture(id: ImageId, picture: Blob) {
  * @returns nothing when any part of it is missing, damaged or too large.
  */
 export async function readBackup(file: Blob): Promise<Backup | undefined> {
-  if (file.size > LARGEST_BACKUP) return undefined
-
-  const files = unpack(await file.bytes())
-  const contents = contentsSchema.safeParse(files && parseJson(files[CONTENTS_FILE]))
+  const files = await readZip(file)
+  const contents = contentsSchema.safeParse(readJson(files, CONTENTS_FILE))
   if (!files || !contents.success) return undefined
 
   const { createdAt, wardrobes, items, pictures: entries } = contents.data
   const pictures = new Map<ImageId, Blob>()
   for (const entry of entries) {
-    const bytes = files[fileOf(entry)]
+    const bytes = files.get(fileOf(entry))
     if (bytes) pictures.set(entry.id, new Blob([bytes], { type: entry.type }))
   }
 
@@ -140,30 +135,3 @@ export async function restoreBackup(
 }
 
 const fileOf = ({ id, type }: PictureEntry) => `pictures/${id}.${EXTENSIONS[type]}`
-
-function unpack(bytes: Uint8Array<ArrayBuffer>): Unzipped | undefined {
-  let unpackedSize = 0
-  try {
-    return unzipSync(bytes, {
-      filter: ({ originalSize }) => {
-        unpackedSize += originalSize
-        if (originalSize > LARGEST_FILE || unpackedSize > LARGEST_BACKUP) {
-          throw new Error('The backup is too large.')
-        }
-
-        return true
-      },
-    })
-  } catch {
-    return undefined
-  }
-}
-
-function parseJson(bytes: Uint8Array | undefined): unknown {
-  if (!bytes) return undefined
-  try {
-    return JSON.parse(strFromU8(bytes))
-  } catch {
-    return undefined
-  }
-}

@@ -2,6 +2,10 @@ import * as z from 'zod'
 
 import { itemTypes, typesWithWeather } from './item-types.ts'
 
+// Zod would build faster parsers out of text, which the security policy of the app forbids. Every other
+// schema is made after this one.
+z.config({ jitless: true })
+
 export const COLORS = [
   'black',
   'white',
@@ -94,14 +98,14 @@ export type ItemId = z.infer<typeof itemIdSchema>
 export type WardrobeId = z.infer<typeof wardrobeIdSchema>
 export type ImageId = z.infer<typeof imageIdSchema>
 
-const everyProperty = z.object({
+/** Every property that an item of some type can have, each with its own rule. */
+export const everyProperty = z.object({
   ...sharedProperties,
   type: z.enum(itemTypes),
   warmth,
   waterproofing,
 })
 
-/** Every property that an item of some type can have. */
 export type ItemProperties = z.infer<typeof everyProperty>
 
 export type Color = Item['primaryColor']

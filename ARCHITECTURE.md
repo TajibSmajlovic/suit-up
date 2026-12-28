@@ -27,8 +27,8 @@ Dependencies point down only. [Boundaries](docs/engineering/boundaries.md) has t
 
 `src/routes/wardrobe/index.tsx` is the example for steps 1 to 3. `src/routes/wardrobe/move.tsx` writes.
 
-Query holds what comes from the database. The address holds what the back button should undo, such as
-filters. React state holds the rest. There is no other store.
+Query holds what comes from the database, and the open review of a package, which several screens share. The
+address holds what the back button should undo, such as filters. React state holds the rest. There is no other store.
 
 ## Entry points
 

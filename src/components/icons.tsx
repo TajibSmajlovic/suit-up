@@ -86,6 +86,14 @@ export const CheckIcon = () => (
   </Icon>
 )
 
+/** Stands before a text about something that the owner has to look at. */
+export const AttentionIcon = () => (
+  <Icon size={16}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5M12 16.4v.1" />
+  </Icon>
+)
+
 export const CameraIcon = () => (
   <Icon>
     <path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />

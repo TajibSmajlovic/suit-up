@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { BackLink } from '@/components/back-link.tsx'
-import { saveItemMutation, type Pictures } from '@/data/items.ts'
+import { saveItemsMutation, type Pictures } from '@/data/items.ts'
 import { newItemDraft } from '@/domain/item-draft.ts'
 import { itemIdSchema, type Item } from '@/domain/item.ts'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
@@ -20,12 +20,12 @@ export const Route = createFileRoute('/add/item')({
 function EnterItemScreen() {
   const { wardrobes, chosen } = useWardrobe()
   const [start] = useState(() => newItemDraft(itemIdSchema.parse(crypto.randomUUID()), chosen.id))
-  const { mutate, isPending } = useMutation(saveItemMutation)
+  const { mutate, isPending } = useMutation(saveItemsMutation)
   const navigate = Route.useNavigate()
 
   function save(item: Item, newPictures: Pictures) {
     mutate(
-      { item, newPictures },
+      { items: [item], newPictures },
       {
         onSuccess: () =>
           void navigate({

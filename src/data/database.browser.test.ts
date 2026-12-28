@@ -5,7 +5,7 @@ import { imageIdSchema, itemSchema } from '@/domain/item.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
 import { openDatabase } from './database.ts'
-import { readImage, readItems, storeItem } from './items.ts'
+import { readImage, readItems, storeItems } from './items.ts'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 
 const DATABASE = 'suitup-test'
@@ -79,18 +79,25 @@ test('an upgraded wardrobe has the same shape as a new one', async () => {
   expect(await readShape()).toEqual(newShape)
 })
 
-test('an item is stored together with its drawing, or not at all', async () => {
+test('items are stored all together with their drawings, or not at all', async () => {
   const database = await openDatabase(DATABASE)
   const coat = itemSchema.parse(ITEM_FROM_VERSION_1)
-  const cannotBeStored = { ...coat, notes: () => 'a function' }
+  const cannotBeStored = {
+    ...coat,
+    id: 'c8f1a1de-1d2f-4c1a-9a57-6c7f0f1f2b3c',
+    notes: () => 'a function',
+  }
   const drawing = new Map([[coat.drawingId, new Blob(['drawing'])]])
   await storeWardrobe(database, wardrobeSchema.parse(WARDROBE_FROM_VERSION_1))
 
   // @ts-expect-error A function is not a note, and IndexedDB refuses to store it.
-  await expect(storeItem(database, cannotBeStored, drawing)).rejects.toThrow('could not be cloned')
+  await expect(storeItems(database, [coat, cannotBeStored], drawing)).rejects.toThrow(
+    'could not be cloned',
+  )
+  expect(await readItems(database)).toEqual([])
   expect(await database.count('images')).toBe(0)
 
-  await storeItem(database, coat, drawing)
+  await storeItems(database, [coat], drawing)
   expect(await database.count('images')).toBe(1)
 
   database.close()

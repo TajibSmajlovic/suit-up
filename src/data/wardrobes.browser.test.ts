@@ -5,7 +5,7 @@ import { itemIdSchema, wardrobeIdSchema, type ItemId } from '@/domain/item.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
 import { openDatabase, type AppDatabase } from './database.ts'
-import { readItems, storeItem } from './items.ts'
+import { readItems, storeItems } from './items.ts'
 import { MOCK_ITEMS } from './mock/mock-items.ts'
 import { storeMockItems } from './mock/mock-wardrobe.ts'
 import { deleteWardrobe, moveItems, readWardrobes, storeWardrobe } from './wardrobes.ts'
@@ -57,7 +57,9 @@ test('an item never ends up in a wardrobe that does not exist', async () => {
   const [item] = await readItems(database)
   if (!item) throw new Error('The wardrobe is empty.')
 
-  await expect(storeItem(database, { ...item, wardrobeId: gone })).rejects.toThrow('does not exist')
+  await expect(storeItems(database, [{ ...item, wardrobeId: gone }])).rejects.toThrow(
+    'does not exist',
+  )
   await expect(moveItems(database, { itemIds: [item.id], to: gone })).rejects.toThrow(
     'does not exist',
   )

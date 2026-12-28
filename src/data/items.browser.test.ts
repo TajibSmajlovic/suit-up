@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { imageIdSchema, itemSchema, type Item } from '@/domain/item.ts'
 
 import { openDatabase, type AppDatabase } from './database.ts'
-import { deleteItem, readImage, readItems, storeItem } from './items.ts'
+import { deleteItem, readImage, readItems, storeItems } from './items.ts'
 import { storeWardrobe } from './wardrobes.ts'
 
 const DATABASE = 'suitup-test'
@@ -28,7 +28,7 @@ let database: AppDatabase
 beforeEach(async () => {
   database = await openDatabase(DATABASE)
   await storeWardrobe(database, { id: belt.wardrobeId, name: 'Stan' })
-  await storeItem(database, belt, picturesOf(belt))
+  await storeItems(database, [belt], picturesOf(belt))
 })
 
 afterEach(async () => {
@@ -37,7 +37,7 @@ afterEach(async () => {
 })
 
 test('changing a property keeps the pictures', async () => {
-  await storeItem(database, { ...belt, status: 'laundry' })
+  await storeItems(database, [{ ...belt, status: 'laundry' }])
 
   expect(await readItems(database)).toEqual([{ ...belt, status: 'laundry' }])
   expect(await (await readImage(database, belt.drawingId)).text()).toBe(belt.drawingId)
@@ -48,7 +48,7 @@ test('a replaced or removed picture leaves nothing behind', async () => {
   const newDrawingId = imageIdSchema.parse('c8f1a1de-1d2f-4c1a-9a57-6c7f0f1f2b3c')
   const changed = { ...withoutPhoto, drawingId: newDrawingId }
 
-  await storeItem(database, changed, picturesOf(changed))
+  await storeItems(database, [changed], picturesOf(changed))
 
   expect(await database.getAllKeys('images')).toEqual([newDrawingId])
 })
@@ -59,7 +59,7 @@ test('a deleted item takes its pictures along, and storing them again undoes it'
   expect(await readItems(database)).toEqual([])
   expect(await database.count('images')).toBe(0)
 
-  await storeItem(database, belt, pictures)
+  await storeItems(database, [belt], pictures)
 
   expect(await readItems(database)).toEqual([belt])
   expect(await (await readImage(database, belt.drawingId)).text()).toBe(belt.drawingId)

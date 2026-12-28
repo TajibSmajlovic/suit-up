@@ -1,0 +1,149 @@
+import { expect, test } from 'vitest'
+
+import type { ItemDraft } from './item-draft.ts'
+import { imageIdSchema, itemIdSchema, itemSchema, wardrobeIdSchema, type Item } from './item.ts'
+import {
+  acceptItem,
+  nextStep,
+  sendTo,
+  startReview,
+  type ImportedItem,
+  type Review,
+} from './review.ts'
+
+const flat = wardrobeIdSchema.parse('9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824')
+const home = wardrobeIdSchema.parse('1c7e5a90-6b2d-4f38-9e14-a80d3f5b7c26')
+const oldDrawing = imageIdSchema.parse('6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11')
+const newDrawing = imageIdSchema.parse('b7e4f0d2-3c58-4d9a-a1f6-2e8c7b905d43')
+
+const trousers: Item = itemSchema.parse({
+  id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+  wardrobeId: home,
+  drawingId: oldDrawing,
+  name: 'Sive hlače',
+  type: 'trousers',
+  primaryColor: 'gray',
+  pattern: 'solid',
+  warmth: 'medium',
+  formality: 4,
+  occasions: ['date', 'work'],
+  brand: 'Zara',
+  status: 'laundry',
+})
+
+const { brand: _brand, ...described } = trousers
+
+/** The same trousers in a package, with these other values. */
+const imported = (changes: Partial<ItemDraft> = {}): ImportedItem => ({
+  draft: {
+    ...described,
+    wardrobeId: flat,
+    status: 'clean',
+    occasions: ['work', 'date'],
+    ...changes,
+  },
+  unsure: [],
+})
+
+const otherId = itemIdSchema.parse('e5a1c7f3-8b24-4960-b3d7-5f0c2a9e6b18')
+const anotherId = itemIdSchema.parse('c8f1a1de-1d2f-4c1a-9a57-6c7f0f1f2b3c')
+
+test('an item that is already there and did not change is skipped', () => {
+  expect(startReview(flat, [imported()], [trousers])).toEqual({
+    wardrobeId: flat,
+    items: [],
+    skipped: 1,
+  })
+})
+
+test('a changed item shows only what is different, and stays what and where it was', () => {
+  const changed = imported({ warmth: 'warm', drawingId: newDrawing, waterproofing: 'full' })
+  const [item] = startReview(flat, [changed], [trousers]).items
+  if (!item) throw new Error('The item is not in the review.')
+
+  expect(nextStep(item, [trousers])).toEqual({
+    kind: 'changed',
+    current: trousers,
+    differences: ['drawingId', 'warmth'],
+  })
+  expect(nextStep(acceptItem(item, trousers), [trousers])).toMatchObject({
+    kind: 'ready',
+    item: {
+      id: trousers.id,
+      wardrobeId: home,
+      status: 'laundry',
+      brand: 'Zara',
+      warmth: 'warm',
+      drawingId: newDrawing,
+    },
+  })
+})
+
+test.for([
+  { name: 'sive vunene HLACE', isAlike: true },
+  { name: 'Hlače', isAlike: true },
+  { name: 'Karirane hlače', isAlike: false },
+  { name: 'Sive hlače', primaryColor: 'navy', isAlike: false },
+  { name: 'Sive hlače', type: 'jeans', isAlike: false },
+] as const)('$name $primaryColor $type may be the gray trousers: $isAlike', (example) => {
+  const { isAlike, ...changes } = example
+  const [item] = startReview(flat, [imported({ id: otherId, ...changes })], [trousers]).items
+  if (!item) throw new Error('The item is not in the review.')
+
+  expect(nextStep(item, [trousers]).kind).toBe(isAlike ? 'alike' : 'ready')
+  expect(nextStep(acceptItem(item, trousers), [trousers])).toMatchObject({
+    kind: 'ready',
+    item: { id: otherId, wardrobeId: flat },
+  })
+})
+
+test('items that need an answer come first', () => {
+  const clear = imported({ id: otherId, name: 'Clear' })
+  const unsure = { ...imported({ name: 'Unsure' }), unsure: ['warmth'] as const }
+  const incomplete = imported({ name: 'Incomplete', occasions: [] })
+
+  const { items } = startReview(flat, [clear, unsure, incomplete], [])
+
+  expect(items.map(({ draft }) => draft.name)).toEqual(['Unsure', 'Incomplete', 'Clear'])
+  expect(items.map((item) => nextStep(item, []))).toMatchObject([
+    { kind: 'ready', unsure: ['warmth'] },
+    { kind: 'incomplete', missing: 'occasions' },
+    { kind: 'ready', unsure: [] },
+  ])
+})
+
+test('nobody is asked about a property that the type does not have', () => {
+  const belt = {
+    ...imported({ type: 'belt' }),
+    unsure: ['waterproofing', 'warmth', 'name'] as const,
+  }
+
+  expect(nextStep(belt, [])).toMatchObject({ kind: 'ready', unsure: ['name'] })
+})
+
+test('another wardrobe takes the new items, and no others', () => {
+  const work = wardrobeIdSchema.parse('d4f8b2a6-1e93-4c7d-8b50-7a6c9e3f0d15')
+  const owned = { ...trousers, wardrobeId: flat }
+  const review: Review = {
+    wardrobeId: flat,
+    skipped: 0,
+    items: [
+      imported({ id: otherId, name: 'New' }),
+      imported({
+        id: anotherId,
+        name: 'Sent home',
+        wardrobeId: home,
+      }),
+      imported({ name: 'Owned' }),
+    ],
+  }
+
+  const { wardrobeId, items } = sendTo(work, review, [owned])
+
+  expect(wardrobeId).toBe(work)
+  expect(items.map(({ draft }) => [draft.name, draft.wardrobeId])).toEqual([
+    ['New', work],
+    ['Sent home', home],
+    ['Owned', flat],
+  ])
+})

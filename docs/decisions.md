@@ -19,6 +19,7 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | The name SuitUp, before that Klozet                              | It says better what the app does                                              | 2026-12-28 |
 | Several wardrobes, one of them open                              | Clothes can be in more than one place, and only those at hand can be worn     | 2026-12-28 |
 | The bow tie ties itself when the app opens                       | The owner asked for it. It takes under a second and nobody waits for it       | 2026-12-28 |
+| An import never moves, removes or changes anything unasked       | The owner can correct an item, and the next package must not undo it          | 2026-12-28 |
 | pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                       | 2026-12-27 |
 
 ## Technical choices
@@ -46,4 +47,6 @@ These are ours and can change without asking, as long as the product stays the s
 | The opening picture is written into `index.html`         | It has to show before the code of the app arrives                                                 |
 | The main button of the form is never disabled            | A gray button does not say what is missing. This one says it and opens it                         |
 | Two picture inputs, camera and gallery                   | The picture picker of Android offers no camera                                                    |
+| A review of a package lives only in memory               | The file is still on the phone. A stored review could get old and would need versions of its own  |
+| The policy of the page is a `<meta>` in the build        | It works at any address, also where the headers of the host cannot be set                         |
 | No analytics or error reporting                          | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |

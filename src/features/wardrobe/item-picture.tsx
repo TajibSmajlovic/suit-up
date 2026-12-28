@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
 
 import { Picture } from '@/components/picture.tsx'
-import { imageQuery } from '@/data/items.ts'
+import { imageQuery, type Pictures } from '@/data/items.ts'
 import type { ImageId, Item } from '@/domain/item.ts'
 
 type ItemPictureProps = Omit<ComponentProps<typeof Picture>, 'blob'> & { imageId: ImageId }
@@ -11,6 +11,16 @@ export function ItemPicture({ imageId, ...props }: ItemPictureProps) {
   const { data: picture } = useQuery(imageQuery(imageId))
 
   return picture && <Picture blob={picture} {...props} />
+}
+
+type DraftPictureProps = ItemPictureProps & { newPictures: Pictures }
+
+/** The picture of an item that is not saved yet, so the picture may not be stored either. */
+export function DraftPicture({ newPictures, ...props }: DraftPictureProps) {
+  const { imageId, ...imageProps } = props
+  const newPicture = newPictures.get(imageId)
+
+  return newPicture ? <Picture blob={newPicture} {...imageProps} /> : <ItemPicture {...props} />
 }
 
 type ItemDrawingProps = { item: Item; className: string }

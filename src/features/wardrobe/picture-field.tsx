@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
+import { FileInput } from '@/components/file-input.tsx'
 import { CameraIcon } from '@/components/icons.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
@@ -28,9 +29,7 @@ export function PictureField(props: PictureFieldProps) {
     onOpenChange(open)
   }
 
-  async function read(file: File | undefined) {
-    if (!file) return
-
+  async function read(file: File) {
     setState('reading')
     const picture = await shrinkPicture(file)
     if (picture) {
@@ -55,8 +54,20 @@ export function PictureField(props: PictureFieldProps) {
       </button>
 
       <Sheet title={title} text={text} isOpen={isOpen} onOpenChange={changeOpen}>
-        <PictureInput ref={camera} source="camera" onChange={read} />
-        <PictureInput ref={gallery} source="gallery" onChange={read} />
+        {/* The picture picker of Android offers no camera, so each of the two has an input of its own. */}
+        <FileInput
+          ref={camera}
+          label={copy.picture.take}
+          accept="image/*"
+          capture="environment"
+          onPick={(file) => void read(file)}
+        />
+        <FileInput
+          ref={gallery}
+          label={copy.picture.choose}
+          accept="image/*"
+          onPick={(file) => void read(file)}
+        />
         <div className="flex flex-col gap-3">
           <Button disabled={state === 'reading'} onClick={() => camera.current?.click()}>
             {copy.picture.take}
@@ -89,30 +100,5 @@ function NoPicture() {
     <span className="grid size-full place-items-center rounded-2xl border-2 border-dashed border-input">
       <CameraIcon />
     </span>
-  )
-}
-
-type PictureInputProps = {
-  ref: RefObject<HTMLInputElement | null>
-  source: 'camera' | 'gallery'
-  onChange: (file: File | undefined) => Promise<void>
-}
-
-/** The picture picker of Android offers no camera, so each of the two has an input of its own. */
-function PictureInput({ ref, source, onChange }: PictureInputProps) {
-  return (
-    <input
-      ref={ref}
-      type="file"
-      accept="image/*"
-      capture={source === 'camera' ? 'environment' : undefined}
-      aria-label={source === 'camera' ? copy.picture.take : copy.picture.choose}
-      hidden
-      onChange={(event) => {
-        void onChange(event.target.files?.[0])
-        // Choosing the same file again has to count as a change.
-        event.target.value = ''
-      }}
-    />
   )
 }

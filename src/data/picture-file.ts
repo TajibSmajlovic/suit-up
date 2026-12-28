@@ -1,6 +1,11 @@
 /** Enough for the largest picture on the phone's screen, and small enough to scroll through 120 of them. */
 const LONGEST_SIDE = 1000
 
+/** Pictures are compared this small, where saving one again leaves no trace and another drawing does. */
+const COMPARED_SIDE = 32
+/** Out of 255, for one color of one point. */
+const VISIBLE_DIFFERENCE = 24
+
 /**
  * Makes a picture from the camera or gallery small enough to keep. Drawing it again also drops what the
  * file says about itself, such as the place where a photo was taken.
@@ -8,33 +13,68 @@ const LONGEST_SIDE = 1000
  * @returns nothing when the file is not a picture.
  */
 export async function shrinkPicture(file: Blob): Promise<Blob | undefined> {
+  const canvas = await redraw(file)
+
+  return canvas?.convertToBlob({ type: 'image/webp', quality: 0.85 })
+}
+
+/** Two files can hold the same picture, because the app saves every picture in its own way. */
+export async function looksSame(one: Blob, other: Blob): Promise<boolean> {
+  const [points, otherPoints] = await Promise.all([readPoints(one), readPoints(other)])
+  if (!points || !otherPoints) return false
+
+  return points.every(
+    (value, index) => Math.abs(value - (otherPoints[index] ?? 0)) < VISIBLE_DIFFERENCE,
+  )
+}
+
+async function readPoints(file: Blob): Promise<Uint8ClampedArray | undefined> {
+  const picture = await redraw(file)
+  if (!picture) return undefined
+
+  const context = startCanvas(COMPARED_SIDE, COMPARED_SIDE)
+  // What lies under a transparent point differs from file to file, and nobody sees it.
+  context.fillStyle = 'white'
+  context.fillRect(0, 0, COMPARED_SIDE, COMPARED_SIDE)
+  context.drawImage(picture, 0, 0, COMPARED_SIDE, COMPARED_SIDE)
+
+  return context.getImageData(0, 0, COMPARED_SIDE, COMPARED_SIDE).data
+}
+
+/** The picture in the size in which the app keeps it. */
+async function redraw(file: Blob): Promise<OffscreenCanvas | undefined> {
+  const picture = await decode(file)
+  if (!picture) return undefined
+
+  const { naturalWidth, naturalHeight } = picture
+  const scale = Math.min(1, LONGEST_SIDE / Math.max(naturalWidth, naturalHeight))
+  const width = Math.max(1, Math.round(naturalWidth * scale))
+  const height = Math.max(1, Math.round(naturalHeight * scale))
+  const context = startCanvas(width, height)
+  context.drawImage(picture, 0, 0, width, height)
+
+  return context.canvas
+}
+
+async function decode(file: Blob): Promise<HTMLImageElement | undefined> {
   const url = URL.createObjectURL(file)
   try {
     const picture = new Image()
     picture.src = url
-    const isPicture = await picture.decode().then(
-      () => true,
-      () => false,
-    )
+    await picture.decode()
 
-    return isPicture ? await redraw(picture) : undefined
+    return picture
+  } catch {
+    return undefined
   } finally {
     URL.revokeObjectURL(url)
   }
 }
 
-async function redraw(picture: HTMLImageElement): Promise<Blob> {
-  const { naturalWidth, naturalHeight } = picture
-  const scale = Math.min(1, LONGEST_SIDE / Math.max(naturalWidth, naturalHeight))
-  const canvas = new OffscreenCanvas(
-    Math.max(1, Math.round(naturalWidth * scale)),
-    Math.max(1, Math.round(naturalHeight * scale)),
-  )
-
-  const context = canvas.getContext('2d')
+function startCanvas(width: number, height: number): OffscreenCanvasRenderingContext2D {
+  const context = new OffscreenCanvas(width, height).getContext('2d')
   if (!context) throw new Error('This browser cannot draw a picture.')
   context.imageSmoothingQuality = 'high'
-  context.drawImage(picture, 0, 0, canvas.width, canvas.height)
 
-  return canvas.convertToBlob({ type: 'image/webp', quality: 0.85 })
+  return context
 }

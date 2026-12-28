@@ -36,26 +36,48 @@ phone renames a file that is downloaded twice.
 
 The values are those of `src/domain/item.ts`. The file differs from a stored item in this:
 
-- `drawing` and `photo` are paths inside the zip. The app stores the pictures under its own ids.
+- `drawing` and `photo` are paths inside the zip. The app stores the pictures under its own ids, made smaller.
 - An optional property may be missing or `null`.
-- `needsReview` lists the properties the AI was unsure of. The app highlights them until the owner confirms.
-- There is no status and no history. A backup is a separate file that holds everything.
+- `needsReview` lists the properties the AI was unsure of. The app shows them as questions.
+- `id` is a UUID that stays the same in every package. Without one the app can only see that two items are alike, so
+  every import asks again.
+- There is no status, no wardrobe and no history. A backup is a separate file that holds everything.
+
+A value that the app does not know, such as a new material, is left out and marked for a check. A picture that cannot be
+opened is the same as no picture. Only a file without `items.json`, with another `version` or with no items is
+refused as a whole.
+
+Pictures need at most 1000 px on the longer side, because the app makes them that small anyway. The limits against a
+broken or hostile file are in `src/data/zip-file.ts`.
 
 A single item pasted from an AI is one of these objects without `id`, `drawing` and `photo`.
 
 ## The flow
 
-1. The owner picks the file. If it cannot be read, the app says so and the wardrobe stays as it was.
-2. A review list shows every item. One without a drawing or a required property stays on the list to be
-   completed, and the others can be saved at once.
-3. One tap saves all complete items.
+1. The owner picks the file on Add. If it cannot be read, the app says so and the wardrobe stays as it was.
+2. The review shows what is new or different. What needs the owner comes first and keeps its place afterwards.
+3. "Save 18 items" saves everything that is complete, at any moment. The rest stays on the list.
+
+| On the list                          | What the owner can do                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| Complete                             | Nothing. A tap opens it to change something or leave it out                |
+| "Waterproof?": the AI was not sure   | Confirm all its questions with one tap, or open it. Saving counts as a yes |
+| Without a picture or a property      | Fill it in. Until then it is not saved                                     |
+| Looks like one that the owner has    | Compare them, then skip it or add it as another one                        |
+| Different from the one the owner has | Compare them, then keep the old one or take the one from the package       |
+
+An item that is left out or skipped comes back with Undo.
+
+The review is only in memory. The owner can look around the app and continue it from Add, and closing the app ends it.
+Nothing is lost then: the same package brings back everything that was not saved.
 
 ## Which wardrobe
 
-Proposal. A package never names a [wardrobe](items.md#wardrobes), because the owner can rename them.
+A package never names a [wardrobe](items.md#wardrobes), because the owner can rename them.
 
-- The review list says where the clothes go. It starts with the open wardrobe, and another one can be chosen for
-  the whole package or for one item.
+- With more than one wardrobe, the review says where the new clothes go. It starts with the open one, and another
+  one can be chosen for the whole package, or for one item on its own page.
+- When everything is saved, that wardrobe opens.
 - An item that is already in the app stays where it is. An import never moves anything.
 - "Is this the same item?" looks in all wardrobes and names the one it found, because two homes can have similar
   clothes.
@@ -63,20 +85,20 @@ Proposal. A package never names a [wardrobe](items.md#wardrobes), because the ow
 
 ## Importing again
 
-Proposal. The `id` of an item stays the same in every package.
-
 | In the package                                            | The app                                                                         |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| A new item                                                | adds it to the review list                                                      |
-| The same item, unchanged                                  | skips it                                                                        |
-| The same item, changed                                    | shows the difference and keeps the owner's version unless the new one is chosen |
+| A new item                                                | adds it to the review                                                           |
+| The same `id`, nothing different                          | skips it, and says how many it skipped                                          |
+| The same `id`, something different                        | shows the difference and keeps the owner's version unless the new one is chosen |
 | Another `id`, but the same type, color and a similar name | asks "Is this the same item?"                                                   |
 | Missing, but in the wardrobe                              | leaves it alone                                                                 |
 
-An import never changes the history or the status of an item.
+Names are similar when they share more than half of the words of the shorter one. A picture is different only when
+it looks different. An import never changes the history or the status of an item, and never empties a property: what
+the package says nothing about stays as the owner has it.
 
 ## One item
 
-"Copy prompt" gives the text in [the AI prompt](ai-prompt.md). The owner sends it to an AI with a photo and the
-style sample, then picks the drawing and pastes the properties. By hand, the same properties are chosen from
-lists.
+"With your AI" gives [the AI prompt](ai-prompt.md) and the style sample. The owner sends them to an AI with a photo, then
+chooses the drawing and pastes the answer. The item opens as a form with the questions of the AI marked, and is saved
+from there. "Enter it yourself" opens the same form empty.

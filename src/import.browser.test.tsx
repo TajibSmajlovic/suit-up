@@ -1,0 +1,118 @@
+import { expect, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
+
+import { connect } from './data/database.ts'
+import { MOCK_ITEMS } from './data/mock/mock-items.ts'
+import { createMockPackage } from './data/mock/mock-package.ts'
+import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
+import { shrinkPicture } from './data/picture-file.ts'
+import { openApp } from './open-app.tsx'
+
+test('a package is reviewed, and everything from it goes to the chosen wardrobe', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/add')
+  await pickFile(app, await createMockPackage())
+  await expect.element(app.getByRole('heading', { name: 'Review 11 items' })).toBeVisible()
+
+  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('button', { name: 'Family home 5 items' }).click()
+
+  await app.getByRole('link', { name: /^Light blue cotton shirt/ }).click()
+  await app.getByRole('button', { name: 'It is the same, skip it' }).click()
+  await app.getByRole('link', { name: /^Navy umbrella/ }).click()
+  await app.getByRole('button', { name: 'Keep mine' }).click()
+  await app.getByRole('link', { name: /^Camel coat/ }).click()
+  await app.getByRole('button', { name: 'Use the one from the package' }).click()
+
+  await app.getByRole('link', { name: /^Navy half-zip/ }).click()
+  await app.getByRole('button', { name: 'Choose the occasions' }).click()
+  await app.getByRole('button', { name: 'Work', exact: true }).click()
+  await app.getByRole('button', { name: 'Done' }).click()
+  await app.getByRole('button', { name: 'Confirm' }).click()
+
+  await app.getByRole('link', { name: /^Navy baseball cap/ }).click()
+  await app.getByRole('button', { name: 'Leave it out' }).click()
+  await app.getByRole('link', { name: /^Black boots/ }).click()
+  await app.getByRole('button', { name: 'Leave it out' }).click()
+  await app.getByRole('button', { name: 'Save 7 items' }).click()
+
+  await expect
+    .element(app.getByRole('button', { name: 'Family home, choose another wardrobe' }))
+    .toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Navy half-zip' })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Navy baseball cap' })).not.toBeInTheDocument()
+  // What was there before stays where it was, also when the package has changed it.
+  await app.getByRole('button', { name: 'Family home, choose another wardrobe' }).click()
+  await app.getByRole('button', { name: 'City flat 15 items' }).click()
+  await app.getByRole('link', { name: /^Camel coat/ }).click()
+  await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
+})
+
+test('Undo brings an item back to the review', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/add')
+  await pickFile(app, await createMockPackage())
+
+  await app.getByRole('link', { name: /^Black boots/ }).click()
+  await app.getByRole('button', { name: 'Leave it out' }).click()
+  await expect.element(app.getByRole('link', { name: /^Navy baseball cap/ })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: /^Black boots/ })).not.toBeInTheDocument()
+
+  await app.getByRole('button', { name: 'Undo' }).click()
+  await expect
+    .element(app.getByRole('link', { name: 'Black boots Missing: pattern Fill in' }))
+    .toBeVisible()
+})
+
+test('a file that is not a package is refused', async () => {
+  const app = await openApp('/add')
+
+  await pickFile(app, new Blob(['holiday photos']))
+
+  await expect
+    .element(app.getByRole('heading', { name: 'This package cannot be read' }))
+    .toBeVisible()
+})
+
+test('the answer of an AI becomes an item', async () => {
+  const app = await openApp('/add/ai')
+  const drawing = await shrinkPicture(mockDrawing('navy-half-zip'))
+  if (!drawing) throw new Error('The drawing cannot be opened.')
+
+  // The browser of the tests does not let the app read what was copied, so it asks for the text.
+  await app.getByRole('button', { name: 'Paste the properties' }).click()
+  const answer = app.getByRole('textbox', { name: 'Paste the answer here' })
+  await answer.fill('Sure, I can do that!')
+  await expect.element(app.getByText(/^This is not an answer to the prompt/)).toBeVisible()
+  await answer.fill(ANSWER)
+  await expect.element(app.getByText('The app has read them.')).toBeVisible()
+  await pickFile(app, drawing)
+  await app.getByRole('button', { name: 'Check the item' }).click()
+
+  await expect.element(app.getByRole('button', { name: 'Material Check Wool' })).toBeVisible()
+  await app.getByRole('button', { name: 'Save' }).click()
+  await expect.element(app.getByRole('heading', { name: 'Teget polu-zip' })).toBeVisible()
+  await expect.element(app.getByText('Half-zip · Wool')).toBeVisible()
+})
+
+const ANSWER = `Here are the properties:
+\`\`\`json
+{
+  "name": "Teget polu-zip", "type": "half-zip", "primaryColor": "navy", "secondaryColor": null,
+  "pattern": "solid", "material": "wool", "warmth": "medium", "formality": 3,
+  "occasions": ["work", "date"], "needsReview": ["material"]
+}
+\`\`\`
+And this is the drawing.`
+
+type App = Awaited<ReturnType<typeof openApp>>
+
+async function pickFile(app: App, file: Blob) {
+  const input = await vi.waitFor(() => {
+    const element = app.container.querySelector('input[type=file]')
+    if (!element) throw new Error('This screen takes no file.')
+
+    return element
+  })
+  await userEvent.upload(input, new File([file], 'file'))
+}

@@ -1,14 +1,19 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import { AttentionIcon } from '@/components/icons.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
 import { copy } from '@/lib/copy.ts'
 
-const ROW = 'flex min-h-12.5 w-full items-center justify-between gap-6 text-left'
+const LAYOUT = 'flex min-h-12.5 items-center justify-between text-left'
+const ROW = `${LAYOUT} w-full gap-6`
+/** Wider than the other rows, so its text stays in line with theirs. */
+const UNSURE_ROW = `${LAYOUT} -mx-3 mb-1 w-[calc(100%+1.5rem)] gap-4 rounded-2xl bg-card px-3`
 
 type PropertyFieldProps = {
   property: keyof typeof copy.propertyTexts
   value: string | undefined
   isOptional?: boolean
+  isUnsure?: boolean
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   /** The choices, shown in a sheet. */
@@ -16,13 +21,17 @@ type PropertyFieldProps = {
 }
 
 export function PropertyField(props: PropertyFieldProps) {
-  const { property, value, isOptional, isOpen, onOpenChange, children } = props
+  const { property, value, isOptional, isUnsure, isOpen, onOpenChange, children } = props
   const label = copy.properties[property]
 
   return (
     <>
-      <button type="button" onClick={() => onOpenChange(true)} className={`press ${ROW}`}>
-        <span className="text-muted-foreground">{label}</span>
+      <button
+        type="button"
+        onClick={() => onOpenChange(true)}
+        className={`press ${isUnsure ? UNSURE_ROW : ROW}`}
+      >
+        <Label isUnsure={isUnsure}>{label}</Label>
         {value ? (
           <span className="text-right font-semibold">{value}</span>
         ) : (
@@ -43,17 +52,38 @@ export function PropertyField(props: PropertyFieldProps) {
   )
 }
 
-type TextFieldProps = Omit<ComponentProps<'input'>, 'className'> & { label: string }
+type TextFieldProps = Omit<ComponentProps<'input'>, 'className'> & {
+  label: string
+  isUnsure?: boolean
+}
 
-export function TextField({ label, ...props }: TextFieldProps) {
+export function TextField({ label, isUnsure, ...props }: TextFieldProps) {
   return (
-    <label className={ROW}>
-      <span className="shrink-0 text-muted-foreground">{label}</span>
+    <label className={isUnsure ? UNSURE_ROW : ROW}>
+      <Label isUnsure={isUnsure}>{label}</Label>
       <input
         autoComplete="off"
         className={`h-12 min-w-0 rounded-lg text-right font-semibold placeholder:font-normal placeholder:text-muted-foreground ${props.type === 'date' ? '' : 'flex-1'}`}
         {...props}
       />
     </label>
+  )
+}
+
+type LabelProps = { isUnsure: boolean | undefined; children: string }
+
+function Label({ isUnsure, children }: LabelProps) {
+  return (
+    <span
+      className={`flex flex-wrap items-center gap-x-2.5 text-muted-foreground ${isUnsure ? '' : 'shrink-0'}`}
+    >
+      {children}
+      {isUnsure && (
+        <span className="flex items-center gap-1 text-sm font-semibold text-brand">
+          <AttentionIcon />
+          {copy.itemForm.check}
+        </span>
+      )}
+    </span>
   )
 }

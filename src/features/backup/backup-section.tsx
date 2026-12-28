@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 
+import { FileInput } from '@/components/file-input.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
@@ -31,9 +32,7 @@ export function BackupSection({ itemCount }: { itemCount: number }) {
     })
   }
 
-  async function open(file: File | undefined) {
-    if (!file) return
-
+  async function open(file: File) {
     const backup = await readBackup(file)
     setIsUnreadable(!backup)
     if (!backup) return
@@ -64,17 +63,11 @@ export function BackupSection({ itemCount }: { itemCount: number }) {
           {copy.backup.restore}
         </Button>
       </div>
-      <input
+      <FileInput
         ref={fileInput}
-        type="file"
+        label={copy.backup.restore}
         accept=".zip,application/zip"
-        aria-label={copy.backup.restore}
-        hidden
-        onChange={(event) => {
-          void open(event.target.files?.[0])
-          // Choosing the same file again has to count as a change.
-          event.target.value = ''
-        }}
+        onPick={(file) => void open(file)}
       />
 
       <p className="mt-3 text-muted-foreground">

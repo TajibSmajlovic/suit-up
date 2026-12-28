@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button.tsx'
 import { Toaster } from '@/components/ui/toaster.tsx'
 import { IS_MOCK } from '@/data/database.ts'
 import { copy } from '@/lib/copy.ts'
+import { saveFile } from '@/lib/save-file.ts'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: AppShell,
@@ -31,12 +32,23 @@ function AppShell() {
   )
 }
 
-/** It sits in the empty space above every title, so the screen below looks as it does for real. */
+/**
+ * It sits in the empty space above every title, so the screen below looks as it does for real. A tap saves
+ * a package made from the mock clothes, to import it as a real one.
+ */
 function MockLabel() {
   return (
-    <p className="absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground">
-      {copy.mockLabel}
-    </p>
+    <button
+      type="button"
+      title={copy.mock.savePackage}
+      onClick={async () => {
+        const { createMockPackage } = await import('@/data/mock/mock-package.ts')
+        saveFile(await createMockPackage(), 'mock-package.zip')
+      }}
+      className="pointer-events-auto absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground"
+    >
+      {copy.mock.label}
+    </button>
   )
 }
 

@@ -11,13 +11,13 @@ point, and the owner may still change it.
 
 ## Rules of the product
 
-| Topic                                      | Document                      | Status                                     |
-| ------------------------------------------ | ----------------------------- | ------------------------------------------ |
-| Clothes, wardrobes, layers and accessories | [Items](items.md)             | Agreed                                     |
-| How an outfit is chosen                    | [Suggestions](suggestions.md) | Approach agreed, numbers are a proposal    |
-| Bringing clothes in from one file          | [Import](import.md)           | File agreed, repeated import is a proposal |
-| Drawings on the figure                     | [Avatar](avatar.md)           | Proposal, not tried on AI drawings         |
-| The words we use, in English and Bosnian   | [Glossary](glossary.md)       | Working list                               |
+| Topic                                      | Document                      | Status                                  |
+| ------------------------------------------ | ----------------------------- | --------------------------------------- |
+| Clothes, wardrobes, layers and accessories | [Items](items.md)             | Agreed                                  |
+| How an outfit is chosen                    | [Suggestions](suggestions.md) | Approach agreed, numbers are a proposal |
+| Bringing clothes in from one file          | [Import](import.md)           | Agreed, the file after a trial          |
+| Drawings on the figure                     | [Avatar](avatar.md)           | Proposal, not tried on AI drawings      |
+| The words we use, in English and Bosnian   | [Glossary](glossary.md)       | Working list                            |
 
 ## Screens
 

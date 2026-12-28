@@ -1,7 +1,7 @@
 /** Every text the app shows. Components never hold text themselves, and lint checks that. */
 export const copy = {
   appName: 'SuitUp',
-  mockLabel: 'Mock data',
+  mock: { label: 'Mock data', savePackage: 'Save a mock package' },
   back: 'Back',
   close: 'Close',
   undo: 'Undo',
@@ -105,6 +105,7 @@ export const copy = {
     none: 'None',
     done: 'Done',
     save: 'Save',
+    check: 'Check',
     delete: 'Delete item',
     /** The main button says what is still missing, and a tap on it asks for that. */
     missing: {
@@ -137,6 +138,8 @@ export const copy = {
     unreadable: 'That file is not a picture the app can read. Choose another one.',
   },
   properties: {
+    drawingId: 'Picture',
+    photoId: 'Photo',
     name: 'Name',
     wardrobeId: 'Wardrobe',
     type: 'Type',
@@ -230,8 +233,110 @@ export const copy = {
   statuses: { clean: 'Clean', laundry: 'In the laundry', stored: 'Stored' },
   add: {
     title: 'Add clothes',
-    text: 'Enter one item with its picture and properties. Importing many at once is not ready yet.',
-    enter: 'Enter an item',
+    package: {
+      title: 'A package from Claude',
+      text: 'It holds the pictures and properties of all your clothes. Download it to the phone, then import it.',
+      choose: 'Import a package',
+      reading: 'Reading the package…',
+    },
+    unreadable: {
+      title: 'This package cannot be read',
+      text: 'Nothing in your wardrobe has changed. Download the package again, then choose it.',
+      choose: 'Choose a package',
+    },
+    nothingNew: {
+      title: 'You already have all of it',
+      text: 'Nothing in your wardrobe has changed.',
+      choose: 'Choose another package',
+    },
+    waiting: {
+      title: 'Your review is not finished',
+      text: (count: number) =>
+        count === 1
+          ? '1 item from the package is not saved yet.'
+          : `${count} items from the package are not saved yet.`,
+      open: 'Continue the review',
+      choose: 'Import another package',
+    },
+    one: 'Just one item',
+    withAi: 'With your AI',
+    enter: 'Enter it yourself',
+  },
+  review: {
+    title: (count: number) => `Review ${countItems(count)}`,
+    questions: (count: number) =>
+      count === 1 ? '1 needs your answer.' : `${count} need your answer.`,
+    incomplete: (count: number) =>
+      count === 1 ? '1 is missing something.' : `${count} are missing something.`,
+    unsure: (count: number) => `The AI is not sure about ${count} of them.`,
+    skipped: (count: number) => `Skipped ${countItems(count)} that you already have.`,
+    destination: 'New items go to',
+    changeDestination: (name: string) => `${name}, choose another wardrobe`,
+    alike: 'You may already have these',
+    changed: 'Different in the package',
+    others: 'To add',
+    looksLike: (name: string) => `Looks like: ${name}`,
+    differs: (properties: readonly string[]) => `Different: ${joinWords(properties).toLowerCase()}`,
+    compare: 'Compare',
+    noDrawing: 'No picture',
+    missing: (property: string) => `Missing: ${property.toLowerCase()}`,
+    complete: 'Fill in',
+    /** What an AI was not sure of, as a question that one tap answers. */
+    guess: (value: string) => `${value}?`,
+    confirm: 'Confirm',
+    confirmItem: (name: string) => `Confirm ${name}`,
+    replaces: 'Replaces the one you have',
+    save: (count: number) => `Save ${countItems(count)}`,
+    saved: (count: number) => (count === 1 ? '1 item is saved' : `${count} items are saved`),
+    done: {
+      title: 'The review is finished',
+      text: 'Nothing else from this package is waiting.',
+      action: 'Go to the wardrobe',
+    },
+    back: 'Review',
+    checkTitle: 'Check the item',
+    completeText: 'Fill in what the package does not have.',
+    checkText: (count: number) =>
+      count === 1
+        ? 'The AI is not sure about 1 property.'
+        : `The AI is not sure about ${count} properties.`,
+    leaveOut: 'Leave it out',
+    leftOut: (name: string) => `“${name}” is left out`,
+  },
+  comparison: {
+    alikeTitle: 'Is this the same item?',
+    alikeText: 'The package has one that looks like yours.',
+    changedText: 'The package has other values than you do.',
+    yours: 'Yours',
+    property: 'Property',
+    packaged: 'In the package',
+    none: 'None',
+    isSame: 'It is the same, skip it',
+    isAnother: 'It is another one, add it',
+    keep: 'Keep mine',
+    take: 'Use the one from the package',
+    kept: (name: string) => `“${name}” stays as it was`,
+  },
+  ai: {
+    title: 'One item with your AI',
+    text: 'Any AI that can see and draw pictures works.',
+    copy: {
+      title: 'Copy the prompt',
+      text: 'Send it to your AI with a photo of the item and the style sample.',
+      copied: 'It is copied. Send it to your AI with a photo of the item and the style sample.',
+    },
+    sample: 'Save the style sample',
+    draw: { title: 'Choose the drawing', text: 'The picture that the AI made.' },
+    paste: {
+      title: 'Paste the properties',
+      text: 'The text that the AI wrote with the drawing.',
+      pasted: 'The app has read them.',
+      wrong:
+        'This is not an answer to the prompt. Copy the whole answer in the AI, then try again.',
+      again: 'Paste again',
+      byHand: 'Paste the answer here',
+    },
+    check: 'Check the item',
   },
   history: {
     title: 'History',

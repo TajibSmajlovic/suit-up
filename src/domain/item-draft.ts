@@ -28,26 +28,22 @@ export function newItemDraft(id: ItemId, wardrobeId: WardrobeId): ItemDraft {
   return { id, wardrobeId, status: 'clean', pattern: 'solid' }
 }
 
-export function hasWarmth(type: ItemType): boolean {
-  return ITEM_TYPES[type].weather !== 'none'
-}
+/** Every item has every property, except those for the weather. They depend on its type. */
+export function canHave(type: ItemType | undefined, property: keyof ItemProperties): boolean {
+  const weather = type === undefined ? 'none' : ITEM_TYPES[type].weather
 
-export function hasWaterproofing(type: ItemType): boolean {
-  return ITEM_TYPES[type].weather === 'warmth-and-waterproofing'
+  if (property === 'warmth') return weather !== 'none'
+  if (property === 'waterproofing') return weather === 'warmth-and-waterproofing'
+
+  return true
 }
 
 /** The finished item, or the first property that still has to be filled in. */
 export function finishItem(draft: ItemDraft): { item: Item } | { missing: RequiredProperty } {
   const { type, warmth, waterproofing, brand, notes, ...shared } = draft
-  const needsWarmth = type !== undefined && hasWarmth(type)
-  const needsWaterproofing = type !== undefined && hasWaterproofing(type)
-
-  const missing = REQUIRED.find((property) => {
-    if (property === 'warmth' && !needsWarmth) return false
-    if (property === 'waterproofing' && !needsWaterproofing) return false
-
-    return !isFilledIn(draft[property])
-  })
+  const missing = REQUIRED.find(
+    (property) => canHave(type, property) && !isFilledIn(draft[property]),
+  )
   if (missing) return { missing }
 
   return {
@@ -56,8 +52,8 @@ export function finishItem(draft: ItemDraft): { item: Item } | { missing: Requir
       type,
       brand: brand?.trim() || undefined,
       notes: notes?.trim() || undefined,
-      ...(needsWarmth && { warmth }),
-      ...(needsWaterproofing && { waterproofing }),
+      ...(canHave(type, 'warmth') && { warmth }),
+      ...(canHave(type, 'waterproofing') && { waterproofing }),
     }),
   }
 }

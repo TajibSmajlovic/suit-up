@@ -4,7 +4,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { BackLink } from '@/components/back-link.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
-import { deleteItemMutation, saveItemMutation, type Pictures } from '@/data/items.ts'
+import { deleteItemMutation, saveItemsMutation, type Pictures } from '@/data/items.ts'
 import type { Item } from '@/domain/item.ts'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
@@ -22,13 +22,13 @@ function EditItemScreen() {
   const item = useItem()
   const { wardrobes } = useWardrobe()
   const router = useRouter()
-  const saving = useMutation(saveItemMutation)
+  const saving = useMutation(saveItemsMutation)
   const deleting = useMutation(deleteItemMutation)
   const itemScreen = { to: '/wardrobe/$itemId', params: { itemId: item.id } } as const
 
   function save(changed: Item, newPictures: Pictures) {
     saving.mutate(
-      { item: changed, newPictures },
+      { items: [changed], newPictures },
       { onSuccess: () => leaveTo(router, itemScreen, { ignoreBlocker: true }) },
     )
   }
@@ -39,7 +39,7 @@ function EditItemScreen() {
         leaveTo(router, { to: '/wardrobe' }, { ignoreBlocker: true })
         showToast(copy.item.deleted(item.name), {
           label: copy.undo,
-          onPress: () => saving.mutate({ item, newPictures: pictures }),
+          onPress: () => saving.mutate({ items: [item], newPictures: pictures }),
         })
       },
     })

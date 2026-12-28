@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { BackLink } from '@/components/back-link.tsx'
-import { saveItemMutation } from '@/data/items.ts'
+import { saveItemsMutation } from '@/data/items.ts'
 import { ItemDetails } from '@/features/wardrobe/item-details.tsx'
 import { copy } from '@/lib/copy.ts'
 
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/wardrobe/$itemId/')({ component: ItemScre
 function ItemScreen() {
   const item = useItem()
   const { wardrobes } = useWardrobe()
-  const { mutate: save } = useMutation(saveItemMutation)
+  const { mutate: save } = useMutation(saveItemsMutation)
   const place =
     wardrobes.length > 1 ? wardrobes.find(({ id }) => id === item.wardrobeId)?.name : undefined
 
@@ -24,7 +24,7 @@ function ItemScreen() {
       <ItemDetails
         item={item}
         place={place}
-        onStatusChange={(status) => save({ item: { ...item, status } })}
+        onStatusChange={(status) => save({ items: [{ ...item, status }] })}
       />
     </>
   )

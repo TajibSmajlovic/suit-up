@@ -1,12 +1,9 @@
-import './app.css'
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
-import { render } from 'vitest-browser-react'
 
 import { connect } from './data/database.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
 import { storeMockItems } from './data/mock/mock-wardrobe.ts'
-import { createAppRouter } from './router.tsx'
+import { openApp } from './open-app.tsx'
 
 test('an empty wardrobe leads to adding clothes', async () => {
   const app = await openApp('/wardrobe')
@@ -148,12 +145,6 @@ test('a wardrobe is deleted only after its clothes have another place', async ()
   await expect.element(app.getByRole('link', { name: 'Blue jeans' })).not.toBeInTheDocument()
   await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
 })
-
-async function openApp(path: string) {
-  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }))
-
-  return render(<RouterProvider router={router} />)
-}
 
 function widthOf(image: Element): number {
   return image instanceof HTMLImageElement ? image.naturalWidth : 0

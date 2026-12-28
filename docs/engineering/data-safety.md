@@ -19,8 +19,9 @@ When two windows are open, the old one closes its connection as soon as the new 
 
 ## Writes
 
-Everything that belongs together is written in one transaction, as `storeItem` does with an item and its
-pictures. It also refuses an item whose wardrobe is gone, because no screen would show it. Writing the same thing twice leaves the same data.
+Everything that belongs together is written in one transaction, as `storeItems` does with a whole import and its
+pictures: either all of it is stored or nothing. It also refuses an item whose wardrobe is gone, because no screen would
+show it. Writing the same thing twice leaves the same data.
 
 ## Backup
 
@@ -43,6 +44,13 @@ An import package, a backup and a pasted item are untrusted, also when the owner
 - Limit the number of files, the size of each file and the total size after unpacking.
 - Use names from a zip only to look up entries in that zip.
 - Show pictures only through `<img>`, where an SVG cannot run code.
+
+`src/data/zip-file.ts` holds the limits, and every file that comes as a zip goes through it.
+
+The production build has a Content Security Policy as the last line of defense: only the app's own files run or load,
+and nothing can be sent to another address. `tools/content-security-policy.ts` writes it, and
+`tests/e2e/security-policy.spec.ts` proves both that the app works under it and that foreign code does not run. When a
+feature needs another host, such as the forecast, add exactly that host to `connect-src`.
 
 ## Private data
 

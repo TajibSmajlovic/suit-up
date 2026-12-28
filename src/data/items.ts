@@ -21,11 +21,11 @@ export const imageQuery = (id: ImageId) =>
     queryFn: async () => readImage(await connect(), id),
   })
 
-type ItemWithNewPictures = { item: Item; newPictures?: Pictures }
+type ItemsWithNewPictures = { items: readonly Item[]; newPictures?: Pictures }
 
-export const saveItemMutation = mutationOptions({
-  mutationFn: async ({ item, newPictures }: ItemWithNewPictures) => {
-    await storeItem(await connect(), item, newPictures)
+export const saveItemsMutation = mutationOptions({
+  mutationFn: async ({ items, newPictures }: ItemsWithNewPictures) => {
+    await storeItems(await connect(), items, newPictures)
     askToKeepData()
   },
   onSuccess: (_result, _variables, _context, { client }) => refreshItems(client),
@@ -59,34 +59,43 @@ export async function readImage(database: AppDatabase, id: ImageId): Promise<Blo
 }
 
 /**
- * Adds or replaces an item together with its new pictures, and drops the pictures it no longer uses.
- * Everything is stored or nothing. The item goes first: when it cannot be stored nothing has been
- * written yet, and any write that fails later cancels the whole transaction.
+ * Adds or replaces items together with their new pictures, and drops the pictures they no longer use.
+ * Everything is stored or nothing.
  */
-export async function storeItem(
+export async function storeItems(
   database: AppDatabase,
-  item: Item,
+  items: readonly Item[],
   newPictures: Pictures = new Map(),
 ): Promise<void> {
   const transaction = database.transaction(['wardrobes', 'items', 'images'], 'readwrite')
-  const items = transaction.objectStore('items')
+  const itemStore = transaction.objectStore('items')
   const images = transaction.objectStore('images')
+  const wardrobes = transaction.objectStore('wardrobes')
 
-  await requireWardrobe(transaction.objectStore('wardrobes'), item.wardrobeId)
-  const imageIds = imageIdsOf(item)
-  const previous = await items.get(item.id)
-  const unusedIds = previous ? imageIdsOf(previous).filter((id) => !imageIds.includes(id)) : []
+  const writing = Promise.all(
+    items.map(async (item) => {
+      await requireWardrobe(wardrobes, item.wardrobeId)
+      const imageIds = imageIdsOf(item)
+      const previous = await itemStore.get(item.id)
+      const unusedIds = previous ? imageIdsOf(previous).filter((id) => !imageIds.includes(id)) : []
 
-  await Promise.all([
-    items.put(item),
-    ...imageIds.flatMap((id) => {
-      const picture = newPictures.get(id)
+      await Promise.all([
+        itemStore.put(item),
+        ...imageIds.flatMap((id) => {
+          const picture = newPictures.get(id)
 
-      return picture ? [images.put(picture, id)] : []
+          return picture ? [images.put(picture, id)] : []
+        }),
+        ...unusedIds.map((id) => images.delete(id)),
+      ])
     }),
-    ...unusedIds.map((id) => images.delete(id)),
-    transaction.done,
-  ])
+  ).catch((error: unknown) => {
+    // The database cancels only for its own errors. The other items may be written already.
+    transaction.abort()
+    throw error
+  })
+
+  await Promise.all([writing, transaction.done])
 }
 
 type WardrobeStore = { getKey: (id: WardrobeId) => Promise<string | undefined> }

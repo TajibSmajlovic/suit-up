@@ -34,6 +34,9 @@ know which one they show.
 When a feature reads something from outside, such as the forecast, give it a mock in `src/data/mock/` in the
 same change. Mock mode then works without a network and reaches the states that are rare for real.
 
+A tap on the "Mock data" label saves a package with every case that an import can meet. Import it on Add as a real
+one: with `?mock=full` most of it is already there, and with `?mock=empty` all of it is new.
+
 ## Left out on purpose
 
 - **`CLAUDE.md`.** Claude Code reads `AGENTS.md` by itself, from version 2.1.277. A `CLAUDE.md` or
