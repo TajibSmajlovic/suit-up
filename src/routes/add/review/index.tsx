@@ -13,7 +13,7 @@ import type { OpenReview } from '@/data/package.ts'
 import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
 import type { ItemDraft } from '@/domain/item-draft.ts'
 import type { WardrobeId } from '@/domain/item.ts'
-import { nextStep, sendTo, updateItem, type ReviewStep } from '@/domain/review.ts'
+import { draftToSave, nextStep, sendTo, updateItem, type ReviewStep } from '@/domain/review.ts'
 import { ReviewList } from '@/features/import/review-list.tsx'
 import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
@@ -49,7 +49,10 @@ function OpenItems({ review }: { review: OpenReview }) {
   const { mutateAsync: openWardrobe } = useMutation(chooseWardrobeMutation)
   const navigate = Route.useNavigate()
 
-  const entries = review.items.map((item) => ({ item, step: nextStep(item, allItems) }))
+  const entries = review.items.map((item) => ({
+    draft: draftToSave(item, allItems),
+    step: nextStep(item, allItems),
+  }))
   const ready = entries.flatMap(({ step }) => (step.kind === 'ready' ? [step.item] : []))
   const nameOf = (id: string) => wardrobes.find((wardrobe) => wardrobe.id === id)?.name
 
@@ -94,7 +97,7 @@ function OpenItems({ review }: { review: OpenReview }) {
         />
       )}
       <ReviewList
-        entries={entries.map(({ item: { draft }, step }) => ({
+        entries={entries.map(({ draft, step }) => ({
           draft,
           step,
           // While it waits for an answer, its row says how it differs.

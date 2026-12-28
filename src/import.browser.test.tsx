@@ -53,6 +53,39 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
 })
 
+test('what is changed in the wardrobe during a review is still there after it', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const otherDrawing = await shrinkPicture(mockDrawing('black-coat'))
+  if (!otherDrawing) throw new Error('The drawing cannot be opened.')
+  const app = await openApp('/add')
+  await pickPackage(app, await createMockPackage())
+  await app.getByRole('link', { name: /^Camel coat/ }).click()
+  await app.getByRole('button', { name: 'Use the one from the package' }).click()
+  await expect.element(app.getByRole('link', { name: /^Camel coat.*Replaces/ })).toBeVisible()
+
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+  await app.getByRole('link', { name: /^Camel coat/ }).click()
+  await app.getByRole('link', { name: 'Edit' }).click()
+  await app.getByRole('button', { name: 'Picture' }).click()
+  await app.getByLabelText('Choose from the phone').upload(new File([otherDrawing], 'coat.webp'))
+  await expect.element(app.getByRole('dialog')).not.toBeInTheDocument()
+  await app.getByRole('textbox', { name: 'Name' }).fill('My coat')
+  await app.getByRole('button', { name: 'Save' }).click()
+  await app.getByRole('button', { name: 'To the laundry' }).click()
+  await expect.element(app.getByRole('button', { name: 'It is clean' })).toBeVisible()
+
+  await app.getByRole('link', { name: 'Add' }).click()
+  await app.getByRole('link', { name: 'Continue the review' }).click()
+  await app.getByRole('button', { name: /^Save \d+ items$/ }).click()
+  await expect.element(app.getByText(/^\d+ items are saved$/)).toBeVisible()
+
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+  await app.getByRole('link', { name: 'My coat In the laundry' }).click()
+  await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
+  const picture = app.getByRole('main').getByRole('presentation')
+  await expect.element(picture).toHaveProperty('naturalWidth', await widthOf(otherDrawing))
+})
+
 test('Undo brings an item back to the review', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/add')
@@ -134,5 +167,11 @@ type App = Awaited<ReturnType<typeof openApp>>
 
 const pickPackage = (app: App, file: Blob) =>
   app.getByLabelText('Import a package').upload(new File([file], 'package.zip'))
+
+async function widthOf(picture: Blob): Promise<number> {
+  const { width } = await createImageBitmap(picture)
+
+  return width
+}
 
 const edgesOf = (locator: Locator) => locator.element().getBoundingClientRect()

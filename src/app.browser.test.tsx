@@ -3,7 +3,8 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 import { connect } from './data/database.ts'
 import { readItems } from './data/items.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
-import { storeMockItems } from './data/mock/mock-wardrobe.ts'
+import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
+import { shrinkPicture } from './data/picture-file.ts'
 import { openApp } from './open-app.tsx'
 
 test('an empty wardrobe leads to adding clothes', async () => {
@@ -159,7 +160,7 @@ test('a phone without space says so', async () => {
   await expect.element(app.getByText(/because the phone is full/)).toBeVisible()
 })
 
-test('a backup that would not be whole says which picture is missing', async () => {
+test('an item that lost its picture stops the backup, until it gets a new one', async () => {
   const database = await connect()
   await storeMockItems(database, MOCK_ITEMS)
   const jacket = (await readItems(database)).find(({ name }) => name === 'Rain jacket')
@@ -170,6 +171,22 @@ test('a backup that would not be whole says which picture is missing', async () 
   await app.getByRole('button', { name: 'Save a backup' }).click()
 
   await expect.element(app.getByText(/^“Rain jacket” has lost its picture/)).toBeVisible()
+
+  const drawing = await shrinkPicture(mockDrawing('navy-raincoat'))
+  if (!drawing) throw new Error('The drawing cannot be opened.')
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+  await app.getByRole('link', { name: 'Rain jacket' }).click()
+  await app.getByRole('link', { name: 'Edit' }).click()
+  await app.getByRole('button', { name: 'Picture' }).click()
+  await app.getByLabelText('Choose from the phone').upload(new File([drawing], 'jacket.webp'))
+  await expect.element(app.getByRole('dialog')).not.toBeInTheDocument()
+  await app.getByRole('button', { name: 'Save' }).click()
+  await expect.element(app.getByRole('heading', { name: 'Rain jacket' })).toBeVisible()
+
+  await app.getByRole('link', { name: 'Today' }).click()
+  await app.getByRole('link', { name: 'Settings' }).click()
+  await app.getByRole('button', { name: 'Save a backup' }).click()
+  await expect.element(app.getByText(/^Last backup:/)).toBeVisible()
 })
 
 function widthOf(image: Element): number {

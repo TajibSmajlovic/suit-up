@@ -45,8 +45,8 @@ test('a backup brings the same items and pictures to another phone', async () =>
   const [tShirt] = items
   if (!tShirt) throw new Error('The wardrobe is empty.')
   const drawing = await readImage(newPhone, tShirt.drawingId)
-  expect(drawing.type).toBe('image/svg+xml')
-  expect(await drawing.text()).toMatch(/^<svg.*<\/svg>\s*$/s)
+  expect(drawing?.type).toBe('image/svg+xml')
+  expect(await drawing?.text()).toMatch(/^<svg.*<\/svg>\s*$/s)
 
   newPhone.close()
 })

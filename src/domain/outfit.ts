@@ -30,12 +30,18 @@ export function piecesOf(outfit: Outfit): Item[] {
 }
 
 export function pieceIdsOf(outfit: Outfit): PieceIds {
-  return Object.fromEntries(piecesOf(outfit).map((item) => [slotOf(item), item.id]))
+  return Object.fromEntries(
+    MAIN_SLOTS.flatMap((slot) => (outfit[slot] ? [[slot, outfit[slot].id]] : [])),
+  )
 }
 
-/** @returns nothing when one of the pieces is not among these items any more. */
+/**
+ * @returns nothing when one of the pieces is not among these items any more, or when its type has changed
+ *   to one that is worn elsewhere.
+ */
 export function findOutfit(ids: PieceIds, items: readonly Item[]): Outfit | undefined {
-  const find = (slot: MainSlot) => items.find(({ id }) => id === ids[slot])
+  const find = (slot: MainSlot) =>
+    items.find((item) => item.id === ids[slot] && slotOf(item) === slot)
   const [base, bottom, footwear] = [find('base'), find('bottom'), find('footwear')]
   const [middle, outer] = [find('middle'), find('outer')]
   if (!base || !bottom || !footwear) return undefined

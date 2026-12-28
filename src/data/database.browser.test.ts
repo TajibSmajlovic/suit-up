@@ -77,7 +77,7 @@ test('a wardrobe saved by version 1 opens in the current version', async () => {
   expect(await readWardrobes(current)).toEqual([{ id: coat?.wardrobeId, name: 'Stan' }])
 
   const drawing = await readImage(current, imageIdSchema.parse(ITEM_FROM_VERSION_1.drawingId))
-  expect(await drawing.text()).toBe('drawing')
+  expect(await drawing?.text()).toBe('drawing')
 
   current.close()
 })

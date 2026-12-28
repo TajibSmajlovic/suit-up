@@ -36,7 +36,7 @@ test('changing a property keeps the pictures', async () => {
   await storeItems(database, [{ ...belt, status: 'laundry' }])
 
   expect(await readItems(database)).toEqual([{ ...belt, status: 'laundry' }])
-  expect(await (await readImage(database, belt.drawingId)).text()).toBe(belt.drawingId)
+  expect(await (await readImage(database, belt.drawingId))?.text()).toBe(belt.drawingId)
 })
 
 test('a replaced or removed picture leaves nothing behind', async () => {
@@ -49,6 +49,15 @@ test('a replaced or removed picture leaves nothing behind', async () => {
   expect(await database.getAllKeys('images')).toEqual([newDrawingId])
 })
 
+test('an item cannot be saved with a picture that is not there', async () => {
+  const lostId = imageIdSchema.parse('c8f1a1de-1d2f-4c1a-9a57-6c7f0f1f2b3c')
+
+  await expect(storeItems(database, [{ ...belt, drawingId: lostId }])).rejects.toThrow(lostId)
+
+  expect(await readItems(database)).toEqual([belt])
+  expect(await database.getAllKeys('images')).toEqual([belt.photoId, belt.drawingId])
+})
+
 test('a deleted item takes its pictures along, and storing them again undoes it', async () => {
   const pictures = await deleteItem(database, belt)
 
@@ -58,7 +67,7 @@ test('a deleted item takes its pictures along, and storing them again undoes it'
   await storeItems(database, [belt], pictures)
 
   expect(await readItems(database)).toEqual([belt])
-  expect(await (await readImage(database, belt.drawingId)).text()).toBe(belt.drawingId)
+  expect(await (await readImage(database, belt.drawingId))?.text()).toBe(belt.drawingId)
 })
 
 function picturesOf({ drawingId, photoId }: Item) {

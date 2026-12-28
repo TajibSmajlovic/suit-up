@@ -57,15 +57,14 @@ export async function readPackage(
   const owned = await readItems(database)
   const pictures = new Map<ImageId, Blob>()
 
-  /** Keeps the picture that the item has, unless the package has one that looks different. */
+  /** @returns nothing when there is none, or when it looks like the one that the item has. */
   async function readPicture(path: string | undefined, currentId: ImageId | undefined) {
     const bytes = path === undefined ? undefined : files?.get(path)
     const picture = bytes && (await shrinkPicture(new Blob([bytes])))
     if (!picture) return undefined
 
-    if (currentId && (await looksSame(picture, await readImage(database, currentId)))) {
-      return currentId
-    }
+    const current = currentId && (await readImage(database, currentId))
+    if (current && (await looksSame(picture, current))) return undefined
 
     const id = imageIdSchema.parse(crypto.randomUUID())
     pictures.set(id, picture)

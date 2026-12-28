@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
 
+import { CameraIcon } from '@/components/icons.tsx'
 import { Picture } from '@/components/picture.tsx'
 import { imageQuery, type Pictures } from '@/data/items.ts'
 import type { ImageId, Item } from '@/domain/item.ts'
@@ -9,8 +10,18 @@ type ItemPictureProps = Omit<ComponentProps<typeof Picture>, 'blob'> & { imageId
 
 export function ItemPicture({ imageId, ...props }: ItemPictureProps) {
   const { data: picture } = useQuery(imageQuery(imageId))
+  if (picture === null) return <NoPicture />
 
   return picture && <Picture blob={picture} {...props} />
+}
+
+/** An empty place for a picture that is still missing, or that is lost. */
+export function NoPicture() {
+  return (
+    <span className="grid size-full place-items-center rounded-2xl border-2 border-dashed border-input">
+      <CameraIcon />
+    </span>
+  )
 }
 
 type DraftPictureProps = ItemPictureProps & { newPictures: Pictures }

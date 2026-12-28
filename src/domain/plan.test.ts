@@ -110,6 +110,16 @@ test('an outfit is gone when one of its pieces is in the laundry', () => {
   expect(lookFor(plan, { ...conditions, items: withInLaundry(worn) })).toBeUndefined()
 })
 
+test('an outfit is gone when one of its pieces became something else', () => {
+  const plan = suitedUp()
+  const shirt = lookOf(plan).outfit.base
+  const asBelt = clothes('belt after all', { type: 'belt', primaryColor: 'brown' })
+  const corrected = [...items.filter((item) => item !== shirt), { ...asBelt, id: shirt.id }]
+
+  expect(lookFor(plan, conditions)).toBeDefined()
+  expect(lookFor(plan, { ...conditions, items: corrected })).toBeUndefined()
+})
+
 test('Again keeps what is locked, until it is unlocked', () => {
   const plan = toggleLock(suitedUp(), burgundySweater.id)
   const locked = [suitedUp(plan), suitedUp(suitedUp(plan))]

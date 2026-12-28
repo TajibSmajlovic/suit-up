@@ -1,9 +1,11 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import type { ItemDraft } from './item-draft.ts'
 import { imageIdSchema, itemIdSchema, itemSchema, wardrobeIdSchema, type Item } from './item.ts'
 import {
   acceptItem,
+  correctItem,
+  draftToSave,
   nextStep,
   replaceLostWardrobes,
   sendTo,
@@ -78,6 +80,53 @@ test('a changed item shows only what is different, and stays what and where it w
       drawingId: newDrawing,
     },
   })
+})
+
+describe('while an accepted change waits to be saved', () => {
+  const changed = imported({ warmth: 'warm', brand: 'Mango' })
+  const accepted = acceptItem(changed, trousers)
+
+  test('what the owner changes in the wardrobe stays', () => {
+    const edited: Item = { ...trousers, drawingId: newDrawing, name: 'Hlače', status: 'clean' }
+
+    expect(nextStep(accepted, [edited])).toMatchObject({
+      kind: 'ready',
+      item: { drawingId: newDrawing, name: 'Hlače', status: 'clean', warmth: 'warm' },
+    })
+  })
+
+  test('it asks again when the owner changes the same property', () => {
+    const edited: Item = { ...trousers, brand: 'Hugo' }
+
+    expect(nextStep(accepted, [edited])).toMatchObject({
+      kind: 'changed',
+      current: { brand: 'Hugo' },
+      differences: ['warmth', 'brand'],
+    })
+  })
+
+  test('an item that the owner deletes needs a picture to come back', () => {
+    expect(nextStep(accepted, [])).toEqual({ kind: 'incomplete', missing: 'drawingId' })
+    expect(draftToSave(accepted, [])).toMatchObject({ name: 'Sive hlače', warmth: 'warm' })
+  })
+
+  test('what the owner corrects or empties in the review counts', () => {
+    const corrected = itemSchema.parse({ ...described, warmth: 'light' })
+    const edited: Item = { ...trousers, name: 'Hlače' }
+
+    expect(nextStep(correctItem(corrected, trousers), [edited])).toMatchObject({
+      kind: 'ready',
+      item: { name: 'Hlače', warmth: 'light', brand: undefined },
+    })
+  })
+})
+
+test('an item that came back with a backup is compared first', () => {
+  const [item] = startReview(flat, [imported({ warmth: 'warm' })], []).items
+  if (!item) throw new Error('The item is not in the review.')
+
+  expect(nextStep(item, []).kind).toBe('ready')
+  expect(nextStep(item, [trousers])).toMatchObject({ kind: 'changed', differences: ['warmth'] })
 })
 
 test.for([

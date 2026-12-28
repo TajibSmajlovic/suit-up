@@ -18,7 +18,7 @@ export const itemsQuery = queryOptions({
 export const imageQuery = (id: ImageId) =>
   queryOptions({
     queryKey: ['images', id],
-    queryFn: async () => readImage(await connect(), id),
+    queryFn: async () => (await readImage(await connect(), id)) ?? null,
   })
 
 type ItemsWithNewPictures = { items: readonly Item[]; newPictures?: Pictures }
@@ -51,16 +51,14 @@ export async function readItems(database: AppDatabase): Promise<Item[]> {
   return storedItems.parse(await database.getAll('items'))
 }
 
-export async function readImage(database: AppDatabase, id: ImageId): Promise<Blob> {
-  const image = await database.get('images', id)
-  if (!image) throw new Error(`Image ${id} is missing from the database.`)
-
-  return image
+/** @returns nothing when the picture is lost. Its item still opens, so that it can get another one. */
+export async function readImage(database: AppDatabase, id: ImageId): Promise<Blob | undefined> {
+  return database.get('images', id)
 }
 
 /**
  * Adds or replaces items together with their new pictures, and drops the pictures they no longer use.
- * Everything is stored or nothing.
+ * Every other picture has to be one that the item already had. Everything is stored or nothing.
  */
 export async function storeItems(
   database: AppDatabase,
@@ -77,7 +75,10 @@ export async function storeItems(
       await requireWardrobe(wardrobes, item.wardrobeId)
       const imageIds = imageIdsOf(item)
       const previous = await itemStore.get(item.id)
-      const unusedIds = previous ? imageIdsOf(previous).filter((id) => !imageIds.includes(id)) : []
+      const previousIds = previous ? imageIdsOf(previous) : []
+      const unusedIds = previousIds.filter((id) => !imageIds.includes(id))
+      const lostId = imageIds.find((id) => !newPictures.has(id) && !previousIds.includes(id))
+      if (lostId) throw new Error(`Image ${lostId} of item ${item.id} does not exist.`)
 
       await Promise.all([
         itemStore.put(item),

@@ -6,7 +6,15 @@ import { Button } from '@/components/ui/button.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
 import type { OpenReview } from '@/data/package.ts'
 import type { ImageId } from '@/domain/item.ts'
-import { acceptItem, nextStep, undoItem, updateItem, type ReviewedItem } from '@/domain/review.ts'
+import {
+  acceptItem,
+  correctItem,
+  draftToSave,
+  nextStep,
+  undoItem,
+  updateItem,
+  type ReviewedItem,
+} from '@/domain/review.ts'
 import { checkText } from '@/features/import/check-text.ts'
 import { ItemComparison } from '@/features/import/item-comparison.tsx'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
@@ -42,7 +50,9 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
   const { wardrobes, allItems } = useWardrobe()
   const { changeReview } = useReview()
   const router = useRouter()
-  const { draft, unsure } = item
+  const { unsure } = item
+  const draft = draftToSave(item, allItems)
+  const owned = allItems.find(({ id }) => id === draft.id)
   const step = nextStep(item, allItems)
   const leave = () => leaveTo(router, { to: '/add/review' }, { ignoreBlocker: true })
 
@@ -101,16 +111,17 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
       <BackLink to="/add/review">{copy.review.back}</BackLink>
       <h1 className="text-title">{copy.review.checkTitle}</h1>
       <p className="mt-0.5 text-pretty text-muted-foreground">
-        {step.kind === 'incomplete' ? copy.review.completeText : checkText(item)}
+        {step.kind === 'incomplete' ? copy.review.completeText : checkText({ draft, unsure })}
       </p>
       <ItemForm
         start={draft}
         startPictures={review.pictures}
         unsure={unsure}
-        wardrobes={wardrobes}
+        // An import never moves an item that is already in a wardrobe.
+        wardrobes={owned ? [] : wardrobes}
         isSaving={false}
         saveText={copy.review.confirm}
-        onSave={(saved, pictures) => answer({ draft: saved, unsure: [] }, pictures)}
+        onSave={(corrected, pictures) => answer(correctItem(corrected, owned), pictures)}
       />
       <Button
         variant="ghost"

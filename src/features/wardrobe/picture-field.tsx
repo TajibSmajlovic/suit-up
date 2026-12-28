@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react'
 
 import { FileInput } from '@/components/file-input.tsx'
-import { CameraIcon } from '@/components/icons.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
 import { shrinkPicture } from '@/data/picture-file.ts'
 import { copy } from '@/lib/copy.ts'
+
+import { NoPicture } from './item-picture.tsx'
 
 type PictureFieldProps = {
   title: string
@@ -92,13 +93,5 @@ export function PictureField(props: PictureFieldProps) {
         )}
       </Sheet>
     </>
-  )
-}
-
-function NoPicture() {
-  return (
-    <span className="grid size-full place-items-center rounded-2xl border-2 border-dashed border-input">
-      <CameraIcon />
-    </span>
   )
 }
