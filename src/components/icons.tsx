@@ -127,7 +127,7 @@ export const LockIcon = () => (
   </Icon>
 )
 
-/** Its parts move apart when it tightens: `tighten` in src/motion.css. */
+/** Its parts move when it is pulled tight: `suit-up-face` in src/motion.css. */
 export const BowTieIcon = () => (
   <Icon size={30}>
     <path data-wing="left" d="M10 10.5 3.5 7v10l6.5-3.5z" />

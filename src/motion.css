@@ -110,43 +110,172 @@
 }
 
 /*
- * The rails of an outfit. A cell is as wide as the middle column of the outfit in
- * src/features/outfit/outfit-rails.tsx, and 0 is the middle of the phone.
+ * Suit up is one motion with four steps. The tap pulls the bow tie tight, the clothes leave the figure for their
+ * rails, the rails roll, and the chosen pieces go to the figure. `data-rolling` is on the outfit from the tap until
+ * the last rail has stopped. Everything here goes by it, so a tap in the middle turns each part back from where it is.
+ *
+ * Dressing: the pieces fly for 340 ms, each one 30 ms after the one under it. At 360 ms each one is in its place
+ * to the eye, so the figure wears them and the flying copies fade. Undressing is shorter, because the tap has already said what comes.
  */
+@utility rail {
+  transition:
+    translate 260ms var(--ease-sheet),
+    opacity 200ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+/* A cell is as wide as the middle column of src/features/outfit/outfit-rails.tsx, and 0 is the middle of the phone. */
 @utility rail-cell {
   position: absolute;
   inset-block: 0;
   left: calc(50% - 60px + var(--position) * 120px);
   width: 120px;
-}
-@utility rail-cell-aside {
-  opacity: 0.24;
-  filter: blur(6px);
-  transition: opacity 250ms ease-out;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+
+  [data-rolling] & {
+    opacity: 1;
+  }
 }
 /* The rail ends where it stands anyway, so taking the class away stops it at once. */
 @utility spin-rail {
-  animation: spin-rail cubic-bezier(0.16, 0.8, 0.3, 1);
+  animation: spin-rail;
 }
 
-/* A tap on Suit up pulls the bow tie tight: the wings go out and flatten, and the knot gets smaller. */
-@utility tighten {
+/* The way between a rail and the figure. */
+@utility to-figure {
+  transition:
+    translate 340ms var(--ease-sheet),
+    scale 340ms var(--ease-sheet);
+
+  [data-rolling] & {
+    transition-duration: 260ms;
+  }
+}
+/* The piece that flew, until the figure wears the same one in the same place. */
+@utility until-worn {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease-out 400ms,
+    visibility 0s 560ms;
+
+  [data-rolling] & {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 60ms linear,
+      visibility 0s;
+  }
+}
+/* Never quite 0: the browser then unpacks the large pictures while the rails roll, and not at the landing. */
+@utility worn {
+  transition: opacity 0s 360ms;
+
+  [data-rolling] & {
+    opacity: 0.001;
+    pointer-events: none;
+    transition: opacity 60ms linear;
+  }
+}
+@utility mannequin {
+  transition: opacity 240ms ease-out;
+
+  [data-rolling] & {
+    opacity: 0;
+    transition-duration: 160ms;
+  }
+}
+/* What would give the outfit away before the rails do: the names, the accessories and the note. */
+@utility reveal {
+  transition:
+    opacity 220ms ease-out 380ms,
+    visibility 0s 380ms;
+
+  [data-rolling] &,
+  &[data-rolling] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 120ms ease-out,
+      visibility 0s 120ms;
+  }
+}
+
+/* The figure around the piece that is open in the sheet. */
+@utility aside {
+  transition:
+    opacity 250ms ease-out,
+    filter 250ms ease-out;
+
+  &[data-on] {
+    opacity: 0.35;
+    filter: blur(3px);
+  }
+}
+@utility fade {
+  transition: opacity 250ms ease-out;
+}
+
+/*
+ * The Suit up key. Its face stands on a darker edge, and sinks into it under the finger. It stays down with the bow
+ * tie pulled tight for as long as the app looks for an outfit, and then springs back. index.html draws the same key
+ * twice as large while the app opens, so change them together.
+ */
+@utility suit-up-key {
+  position: relative;
+  border-radius: 50%;
+  background: var(--brand-shade);
+  box-shadow: 0 5px 9px rgb(18 38 58 / 0.28);
+}
+@utility suit-up-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 22%,
+    var(--brand-light),
+    var(--brand) 58%,
+    var(--brand-dark)
+  );
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 255 255 / 0.45),
+    inset 0 -3px 5px rgb(143 38 8 / 0.45);
+  translate: 0 -5px;
+  transition: translate 300ms var(--ease-release);
+
+  button:active &,
+  [data-busy] & {
+    translate: 0 -1px;
+    transition: translate 80ms ease-out;
+  }
+
+  [data-wing],
+  [data-knot] {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 350ms var(--ease-release);
+  }
+  [data-wing='left'] {
+    transform-origin: right;
+  }
+  [data-wing='right'] {
+    transform-origin: left;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    [data-wing],
-    [data-knot] {
-      transform-box: fill-box;
-      transform-origin: center;
+    [data-busy] & [data-wing] {
+      scale: 1.2 0.6;
+      transition: scale 120ms ease-out;
+      animation: tug 340ms 120ms ease-in-out infinite alternate;
     }
-    [data-wing='left'] {
-      transform-origin: right;
-      animation: pull-wing 280ms var(--ease-release);
-    }
-    [data-wing='right'] {
-      transform-origin: left;
-      animation: pull-wing 280ms var(--ease-release);
-    }
-    [data-knot] {
-      animation: pull-knot 280ms var(--ease-release);
+    [data-busy] & [data-knot] {
+      scale: 0.65;
+      transition: scale 120ms ease-out;
     }
   }
 }
@@ -289,19 +418,20 @@
   }
 }
 
+/* It gathers speed, rolls a little too far and settles, so there is no long end in which nothing seems to move. */
 @keyframes spin-rail {
   from {
     translate: calc(var(--steps) * 120px);
+    animation-timing-function: cubic-bezier(0.42, 0.05, 0.6, 0.93);
+  }
+  89% {
+    translate: -7px;
+    animation-timing-function: ease-in-out;
   }
 }
-@keyframes pull-wing {
-  35% {
-    scale: 1.3 0.6;
-  }
-}
-@keyframes pull-knot {
-  35% {
-    scale: 0.55;
+@keyframes tug {
+  to {
+    scale: 1.28 0.44;
   }
 }
 @keyframes fade-in {

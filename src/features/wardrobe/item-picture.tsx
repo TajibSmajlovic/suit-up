@@ -34,7 +34,13 @@ export function SmallItemDrawing({ item, className }: ItemDrawingProps) {
         <NoPicture />
       ) : (
         picture && (
-          <Picture blob={picture} decoding="sync" data-grows={item.id} className={FITTED_DRAWING} />
+          <img
+            alt=""
+            src={picture.src}
+            decoding="sync"
+            data-grows={item.id}
+            className="size-full object-contain drop-shadow-garment"
+          />
         )
       )}
     </div>
@@ -49,6 +55,17 @@ export function DraftPicture({ newPictures, ...props }: DraftPictureProps) {
   const newPicture = newPictures.get(imageId)
 
   return newPicture ? <Picture blob={newPicture} {...imageProps} /> : <ItemPicture {...props} />
+}
+
+type ItemPhotoProps = { photoId: ImageId; className: string }
+
+/** How the item looks in reality, in the same box as its drawing. */
+export function ItemPhoto({ photoId, className }: ItemPhotoProps) {
+  return (
+    <div className={`flex items-center justify-center ${className}`}>
+      <ItemPicture imageId={photoId} className="max-h-full max-w-full rounded-3xl" />
+    </div>
+  )
 }
 
 /** As large as its box lets it be. */

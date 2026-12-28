@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react'
 
-import type { Spin } from '@/data/plan.ts'
+import type { SpinStep } from '@/data/plan.ts'
 import { dress } from '@/domain/figure.ts'
 import type { Item } from '@/domain/item.ts'
 import { piecesOf } from '@/domain/outfit.ts'
 import type { Look } from '@/domain/plan.ts'
 import { copy } from '@/lib/copy.ts'
 
+import type { Focus } from './figure.tsx'
 import { LockBadge } from './lock-badge.tsx'
 import { OutfitFigure } from './outfit-figure.tsx'
 import { OutfitRails } from './outfit-rails.tsx'
@@ -17,9 +18,11 @@ export type RenderDrawing = (item: Item, className: string) => ReactNode
 type OutfitListProps = {
   look: Look
   /** The turn that brings this outfit, until the last rail has stopped. */
-  spin: Spin | undefined
-  onStopped: (spin: Spin) => void
+  spin: SpinStep | undefined
+  onStopped: (spin: SpinStep) => void
   drawing: RenderDrawing
+  /** The piece to look at closely, while the rest of the figure is blurred. */
+  focus: Focus | undefined
   onPress: (item: Item) => void
 }
 
@@ -27,7 +30,8 @@ type OutfitListProps = {
  * The outfit on the figure, once every piece of it has a real drawing. Until then it stays on the rails that brought
  * it. Accessories that the figure does not wear are below.
  */
-export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitListProps) {
+export function OutfitList(props: OutfitListProps) {
+  const { look, spin, onStopped, drawing, focus, onPress } = props
   const { outfit, accessories, situation } = look
   const [firstIds] = useState(
     () => new Set([...piecesOf(outfit), ...accessories].map(({ id }) => id)),
@@ -40,8 +44,8 @@ export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitLi
     : accessories
 
   return (
-    <>
-      <div className="-mx-6 mt-3 grid">
+    <div data-rolling={spin && ''}>
+      <div className="isolate -mx-6 mt-3 grid">
         <OutfitRails
           look={look}
           spin={spin}
@@ -49,14 +53,13 @@ export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitLi
           drawing={drawing}
           isNew={isNew}
           onPress={onPress}
-          leadsToFigure={layers !== undefined}
+          layers={layers}
         />
         {layers && (
           <OutfitFigure
             layers={layers}
             locked={situation.locked}
-            // Its pictures load while the rails still spin.
-            isHidden={spin !== undefined}
+            focus={focus}
             isNew={isNew}
             onPress={onPress}
           />
@@ -66,7 +69,7 @@ export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitLi
         <section
           aria-labelledby="accessories"
           // They would give the outfit away before the rails do.
-          className={`transition-opacity duration-250 ${spin ? 'invisible opacity-0' : ''}`}
+          className="reveal"
         >
           <h2 id="accessories" className="pt-6 pb-2.5 text-section">
             {copy.outfit.accessories}
@@ -88,6 +91,6 @@ export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitLi
           </ul>
         </section>
       )}
-    </>
+    </div>
   )
 }

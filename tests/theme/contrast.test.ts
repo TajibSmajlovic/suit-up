@@ -16,6 +16,7 @@ test.for([
   ['secondary-foreground', 'secondary', TEXT],
   ['brand-foreground', 'brand', TEXT],
   ['brand', 'card', TEXT],
+  ['brand-foreground', 'brand-light', CONTROL],
   ['disabled-foreground', 'disabled', TEXT],
   ['input', 'background', CONTROL],
   ['input', 'card', CONTROL],

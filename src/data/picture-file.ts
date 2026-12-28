@@ -43,6 +43,21 @@ export async function makeSmall(picture: Blob): Promise<Blob> {
   }
 }
 
+/** @returns nothing when the file is broken. */
+export async function loadPicture(file: Blob): Promise<HTMLImageElement | null> {
+  const picture = new Image()
+  picture.src = URL.createObjectURL(file)
+  try {
+    await picture.decode()
+
+    return picture
+  } catch {
+    URL.revokeObjectURL(picture.src)
+
+    return null
+  }
+}
+
 /** Two files can hold the same picture, because the app saves every picture in its own way. */
 export async function looksSame(one: Blob, other: Blob): Promise<boolean> {
   const [points, otherPoints] = await Promise.all([readPoints(one), readPoints(other)])

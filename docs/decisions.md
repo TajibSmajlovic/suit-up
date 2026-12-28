@@ -25,6 +25,9 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | Types and rules that fit the owner's real clothes                | The first rules gave sweaters in summer and never showed some scarves               | 2026-12-28 |
 | Text or a picture on the front is a property of tops             | A printed t-shirt came to work under a blazer. Formality alone does not say it      | 2026-12-28 |
 | All changes of a package can be taken at once                    | Small updates and the drawings change many items                                    | 2026-12-28 |
+| Suit up is one motion, from the key to the dressed figure        | The owner saw separate steps that jumped. Now the same clothes go through all       | 2026-12-28 |
+| The Suit up button looks like a real key                         | The owner asked for depth and an answer to the tap                                  | 2026-12-28 |
+| The photo of a piece is one tap away in its sheet                | The owner wants to see at once how it really looks                                  | 2026-12-28 |
 | Suit up spins the clothes like a slot machine                    | It was in design G1, and the owner asked where it went                              | 2026-12-28 |
 | The figure wears the outfit, and we draw the clothes ourselves   | The owner asked for the figure, and does not want to make drawings with an AI       | 2026-12-28 |
 | An outfit around one item, and a way back to the previous one    | The owner often knows one piece in the morning, and a quick Again lost good outfits | 2026-12-28 |

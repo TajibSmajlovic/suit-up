@@ -32,6 +32,35 @@ test('the figure wears the whole outfit, and a tap on a piece opens it', async (
   await expect.element(app.getByRole('dialog', { name: 'Brown shoes' })).toBeVisible()
 })
 
+test('the real photo of a piece is one tap away, and stays chosen for the next piece', async () => {
+  const app = await suitUp(MOCK_ITEMS, { withPhotos: ['Brown shoes', 'Brown belt'] })
+
+  await app.getByRole('button', { name: 'Brown shoes' }).click()
+  const photo = app.getByRole('button', { name: 'Photo', exact: true })
+  await expect.element(photo).toHaveAttribute('aria-pressed', 'false')
+  await photo.click()
+  await expect.element(app.getByRole('button', { name: 'Show the drawing' })).toBeVisible()
+  await app.getByRole('button', { name: 'Close' }).click()
+  await expect.element(app.getByRole('dialog')).not.toBeInTheDocument()
+
+  await app.getByRole('button', { name: 'Brown belt' }).click()
+  await expect.element(app.getByRole('dialog', { name: 'Brown belt' })).toBeVisible()
+  await expect.element(photo).toHaveAttribute('aria-pressed', 'true')
+  await app.getByRole('button', { name: 'Show the drawing' }).click()
+  await expect.element(photo).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('a piece without a photo shows its drawing, and offers nothing else', async () => {
+  const app = await suitUp(MOCK_ITEMS)
+
+  await app.getByRole('button', { name: 'Brown shoes' }).click()
+
+  await expect.element(app.getByRole('button', { name: 'Replace' })).toBeVisible()
+  await expect
+    .element(app.getByRole('button', { name: 'Photo', exact: true }))
+    .not.toBeInTheDocument()
+})
+
 test('an accessory that is only a photo stays below the figure', async () => {
   const app = await suitUp(
     MOCK_ITEMS.map((item) => (item.type === 'belt' ? { ...item, isPhoto: true } : item)),
@@ -56,7 +85,7 @@ test('an outfit with a piece that is only a photo stays on its rails', async () 
 })
 
 test('long names stay on the phone and never cover each other', async () => {
-  const app = await suitUp(MOCK_ITEMS, LONG_NAME)
+  const app = await suitUp(MOCK_ITEMS, { addedName: LONG_NAME })
   await expect.element(app.getByRole('button', { name: /^Brown shoes/ })).toBeVisible()
 
   const main = document.querySelector('main')?.getBoundingClientRect()
@@ -75,7 +104,9 @@ test('long names stay on the phone and never cover each other', async () => {
   }
 })
 
-async function suitUp(items: readonly MockItem[], addedName = '') {
+type Changes = { addedName?: string; withPhotos?: readonly string[] }
+
+async function suitUp(items: readonly MockItem[], { addedName, withPhotos = [] }: Changes = {}) {
   const database = await connect()
   await storeMockItems(database, items)
   if (addedName) {
@@ -83,6 +114,12 @@ async function suitUp(items: readonly MockItem[], addedName = '') {
       itemSchema.parse({ ...item, name: `${item.name} ${addedName}` }),
     )
     await storeItems(database, renamed)
+  }
+
+  for (const item of await readItems(database)) {
+    if (!withPhotos.includes(item.name)) continue
+    // oxlint-disable-next-line no-await-in-loop -- There are two of them.
+    await storeItems(database, [{ ...item, photoId: item.drawingId }])
   }
 
   const app = await openApp('/')

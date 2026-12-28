@@ -3,62 +3,57 @@ import { useId } from 'react'
 
 import { imageQuery } from '@/data/items.ts'
 import { FIGURE, type FigureLayer, type Hidden, type WornItem } from '@/domain/figure.ts'
+import { isAccessorySlot } from '@/domain/item-types.ts'
+import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
 
-/** How much of what is around a piece in focus stays in view, as a part of the piece. */
-const FOCUS_MARGIN = 0.25
+export type Focus = Readonly<{ item: Item; isOn: boolean }>
 
 type FigureProps = {
   layers: readonly FigureLayer[]
-  /** The piece to look at closely, while the rest is blurred. */
-  focused?: WornItem | undefined
+  /** In px. */
+  height: number
+  focus: Focus | undefined
   /** It came while the outfit was on the screen. */
-  isNew?: (item: WornItem) => boolean
-  onPress?: (item: WornItem) => void
-  className: string
+  isNew: (item: WornItem) => boolean
+  onPress: (item: WornItem) => void
 }
 
 /** A figure in these clothes. The names of the pieces have to stand beside it, because it is only a picture. */
-export function Figure({ layers, focused, isNew, onPress, className }: FigureProps) {
-  const view = focused ? viewOf(focused) : { x: 0, y: 0, ...FIGURE }
-  const aside = focused && { opacity: 0.4, filter: `blur(${view.width / 70}px)` }
+export function Figure({ layers, height, focus, isNew, onPress }: FigureProps) {
+  const focused = layers.find(({ item }) => item.id === focus?.item.id)?.item
 
   return (
     <svg
       aria-hidden="true"
-      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
-      className={className}
+      viewBox={`0 0 ${FIGURE.width} ${FIGURE.height}`}
+      className="-mx-2"
+      style={{ height }}
     >
-      <g style={aside}>
-        <Mannequin />
-        {layers
-          .filter(({ item }) => item.id !== focused?.id)
-          .map(({ item, hidden }) => (
-            <g
-              key={item.id}
-              className={isNew?.(item) ? 'arrive' : undefined}
-              onClick={() => onPress?.(item)}
-            >
+      <g className="aside" data-on={focused && focus?.isOn ? '' : undefined}>
+        <g className="mannequin">
+          <Mannequin />
+        </g>
+        {layers.map(({ item, hidden }) => (
+          <g
+            key={item.id}
+            className={isAccessorySlot(slotOf(item)) ? 'reveal' : 'worn'}
+            onClick={() => onPress(item)}
+          >
+            <g className={isNew(item) ? 'arrive' : undefined}>
               <Worn item={item} hidden={hidden} />
             </g>
-          ))}
+          </g>
+        ))}
       </g>
-      {focused && <Drawing item={focused} />}
+      {focused && (
+        // Whole, also when a coat covers it.
+        <g className={`pointer-events-none fade ${focus?.isOn ? '' : 'opacity-0'}`}>
+          <Drawing item={focused} />
+        </g>
+      )}
     </svg>
   )
-}
-
-function viewOf(item: WornItem) {
-  const { x, y, width: ownWidth, height } = item.figure
-  const width = isPair(item) ? FIGURE.width - 2 * x : ownWidth
-  const margin = Math.max(width, height) * FOCUS_MARGIN
-
-  return {
-    x: x - margin / 2,
-    y: y - margin / 2,
-    width: width + margin,
-    height: height + margin,
-  }
 }
 
 const isPair = (item: WornItem) => slotOf(item) === 'gloves'

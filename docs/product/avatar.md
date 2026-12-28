@@ -43,9 +43,12 @@ From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat,
 ## A tap on a piece
 
 The names stand beside the figure, clothes on the right and accessories mostly on the left. A tap on a name or on the
-piece itself opens the sheet with Lock, Replace and Without. Its picture is the figure from close by: the piece is sharp
-and whole, also when a coat covers it, and the rest is blurred. The approved design blurs the figure on the screen itself.
-The sheet does both in one place, and this is a proposal.
+piece itself opens the sheet with Lock, Replace and Without. On the figure behind it, the piece is sharp and whole, also
+when a coat covers it, and the rest is blurred.
+
+The sheet shows the piece alone. "Drawing" and "Photo" change between the drawing and how it looks in reality, and so does
+a tap on the picture. The choice also holds for the next piece, until Today is left. An item without a photo has only its
+drawing.
 
 ## Later
 

@@ -50,7 +50,7 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await app.getByRole('button', { name: 'Family home, choose another wardrobe' }).click()
   await app.getByRole('button', { name: 'City flat 25 items' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
-  await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
+  await expect.element(app.getByText(/^Warmth: medium/)).toBeVisible()
 })
 
 test('what is changed in the wardrobe during a review is still there after it', async () => {
@@ -81,7 +81,7 @@ test('what is changed in the wardrobe during a review is still there after it', 
 
   await app.getByRole('link', { name: 'Wardrobe' }).click()
   await app.getByRole('link', { name: 'My coat In the laundry' }).click()
-  await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
+  await expect.element(app.getByText(/^Warmth: medium/)).toBeVisible()
   const picture = app.getByRole('main').getByRole('presentation')
   await expect.element(picture).toHaveProperty('naturalWidth', await widthOf(otherDrawing))
 })
@@ -105,7 +105,7 @@ test('all changes are taken at once, and one of them can still be turned down', 
 
   await app.getByRole('link', { name: 'Wardrobe' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
-  await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
+  await expect.element(app.getByText(/^Warmth: medium/)).toBeVisible()
   await app.getByRole('link', { name: 'Wardrobe' }).first().click()
   await app.getByRole('link', { name: 'Navy umbrella' }).click()
   await expect.element(app.getByText('Umbrella · Synthetic')).toBeVisible()

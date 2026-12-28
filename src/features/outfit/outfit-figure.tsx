@@ -5,7 +5,8 @@ import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
 import { copy } from '@/lib/copy.ts'
 
-import { Figure } from './figure.tsx'
+import { Figure, type Focus } from './figure.tsx'
+import { FIGURE_HEIGHT } from './stage.ts'
 
 type Side = 'left' | 'right'
 
@@ -31,13 +32,13 @@ const FEET = 580
 type OutfitFigureProps = {
   layers: readonly FigureLayer[]
   locked: readonly Item['id'][]
-  isHidden: boolean
+  focus: Focus | undefined
   isNew: (item: Item) => boolean
   onPress: (item: Item) => void
 }
 
 /** The outfit on the figure, in the middle of its rails, with the name of each piece beside it. */
-export function OutfitFigure({ layers, locked, isHidden, isNew, onPress }: OutfitFigureProps) {
+export function OutfitFigure({ layers, locked, focus, isNew, onPress }: OutfitFigureProps) {
   const items = layers
     .map(({ item }) => item)
     .toSorted((one, other) => NAMES[slotOf(one)].at - NAMES[slotOf(other)].at)
@@ -51,11 +52,15 @@ export function OutfitFigure({ layers, locked, isHidden, isNew, onPress }: Outfi
   )
 
   return (
-    <div
-      className={`relative col-start-1 row-start-1 grid grid-cols-[1fr_auto_1fr] transition-opacity duration-250 ${isHidden ? 'invisible opacity-0' : ''}`}
-    >
+    <div className="col-start-1 row-start-1 grid grid-cols-[1fr_auto_1fr]">
       {names('left')}
-      <Figure layers={layers} isNew={isNew} onPress={onPress} className="-mx-2 h-figure" />
+      <Figure
+        layers={layers}
+        height={FIGURE_HEIGHT}
+        focus={focus}
+        isNew={isNew}
+        onPress={onPress}
+      />
       {names('right')}
     </div>
   )
@@ -72,7 +77,7 @@ function Names({ side, items, locked, onPress }: NamesProps) {
   const heights = items.map((item) => NAMES[slotOf(item)].at)
 
   return (
-    <ul className="flex min-w-0 flex-col">
+    <ul className="reveal flex min-w-0 flex-col">
       {items.map((item, index) => (
         <li
           key={item.id}

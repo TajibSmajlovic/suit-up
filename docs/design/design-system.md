@@ -63,34 +63,51 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
   `src/routes/__root.tsx`.
 - Everything that can be pressed gets `press`: it shrinks a little under the finger and springs back.
 - Motion inside a screen explains a change: with "Again" only new items come in, with `arrive`, and the others
-  stay still. A tap on Suit up pulls its bow tie tight, with `tighten`. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
+  stay still. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
   only.
 - With reduced motion, a fade replaces every movement.
 - A drawing grows when it has `data-grows` with the id of its item, and that id is in one of the two
   addresses. `src/lib/replace-screen.ts` names it only for that navigation, because two equal names on a
   screen cancel the animation.
 
-Two motions are outside these rules: the rails of Suit up and the opening of the app.
+Two motions are outside these rules: Suit up and the opening of the app. They share the key, its bow tie and one curve,
+`--ease-sheet`.
 
-**The rails.** Suit up and "Again" spin the outfit like a slot machine, as in the drawing of G1. Every slot of the outfit
-has a rail with its clothes from the open wardrobe, three to five of them from head to toe.
+**Suit up.** It is one motion, and each step hands over to the next. The clothes are the same objects from the first step
+to the last. `data-rolling` in `src/motion.css` drives all of it, so a tap in the middle turns it back from where it is.
 
-- The rails stop one by one from the top, the last one after 1.8 seconds at most. Then the
-  [figure](../product/avatar.md) appears in the middle and wears them, the clothes beside it fade and blur, and the names
-  appear. When the figure cannot wear the outfit, the chosen pieces stay in the middle themselves.
+| Step                                                                                                     | Time            |
+| -------------------------------------------------------------------------------------------------------- | --------------- |
+| The key sinks and its bow tie is pulled tight. Both stay so while the app looks for an outfit            | At once         |
+| The clothes leave the figure for their rails. The rest of the figure, the names and the note fade        | 260 ms          |
+| The rails roll like a slot machine, gather speed, and stop one by one from the top with a small overroll | 0.8 to 1.3 s    |
+| The key springs up, and the chosen clothes go to the [figure](../product/avatar.md), from the inside out | 400 ms          |
+| The accessories, the names and the note appear                                                           | The last 200 ms |
+
+- Every slot of the outfit has a rail with its clothes from the open wardrobe, three to five of them. At rest, only the
+  chosen pieces are on the screen: blurred clothes behind the names were hard to read.
+- When the figure cannot wear the outfit, the chosen pieces stay in the middle of the rails, with their names.
+- While the forecast is still on its way, the clothes wait on the rails, and the bow tie keeps tugging.
 - The button says "Stop" meanwhile. A tap shows the outfit at once, so nobody has to wait.
 - The rail of a locked piece stands still. Accessories have no rails: up to eight more would not fit on the phone.
 - Only Suit up and "Suit up with this" spin the rails. Replace, Previous, another occasion, and opening the app show the outfit at once.
 - With reduced motion nothing spins. The outfit is simply there.
 - The rails show small copies of the pictures, made ahead while the app is open. In their full size, the clothes were
-  invisible for the first third of the spin.
+  invisible for the first third of the spin. They also stay unpacked in memory, or each new outfit starts with an empty
+  frame.
 
-**The opening.** The bow tie of the icon ties itself and lands on Suit
-up, in under a second. `index.html` draws it before anything else has loaded, and `src/opening.ts` ends it.
+**The key.** Suit up is the only control with depth: a round face on a darker edge, `suit-up-key`. Everything else stays
+flat, so it is always clear what to press.
 
+**The opening.** The key of Suit up stands large in the middle, and its bow tie is pulled tight and springs open, as after a
+tap. Then the key lands in the navigation, which rises to meet it, while the screen comes in. `index.html` draws it before
+anything else has loaded, and `src/opening.ts` ends it.
+
+- There is only one key on the screen: the one of the navigation is hidden until the large one has taken its place.
 - Android shows a still picture first, made from the icon and `background_color`. The motion starts from the same
   bow tie on the same color, so change them together.
-- It never makes anyone wait: the first screen shows behind it as soon as it is ready, and takes taps through it.
+- The bow tie finishes the knot it has started, half a second at most, and repeats it while the app still loads. The first
+  screen takes taps through the picture as soon as it is there.
 
 ## Asking and answering
 

@@ -8,7 +8,7 @@ import type { Item, ItemStatus } from '@/domain/item.ts'
 import { copy, joinFacts } from '@/lib/copy.ts'
 import { formatDay } from '@/lib/format-day.ts'
 
-import { ItemDrawing, ItemPicture } from './item-picture.tsx'
+import { ItemDrawing, ItemPhoto, ItemPicture } from './item-picture.tsx'
 import { ItemStatusLabel } from './item-status-label.tsx'
 import { SwitchField } from './property-field.tsx'
 
@@ -35,9 +35,7 @@ export function ItemDetails(props: ItemDetailsProps) {
   return (
     <>
       {photoId && showsPhoto ? (
-        <div className={`flex items-center justify-center ${height}`}>
-          <ItemPicture imageId={photoId} className="max-h-full max-w-full rounded-3xl" />
-        </div>
+        <ItemPhoto photoId={photoId} className={height} />
       ) : (
         <ItemDrawing item={item} className={`mx-auto w-full max-w-[280px] ${height}`} />
       )}

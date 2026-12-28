@@ -20,6 +20,10 @@
   --muted-foreground: #4b5c6a;
   --brand: #cf3a12;
   --brand-foreground: #ffffff;
+  /* The light, the shadow and the edge of the Suit up key. */
+  --brand-light: #e2542c;
+  --brand-dark: #b93109;
+  --brand-shade: #8a2407;
   --disabled: #5d6e7b;
   --disabled-foreground: #ffffff;
   /* `input` outlines controls. `border` is decoration only, because it is too faint for a control. */
@@ -89,8 +93,6 @@
 
   /* The navigation is a drawn shape, so it keeps its size in px and only its labels grow. */
   --spacing-nav: 112px;
-  /* The clothes are pictures, so the figure keeps its size too. As tall as five rails. */
-  --spacing-figure: 488px;
   --text-nav: min(0.875rem, 17px);
   --text-nav--line-height: 18px;
 

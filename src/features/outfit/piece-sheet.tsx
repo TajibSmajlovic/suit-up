@@ -3,14 +3,13 @@ import { useState, type ReactNode } from 'react'
 import { LockIcon } from '@/components/icons.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
-import { dress } from '@/domain/figure.ts'
+import { TAB, TAB_NAME } from '@/components/ui/tab.ts'
 import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
 import { choose, replace, toggleLock, type Look, type Plan } from '@/domain/plan.ts'
 import { OPTIONAL_SLOTS } from '@/domain/situation.ts'
 import { copy, joinFacts } from '@/lib/copy.ts'
 
-import { Figure } from './figure.tsx'
 import type { RenderDrawing } from './outfit-list.tsx'
 
 type PieceSheetProps = {
@@ -23,6 +22,8 @@ type PieceSheetProps = {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   drawing: RenderDrawing
+  /** Nothing for an item without a photo. */
+  photo: (item: Item, className: string) => ReactNode
   link: ReactNode
   onReplace: (next: Item) => void
   onChange: (plan: Plan) => void
@@ -30,15 +31,14 @@ type PieceSheetProps = {
 
 /** One item of the outfit, and what can be done about it. */
 export function PieceSheet(props: PieceSheetProps) {
-  const { plan, look, item, lastWorn, isOpen, onOpenChange, drawing, link } = props
+  const { plan, look, item, lastWorn, isOpen, onOpenChange, drawing, photo, link } = props
   const { onReplace, onChange } = props
   const [withoutOther, setWithoutOther] = useState<Item>()
+  // The sheet forgets what is inside it when it closes, and the choice also holds for the next piece.
+  const [pictureKind, setPictureKind] = useState<PictureKind>('drawing')
   const isLocked = look.situation.locked.includes(item.id)
   const slot = slotOf(item)
   const optionalSlot = OPTIONAL_SLOTS.find((optional) => optional === slot)
-
-  const layers = dress(look.outfit, look.accessories)
-  const focused = layers?.find((layer) => layer.item.id === item.id)?.item
 
   function showNext() {
     const replaced = replace(plan, look, item)
@@ -53,12 +53,14 @@ export function PieceSheet(props: PieceSheetProps) {
 
   return (
     <Sheet title={item.name} isOpen={isOpen} onOpenChange={onOpenChange}>
-      {layers && focused ? (
-        <Figure layers={layers} focused={focused} className="h-52 w-full" />
-      ) : (
-        drawing(item, 'h-52 w-full')
-      )}
-      <p className="mt-4 text-center text-muted-foreground">{factsOf(item)}</p>
+      <PiecePictures
+        item={item}
+        drawing={drawing}
+        photo={photo}
+        chosen={pictureKind}
+        onChoose={setPictureKind}
+      />
+      <p className="mt-2 text-center text-muted-foreground">{factsOf(item)}</p>
       <p className="text-center text-muted-foreground">
         {lastWorn ? copy.item.lastWorn(lastWorn) : copy.item.neverWorn}
       </p>
@@ -95,6 +97,53 @@ export function PieceSheet(props: PieceSheetProps) {
     </Sheet>
   )
 }
+
+/** What the photo shows is as large as the drawing, so nothing around it moves when they change places. */
+const PICTURE = 'h-52 w-full'
+
+type PiecePicturesProps = Pick<PieceSheetProps, 'item' | 'drawing' | 'photo'> & {
+  chosen: PictureKind
+  onChoose: (kind: PictureKind) => void
+}
+
+/** The drawing, and the photo one tap away. */
+function PiecePictures({ item, drawing, photo, chosen, onChoose }: PiecePicturesProps) {
+  if (!item.photoId) return drawing(item, PICTURE)
+
+  const other = chosen === 'drawing' ? 'photo' : 'drawing'
+  const shown = (kind: PictureKind) =>
+    `col-start-1 row-start-1 fade ${kind === chosen ? '' : 'opacity-0'}`
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={copy.item[other === 'photo' ? 'showPhoto' : 'showDrawing']}
+        onClick={() => onChoose(other)}
+        className="grid w-full"
+      >
+        <span className={shown('drawing')}>{drawing(item, PICTURE)}</span>
+        <span className={shown('photo')}>{photo(item, PICTURE)}</span>
+      </button>
+      <fieldset aria-label={copy.outfit.pictures.label} className="mt-2 flex justify-center gap-6">
+        {PICTURE_KINDS.map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            aria-pressed={kind === chosen}
+            onClick={() => onChoose(kind)}
+            className={TAB}
+          >
+            <span className={TAB_NAME}>{copy.outfit.pictures[kind]}</span>
+          </button>
+        ))}
+      </fieldset>
+    </>
+  )
+}
+
+const PICTURE_KINDS = ['drawing', 'photo'] as const
+type PictureKind = (typeof PICTURE_KINDS)[number]
 
 const factsOf = (item: Item) =>
   joinFacts([

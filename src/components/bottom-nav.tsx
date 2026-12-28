@@ -1,5 +1,5 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import { useState, type MouseEvent, type ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 
 import { copy } from '@/lib/copy.ts'
 import type { TabPath } from '@/lib/navigation-type.ts'
@@ -56,27 +56,24 @@ function Tab({ to, icon, label }: TabProps) {
   )
 }
 
-type SuitUpButtonProps = { label: string; onPress: () => void }
+type SuitUpButtonProps = {
+  label: string
+  /** While it looks for an outfit, and while the rails bring it. */
+  isBusy: boolean
+  onPress: () => void
+}
 
-export function SuitUpButton({ label, onPress }: SuitUpButtonProps) {
-  const [taps, setTaps] = useState(0)
-
+export function SuitUpButton({ label, isBusy, onPress }: SuitUpButtonProps) {
   return (
     <button
       type="button"
-      onClick={() => {
-        setTaps(taps + 1)
-        onPress()
-      }}
-      className="flex press flex-col items-center justify-end gap-[10px] pb-[17px] text-nav font-bold"
+      onClick={onPress}
+      className="flex flex-col items-center justify-end gap-[10px] pb-[17px] text-nav font-bold"
     >
-      <span
-        // A new element starts the motion again, also in the middle of the last one.
-        key={taps}
-        data-bow-tie
-        className={`grid size-[66px] place-items-center rounded-full bg-brand text-brand-foreground ${taps > 0 ? 'tighten' : ''}`}
-      >
-        <BowTieIcon />
+      <span data-bow-tie data-busy={isBusy ? '' : undefined} className="suit-up-key size-[66px]">
+        <span className="suit-up-face text-brand-foreground">
+          <BowTieIcon />
+        </span>
       </span>
       {label}
     </button>

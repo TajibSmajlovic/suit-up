@@ -27,63 +27,105 @@
         position: absolute;
         inset: 0;
         background: #dfe7ec;
-        transition: opacity 200ms ease-out;
+        transition: opacity 260ms ease-out;
       }
       #opening.is-leaving::before {
         opacity: 0;
       }
-      #opening svg {
+      /* The Suit up key of src/motion.css, twice as large.  */
+      #opening span {
         position: relative;
         width: 132px;
+        height: 132px;
         border-radius: 50%;
-        background: #cf3a12;
+        background: #8a2407;
+        box-shadow: 0 10px 18px rgb(18 38 58 / 0.28);
+      }
+      #opening b {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: radial-gradient(circle at 36% 22%, #e2542c, #cf3a12 58%, #b93109);
+        box-shadow:
+          inset 0 3px 2px rgb(255 255 255 / 0.45),
+          inset 0 -6px 10px rgb(143 38 8 / 0.45);
+        translate: 0 -10px;
+      }
+      #opening svg {
+        width: 60px;
       }
       @media (prefers-reduced-motion: no-preference) {
+        /* There is one key on the screen. The one of the navigation takes over where this one lands. */
+        body:has(#opening) [data-bow-tie] {
+          visibility: hidden;
+        }
         #opening path,
         #opening rect {
           transform-origin: 12px 12px;
-        }
-        #opening path {
-          animation: tie-wings 480ms 40ms;
+          animation: tie-wings 1200ms infinite;
         }
         #opening rect {
-          animation: tie-knot 480ms 40ms;
+          animation-name: tie-knot;
+        }
+        #opening b {
+          animation: tie-press 1200ms infinite;
         }
       }
-      /* The wings are pulled through the knot and spring open. */
+      /* As with a tap on Suit up: the wings are pulled tight, and then they spring open. */
       @keyframes tie-wings {
-        40% {
-          transform: scale(0.4, 0.7);
-          animation-timing-function: ease-out;
+        12%,
+        24% {
+          transform: scale(1.2, 0.55);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        70% {
-          transform: scale(1.14, 1.08);
+        45%,
+        100% {
+          transform: none;
         }
       }
       @keyframes tie-knot {
-        40% {
-          transform: scale(1.15);
-          animation-timing-function: ease-out;
+        12%,
+        24% {
+          transform: scale(0.65);
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        70% {
-          transform: scale(0.9);
+        45%,
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes tie-press {
+        12%,
+        24% {
+          translate: 0 -2px;
+          animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        45%,
+        100% {
+          translate: 0 -10px;
         }
       }
     </style>
   </head>
   <body>
     <div id="opening" aria-hidden="true">
-      <svg
-        viewBox="-5.2 -5.2 34.4 34.4"
-        fill="none"
-        stroke="#fff"
-        stroke-width="1.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M10 10.5 3.5 7v10l6.5-3.5zM14 10.5 20.5 7v10L14 13.5z" />
-        <rect x="10" y="9.8" width="4" height="4.4" rx="1" />
-      </svg>
+      <span>
+        <b>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M10 10.5 3.5 7v10l6.5-3.5zM14 10.5 20.5 7v10L14 13.5z" />
+            <rect x="10" y="9.8" width="4" height="4.4" rx="1" />
+          </svg>
+        </b>
+      </span>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

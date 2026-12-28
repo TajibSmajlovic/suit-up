@@ -29,7 +29,7 @@ import { OccasionChoice } from '@/features/outfit/occasion-choice.tsx'
 import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.tsx'
 import { noteOn } from '@/features/outfit/outfit-text.ts'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
-import { ItemDrawing, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
+import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { PlaceSheet } from '@/features/wardrobe/place-sheet.tsx'
 import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { headline } from '@/features/weather/weather-text.ts'
@@ -116,11 +116,15 @@ const drawSmallItem: RenderDrawing = (item, className) => (
   <SmallItemDrawing item={item} className={className} />
 )
 
+const showPhoto = ({ photoId }: Item, className: string) =>
+  photoId && <ItemPhoto photoId={photoId} className={className} />
+
 type OutfitProps = { day: Day; onChange: (plan: Plan) => void }
 
 function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
   const [isChoosing, setIsChoosing] = useState(false)
   const look = lookFor(plan, conditions)
+  const { spin } = useSpin(look)
   const choices = look ? Object.keys(look.situation.choices).length : 0
 
   return (
@@ -138,7 +142,11 @@ function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
       </div>
       {look ? (
         <>
-          <output className="mt-2 block text-pretty wrap-anywhere">
+          <output
+            data-rolling={spin && ''}
+            // Most notes have one or two lines, and the outfit below stays where it is.
+            className="reveal mt-2 block min-h-12 text-pretty wrap-anywhere"
+          >
             {noteOn(look, outlook !== undefined)}
           </output>
           <SuggestedOutfit
@@ -176,7 +184,8 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
   const { spin, stopSpin } = useSpin(look)
   const { data: worn } = useSuspenseQuery(wornQuery)
   const today = dayOn(useNow())
-  const lastWorn = opened && lastWornOn(opened.id, worn)
+  const shown = opened ?? look.outfit.base
+  const lastWorn = lastWornOn(shown.id, worn)
   const hasLocked = look.situation.locked.length > 0
   const previous = goBack(plan, look)
 
@@ -189,33 +198,34 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
         spin={spin}
         onStopped={stopSpin}
         drawing={drawSmallItem}
+        focus={opened && { item: opened, isOn: isOpen }}
         onPress={(item) => {
           setOpened(item)
           setIsOpen(true)
         }}
       />
-      {opened && (
-        <PieceSheet
-          plan={plan}
-          look={look}
-          item={opened}
-          lastWorn={lastWorn && namePastDay(lastWorn, today)}
-          isOpen={isOpen}
-          onOpenChange={setIsOpen}
-          drawing={drawItem}
-          link={
-            <Link
-              to="/wardrobe/$itemId"
-              params={{ itemId: opened.id }}
-              className={buttonVariants({ variant: 'ghost' })}
-            >
-              {copy.outfit.openItem}
-            </Link>
-          }
-          onReplace={setOpened}
-          onChange={onChange}
-        />
-      )}
+      <PieceSheet
+        plan={plan}
+        look={look}
+        // It is there before the first tap, because a sheet that starts open does not slide in.
+        item={shown}
+        lastWorn={lastWorn && namePastDay(lastWorn, today)}
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        drawing={drawItem}
+        photo={showPhoto}
+        link={
+          <Link
+            to="/wardrobe/$itemId"
+            params={{ itemId: shown.id }}
+            className={buttonVariants({ variant: 'ghost' })}
+          >
+            {copy.outfit.openItem}
+          </Link>
+        }
+        onReplace={setOpened}
+        onChange={onChange}
+      />
       {isForTomorrow && (
         <p className="mt-6 text-pretty text-muted-foreground">{copy.outfit.wearTomorrow}</p>
       )}

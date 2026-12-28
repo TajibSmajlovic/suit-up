@@ -33,6 +33,7 @@ export function SuitUp() {
   function press() {
     if (!isOnToday) void navigate({ to: '/' })
     if (look && !isOnToday) return
+    if (spin === 'starting') return
     if (spin) {
       stopSpin(spin)
       return
@@ -45,7 +46,13 @@ export function SuitUp() {
     })
   }
 
-  const nextLabel = spin ? copy.nav.stop : copy.nav.again
+  const nextLabel = spin && spin !== 'starting' ? copy.nav.stop : copy.nav.again
 
-  return <SuitUpButton label={look && isOnToday ? nextLabel : copy.nav.suitUp} onPress={press} />
+  return (
+    <SuitUpButton
+      label={look && isOnToday ? nextLabel : copy.nav.suitUp}
+      isBusy={spin !== undefined}
+      onPress={press}
+    />
+  )
 }

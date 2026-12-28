@@ -1,0 +1,80 @@
+import { FIGURE } from '@/domain/figure.ts'
+import type { MainSlot } from '@/domain/item-types.ts'
+import type { FigurePlace } from '@/domain/item.ts'
+
+/**
+ * Where a piece is on its rail and where it is on the figure, both in px. The two share one box on the screen, so a
+ * piece can go from one to the other. The clothes are pictures, so nothing here grows with the text size.
+ */
+
+/** As tall as five rails. */
+export const FIGURE_HEIGHT = 488
+const FIGURE_SCALE = FIGURE_HEIGHT / FIGURE.height
+
+/** The middle column of the rails, as wide as `rail-cell` in src/motion.css. */
+const PIECE_WIDTH = 120
+
+/** Trousers need the most room, footwear the least. */
+export const RAIL_HEIGHTS: Record<MainSlot, number> = {
+  outer: 96,
+  middle: 88,
+  base: 88,
+  bottom: 112,
+  footwear: 72,
+}
+
+const SMALLEST_GAP = 8
+
+type Rails = Readonly<{ height: number; tops: Partial<Record<MainSlot, number>> }>
+
+/** Shares the free room between the rails. In the place of the figure, they take as much of it as the figure does. */
+export function placeRails(slots: readonly MainSlot[], leadsToFigure: boolean): Rails {
+  const clothes = slots.reduce((sum, slot) => sum + RAIL_HEIGHTS[slot], 0)
+  const height = leadsToFigure ? FIGURE_HEIGHT : clothes + SMALLEST_GAP * (slots.length + 1)
+  const gap = (height - clothes) / (slots.length + 1)
+
+  const tops: Partial<Record<MainSlot, number>> = {}
+  let top = gap
+  for (const slot of slots) {
+    tops[slot] = top
+    top += RAIL_HEIGHTS[slot] + gap
+  }
+
+  return { height, tops }
+}
+
+type Size = Readonly<{ width: number; height: number }>
+
+/** How large a piece is in the middle of its rail. Without a place on the figure, its shape is not known. */
+export function sizeOnRail(slot: MainSlot, figure: FigurePlace | undefined): Size {
+  const room = { width: PIECE_WIDTH, height: RAIL_HEIGHTS[slot] }
+  if (!figure) return room
+
+  const scale = Math.min(room.width / figure.width, room.height / figure.height)
+
+  return { width: figure.width * scale, height: figure.height * scale }
+}
+
+type Move = Readonly<{ x: number; y: number; scale: number }>
+
+/** From the middle of a rail to the place on the figure. */
+export function moveToFigure(slot: MainSlot, railTop: number, figure: FigurePlace): Move {
+  const middle = { x: figure.x + figure.width / 2, y: figure.y + figure.height / 2 }
+
+  return {
+    x: (middle.x - FIGURE.width / 2) * FIGURE_SCALE,
+    y: middle.y * FIGURE_SCALE - (railTop + RAIL_HEIGHTS[slot] / 2),
+    scale: (figure.height * FIGURE_SCALE) / sizeOnRail(slot, figure).height,
+  }
+}
+
+/** Resolves once every piece is back on its rail. At once when there is no outfit on the screen. */
+export async function piecesOnRails(): Promise<void> {
+  const rails = document.querySelector('[data-rails]')
+  const moves = rails
+    ?.getAnimations({ subtree: true })
+    .filter((animation) => animation instanceof CSSTransition)
+
+  // A move is also settled when it was cut short, such as by leaving the screen.
+  await Promise.allSettled((moves ?? []).map(({ finished }) => finished))
+}

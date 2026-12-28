@@ -14,12 +14,15 @@ export const planQuery = queryOptions({
 })
 
 /** The rails that bring a new outfit, from the one before it. */
-export type Spin = Readonly<{ from: PieceIds | undefined; to: PieceIds }>
+type Spin = Readonly<{ from: PieceIds | undefined; to: PieceIds }>
+
+/** `starting` while the outfit is being chosen: the pieces of the last one go back to their rails, and wait there. */
+export type SpinStep = 'starting' | Spin
 
 /** Only in memory: after a reload, the outfit is simply there. */
 export const spinQuery = queryOptions({
   queryKey: ['spin'],
-  queryFn: (): Spin | null => null,
+  queryFn: (): SpinStep | null => null,
   gcTime: Infinity,
 })
 

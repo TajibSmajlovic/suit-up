@@ -11,11 +11,14 @@ test('the opening bow tie takes no taps, and goes away', async ({ page }) => {
     for (const animation of document.getAnimations()) animation.play()
   })
   await expect(page.locator('#opening')).not.toBeAttached()
+  await expect(page.locator('[data-bow-tie]')).toBeVisible()
 })
 
 test('a screen takes taps while it is still moving in', async ({ page }) => {
   await holdAnimations(page, 'main')
   await page.goto('/')
+  // It moves the screen too.
+  await expect(page.locator('#opening')).not.toBeAttached()
   await page.getByRole('link', { name: 'Settings' }).tap()
   await expectScreen(page, 'Settings')
 

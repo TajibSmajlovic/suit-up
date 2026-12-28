@@ -1,46 +1,57 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTransition } from 'react'
 
 import { showToast } from '@/components/ui/toaster.tsx'
-import { savePlanMutation } from '@/data/plan.ts'
+import { savePlanMutation, spinQuery, type SpinStep } from '@/data/plan.ts'
 import type { Day } from '@/domain/day.ts'
 import { pieceIdsOf } from '@/domain/outfit.ts'
-import { lookFor, type Plan } from '@/domain/plan.ts'
+import type { Plan } from '@/domain/plan.ts'
 import type { Answer } from '@/domain/suggest.ts'
+import { piecesOnRails } from '@/features/outfit/stage.ts'
 
 import { useDay } from './-use-day.ts'
-import { useSpin } from './-use-spin.ts'
 
 /** What the screen does not say by itself comes as a message. */
 type Made = Readonly<{ plan: Plan; answer: Answer; message: string | undefined }>
 
 /** Makes an outfit for the day once its forecast is known, and starts the rails that bring it. */
 export function useMakeOutfit() {
-  const { day, settledDay } = useDay()
+  const { settledDay } = useDay()
   const { mutate: savePlan } = useMutation(savePlanMutation)
-  const { startSpin } = useSpin(lookFor(day.plan, day.conditions))
+  const client = useQueryClient()
   const [isWorking, startWorking] = useTransition()
 
   function makeOutfit(make: (day: Day) => Made) {
     if (isWorking) return
+    const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const setSpin = (step: SpinStep | null) => {
+      if (!isCalm) client.setQueryData(spinQuery.queryKey, step)
+    }
 
     startWorking(async () => {
-      // The pressed button moves at once, also when there are many clothes to go through.
+      setSpin('starting')
+      // Everything moves at once, also when there are many clothes to go through.
       await nextPaint()
-      const settled = await settledDay()
-      const { plan, answer, message } = make(settled)
-      // Before the outfit is there, so that it never shows without its rails.
-      if (
-        answer.kind === 'outfit' &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        startSpin({
-          from: settled.plan.suggestions[plan.occasion]?.pieces,
-          to: pieceIdsOf(answer.outfit),
-        })
+      const cleared = piecesOnRails()
+      try {
+        const settled = await settledDay()
+        const { plan, answer, message } = make(settled)
+        await cleared
+        // Before the outfit is there, so that it never shows without its rails.
+        setSpin(
+          answer.kind === 'outfit'
+            ? {
+                from: settled.plan.suggestions[plan.occasion]?.pieces,
+                to: pieceIdsOf(answer.outfit),
+              }
+            : null,
+        )
+        if (plan !== settled.plan) savePlan(plan)
+        if (message) showToast(message)
+      } catch (error) {
+        setSpin(null)
+        throw error
       }
-      if (plan !== settled.plan) savePlan(plan)
-      if (message) showToast(message)
     })
   }
 
