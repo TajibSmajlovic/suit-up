@@ -119,7 +119,7 @@ function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3">
         <OccasionChoice
           chosen={plan.occasion}
           onChoose={(occasion) => onChange(withOccasion(plan, occasion))}

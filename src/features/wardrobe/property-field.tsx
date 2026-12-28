@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { AttentionIcon } from '@/components/icons.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
+import { Switch } from '@/components/ui/switch.tsx'
 import { copy } from '@/lib/copy.ts'
 
 const LAYOUT = 'flex min-h-12.5 items-center justify-between text-left'
@@ -81,6 +82,28 @@ export function TextField({ label, isUnsure, ...props }: TextFieldProps) {
         autoComplete="off"
         className={`h-12 min-w-0 rounded-lg text-right font-semibold placeholder:font-normal placeholder:text-muted-foreground ${props.type === 'date' ? '' : 'flex-1'}`}
         {...props}
+      />
+    </label>
+  )
+}
+
+type SwitchFieldProps = {
+  label: string
+  isOn: boolean
+  isUnsure?: boolean
+  isDisabled?: boolean
+  onChange: (isOn: boolean) => void
+}
+
+/** A row for a property that an item has or does not have. */
+export function SwitchField({ label, isOn, isUnsure, isDisabled, onChange }: SwitchFieldProps) {
+  return (
+    <label className={isUnsure ? UNSURE_ROW : ROW}>
+      <Label isUnsure={isUnsure}>{label}</Label>
+      <Switch
+        checked={isOn}
+        disabled={isDisabled}
+        onCheckedChange={(checked) => onChange(checked)}
       />
     </label>
   )

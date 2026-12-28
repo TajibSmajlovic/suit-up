@@ -85,10 +85,12 @@ test('the note names what the rain gets through', () => {
 })
 
 test('the note does not promise more than the clothes can', () => {
+  const { outer: _outer, ...withoutCoat } = warmOutfit
+
   expect(noteOn(lookWith({ weather: { ...cold, coldest: 0 } }), true)).toBe(
     'It may feel cold at 0°.',
   )
-  expect(noteOn(lookWith({ weather: { ...cold, coldest: -20 } }), true)).toBe(
+  expect(noteOn(lookWith({ weather: { ...cold, coldest: -20 } }, withoutCoat), true)).toBe(
     'This is too cold for −20°.',
   )
   expect(noteOn(lookWith({}), false)).toBe('Without a forecast, this is for a dry day at 4°.')

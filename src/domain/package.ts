@@ -25,6 +25,7 @@ const descriptionSchema = z.object({
   brand: rules.brand,
   purchaseDate: rules.purchaseDate,
   notes: rules.notes,
+  hasGraphic: rules.hasGraphic,
 })
 
 export const DESCRIBED_PROPERTIES = descriptionSchema.keyof().options

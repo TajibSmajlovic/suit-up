@@ -271,7 +271,10 @@ export const copy = {
     brand: 'Brand',
     purchaseDate: 'Bought',
     notes: 'Notes',
+    hasGraphic: 'Text or picture on the front',
   },
+  /** The same word as for any other property that an item does not have. */
+  graphic: { yes: 'Yes', no: 'None' },
   /** Why the app asks for a property. */
   propertyTexts: {
     wardrobeId: 'Where the item is. You can move it at any time.',
@@ -420,6 +423,8 @@ export const copy = {
     confirm: 'Confirm',
     confirmItem: (name: string) => `Confirm ${name}`,
     replaces: 'Replaces the one you have',
+    takeAll: 'Use all from the package',
+    noGraphic: 'No text or picture on the front',
     save: (count: number) => `Save ${countItems(count)}`,
     saved: (count: number) => (count === 1 ? '1 item is saved' : `${count} items are saved`),
     done: {

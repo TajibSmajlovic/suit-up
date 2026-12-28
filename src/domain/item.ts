@@ -75,6 +75,8 @@ const sharedProperties = {
   brand: z.string().optional(),
   purchaseDate: z.iso.date().optional(),
   notes: z.string().optional(),
+  /** Lettering, a logo larger than a small emblem, or a picture that people notice. */
+  hasGraphic: z.literal(true).optional(),
   status: z.enum(ITEM_STATUSES),
 }
 
@@ -108,6 +110,8 @@ export const everyProperty = z.object({
   type: z.enum(itemTypes),
   warmth,
   waterproofing,
+  // An item without a graphic stores nothing. In a package, `false` takes it away from an item that has one.
+  hasGraphic: z.boolean().optional(),
 })
 
 export type ItemProperties = z.infer<typeof everyProperty>
@@ -115,6 +119,13 @@ export type ItemProperties = z.infer<typeof everyProperty>
 export type Color = Item['primaryColor']
 export type Occasion = Item['occasions'][number]
 export type ItemStatus = Item['status']
+
+/** An item without a graphic has no such property at all. */
+export function withGraphic(item: Item, hasGraphic: boolean): Item {
+  const { hasGraphic: _hasGraphic, ...plain } = item
+
+  return hasGraphic ? { ...plain, hasGraphic } : plain
+}
 
 /** The pictures an item points to. They are stored, replaced and deleted together with it. */
 export function imageIdsOf({ drawingId, photoId }: Item): ImageId[] {

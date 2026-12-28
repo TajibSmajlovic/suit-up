@@ -68,3 +68,11 @@ test('a property is asked for only when the type has it', () => {
 test.for(itemTypes)('nothing is missing from a filled in %s', (type) => {
   expect(finishItem({ ...filledIn, type })).toHaveProperty('item.type', type)
 })
+
+test('only a top can have a graphic, and one without it stores nothing', () => {
+  const top: ItemDraft = { ...filledIn, type: 'sweatshirt' }
+
+  expect(finishItem({ ...top, hasGraphic: true })).toMatchObject({ item: { hasGraphic: true } })
+  expect(finishItem({ ...top, hasGraphic: false })).not.toHaveProperty('item.hasGraphic')
+  expect(finishItem({ ...filledIn, hasGraphic: true })).not.toHaveProperty('item.hasGraphic')
+})

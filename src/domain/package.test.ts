@@ -54,6 +54,16 @@ test('a value that the app does not know is left out and marked, and the rest st
   expect(item?.unsure).toEqual(['pattern', 'occasions'])
 })
 
+test.for([
+  { written: true, read: true },
+  { written: false, read: false },
+  { written: null, read: undefined },
+])('a graphic that is $written in a package is $read', ({ written, read }) => {
+  const [item] = parsePackage({ version: 1, items: [{ ...jacket, hasGraphic: written }] }) ?? []
+
+  expect(item?.properties.hasGraphic).toBe(read)
+})
+
 test('an id counts once, and only when it is an id', () => {
   const items = parsePackage({
     version: 1,

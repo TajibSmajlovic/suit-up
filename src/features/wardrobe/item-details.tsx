@@ -3,12 +3,14 @@ import { useState, type ReactNode } from 'react'
 
 import { BottomActions } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
+import { canHave } from '@/domain/item-draft.ts'
 import type { Item, ItemStatus } from '@/domain/item.ts'
 import { copy, joinFacts } from '@/lib/copy.ts'
 import { formatDay } from '@/lib/format-day.ts'
 
 import { ItemDrawing, ItemPicture } from './item-picture.tsx'
 import { ItemStatusLabel } from './item-status-label.tsx'
+import { SwitchField } from './property-field.tsx'
 
 type ItemDetailsProps = {
   item: Item
@@ -17,20 +19,25 @@ type ItemDetailsProps = {
   /** The day it was last worn, in words. */
   lastWorn: string | undefined
   onStatusChange: (status: ItemStatus) => void
+  onGraphicChange: (hasGraphic: boolean) => void
 }
 
-export function ItemDetails({ item, place, lastWorn, onStatusChange }: ItemDetailsProps) {
+export function ItemDetails(props: ItemDetailsProps) {
+  const { item, place, lastWorn, onStatusChange, onGraphicChange } = props
   const [showsPhoto, setShowsPhoto] = useState(false)
   const { drawingId, photoId } = item
+  const hasSwitch = canHave(item.type, 'hasGraphic')
+  // The switch has to be seen without scrolling.
+  const height = hasSwitch ? 'h-[36dvh]' : 'h-[44dvh]'
 
   return (
     <>
       {photoId && showsPhoto ? (
-        <div className="flex h-[44dvh] items-center justify-center">
+        <div className={`flex items-center justify-center ${height}`}>
           <ItemPicture imageId={photoId} className="max-h-full max-w-full rounded-3xl" />
         </div>
       ) : (
-        <ItemDrawing item={item} className="mx-auto h-[44dvh] w-full max-w-[280px]" />
+        <ItemDrawing item={item} className={`mx-auto w-full max-w-[280px] ${height}`} />
       )}
 
       <div className="mt-6 flex items-start gap-5">
@@ -52,6 +59,16 @@ export function ItemDetails({ item, place, lastWorn, onStatusChange }: ItemDetai
           <Facts item={item} place={place} lastWorn={lastWorn} />
         </div>
       </div>
+
+      {hasSwitch && (
+        <div className="mt-3">
+          <SwitchField
+            label={copy.properties.hasGraphic}
+            isOn={item.hasGraphic === true}
+            onChange={onGraphicChange}
+          />
+        </div>
+      )}
 
       <BottomActions>
         <StatusButtons status={item.status} onChange={onStatusChange} />
@@ -83,7 +100,7 @@ function SmallPicture({ label, onPress, children }: SmallPictureProps) {
   )
 }
 
-function Facts({ item, place, lastWorn }: Omit<ItemDetailsProps, 'onStatusChange'>) {
+function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place' | 'lastWorn'>) {
   const { formality, occasions, brand, material, purchaseDate, notes } = item
   const kind = [copy.types[item.type], material && copy.materials[material], brand]
   const weather = [

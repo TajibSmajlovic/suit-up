@@ -106,6 +106,9 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
     )
   }
 
+  // A change that was taken from the package can still be turned down until it is saved.
+  const isTaken = owned !== undefined && item.accepted !== undefined
+
   return (
     <>
       <BackLink to="/add/review">{copy.review.back}</BackLink>
@@ -113,6 +116,15 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
       <p className="mt-0.5 text-pretty text-muted-foreground">
         {step.kind === 'incomplete' ? copy.review.completeText : checkText({ draft, unsure })}
       </p>
+      {isTaken && (
+        <Button
+          variant="secondary"
+          className="mt-3 w-full"
+          onClick={() => leaveOut(copy.comparison.kept(owned.name))}
+        >
+          {copy.comparison.keep}
+        </Button>
+      )}
       <ItemForm
         start={draft}
         startPictures={review.pictures}
@@ -123,13 +135,15 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
         saveText={copy.review.confirm}
         onSave={(corrected, pictures) => answer(correctItem(corrected, owned), pictures)}
       />
-      <Button
-        variant="ghost"
-        className="relative mt-1 w-full"
-        onClick={() => leaveOut(copy.review.leftOut(draft.name ?? ''))}
-      >
-        {copy.review.leaveOut}
-      </Button>
+      {!isTaken && (
+        <Button
+          variant="ghost"
+          className="relative mt-1 w-full"
+          onClick={() => leaveOut(copy.review.leftOut(draft.name ?? ''))}
+        >
+          {copy.review.leaveOut}
+        </Button>
+      )}
     </>
   )
 }

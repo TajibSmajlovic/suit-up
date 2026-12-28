@@ -86,6 +86,31 @@ test('what is changed in the wardrobe during a review is still there after it', 
   await expect.element(picture).toHaveProperty('naturalWidth', await widthOf(otherDrawing))
 })
 
+test('all changes are taken at once, and one of them can still be turned down', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/add')
+  await pickPackage(app, await createMockPackage())
+
+  await app.getByRole('button', { name: 'Use all from the package' }).click()
+  await expect.element(app.getByRole('link', { name: /^Camel coat.*Replaces/ })).toBeVisible()
+  await expect
+    .element(app.getByRole('button', { name: 'Use all from the package' }))
+    .not.toBeInTheDocument()
+
+  await app.getByRole('link', { name: /^Navy umbrella/ }).click()
+  await app.getByRole('button', { name: 'Keep mine' }).click()
+  await expect.element(app.getByText('“Navy umbrella” stays as it was')).toBeVisible()
+  await app.getByRole('button', { name: /^Save \d+ items$/ }).click()
+  await expect.element(app.getByText(/^\d+ items are saved$/)).toBeVisible()
+
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+  await app.getByRole('link', { name: /^Camel coat/ }).click()
+  await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
+  await app.getByRole('link', { name: 'Wardrobe' }).first().click()
+  await app.getByRole('link', { name: 'Navy umbrella' }).click()
+  await expect.element(app.getByText('Umbrella · Synthetic')).toBeVisible()
+})
+
 test('Undo brings an item back to the review', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/add')

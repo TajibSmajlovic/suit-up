@@ -103,6 +103,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
     warmth: 'medium',
     formality: 1,
     occasions: ['relax'],
+    hasGraphic: true,
     status: 'clean',
   },
   {

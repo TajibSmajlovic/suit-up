@@ -13,7 +13,14 @@ import type { OpenReview } from '@/data/package.ts'
 import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
 import type { ItemDraft } from '@/domain/item-draft.ts'
 import type { WardrobeId } from '@/domain/item.ts'
-import { draftToSave, nextStep, sendTo, updateItem, type ReviewStep } from '@/domain/review.ts'
+import {
+  acceptChanges,
+  draftToSave,
+  nextStep,
+  sendTo,
+  updateItem,
+  type ReviewStep,
+} from '@/domain/review.ts'
 import { ReviewList } from '@/features/import/review-list.tsx'
 import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
@@ -110,6 +117,7 @@ function OpenItems({ review }: { review: OpenReview }) {
             />
           ),
         }))}
+        onTakeAll={() => changeReview((current) => acceptChanges(current, allItems))}
         onConfirm={(id) =>
           changeReview((current) => updateItem(current, id, (item) => ({ ...item, unsure: [] })))
         }

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { CheckIcon } from '@/components/icons.tsx'
+import { Button } from '@/components/ui/button.tsx'
 import type { ItemDraft } from '@/domain/item-draft.ts'
 import type { ItemId } from '@/domain/item.ts'
 import type { DescribedProperty } from '@/domain/package.ts'
@@ -17,10 +18,15 @@ type ReviewEntry = {
   note: string | undefined
 }
 
-type ReviewListProps = { entries: readonly ReviewEntry[]; onConfirm: (id: ItemId) => void }
+type ReviewListProps = {
+  entries: readonly ReviewEntry[]
+  onConfirm: (id: ItemId) => void
+  /** Takes everything that is different in the package. */
+  onTakeAll: () => void
+}
 
 /** What needs an answer first. The headings appear only when there is something to tell apart. */
-export function ReviewList({ entries, onConfirm }: ReviewListProps) {
+export function ReviewList({ entries, onConfirm, onTakeAll }: ReviewListProps) {
   const alike = entries.filter(({ step }) => step.kind === 'alike')
   const changed = entries.filter(({ step }) => step.kind === 'changed')
   const others = entries.filter(({ step }) => step.kind === 'ready' || step.kind === 'incomplete')
@@ -33,6 +39,11 @@ export function ReviewList({ entries, onConfirm }: ReviewListProps) {
   return groups.map((group) => (
     <section key={group.title} aria-label={group.title} className="mt-5">
       {others.length < entries.length && <h2 className="mb-1.5 text-section">{group.title}</h2>}
+      {group.entries === changed && (
+        <Button variant="secondary" className="mb-2.5 w-full" onClick={onTakeAll}>
+          {copy.review.takeAll}
+        </Button>
+      )}
       <ul className="-mx-3 flex flex-col gap-1">
         {group.entries.map((entry) => (
           <Row key={entry.draft.id} {...entry} onConfirm={onConfirm} />
@@ -121,8 +132,11 @@ function describeStep(draft: ItemDraft, step: ReviewStep): { text: string; actio
 const guess = (property: DescribedProperty, draft: ItemDraft) =>
   copy.review.guess(factAbout(property, draft) ?? copy.properties[property])
 
-/** "Light" alone says little between other words. */
+/** "Light" or "Yes" alone says little between other words. */
 function factAbout(property: DescribedProperty, draft: ItemDraft): string | undefined {
+  if (property === 'hasGraphic' && draft.hasGraphic !== undefined) {
+    return draft.hasGraphic ? copy.properties.hasGraphic : copy.review.noGraphic
+  }
   const text = valueText(property, draft)
 
   return text && property === 'warmth' ? copy.item.warmth(text) : text

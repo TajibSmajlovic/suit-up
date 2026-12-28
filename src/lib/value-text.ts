@@ -16,6 +16,7 @@ type Values = {
   readonly brand?: string | undefined
   readonly purchaseDate?: string | undefined
   readonly notes?: string | undefined
+  readonly hasGraphic?: boolean | undefined
 }
 
 const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefined>> = {
@@ -32,6 +33,8 @@ const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefine
   brand: ({ brand }) => brand,
   purchaseDate: ({ purchaseDate }) => purchaseDate && formatDay(purchaseDate),
   notes: ({ notes }) => notes,
+  hasGraphic: ({ hasGraphic }) =>
+    hasGraphic === undefined ? undefined : copy.graphic[hasGraphic ? 'yes' : 'no'],
 }
 
 /** How the app writes the value of a property. Nothing when it is not known. */

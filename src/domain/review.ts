@@ -116,6 +116,21 @@ export function acceptItem({ draft, unsure }: ReviewedItem, current: Item): Revi
   return { ...changesTo(current, { ...current, ...draft }), unsure }
 }
 
+/** Takes every item that is different in the package. Those that may be another item still ask. */
+export function acceptChanges<AnyReview extends Review>(
+  review: AnyReview,
+  owned: readonly Item[],
+): AnyReview {
+  return {
+    ...review,
+    items: review.items.map((item) => {
+      const step = nextStep(item, owned)
+
+      return step.kind === 'changed' ? acceptItem(item, step.current) : item
+    }),
+  }
+}
+
 /** Takes the item as the owner has corrected it, with nothing left to ask. */
 export function correctItem(corrected: Item, current: Item | undefined): ReviewedItem {
   return { ...(current ? changesTo(current, corrected) : { draft: corrected }), unsure: [] }
@@ -221,6 +236,8 @@ function isSame(
   { [property]: one }: ItemDraft,
   { [property]: other }: ItemDraft,
 ) {
+  // An item without a graphic stores nothing, and a package can say `false`.
+  if (property === 'hasGraphic') return Boolean(one) === Boolean(other)
   if (Array.isArray(one) && Array.isArray(other)) {
     return one.length === other.length && one.every((value) => other.includes(value))
   }

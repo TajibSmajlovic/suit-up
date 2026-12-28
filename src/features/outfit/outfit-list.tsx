@@ -36,7 +36,7 @@ export function OutfitList({ look, drawing, onPress }: OutfitListProps) {
 
   return (
     <>
-      <ul className="-mx-4 mt-4 grid grid-cols-3 gap-x-2 gap-y-4">
+      <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
         {pieces.map((item) => tile(item, 'h-32'))}
       </ul>
       {look.accessories.length > 0 && (
@@ -44,7 +44,7 @@ export function OutfitList({ look, drawing, onPress }: OutfitListProps) {
           <h2 id="accessories" className="pt-6 pb-2.5 text-section">
             {copy.outfit.accessories}
           </h2>
-          <ul className="-mx-4 grid grid-cols-4 gap-x-2 gap-y-4">
+          <ul className="grid grid-cols-4 gap-x-3 gap-y-4">
             {look.accessories.map((item) => tile(item, 'h-16'))}
           </ul>
         </section>

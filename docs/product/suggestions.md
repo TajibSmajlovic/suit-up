@@ -23,7 +23,9 @@ and the random numbers are arguments, so the same input always gives the same ou
 1. **Filter.** Keep clean items from the open wardrobe for this occasion. Shorts wait for a coldest hour of at least
    18 °C, and boots for one under 20 °C. When there is a choice, turtlenecks stay at home if the warmest hour has 20 °C
    or more, and long-sleeve tops and every `warm` base if the coldest has 18 °C or more. In rain or snow, leave out outerwear and footwear with waterproofing `none`,
-   unless there is nothing else: wet shoes are better than no shoes.
+   unless there is nothing else: wet shoes are better than no shoes. For work, items with
+   [text or a picture on the front](items.md#properties) stay at home when there is a choice. The weather goes first, so on
+   a hot day a t-shirt with text comes before a plain turtleneck.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer. In
    rain or snow the outer layer is required. From 18 °C in the coldest hour there is no middle and no outer layer, and in
    rain the outer layer is only optional, because an umbrella covers it. A locked item is fixed in its slot, and a layer
@@ -56,13 +58,20 @@ with "Not ideal, but it works." It also says when it may feel cold or warm, and 
 
 Then subtract for each of these:
 
-| Reason                                                                                                  | Points |
-| ------------------------------------------------------------------------------------------------------- | ------ |
-| A blazer under a vest                                                                                   | 15     |
-| A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it | 40     |
-| A half-zip over a t-shirt or a long-sleeve top, because it belongs over the collar of a shirt or a polo | 5      |
-| In rain or snow, an outer layer with waterproofing `partial`, and the same for footwear                 | 2.5    |
-| In rain or snow, an outer layer with waterproofing `none` or no outer layer, and the same for footwear  | 5      |
+| Reason                                                                                                                                             | Points |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| A blazer under a vest                                                                                                                              | 15     |
+| A blazer under a jacket. It is valid, only rarer. Under a coat it loses nothing                                                                    | 8      |
+| Text or a picture on the front of the base, under a blazer                                                                                         | 20     |
+| A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it                                            | 40     |
+| A half-zip over a t-shirt or a long-sleeve top, because it belongs over the collar of a shirt or a polo                                            | 5      |
+| A dark shirt or polo under a sweater, half-zip, sweatshirt or zip sweatshirt: its lightness is under 55, and the sweater is not at least 12 darker | 7      |
+| One warm color alone, [see below](#warm-colors)                                                                                                    | 9      |
+| Brown footwear with a black bottom                                                                                                                 | 10     |
+| Black footwear, but not sneakers, with a bottom in a warm color                                                                                    | 6      |
+| Sneakers with `light` warmth, when the coldest hour is below 5 °C                                                                                  | 14     |
+| In rain or snow, an outer layer with waterproofing `partial`, and the same for footwear                                                            | 2.5    |
+| In rain or snow, an outer layer with waterproofing `none` or no outer layer, and the same for footwear                                             | 5      |
 
 A blazer makes a casual piece look more formal. The base under it and the outer layer over it count as one level more
 formal, as long as they are less formal than the blazer. So a t-shirt (2), a blazer (4), a jacket (2), chinos (3) and
@@ -76,6 +85,14 @@ An item that is not in the [history](#history) counts as fresh. The note under t
 leave freshness out, because they are about how the clothes go together today.
 
 Colors are judged on the middle layer too, because it shows when the outer layer comes off.
+
+### Warm colors
+
+Brown, beige, olive and taupe look best when another piece has one of them too. An outfit loses points when exactly one
+of its main pieces has such a main color, and that piece is the base, the middle layer or the bottom. It loses none when:
+
+- the bottom is denim that is not black, because blue jeans go with warm colors, or
+- there is no middle layer and the footwear is sneakers.
 
 ### Warmth in clo
 
@@ -95,20 +112,22 @@ Warmth is added up in clo, the unit for insulation of clothing. The underwear co
 | jeans                      | 0.20  | 0.24   | 0.35 |
 | shorts                     | 0.06  | 0.08   | 0.11 |
 | vest                       | 0.13  | 0.22   | 0.30 |
-| jacket                     | 0.30  | 0.55   | 0.90 |
-| coat                       | 0.50  | 0.70   | 1.00 |
+| jacket                     | 0.30  | 0.60   | 1.05 |
+| coat                       | 0.50  | 0.80   | 1.00 |
 | sneakers, shoes            | 0.02  | 0.04   | 0.06 |
 | boots                      | 0.08  | 0.10   | 0.15 |
 
 Needed for a light walk at apparent temperature `t`: `(33 - t) / 13.5 - 0.5`, kept between 0.25 and 2.2.
-A combination is too cold when it is more than 0.6 below that, and too warm when it is more than 0.7 above
+A combination is too cold when it is more than 0.8 below that, and too warm when it is more than 0.7 above
 it in the warmest hour without the outer layer. Closer than that, points go step by step:
 
 | Compared with what is needed                          | All points up to | None from |
 | ----------------------------------------------------- | ---------------- | --------- |
-| Less, in the coldest hour                             | 0.15             | 0.6       |
-| More, in the coldest hour                             | 0.15             | 0.95      |
+| Less, in the coldest hour                             | 0.3              | 0.8       |
+| More, in the coldest hour                             | 0.25             | 1.05      |
 | More, in the warmest hour, when an outer layer is off | 0.3              | 1.1       |
+
+The note says that it may feel cold from 0.3 below on.
 
 Without an outer layer there is nothing to take off, so the warmest hour counts too, but only half as much: the points
 for warmth go down by at most half because of it.
@@ -164,7 +183,7 @@ Temperature is the apparent temperature in the coldest hour outside.
 | Accessory | Suggested when                                                | Chosen by                                                                         |
 | --------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Hat       | below 4 °C. A cap: sun and at least 15 °C in the warmest hour | formality and color                                                               |
-| Scarf     | below 8 °C                                                    | may be the only accent color                                                      |
+| Scarf     | below 8 °C                                                    | may be the only accent color. A warm color is better when something else has one  |
 | Gloves    | below 2 °C                                                    | formality and color                                                               |
 | Belt      | with trousers and jeans                                       | the same color as shoes or boots. With sneakers, the trousers, [see below](#belt) |
 | Glasses   | by day, without rain, cloud cover under 40 %                  | formality and color                                                               |
@@ -175,7 +194,8 @@ Temperature is the apparent temperature in the coldest hour outside.
 A hat with `light` warmth is a cap. Accessories 3 or more away in formality stay at home, except for those against the
 cold. Two strong patterns never meet here either.
 
-**Taking turns.** Formality and color bring up to half a point each, and a watch in the color of the belt 0.2 more. All
+**Taking turns.** Formality and color bring up to half a point each, and a watch in the color of the belt 0.2 more. A
+scarf in a [warm color](#warm-colors) gets 0.15 more when something worn has one too. All
 options that are at most 0.1 behind the best one are equally good, and each outfit has its own order of them. So the same
 outfit always comes with the same scarf, and another outfit may come with another one, also when Replace or Without has
 changed one of its main pieces. The rest follow by their points. A watch in a color that is not neutral is as good as one in the color of the
@@ -249,17 +269,22 @@ These come from a trial with 20 invented items, work, 4 to 8 °C and rain:
 | Outfit                                                                              | Result                          |
 | ----------------------------------------------------------------------------------- | ------------------------------- |
 | Light blue shirt, burgundy sweater, beige chinos, brown ankle boots, black raincoat | about 100                       |
-| The same without a middle layer, with gray trousers and black shoes                 | about 66, rather cold           |
+| The same without a middle layer, with gray trousers and black shoes                 | about 79, rather cold           |
 | White t-shirt, navy sweater, dark jeans, black oxford shoes, Gore-Tex jacket        | rejected, formality 5 against 2 |
 
 In the trial, the best outfit at -6 °C for relax had 69 points, because the wardrobe had no real winter jacket.
 
 These examples are tests in `src/domain/outfit-score.test.ts`. The second one had 63 points until partly waterproof shoes
-began to cost 2.5 instead of 5. With the numbers from before that change, the app and the trial gave the same verdict on
+began to cost 2.5 instead of 5, then 66 until less warmth was enough. With the numbers from before that change, the app and the trial gave the same verdict on
 184,409 invented outfits, except for 12 that lie exactly on a limit.
 
 The rules for the new types, warm days, the same base, equally good accessories and belts with sneakers were tuned on
 2026-12-28 on the properties of the owner's 122 real items, outside the app.
+
+The same day the owner looked at 11 suggestions from the real wardrobe. From that came the text or picture on the front, the
+warm colors, the dark collar, the footwear with black and warm bottoms, thin sneakers in the cold, and the warmth of
+jackets and coats. Winter jackets came out as cold before, because a warm one counted less than a warm coat. The cases "in
+the frost" in the tests hold the points that were agreed for them.
 
 How long one suggestion takes on the owner's Mac, for invented wardrobes:
 

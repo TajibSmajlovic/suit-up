@@ -91,7 +91,7 @@ describe('in the rain', () => {
 
   test('something goes over the rest, until an umbrella is enough from 18° on', () => {
     expect(outersAt(17.9)).toEqual(new Set(['black raincoat', 'olive jacket']))
-    expect(outersAt(18)).toEqual(new Set(['olive jacket', undefined]))
+    expect(outersAt(18)).toEqual(new Set(['black raincoat', 'olive jacket', undefined]))
   })
 
   test('footwear keeps some water out', () => {
@@ -105,6 +105,48 @@ describe('in the rain', () => {
     const items = [lightBlueShirt, burgundySweater, beigeChinos, blackRaincoat, suede]
 
     expect(outfitFor({ items, weather: rainy }).footwear.name).toBe('suede shoes')
+  })
+})
+
+/** The middle layers of many outfits, when the owner wants one and has only these. */
+const middlesFrom = (...middles: Item[]) =>
+  outfitsFor({
+    items: [lightBlueShirt, beigeChinos, brownBoots, blackRaincoat, ...middles],
+    choices: { middle: 'wear' },
+  }).map(({ middle }) => middle)
+
+describe('text or a picture on the front', () => {
+  const printed = clothes('printed shirt', {
+    type: 'shirt',
+    primaryColor: 'light-blue',
+    warmth: 'medium',
+    hasGraphic: true,
+  })
+  const items = [printed, ...wardrobe]
+
+  test('stays at home for work, and only then', () => {
+    expect(suggestedNames({ items })).not.toContain('printed shirt')
+    expect(suggestedNames({ items, occasion: 'date' })).toContain('printed shirt')
+  })
+
+  test('comes to work when there is nothing else, or when the owner locks it', () => {
+    const [, , , ...others] = items
+
+    expect(outfitFor({ items: [printed, ...others] }).base).toBe(printed)
+    expect(outfitFor({ items, locked: idsOf(printed) }).base).toBe(printed)
+  })
+
+  test('is not worth a sweater with it, when the owner wants a middle layer', () => {
+    const printedSweater: Item = { ...burgundySweater, hasGraphic: true }
+
+    expect(new Set(middlesFrom(printedSweater, navySweater))).toEqual(new Set([navySweater]))
+    expect(new Set(middlesFrom(printedSweater))).toEqual(new Set([printedSweater]))
+  })
+
+  test('is better in the heat than a plain turtleneck', () => {
+    const turtleneck = clothes('turtleneck', { type: 'turtleneck', warmth: 'light' })
+
+    expect(basesAt(from15UpTo(20), [printed, turtleneck])).toEqual(new Set(['printed shirt']))
   })
 })
 

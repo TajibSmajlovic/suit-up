@@ -63,6 +63,9 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 
 - **Occasions** are the owner's own choice for each item. Formality then checks the whole outfit.
 - **Pattern** `fine` is for tiny dots or lines that look plain from a distance. It goes with everything, as `solid` does.
+- **Text or picture on the front** exists only on tops. It means lettering, a logo larger than a small emblem, or a
+  picture that people notice. Such an item stays at home for work when there is another one, and it loses points under a
+  blazer. Without the property, the item has none.
 - **Material** is optional and only helps, for example against denim on denim.
 
 ## Pictures

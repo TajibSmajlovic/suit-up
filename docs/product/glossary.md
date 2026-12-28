@@ -24,6 +24,7 @@ and the interface. The import package uses exactly these values.
 | ponovo                               | again                                |
 | obukao sam ovo                       | I wore this                          |
 | paket, uvezi, pregled                | package, import, review              |
+| uzmi sve iz paketa, zadrži moje      | use all from the package, keep mine  |
 | rezervna kopija, vrati               | backup, restore                      |
 | crtež, fotografija                   | drawing, photo                       |
 | namjesti na avataru                  | adjust on the figure                 |
@@ -53,6 +54,7 @@ and the interface. The import package uses exactly these values.
 | toplina                         | warmth                         | lagano `light`, srednje `medium`, toplo `warm`                                                                                                       |
 | formalnost                      | formality                      | 1 to 5                                                                                                                                               |
 | nepromočivost                   | waterproofing                  | ne `none`, djelimično `partial`, da `full`                                                                                                           |
+| tekst ili slika naprijed        | text or picture on the front   | `hasGraphic`: `true`, `false`                                                                                                                        |
 | brend, datum kupovine, napomena | brand, purchase date, notes    |                                                                                                                                                      |
 | provjeri                        | needs review                   |                                                                                                                                                      |
 

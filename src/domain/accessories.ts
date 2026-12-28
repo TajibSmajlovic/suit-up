@@ -11,6 +11,7 @@ import {
   CAP_FROM,
   FORMALITY_CLASH,
   LOOKS,
+  WARM_COLORS,
   WORN_BELOW,
 } from './suggestion-rules.ts'
 
@@ -174,12 +175,14 @@ function shareOf(item: Item, outfit: Outfit, worn: readonly Item[]): number {
   }
 
   const belt = worn.find(({ type }) => type === 'belt')
+  const isWarmLikeOutfit = item.type === 'scarf' && hasWarmColor(item) && worn.some(hasWarmColor)
   const isLikeBelt = item.type === 'watch' && belt?.primaryColor === item.primaryColor
 
   return (
     formality +
     ACCESSORY_SHARES.color * accentShare(item, worn) +
-    (isLikeBelt ? ACCESSORY_SHARES.watchLikeBelt : 0)
+    (isLikeBelt ? ACCESSORY_SHARES.watchLikeBelt : 0) +
+    (isWarmLikeOutfit ? ACCESSORY_SHARES.warmScarf : 0)
   )
 }
 
@@ -191,6 +194,7 @@ function accentShare({ primaryColor }: Item, worn: readonly Item[]): number {
   return accents.size === 1 ? ACCENT.second : ACCENT.more
 }
 
+const hasWarmColor = ({ primaryColor }: Item) => WARM_COLORS.has(primaryColor)
 const isAccent = (color: Color) => LOOKS[color].strength !== 'neutral'
 const isCap = (item: Item) => 'warmth' in item && item.warmth === 'light'
 

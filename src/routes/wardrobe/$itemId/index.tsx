@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { BackLink } from '@/components/back-link.tsx'
 import { saveItemsMutation } from '@/data/items.ts'
 import { wornQuery } from '@/data/worn.ts'
+import { withGraphic } from '@/domain/item.ts'
 import { lastWornOn } from '@/domain/worn.ts'
 import { ItemDetails } from '@/features/wardrobe/item-details.tsx'
 import { copy } from '@/lib/copy.ts'
@@ -33,6 +34,7 @@ function ItemScreen() {
         place={place}
         lastWorn={lastWorn && namePastDay(lastWorn, today)}
         onStatusChange={(status) => save({ items: [{ ...item, status }] })}
+        onGraphicChange={(hasGraphic) => save({ items: [withGraphic(item, hasGraphic)] })}
       />
     </>
   )

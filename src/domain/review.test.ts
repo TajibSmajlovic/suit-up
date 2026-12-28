@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import type { ItemDraft } from './item-draft.ts'
 import { imageIdSchema, itemIdSchema, itemSchema, wardrobeIdSchema, type Item } from './item.ts'
 import {
+  acceptChanges,
   acceptItem,
   correctItem,
   draftToSave,
@@ -119,6 +120,68 @@ describe('while an accepted change waits to be saved', () => {
       item: { name: 'Hlače', warmth: 'light', brand: undefined },
     })
   })
+})
+
+const tShirt: Item = itemSchema.parse({
+  ...described,
+  type: 't-shirt',
+  name: 'Majica',
+  warmth: 'light',
+})
+const printed: Item = { ...tShirt, hasGraphic: true }
+
+/** An update can name only what changes. */
+const updateOf = ({ id }: Item, changes: Partial<ItemDraft>): ImportedItem => ({
+  draft: { id, wardrobeId: flat, status: 'clean', ...changes },
+  unsure: [],
+})
+
+describe('text or a picture on the front', () => {
+  test.for([
+    { was: tShirt, changes: { hasGraphic: true }, becomes: printed },
+    { was: printed, changes: { hasGraphic: false }, becomes: tShirt },
+    { was: printed, changes: { name: 'Bijela' }, becomes: { ...printed, name: 'Bijela' } },
+  ])('is changed by $changes, and only by that', ({ was, changes, becomes }) => {
+    const accepted = acceptItem(updateOf(was, changes), was)
+
+    expect(nextStep(accepted, [was])).toEqual({ kind: 'ready', item: becomes, unsure: [] })
+  })
+
+  test.for([
+    { owned: tShirt, hasGraphic: true, isDifferent: true },
+    { owned: printed, hasGraphic: false, isDifferent: true },
+    { owned: tShirt, hasGraphic: false, isDifferent: false },
+    { owned: printed, hasGraphic: true, isDifferent: false },
+    { owned: trousers, hasGraphic: true, isDifferent: false },
+  ])('$hasGraphic for $owned.name, $owned.hasGraphic: $isDifferent', (example) => {
+    const { owned, hasGraphic, isDifferent } = example
+
+    const { items } = startReview(flat, [updateOf(owned, { hasGraphic })], [owned])
+
+    expect(items).toHaveLength(isDifferent ? 1 : 0)
+  })
+})
+
+test('all changes can be taken at once, and what may be another item still asks', () => {
+  const shirt: Item = itemSchema.parse({ ...described, id: anotherId, name: 'Plave hlače' })
+  const owned = [trousers, shirt]
+  const review = startReview(
+    flat,
+    [
+      imported({ warmth: 'warm' }),
+      imported({ id: anotherId, name: 'Plave hlače', formality: 3 }),
+      imported({ id: otherId, name: 'sive HLACE' }),
+    ],
+    owned,
+  )
+
+  const { items } = acceptChanges(review, owned)
+
+  expect(items.map((item) => nextStep(item, owned))).toMatchObject([
+    { kind: 'ready', item: { id: trousers.id, warmth: 'warm', wardrobeId: home, brand: 'Zara' } },
+    { kind: 'ready', item: { id: anotherId, formality: 3 } },
+    { kind: 'alike', current: { id: trousers.id } },
+  ])
 })
 
 test('an item that came back with a backup is compared first', () => {

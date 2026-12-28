@@ -1,7 +1,9 @@
-import { itemTypes, typesWithWeather } from './item-types.ts'
+import { ITEM_TYPES, itemTypes, typesWithWeather } from './item-types.ts'
 import { COLORS, MATERIALS, OCCASIONS, PATTERNS, WARMTHS, WATERPROOFINGS } from './item.ts'
 
 const list = (values: readonly string[]) => values.join(', ')
+
+const tops = itemTypes.filter((type) => ITEM_TYPES[type].section === 'tops')
 
 /**
  * What the owner sends to an AI with a photo of one item and the style sample. `parseAnswer` reads the first
@@ -16,6 +18,7 @@ Image 1 is a photo of one piece of my clothing. First write one JSON object in a
 - "pattern": ${list(PATTERNS)}. Tiny dots or lines that look plain from a distance are fine.
 - "material": ${list(MATERIALS)}
 - "warmth": ${list(WARMTHS)}. Compare it with other pieces of the same type. An ordinary shirt is medium for a shirt, a thin summer shirt is light, a flannel shirt is warm. A polo with long sleeves is warmer than one with short sleeves. A cap is light. Leave this field out for ${list(typesWithWeather('none'))}.
+- "hasGraphic": true or false. True when the front has lettering, a logo larger than a small emblem, or a picture that people notice. Leave this field out unless the type is one of ${list(tops)}.
 - "formality": a number from 1 to 5
   1 = sport and home: sweatshirt, shorts, T-shirt with a print
   2 = casual: plain T-shirt, long-sleeve, zip-sweatshirt, vest, jeans, sneakers

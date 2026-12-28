@@ -9,6 +9,7 @@ import { storeMockHistory, storeMockItems } from './mock/mock-wardrobe.ts'
 import version1 from './old-backups/version-1.zip?url'
 import version2 from './old-backups/version-2.zip?url'
 import version3 from './old-backups/version-3.zip?url'
+import version4 from './old-backups/version-4.zip?url'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 import { readWorn } from './worn.ts'
 
@@ -54,17 +55,19 @@ test('a backup brings the same items and pictures to another phone', async () =>
   newPhone.close()
 })
 
-test('what version 3 did not know comes back too, from a backup that it refuses', async () => {
+test('what older versions did not know comes back too, from a backup that they refuse', async () => {
   const oldPhone = await openDatabase(OLD_PHONE)
   await storeMockItems(
     oldPhone,
-    MOCK_ITEMS.filter(({ type }) => type === 'turtleneck' || type === 'long-sleeve'),
+    MOCK_ITEMS.filter(
+      ({ type }) => type === 'turtleneck' || type === 'long-sleeve' || type === 'sweatshirt',
+    ),
   )
   const file = await createBackup(oldPhone, '2026-12-28T09:00:00.000Z')
   oldPhone.close()
 
   const contents = strFromU8(unzipSync(await file.bytes())['backup.json'] ?? new Uint8Array())
-  expect(JSON.parse(contents)).toHaveProperty('version', 4)
+  expect(JSON.parse(contents)).toHaveProperty('version', 5)
 
   const newPhone = await openDatabase(NEW_PHONE)
   const backup = await readBackup(file)
@@ -72,6 +75,7 @@ test('what version 3 did not know comes back too, from a backup that it refuses'
   await restoreBackup(newPhone, backup)
 
   expect(await readItems(newPhone)).toMatchObject([
+    { type: 'sweatshirt', hasGraphic: true },
     { type: 'long-sleeve', pattern: 'fine' },
     { type: 'turtleneck', primaryColor: 'taupe' },
   ])
@@ -96,8 +100,8 @@ const fromVersion = (version: number) =>
   readBackup(zip({ 'backup.json': strToU8(JSON.stringify({ version, shoes: [] })) }))
 
 test('a backup from a newer app is told apart, whatever else is in it', async () => {
-  expect(await fromVersion(5)).toBe('newer')
-  expect(await fromVersion(4)).toBeUndefined()
+  expect(await fromVersion(6)).toBe('newer')
+  expect(await fromVersion(5)).toBeUndefined()
 })
 
 test('one damaged byte in any file of a backup is enough to refuse it', async () => {
@@ -132,12 +136,13 @@ const WORN_IN_OLD_BACKUPS = [
   },
 ]
 
-// They stand for files that may be the only copy left, so never edit them. The app made versions 2 and 3, and
+// They stand for files that may be the only copy left, so never edit them. The app made versions 2 to 4, and
 // version 1 is the same file as that version wrote it, without the history.
 test.for([
   { version: 1, url: version1, worn: [] },
   { version: 2, url: version2, worn: WORN_IN_OLD_BACKUPS },
   { version: 3, url: version3, worn: WORN_IN_OLD_BACKUPS },
+  { version: 4, url: version4, worn: WORN_IN_OLD_BACKUPS },
 ])('a backup from version $version still brings everything back', async ({ url, worn }) => {
   const phone = await openDatabase(NEW_PHONE)
 
@@ -173,7 +178,7 @@ test.for([
   { reason: 'two items share a picture', change: ['b000-000000000001', 'b000-000000000000'] },
   { reason: 'an item is in no wardrobe', change: ['8000-000000000001', '8000-000000000009'] },
   { reason: 'a value is unknown', change: ['"cotton"', '"silk"'] },
-  { reason: 'its version is not a whole number', change: ['"version": 2', '"version": 5.5'] },
+  { reason: 'its version is not a whole number', change: ['"version": 2', '"version": 6.5'] },
   { reason: 'it is cut', change: [/\}\s*$/, ''] },
 ] as const)('an older backup is refused when $reason', async ({ change: [from, to] }) => {
   const files = unzipSync(await (await fetch(version2)).bytes())

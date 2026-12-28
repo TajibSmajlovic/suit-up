@@ -153,12 +153,12 @@ describe('an accessory suits the outfit', () => {
 })
 
 /** The same clothes with 60 other pairs of trousers. */
-const manyOutfits = (worn: Outfit): Outfit[] =>
+const manyOutfits = (worn: Outfit, primaryColor: Color = 'beige'): Outfit[] =>
   Array.from({ length: 60 }, (_, index) => ({
     ...worn,
     bottom: clothes(`chinos ${index}`, {
       type: 'trousers',
-      primaryColor: 'beige',
+      primaryColor,
       warmth: 'light',
     }),
   }))
@@ -177,10 +177,10 @@ describe('accessories that are equally good take turns', () => {
   const neutral: Outfit = { ...outfit, base: { ...lightBlueShirt, primaryColor: 'white' } }
 
   test('another outfit can have another one, and every one gets its turn', () => {
-    const scarves = [scarfIn('black'), scarfIn('gray'), scarfIn('navy'), scarfIn('brown')]
+    const scarves = [scarfIn('black'), scarfIn('gray'), scarfIn('navy'), scarfIn('white')]
 
     expect(scarvesOver(manyOutfits(neutral), scarves)).toEqual(
-      new Set(['black scarf', 'gray scarf', 'navy scarf', 'brown scarf']),
+      new Set(['black scarf', 'gray scarf', 'navy scarf', 'white scarf']),
     )
   })
 
@@ -201,10 +201,27 @@ describe('accessories that are equally good take turns', () => {
 
   test('a little less good is still good enough, and much less is not', () => {
     // The accent is ahead of black by exactly 0.1, and of the elegant one by more.
-    const scarves = [scarfIn('olive'), scarfIn('black'), scarfIn('gray', 5)]
+    const scarves = [scarfIn('burgundy'), scarfIn('black'), scarfIn('gray', 5)]
 
     expect(scarvesOver(manyOutfits(neutral), scarves)).toEqual(
-      new Set(['olive scarf', 'black scarf']),
+      new Set(['burgundy scarf', 'black scarf']),
+    )
+  })
+
+  test('but a scarf in a warm color goes before them, when something else has one', () => {
+    const scarves = [scarfIn('black'), scarfIn('gray'), scarfIn('beige'), scarfIn('brown')]
+    const shoes = clothes('black shoes', {
+      type: 'shoes',
+      warmth: 'medium',
+      waterproofing: 'none',
+    })
+    const inCoolColors = manyOutfits({ ...neutral, footwear: shoes }, 'gray')
+
+    expect(scarvesOver(manyOutfits(neutral), scarves)).toEqual(
+      new Set(['beige scarf', 'brown scarf']),
+    )
+    expect(scarvesOver(inCoolColors, scarves)).toEqual(
+      new Set(['black scarf', 'gray scarf', 'beige scarf', 'brown scarf']),
     )
   })
 

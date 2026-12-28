@@ -111,7 +111,7 @@ function poolsFor(situation: Situation): Pools {
 function neededPool(slot: NeededSlot, situation: Situation): readonly Item[] {
   const locked = lockedIn(slot, situation)
 
-  return locked ? [locked] : cleanFor(slot, situation)
+  return locked ? [locked] : plainForWork(cleanFor(slot, situation), situation)
 }
 
 /** A layer that is left out stands as `undefined` among the items. */
@@ -127,10 +127,18 @@ function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (It
   if (!isWanted && isWarm && (slot === 'middle' || !weather.wet)) return [undefined]
 
   const forToday = cleanFor(slot, situation)
-  const pool = isWanted && forToday.length === 0 ? cleanIn(slot, situation) : forToday
+  const pool = plainForWork(
+    isWanted && forToday.length === 0 ? cleanIn(slot, situation) : forToday,
+    situation,
+  )
   const isNeeded = isWanted || (slot === 'outer' && weather.wet !== undefined && !isWarm)
 
   return isNeeded && pool.length > 0 ? pool : [undefined, ...pool]
+}
+
+/** Text and pictures stay at home, after the weather had its say: a plain turtleneck is no answer to the heat. */
+function plainForWork(items: readonly Item[], { occasion }: Situation): readonly Item[] {
+  return occasion === 'work' ? preferring(items, ({ hasGraphic }) => !hasGraphic) : items
 }
 
 function cleanFor(slot: MainSlot, situation: Situation): readonly Item[] {

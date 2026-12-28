@@ -72,7 +72,7 @@ function Sections({ items, children }: SectionsProps) {
       <h2 id={section} className="pt-6 pb-2.5 text-section">
         {copy.wardrobe.sections[section]}
       </h2>
-      <ul className="-mx-4 grid grid-cols-3 gap-x-2 gap-y-4">
+      <ul className="grid grid-cols-3 gap-x-3 gap-y-4">
         {sectionItems.map((item) => (
           <li key={item.id} className="min-w-0">
             {children(item, section)}

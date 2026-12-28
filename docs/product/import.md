@@ -38,6 +38,9 @@ The values are those of `src/domain/item.ts`. The file differs from a stored ite
 
 - `drawing` and `photo` are paths inside the zip. The app stores the pictures under its own ids, made smaller.
 - An optional property may be missing or `null`.
+- `hasGraphic` is `true` or `false` and says whether a top has
+  [text or a picture on the front](items.md#properties). `false` takes it away from an item that has it. Missing leaves it
+  as it is.
 - `needsReview` lists the properties the AI was unsure of. The app shows them as questions.
 - `id` is a UUID that stays the same in every package. Without one the app can only see that two items are alike, so
   every import asks again.
@@ -67,6 +70,10 @@ A single item pasted from an AI is one of these objects without `id`, `drawing` 
 | Different from the one the owner has | Compare them, then keep the old one or take the one from the package       |
 
 An item that is left out or skipped comes back with Undo.
+
+"Use all from the package" takes everything under "Different in the package" at once. Nothing is saved yet: a tap on one of
+those items opens it, and "Keep mine" there leaves that one as it was. Items that only look alike still ask, because the
+package may mean another one.
 
 The review is only in memory. The owner can look around the app and continue it from Add, and closing the app ends it.
 Nothing is lost then: the same package brings back everything that was not saved.

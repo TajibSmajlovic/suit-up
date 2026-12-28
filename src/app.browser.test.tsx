@@ -9,7 +9,7 @@ import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { shrinkPicture } from './data/picture-file.ts'
 import { openApp } from './open-app.tsx'
 
-const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 5 }') })], 'newer.zip')
+const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 6 }') })], 'newer.zip')
 
 test('an empty wardrobe leads to adding clothes', async () => {
   const app = await openApp('/wardrobe')
@@ -72,6 +72,31 @@ test('Undo brings back a deleted item with its picture', async () => {
   await expect.element(jacket).toBeVisible()
   const drawing = jacket.getByRole('presentation')
   await expect.poll(() => widthOf(drawing.element())).toBeGreaterThan(100)
+})
+
+test('a graphic is switched on for a top, on its page and in its form', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+  const graphic = app.getByRole('switch', { name: 'Text or picture on the front' })
+
+  await app.getByRole('link', { name: 'Rain jacket' }).click()
+  await expect.element(app.getByRole('heading', { name: 'Rain jacket' })).toBeVisible()
+  await expect.element(graphic).not.toBeInTheDocument()
+  await app.getByRole('link', { name: 'Wardrobe' }).first().click()
+
+  await app.getByRole('link', { name: 'Green half-zip' }).click()
+  await expect.element(graphic).not.toBeChecked()
+  await graphic.click()
+  await expect.element(graphic).toBeChecked()
+  await expect.poll(() => storedGraphicOf('Green half-zip')).toBe(true)
+
+  await app.getByRole('link', { name: 'Edit' }).click()
+  await expect.element(graphic).toBeChecked()
+  await graphic.click()
+  await app.getByRole('button', { name: 'Save' }).click()
+  await expect.element(app.getByRole('heading', { name: 'Green half-zip' })).toBeVisible()
+  await expect.element(graphic).not.toBeChecked()
+  expect(await storedGraphicOf('Green half-zip')).toBeUndefined()
 })
 
 test('leaving a changed item asks first, and does not save it', async () => {
@@ -300,4 +325,10 @@ test('Settings warns while the phone does not promise to keep the clothes', asyn
 
 function widthOf(image: Element): number {
   return image instanceof HTMLImageElement ? image.naturalWidth : 0
+}
+
+async function storedGraphicOf(name: string) {
+  const items = await readItems(await connect())
+
+  return items.find((item) => item.name === name)?.hasGraphic
 }

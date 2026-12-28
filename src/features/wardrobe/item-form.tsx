@@ -26,7 +26,7 @@ import { FormalityList } from './formality-list.tsx'
 import { DraftPicture } from './item-picture.tsx'
 import { LeaveGuard } from './leave-guard.tsx'
 import { PictureField } from './picture-field.tsx'
-import { PropertyField, TextField } from './property-field.tsx'
+import { PropertyField, SwitchField, TextField } from './property-field.tsx'
 
 /** The properties that are chosen in a sheet. The others are typed in. */
 type SheetProperty =
@@ -186,6 +186,14 @@ export function ItemForm(props: ItemFormProps) {
           onPress={(pattern) => choose({ pattern })}
         />
       </PropertyField>
+      {canHave(draft.type, 'hasGraphic') && (
+        <SwitchField
+          label={copy.properties.hasGraphic}
+          isOn={draft.hasGraphic === true}
+          isUnsure={isUnsure('hasGraphic')}
+          onChange={(hasGraphic) => change({ hasGraphic })}
+        />
+      )}
       {canHave(draft.type, 'warmth') && (
         <PropertyField {...described('warmth')}>
           <ChoicePills

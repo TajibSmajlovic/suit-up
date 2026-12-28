@@ -55,15 +55,19 @@ const version3Schema = version2Schema.extend({ version: z.literal(3) })
 /** Items can have types, colors and a pattern that version 3 does not know. */
 const version4Schema = version3Schema.extend({ version: z.literal(4) })
 
+/** Items can have a graphic. */
+const version5Schema = version4Schema.extend({ version: z.literal(5) })
+
 const contentsSchema = z.discriminatedUnion('version', [
+  version5Schema,
   version4Schema,
   version3Schema,
   version2Schema,
   version1Schema,
 ])
 
-type Contents = z.infer<typeof version4Schema>
-const CURRENT_VERSION: Contents['version'] = 4
+type Contents = z.infer<typeof version5Schema>
+const CURRENT_VERSION: Contents['version'] = 5
 
 /** All that this app can know about a backup from a newer one. */
 const newerSchema = z.looseObject({ version: z.int().gt(CURRENT_VERSION) })

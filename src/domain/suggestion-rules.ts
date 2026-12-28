@@ -13,10 +13,23 @@ export const POINTS = { warmth: 35, colors: 25, formality: 25, freshness: 15 } a
 export const LOST_POINTS = {
   /** A blazer goes under a jacket or a coat. */
   blazerUnderVest: 15,
+  /** It goes well too, but a coat goes better, so it comes less often. */
+  blazerUnderJacket: 8,
+  /** Text or a picture on the front of the base. */
+  graphicUnderBlazer: 20,
   /** It is worn alone or under a blazer, and a warm one only alone. So much that it comes only when nothing else can. */
   turtleneckUnderMiddle: 40,
   /** It belongs over a collar. */
   halfZipWithoutCollar: 5,
+  /** The collar of a dark shirt or polo does not stand out from the sweater over it. */
+  darkCollar: 7,
+  /** One brown, beige, olive or taupe piece that nothing else picks up. */
+  loneWarmColor: 9,
+  brownFootwearWithBlack: 10,
+  /** Sneakers are casual enough for it. */
+  blackFootwearWithWarmColor: 6,
+  /** Thin sneakers, when the coldest hour is below `COLD_FEET_BELOW`. */
+  coldSneakers: 14,
   /** In rain or snow, for the outer layer and for the footwear. No outer layer counts as `none`. */
   wet: { none: 5, partial: 2.5, full: 0 } satisfies Record<(typeof WATERPROOFINGS)[number], number>,
 } as const
@@ -67,8 +80,8 @@ export const CLO = {
   jeans: { light: 0.2, medium: 0.24, warm: 0.35 },
   shorts: { light: 0.06, medium: 0.08, warm: 0.11 },
   vest: { light: 0.13, medium: 0.22, warm: 0.3 },
-  jacket: { light: 0.3, medium: 0.55, warm: 0.9 },
-  coat: { light: 0.5, medium: 0.7, warm: 1 },
+  jacket: { light: 0.3, medium: 0.6, warm: 1.05 },
+  coat: { light: 0.5, medium: 0.8, warm: 1 },
   sneakers: { light: 0.02, medium: 0.04, warm: 0.06 },
   shoes: { light: 0.02, medium: 0.04, warm: 0.06 },
   boots: { light: 0.08, medium: 0.1, warm: 0.15 },
@@ -81,9 +94,12 @@ export function neededClo(temperature: number): number {
   return Math.min(2.2, Math.max(0.25, (33 - temperature) / 13.5 - 0.5))
 }
 
+/** Below this in the coldest hour, thin sneakers are too cold. */
+export const COLD_FEET_BELOW = 5
+
 /** How far from the needed clo the points start to go, and where none are left. */
-export const TOO_COLD = { from: 0.15, to: 0.6 } as const
-export const TOO_WARM = { from: 0.15, to: 0.95 } as const
+export const TOO_COLD = { from: 0.3, to: 0.8 } as const
+export const TOO_WARM = { from: 0.25, to: 1.05 } as const
 /** The same for the warmest hour, without the outer layer. More than `most` is out of the question. */
 export const TOO_WARM_WITHOUT_OUTER = { from: 0.3, to: 1.1, most: 0.7 } as const
 /** How much the warmest hour counts for an outfit that has no outer layer to take off. */
@@ -128,6 +144,9 @@ export const LOOKS = {
   pink: { lightness: 75, strength: 'muted' },
 } as const satisfies Record<Color, Look>
 
+/** They look best when another piece has one of them too. */
+export const WARM_COLORS: ReadonlySet<Color> = new Set(['brown', 'beige', 'olive', 'taupe'])
+
 /** Shares of the points for colors, each lost for one reason. */
 export const LOST_COLOR = {
   secondBright: 0.5,
@@ -145,6 +164,8 @@ export const LOST_COLOR = {
 export const SAME_LIGHTNESS = 12
 /** Black, navy, burgundy, dark gray and brown. */
 export const DARK_UP_TO = 35
+/** A collar is lost under a sweater when it is darker than this, unless the sweater is `SAME_LIGHTNESS` darker still. */
+export const DARK_COLLAR_BELOW = 55
 
 /** The apparent temperature in the coldest hour, below which an accessory is worn. */
 export const WORN_BELOW = { hat: 4, scarf: 8, gloves: 2 } as const satisfies Partial<
@@ -154,7 +175,12 @@ export const WORN_BELOW = { hat: 4, scarf: 8, gloves: 2 } as const satisfies Par
 export const CAP_FROM = 15
 
 /** What counts when several accessories of one kind would do. */
-export const ACCESSORY_SHARES = { formality: 0.5, color: 0.5, watchLikeBelt: 0.2 } as const
+export const ACCESSORY_SHARES = {
+  formality: 0.5,
+  color: 0.5,
+  watchLikeBelt: 0.2,
+  warmScarf: 0.15,
+} as const
 /** How well the color of an accessory suits an outfit. One accent is welcome, and a third one is not. */
 export const ACCENT = { first: 1, second: 0.5, more: 0, none: 0.8 } as const
 /** Accessories that are behind the best one by this much or less are as good as it, and take turns. */
