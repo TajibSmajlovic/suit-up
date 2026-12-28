@@ -190,6 +190,28 @@ test('an item that lost its picture stops the backup, until it gets a new one', 
   await expect.element(app.getByText(/^Last backup:/)).toBeVisible()
 })
 
+test('a restore also brings back a picture that was lost', async () => {
+  const database = await connect()
+  await storeMockItems(database, MOCK_ITEMS)
+  const backup = await createBackup(database, '2026-12-01T09:00:00.000Z')
+  const jacket = (await readItems(database)).find(({ name }) => name === 'Rain jacket')
+  if (!jacket) throw new Error('There is no rain jacket.')
+  await database.delete('images', jacket.drawingId)
+  const app = await openApp('/wardrobe')
+  const row = app.getByRole('listitem').filter({ hasText: 'Rain jacket' })
+  await expect.element(row).toBeVisible()
+  await expect.element(row.getByRole('presentation')).not.toBeInTheDocument()
+
+  await app.getByRole('link', { name: 'Today' }).click()
+  await app.getByRole('link', { name: 'Settings' }).click()
+  await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
+  await app.getByRole('button', { name: 'Replace' }).click()
+  await expect.element(app.getByText('25 items are back')).toBeVisible()
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+
+  await expect.element(row.getByRole('presentation')).toBeVisible()
+})
+
 test('a backup brings everything back when no screen opens', async () => {
   const database = await connect()
   await storeMockItems(database, MOCK_ITEMS)

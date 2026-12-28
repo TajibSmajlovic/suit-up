@@ -87,6 +87,20 @@ test('another drawing of the same item is a difference', async () => {
   expect(newDrawing && (await looksSame(newDrawing, picture))).toBe(true)
 })
 
+test('a package brings back a picture that was lost', async () => {
+  await storeMockItems(database, MOCK_ITEMS)
+  const jacket = (await readItems(database)).find(({ name }) => name === 'Rain jacket')
+  if (!jacket) throw new Error('There is no rain jacket.')
+  await database.delete('images', jacket.drawingId)
+
+  const { items, pictures } = await openMockPackage()
+
+  const item = items.find(({ draft }) => draft.id === jacket.id)
+  if (!item) throw new Error('The rain jacket is not in the review.')
+  expect(nextStep(item, [jacket])).toMatchObject({ kind: 'changed', differences: ['drawingId'] })
+  expect(item.draft.drawingId && pictures.has(item.draft.drawingId)).toBe(true)
+})
+
 test('a file that is not a package is refused, and a broken picture is only missing', async () => {
   const item = JSON.stringify({ version: 1, items: [{ name: 'Belt', drawing: 'images/belt.png' }] })
   const [flat] = await readWardrobes(database)

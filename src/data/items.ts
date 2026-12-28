@@ -43,6 +43,11 @@ export function refreshItems(client: QueryClient): Promise<void> {
   return client.invalidateQueries({ queryKey: itemsQuery.queryKey, refetchType: 'all' })
 }
 
+/** Only after a restore, which can bring back a picture that was lost. Otherwise a picture never changes. */
+export function refreshImages(client: QueryClient): Promise<void> {
+  return client.invalidateQueries({ queryKey: ['images'], refetchType: 'all' })
+}
+
 export async function readItems(database: AppDatabase): Promise<Item[]> {
   return storedItems.parse(await database.getAll('items'))
 }

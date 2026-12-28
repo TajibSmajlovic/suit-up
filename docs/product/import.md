@@ -71,6 +71,9 @@ An item that is left out or skipped comes back with Undo.
 The review is only in memory. The owner can look around the app and continue it from Add, and closing the app ends it.
 Nothing is lost then: the same package brings back everything that was not saved.
 
+What the owner changes in the wardrobe while the review waits stays. Taking an item from the package changes only the
+properties that were different when the owner compared them. When one of those has changed meanwhile, the review asks again.
+
 ## Which wardrobe
 
 A package never names a [wardrobe](items.md#wardrobes), because the owner can rename them.

@@ -8,7 +8,7 @@ import { wardrobesSchema } from '@/domain/wardrobe.ts'
 import { wornOutfitSchema } from '@/domain/worn.ts'
 
 import { connect, type AppDatabase } from './database.ts'
-import { LostPictureError, readItems, type Pictures } from './items.ts'
+import { LostPictureError, readItems, refreshImages, type Pictures } from './items.ts'
 import { askToKeepData } from './kept-data.ts'
 import { readWardrobes, refreshAll } from './wardrobes.ts'
 import { readWorn, refreshWorn } from './worn.ts'
@@ -93,6 +93,7 @@ export const restoreBackupMutation = mutationOptions({
     return Promise.all([
       refreshAll(client),
       refreshWorn(client),
+      refreshImages(client),
       client.invalidateQueries({ queryKey: lastBackupQuery.queryKey }),
     ])
   },
@@ -112,7 +113,7 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
       imageIdsOf(item).map(async (id) => {
         const picture = await database.get('images', id)
         // Without it the backup could not be restored.
-        if (!picture) throw new LostPictureError(item)
+        if (!picture?.size) throw new LostPictureError(item)
 
         return packPicture(id, picture)
       }),

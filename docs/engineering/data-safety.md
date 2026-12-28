@@ -21,7 +21,13 @@ When two windows are open, the old one closes its connection as soon as the new 
 
 Everything that belongs together is written in one transaction, as `storeItems` does with a whole import and its
 pictures: either all of it is stored or nothing. It also refuses an item whose wardrobe is gone, because no screen would
-show it. Writing the same thing twice leaves the same data.
+show it, and an item whose picture is neither new nor its own from before. Writing the same thing twice leaves the same
+data.
+
+What waits for an answer, such as the review of a package, holds only what is going to change. The rest comes from the
+item as it is when it is saved, so nothing that the owner did meanwhile is overwritten.
+
+An item that has lost its picture anyway still opens, with an empty place for it, so that it can get another one.
 
 ## Backup
 
@@ -29,8 +35,19 @@ show it. Writing the same thing twice leaves the same data.
 holds every wardrobe, which item is in which, and the history. A restore replaces all of it in one transaction, or changes nothing.
 When the picture of an item is missing, there is no backup, and the message names the item.
 
+`checksums.json` in the zip holds a checksum of every other file, because one wrong byte in a picture would otherwise go
+unnoticed. The app reads each new backup back before it hands it over, with the same code as a restore. A restore refuses
+a backup with a wrong checksum, with the same id twice, or with an item that points to something that is not in it.
+
 A backup has a version of its own. When a stored shape changes, or there is something new to keep, raise it, and keep reading every
-older version: the file may be the only copy left.
+older version: the file may be the only copy left. `src/data/old-backups/` holds a backup of every version before the
+current one. Never edit them. When you raise the version, first add a backup made by the old code.
+
+When stored data cannot be read, no screen opens. The error screen therefore offers a restore too, and always asks first,
+because it cannot say what would be replaced.
+
+Today reminds of a backup when there are clothes worth one and the last one is old. The numbers are a proposal, in
+`src/domain/backup-reminder.ts`. After a restore, the last backup is the one that was restored.
 
 ## App updates
 
@@ -68,4 +85,5 @@ Three things must exist, because the data is tied to the address of the app and 
 - [ ] A permanent address. Moving the app to another address starts with an empty wardrobe.
 - [x] Export to a backup file, and a restore that was tried on another browser.
 - [x] A request for persistent storage (`navigator.storage.persist()`), so the browser does not clear it. It
-      is made with every saved item, because Chrome grants it only to an app that is used or installed.
+      is made with every saved item, after a restore and when Settings opens, because Chrome grants it only to an app
+      that is used or installed. Until then Settings warns that the phone may delete the clothes.

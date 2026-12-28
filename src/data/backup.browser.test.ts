@@ -84,7 +84,8 @@ test('one damaged byte in any file of a backup is enough to refuse it', async ()
   expect(accepted.filter(Boolean)).toEqual([])
 })
 
-// Real files, made by the app as it was then. One of them may be the only copy left, so never edit them.
+// They stand for files that may be the only copy left, so never edit them. The app made version 2, and version 1
+// is the same file as that version wrote it, without the history.
 test.for([
   { version: 1, url: version1, worn: [] },
   {
@@ -155,10 +156,10 @@ test.for([
 
 test('a backup that could not be restored is never handed over', async () => {
   const phone = await openDatabase(OLD_PHONE)
-  await storeMockItems(phone, MOCK_ITEMS.slice(0, 1))
-  const [item] = await readItems(phone)
-  if (!item) throw new Error('The wardrobe is empty.')
-  await phone.put('images', new Blob([], { type: 'image/webp' }), item.drawingId)
+  await storeMockItems(phone, MOCK_ITEMS.slice(0, 2))
+  const [one, other] = await readItems(phone)
+  if (!one || !other) throw new Error('The wardrobe is empty.')
+  await phone.put('items', { ...one, drawingId: other.drawingId })
 
   await expect(createBackup(phone, '2026-12-27T09:00:00.000Z')).rejects.toThrow(BrokenBackupError)
 

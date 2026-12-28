@@ -23,7 +23,7 @@ point, and the owner may still change it.
 
 | Screen   | What it does                                                                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today    | Weather, wardrobe, occasion (work, date, relax), the suggested outfit with the reason, and "I wore this"                                                      |
+| Today    | Weather, wardrobe, occasion (work, date, relax), the suggested outfit with the reason, and "I wore this". It reminds of a backup when the last one is old     |
 | Suit up  | The middle button, on every screen. It leads to the suggestion, and "Again" makes the next one                                                                |
 | Wardrobe | The clothes of the open wardrobe, by section, with filters by color, occasion and status. Its title leads to the other wardrobes, and there clothes are moved |
 | Item     | Drawing, photo, properties, wardrobe and last worn. From here an item is edited, sent to the laundry, stored or deleted                                       |
@@ -34,6 +34,9 @@ point, and the owner may still change it.
 On Today, a tap on an item opens a sheet with Lock, Replace and Without. "What I wear" shows what was decided about
 layers and accessories, and why. Until there is a [figure](avatar.md), the outfit is a list of drawings. The approved
 design blurs the rest of the figure instead of opening a sheet, so decide about that with the figure.
+
+The reminder comes with 10 items and no backup, or 30 days after the last one, and stays until there is a new one. These
+numbers are a proposal.
 
 ## Not in the first version
 

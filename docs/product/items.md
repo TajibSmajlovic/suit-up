@@ -58,6 +58,7 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 
 - **Picture** is required and shows the item everywhere. A drawing looks best, and a photo works until there
   is one.
+- When a picture is lost, the item shows a dashed box with a camera, and "Edit" gives it another one.
 - **Photo** is optional and shows how the item looks in reality. On the item page a tap swaps the two.
 
 Before a picture is stored it is made smaller, up to 1000 px, and loses its hidden data such as the place

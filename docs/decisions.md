@@ -40,6 +40,7 @@ These are ours and can change without asking, as long as the product stays the s
 | Pictures in their own store                                                | A list reads the items without loading every picture                                              |
 | Mock clothes in a database of their own, on another port                   | They can never mix with real ones, and both can run at once                                       |
 | fflate for the backup file                                                 | A zip opens on any computer, and the import package will be one too                               |
+| A backup is read back before it is handed over, with checksums of our own  | The library for zips does not check the sums of a zip, and a broken backup is noticed too late    |
 | A restore replaces the wardrobe instead of merging                         | The result is always exactly what is in the file. It asks first when there is something to lose   |
 | The last backup, the open wardrobe and the hours outside in `localStorage` | They describe this phone, not the clothes, so they must not travel with a backup                  |
 | Wardrobes are in version 1 of the database                                 | The name of the database changed with the app, before there were real clothes to convert          |
