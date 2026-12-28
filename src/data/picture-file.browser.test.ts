@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { shrinkPicture } from './picture-file.ts'
+import { makeSmall, shrinkPicture } from './picture-file.ts'
 
 test('a large photo becomes small enough to keep, with the same shape', async () => {
   const photo = await draw({ width: 3000, height: 4000 })
@@ -24,6 +24,13 @@ test('a file that is not a picture is refused', async () => {
   expect(
     await shrinkPicture(new File(['Hello'], 'photo.jpg', { type: 'image/jpeg' })),
   ).toBeUndefined()
+})
+
+test('a small copy keeps its shape and its transparent background', async () => {
+  const small = await makeSmall(await draw({ width: 1000, height: 500 }))
+
+  expect(await sizeOf(small)).toEqual({ width: 720, height: 360 })
+  expect(await opacityOfCorner(small)).toBe(0)
 })
 
 /** A blue dot in the middle of nothing. */

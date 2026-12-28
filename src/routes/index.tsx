@@ -28,7 +28,7 @@ import { OccasionChoice } from '@/features/outfit/occasion-choice.tsx'
 import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.tsx'
 import { noteOn } from '@/features/outfit/outfit-text.ts'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
-import { ItemDrawing } from '@/features/wardrobe/item-picture.tsx'
+import { ItemDrawing, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { PlaceSheet } from '@/features/wardrobe/place-sheet.tsx'
 import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { headline } from '@/features/weather/weather-text.ts'
@@ -38,6 +38,7 @@ import { dayOn, daysBetween, namePastDay } from '@/lib/days.ts'
 import { useNow } from '@/lib/use-now.ts'
 
 import { useDay } from './-use-day.ts'
+import { useSpin } from './-use-spin.ts'
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(lastBackupQuery),
@@ -110,6 +111,10 @@ const drawItem: RenderDrawing = (item, className) => (
   <ItemDrawing item={item} className={className} />
 )
 
+const drawSmallItem: RenderDrawing = (item, className) => (
+  <SmallItemDrawing item={item} className={className} />
+)
+
 type OutfitProps = { day: Day; onChange: (plan: Plan) => void }
 
 function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
@@ -167,6 +172,7 @@ type SuggestedOutfitProps = {
 function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfitProps) {
   const [opened, setOpened] = useState<Item>()
   const [isOpen, setIsOpen] = useState(false)
+  const { spin, stopSpin } = useSpin(look)
   const { data: worn } = useSuspenseQuery(wornQuery)
   const today = dayOn(useNow())
   const lastWorn = opened && lastWornOn(opened.id, worn)
@@ -178,7 +184,9 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
         // Another occasion is another outfit, not a change of this one.
         key={plan.occasion}
         look={look}
-        drawing={drawItem}
+        spin={spin}
+        onStopped={stopSpin}
+        drawing={drawSmallItem}
         onPress={(item) => {
           setOpened(item)
           setIsOpen(true)

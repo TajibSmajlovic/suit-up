@@ -1,84 +1,73 @@
 import { useState, type ReactNode } from 'react'
 
-import { LockIcon } from '@/components/icons.tsx'
-import type { Item, ItemId } from '@/domain/item.ts'
+import type { Spin } from '@/data/plan.ts'
+import type { Item } from '@/domain/item.ts'
 import { piecesOf } from '@/domain/outfit.ts'
 import type { Look } from '@/domain/plan.ts'
 import { copy } from '@/lib/copy.ts'
+
+import { LockBadge } from './lock-badge.tsx'
+import { OutfitRails } from './outfit-rails.tsx'
 
 /** The route gives the drawing, because the wardrobe owns it. */
 export type RenderDrawing = (item: Item, className: string) => ReactNode
 
 type OutfitListProps = {
   look: Look
+  /** The turn that brings this outfit, until the last rail has stopped. */
+  spin: Spin | undefined
+  onStopped: (spin: Spin) => void
   drawing: RenderDrawing
   onPress: (item: Item) => void
 }
 
 /**
- * The outfit as a list of drawings. The figure of phase 3 takes its place: it needs the same outfit, the same
- * locks and the same tap on an item.
+ * The clothes on rails, and the accessories below them. The figure of phase 3 takes the middle of the rails: it
+ * needs the same outfit, the same locks and the same tap on an item.
  */
-export function OutfitList({ look, drawing, onPress }: OutfitListProps) {
-  const pieces = piecesOf(look.outfit)
-  const [firstIds] = useState(() => new Set([...pieces, ...look.accessories].map(({ id }) => id)))
-
-  const tile = (item: Item, height: string) => (
-    <PieceTile
-      key={item.id}
-      item={item}
-      isLocked={look.situation.locked.includes(item.id)}
-      isNew={!firstIds.has(item.id)}
-      drawing={drawing(item, `w-full ${height}`)}
-      onPress={() => onPress(item)}
-    />
+export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitListProps) {
+  const { outfit, accessories, situation } = look
+  const [firstIds] = useState(
+    () => new Set([...piecesOf(outfit), ...accessories].map(({ id }) => id)),
   )
+  const isNew = ({ id }: Item) => !firstIds.has(id)
 
   return (
     <>
-      <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
-        {pieces.map((item) => tile(item, 'h-32'))}
-      </ul>
-      {look.accessories.length > 0 && (
-        <section aria-labelledby="accessories">
+      <OutfitRails
+        look={look}
+        spin={spin}
+        onStopped={onStopped}
+        drawing={drawing}
+        isNew={isNew}
+        onPress={onPress}
+      />
+      {accessories.length > 0 && (
+        <section
+          aria-labelledby="accessories"
+          // They would give the outfit away before the rails do.
+          className={`transition-opacity duration-250 ${spin ? 'invisible opacity-0' : ''}`}
+        >
           <h2 id="accessories" className="pt-6 pb-2.5 text-section">
             {copy.outfit.accessories}
           </h2>
           <ul className="grid grid-cols-4 gap-x-3 gap-y-4">
-            {look.accessories.map((item) => tile(item, 'h-16'))}
+            {accessories.map((item) => (
+              <li key={item.id} className={`min-w-0 ${isNew(item) ? 'arrive' : ''}`}>
+                <button
+                  type="button"
+                  onClick={() => onPress(item)}
+                  className="relative flex w-full press flex-col items-center rounded-2xl text-center text-sm"
+                >
+                  {drawing(item, 'w-full h-16')}
+                  <span className="mt-2 font-medium wrap-anywhere">{item.name}</span>
+                  {situation.locked.includes(item.id) && <LockBadge />}
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
       )}
     </>
-  )
-}
-
-type PieceTileProps = {
-  item: { id: ItemId; name: string }
-  isLocked: boolean
-  /** It came while the outfit was on the screen, so it moves in and the others stay still. */
-  isNew: boolean
-  drawing: ReactNode
-  onPress: () => void
-}
-
-function PieceTile({ item, isLocked, isNew, drawing, onPress }: PieceTileProps) {
-  return (
-    <li className={`min-w-0 ${isNew ? 'arrive' : ''}`}>
-      <button
-        type="button"
-        onClick={onPress}
-        className="relative flex w-full press flex-col items-center rounded-2xl text-center text-sm"
-      >
-        {drawing}
-        <span className="mt-2 font-medium wrap-anywhere">{item.name}</span>
-        {isLocked && (
-          <span className="absolute top-0 right-2 grid size-7 place-items-center rounded-full bg-primary text-primary-foreground">
-            <LockIcon />
-            <span className="sr-only">{copy.outfit.locked}</span>
-          </span>
-        )}
-      </button>
-    </li>
   )
 }

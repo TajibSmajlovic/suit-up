@@ -28,7 +28,8 @@ Dependencies point down only. [Boundaries](docs/engineering/boundaries.md) has t
 
 `src/routes/add/index.tsx` is the example for steps 1 to 3. `src/routes/wardrobe/move.tsx` writes.
 
-Query holds what comes from the database, and the open review of a package, which several screens share. The
+Query holds what comes from the database, and two things in memory that
+several parts of the app share: the open review of a package, and the spin of the rails. The
 address holds what the back button should undo, such as filters. React state holds the rest. There is no other store.
 
 ## Entry points
@@ -53,7 +54,9 @@ time and the random number come from outside, so every rule is tested without a 
 a number of days ago, so the domain needs no calendar. The rules are in
 [Suggestions](docs/product/suggestions.md).
 
-`OutfitList` in `src/features/outfit/` shows the outfit. The figure of phase 3 takes its place with the same props.
+`OutfitList` in `src/features/outfit/` shows the outfit on rails, and `reel.ts` beside it
+puts the clothes on each of them. The figure of phase 3 takes the middle of the rails with the same props.
+`src/routes/-use-spin.ts` connects the button with the rails.
 
 ## Stored data
 

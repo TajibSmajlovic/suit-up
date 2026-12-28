@@ -70,7 +70,21 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
   addresses. `src/lib/replace-screen.ts` names it only for that navigation, because two equal names on a
   screen cancel the animation.
 
-The opening of the app is the one motion outside these rules. The bow tie of the icon ties itself and lands on Suit
+Two motions are outside these rules: the rails of Suit up and the opening of the app.
+
+**The rails.** Suit up and "Again" spin the outfit like a slot machine, as in the drawing of G1. Every slot of the outfit
+has a rail with its clothes from the open wardrobe, three to five of them from head to toe.
+
+- The rails stop one by one from the top, the last one after 1.8 seconds at most. Then the chosen pieces stand in the
+  middle, the clothes beside them fade and blur, and the names and accessories appear.
+- The button says "Stop" meanwhile. A tap shows the outfit at once, so nobody has to wait.
+- The rail of a locked piece stands still. Accessories have no rails: up to eight more would not fit on the phone.
+- Only Suit up spins the rails. Replace, another occasion, and opening the app show the outfit at once.
+- With reduced motion nothing spins. The outfit is simply there.
+- The rails show small copies of the pictures, made ahead while the app is open. In their full size, the clothes were
+  invisible for the first third of the spin.
+
+**The opening.** The bow tie of the icon ties itself and lands on Suit
 up, in under a second. `index.html` draws it before anything else has loaded, and `src/opening.ts` ends it.
 
 - Android shows a still picture first, made from the icon and `background_color`. The motion starts from the same

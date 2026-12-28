@@ -64,7 +64,10 @@ function picturesShown() {
   ).length
 }
 
-/** Pictures and names that reach beyond their column, or beyond the padding of the screen. */
+/**
+ * Pictures and names that reach beyond their column, or beyond the padding of the screen. The faded clothes beside
+ * an outfit are left out, because they run off the phone on purpose.
+ */
 function whatSticksOut(): string[] {
   const main = document.querySelector('main')
   if (!main) throw new Error('There is no screen.')
@@ -74,6 +77,7 @@ function whatSticksOut(): string[] {
   const right = screen.right - Number.parseFloat(paddingRight)
 
   return [...main.querySelectorAll('li img, li span:not(.sr-only)')].flatMap((element) => {
+    if (element.closest('[aria-hidden]')) return []
     const column = element.closest('li')?.getBoundingClientRect()
     const box = element.getBoundingClientRect()
     if (!column || box.width === 0) return []

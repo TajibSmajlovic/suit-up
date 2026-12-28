@@ -1,6 +1,9 @@
 /** Enough for the largest picture on the phone's screen, and small enough to scroll through 120 of them. */
 const LONGEST_SIDE = 1000
 
+/** As tall as the tallest rail of an outfit, on a screen with three points to a pixel. */
+const SMALL_HEIGHT = 360
+
 /** Pictures are compared this small, where saving one again leaves no trace and another drawing does. */
 const COMPARED_SIDE = 32
 /** Out of 255, for one color of one point. */
@@ -16,6 +19,28 @@ export async function shrinkPicture(file: Blob): Promise<Blob | undefined> {
   const canvas = await redraw(file)
 
   return canvas?.convertToBlob({ type: 'image/webp', quality: 0.85 })
+}
+
+/**
+ * For where many pictures move at once: a phone takes too long to unpack them in their full size. The browser
+ * does this beside the app, so nothing stutters meanwhile.
+ *
+ * @returns the picture as it was when the browser cannot do that with it, as with an SVG.
+ */
+export async function makeSmall(picture: Blob): Promise<Blob> {
+  try {
+    const small = await createImageBitmap(picture, {
+      resizeHeight: SMALL_HEIGHT,
+      resizeQuality: 'high',
+    })
+    const context = startCanvas(small.width, small.height)
+    context.drawImage(small, 0, 0)
+    small.close()
+
+    return await context.canvas.convertToBlob({ type: 'image/webp', quality: 0.85 })
+  } catch {
+    return picture
+  }
 }
 
 /** Two files can hold the same picture, because the app saves every picture in its own way. */

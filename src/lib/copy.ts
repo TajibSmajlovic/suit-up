@@ -11,6 +11,7 @@ export const copy = {
     wardrobe: 'Wardrobe',
     suitUp: 'Suit up',
     again: 'Again',
+    stop: 'Stop',
     add: 'Add',
     history: 'History',
   },

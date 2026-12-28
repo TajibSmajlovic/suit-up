@@ -5,6 +5,7 @@ import { imageIdsOf, itemSchema, type ImageId, type Item, type WardrobeId } from
 
 import { connect, type AppDatabase } from './database.ts'
 import { askToKeepData } from './kept-data.ts'
+import { makeSmall } from './picture-file.ts'
 
 const storedItems = z.array(itemSchema)
 
@@ -21,6 +22,26 @@ export const imageQuery = (id: ImageId) =>
     queryKey: ['images', id],
     queryFn: async () => (await readImage(await connect(), id)) ?? null,
   })
+
+/** For the rails of an outfit. It is made again after each start of the app, so nothing more is stored. */
+export const smallImageQuery = (id: ImageId) =>
+  queryOptions({
+    queryKey: ['images', id, 'small'],
+    queryFn: async () => {
+      const picture = await readImage(await connect(), id)
+
+      return picture ? makeSmall(picture) : null
+    },
+    gcTime: Infinity,
+  })
+
+/** One after another, so that the screen stays quick. */
+export async function prepareSmallImages(client: QueryClient, items: readonly Item[]) {
+  for (const { drawingId } of items) {
+    // oxlint-disable-next-line no-await-in-loop -- All at once would hold up what is on the screen.
+    await client.prefetchQuery(smallImageQuery(drawingId))
+  }
+}
 
 type ItemsWithNewPictures = { items: readonly Item[]; newPictures?: Pictures }
 

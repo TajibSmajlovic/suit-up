@@ -1,5 +1,6 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
+import type { PieceIds } from '@/domain/outfit.ts'
 import { EMPTY_PLAN, planSchema, type Plan } from '@/domain/plan.ts'
 
 import { readSaved } from './read-saved.ts'
@@ -10,6 +11,16 @@ const PLAN = 'suitup-plan'
 export const planQuery = queryOptions({
   queryKey: ['plan'],
   queryFn: () => readSaved(PLAN, planSchema) ?? EMPTY_PLAN,
+})
+
+/** The rails that bring a new outfit, from the one before it. */
+export type Spin = Readonly<{ from: PieceIds | undefined; to: PieceIds }>
+
+/** Only in memory: after a reload, the outfit is simply there. */
+export const spinQuery = queryOptions({
+  queryKey: ['spin'],
+  queryFn: (): Spin | null => null,
+  gcTime: Infinity,
 })
 
 export const savePlanMutation = mutationOptions({

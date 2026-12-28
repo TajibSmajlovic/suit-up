@@ -25,6 +25,7 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | Types and rules that fit the owner's real clothes                | The first rules gave sweaters in summer and never showed some scarves          | 2026-12-28 |
 | Text or a picture on the front is a property of tops             | A printed t-shirt came to work under a blazer. Formality alone does not say it | 2026-12-28 |
 | All changes of a package can be taken at once                    | Small updates and the drawings change many items                               | 2026-12-28 |
+| Suit up spins the clothes like a slot machine                    | It was in design G1, and the owner asked where it went                         | 2026-12-28 |
 | pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                        | 2026-12-27 |
 
 ## Technical choices
@@ -59,6 +60,7 @@ These are ours and can change without asking, as long as the product stays the s
 | Equally good accessories take turns by a hash of the clothes                                 | At random, the scarf would change at every look at the screen. Stored, it would get old           |
 | Outfits with the same base share one chance                                                  | Otherwise a top that goes with many sweaters pushes out one that is worn alone                    |
 | A new type, color or optional property raises the version of the backup, not of the database | Stored records stay valid, but an older app must not take the file for one of its own             |
+| Small copies of the pictures are made after each start, not stored                           | A new version of the database only for speed is not worth the risk to real clothes                |
 | The history is stored by day and occasion, without an id                                     | A second tap can never save the same outfit twice                                                 |
 | The history holds the ids of items, not copies                                               | A new name or drawing shows there too. The cost: a deleted item is only a number                  |
 | Every combination of clothes is tried                                                        | 100 items take a fraction of a second, so nothing smarter is needed                               |

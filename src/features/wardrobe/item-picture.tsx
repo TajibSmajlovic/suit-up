@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 
 import { CameraIcon } from '@/components/icons.tsx'
 import { Picture } from '@/components/picture.tsx'
-import { imageQuery, type Pictures } from '@/data/items.ts'
+import { imageQuery, smallImageQuery, type Pictures } from '@/data/items.ts'
 import type { ImageId, Item } from '@/domain/item.ts'
 
 type ItemPictureProps = Omit<ComponentProps<typeof Picture>, 'blob'> & { imageId: ImageId }
@@ -21,6 +21,23 @@ export function NoPicture() {
     <span className="grid size-full place-items-center rounded-2xl border-2 border-dashed border-input">
       <CameraIcon />
     </span>
+  )
+}
+
+/** A small copy that is there at once, also when many of them move. */
+export function SmallItemDrawing({ item, className }: ItemDrawingProps) {
+  const { data: picture } = useQuery(smallImageQuery(item.drawingId))
+
+  return (
+    <div className={`flex items-center justify-center ${className}`}>
+      {picture === null ? (
+        <NoPicture />
+      ) : (
+        picture && (
+          <Picture blob={picture} decoding="sync" data-grows={item.id} className={FITTED_DRAWING} />
+        )
+      )}
+    </div>
   )
 }
 
