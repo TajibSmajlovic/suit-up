@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from 'react'
 
 import type { Spin } from '@/data/plan.ts'
+import { dress } from '@/domain/figure.ts'
 import type { Item } from '@/domain/item.ts'
 import { piecesOf } from '@/domain/outfit.ts'
 import type { Look } from '@/domain/plan.ts'
 import { copy } from '@/lib/copy.ts'
 
 import { LockBadge } from './lock-badge.tsx'
+import { OutfitFigure } from './outfit-figure.tsx'
 import { OutfitRails } from './outfit-rails.tsx'
 
 /** The route gives the drawing, because the wardrobe owns it. */
@@ -22,8 +24,8 @@ type OutfitListProps = {
 }
 
 /**
- * The clothes on rails, and the accessories below them. The figure of phase 3 takes the middle of the rails: it
- * needs the same outfit, the same locks and the same tap on an item.
+ * The outfit on the figure, once every piece of it has a real drawing. Until then it stays on the rails that brought
+ * it. Accessories that the figure does not wear are below.
  */
 export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitListProps) {
   const { outfit, accessories, situation } = look
@@ -32,17 +34,35 @@ export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitLi
   )
   const isNew = ({ id }: Item) => !firstIds.has(id)
 
+  const layers = dress(outfit, accessories)
+  const besideFigure = layers
+    ? accessories.filter((item) => !layers.some((layer) => layer.item.id === item.id))
+    : accessories
+
   return (
     <>
-      <OutfitRails
-        look={look}
-        spin={spin}
-        onStopped={onStopped}
-        drawing={drawing}
-        isNew={isNew}
-        onPress={onPress}
-      />
-      {accessories.length > 0 && (
+      <div className="-mx-6 mt-3 grid">
+        <OutfitRails
+          look={look}
+          spin={spin}
+          onStopped={onStopped}
+          drawing={drawing}
+          isNew={isNew}
+          onPress={onPress}
+          leadsToFigure={layers !== undefined}
+        />
+        {layers && (
+          <OutfitFigure
+            layers={layers}
+            locked={situation.locked}
+            // Its pictures load while the rails still spin.
+            isHidden={spin !== undefined}
+            isNew={isNew}
+            onPress={onPress}
+          />
+        )}
+      </div>
+      {besideFigure.length > 0 && (
         <section
           aria-labelledby="accessories"
           // They would give the outfit away before the rails do.
@@ -52,7 +72,7 @@ export function OutfitList({ look, spin, onStopped, drawing, onPress }: OutfitLi
             {copy.outfit.accessories}
           </h2>
           <ul className="grid grid-cols-4 gap-x-3 gap-y-4">
-            {accessories.map((item) => (
+            {besideFigure.map((item) => (
               <li key={item.id} className={`min-w-0 ${isNew(item) ? 'arrive' : ''}`}>
                 <button
                   type="button"

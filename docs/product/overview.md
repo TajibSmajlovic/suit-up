@@ -16,7 +16,7 @@ point, and the owner may still change it.
 | Clothes, wardrobes, layers and accessories | [Items](items.md)             | Agreed                                  |
 | How an outfit is chosen                    | [Suggestions](suggestions.md) | Approach agreed, numbers are a proposal |
 | Bringing clothes in from one file          | [Import](import.md)           | Agreed, the file after a trial          |
-| Drawings on the figure                     | [Avatar](avatar.md)           | Proposal, not tried on AI drawings      |
+| Drawings on the figure                     | [Avatar](avatar.md)           | Figure approved, details are a proposal |
 | The words we use, in English and Bosnian   | [Glossary](glossary.md)       | Working list                            |
 
 ## Screens
@@ -32,9 +32,8 @@ point, and the owner may still change it.
 | Settings | The hours usually spent outside, and backup                                                                                                                   |
 
 On Today, a tap on an item opens a sheet with Lock, Replace and Without. "What I wear" shows what was decided about
-layers and accessories, and why. Until there is a [figure](avatar.md), the outfit stands on
-[rails](../design/design-system.md#motion) from head to toe, with the chosen pieces in the middle. The approved
-design blurs the rest of the figure instead of opening a sheet, so decide about that with the figure.
+layers and accessories, and why. The outfit stands on the [figure](avatar.md) when every
+piece has a real drawing, and otherwise on [rails](../design/design-system.md#motion) from head to toe.
 
 The reminder comes with 10 items and no backup, or 30 days after the last one, and stays until there is a new one. These
 numbers are a proposal.

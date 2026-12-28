@@ -34,7 +34,7 @@ export type ReviewStep =
   | { kind: 'changed'; current: Item; differences: readonly ComparedProperty[] }
   | { kind: 'alike'; current: Item; differences: readonly ComparedProperty[] }
 
-const COMPARED_PROPERTIES = ['drawingId', 'photoId', ...DESCRIBED_PROPERTIES] as const
+const COMPARED_PROPERTIES = ['drawingId', 'figure', 'photoId', ...DESCRIBED_PROPERTIES] as const
 
 type ComparedProperty = (typeof COMPARED_PROPERTIES)[number]
 
@@ -99,7 +99,7 @@ export function draftToSave({ draft, accepted }: ReviewedItem, owned: readonly I
   if (!accepted) return draft
 
   // The owner deleted it meanwhile, and its pictures are gone with it.
-  const { drawingId: _drawingId, photoId: _photoId, ...described } = accepted
+  const { drawingId: _drawingId, figure: _figure, photoId: _photoId, ...described } = accepted
 
   return { ...described, ...draft }
 }
@@ -238,6 +238,7 @@ function isSame(
 ) {
   // An item without a graphic stores nothing, and a package can say `false`.
   if (property === 'hasGraphic') return Boolean(one) === Boolean(other)
+  if (property === 'figure') return JSON.stringify(one) === JSON.stringify(other)
   if (Array.isArray(one) && Array.isArray(other)) {
     return one.length === other.length && one.every((value) => other.includes(value))
   }

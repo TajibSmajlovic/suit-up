@@ -1,0 +1,153 @@
+import { useQuery } from '@tanstack/react-query'
+import { useId } from 'react'
+
+import { imageQuery } from '@/data/items.ts'
+import { FIGURE, type FigureLayer, type Hidden, type WornItem } from '@/domain/figure.ts'
+import { slotOf } from '@/domain/outfit.ts'
+
+/** How much of what is around a piece in focus stays in view, as a part of the piece. */
+const FOCUS_MARGIN = 0.25
+
+type FigureProps = {
+  layers: readonly FigureLayer[]
+  /** The piece to look at closely, while the rest is blurred. */
+  focused?: WornItem | undefined
+  /** It came while the outfit was on the screen. */
+  isNew?: (item: WornItem) => boolean
+  onPress?: (item: WornItem) => void
+  className: string
+}
+
+/** A figure in these clothes. The names of the pieces have to stand beside it, because it is only a picture. */
+export function Figure({ layers, focused, isNew, onPress, className }: FigureProps) {
+  const view = focused ? viewOf(focused) : { x: 0, y: 0, ...FIGURE }
+  const aside = focused && { opacity: 0.4, filter: `blur(${view.width / 70}px)` }
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+      className={className}
+    >
+      <g style={aside}>
+        <Mannequin />
+        {layers
+          .filter(({ item }) => item.id !== focused?.id)
+          .map(({ item, hidden }) => (
+            <g
+              key={item.id}
+              className={isNew?.(item) ? 'arrive' : undefined}
+              onClick={() => onPress?.(item)}
+            >
+              <Worn item={item} hidden={hidden} />
+            </g>
+          ))}
+      </g>
+      {focused && <Drawing item={focused} />}
+    </svg>
+  )
+}
+
+function viewOf(item: WornItem) {
+  const { x, y, width: ownWidth, height } = item.figure
+  const width = isPair(item) ? FIGURE.width - 2 * x : ownWidth
+  const margin = Math.max(width, height) * FOCUS_MARGIN
+
+  return {
+    x: x - margin / 2,
+    y: y - margin / 2,
+    width: width + margin,
+    height: height + margin,
+  }
+}
+
+const isPair = (item: WornItem) => slotOf(item) === 'gloves'
+
+/** Everything, for a path that says what to leave out of it. */
+const ALL = `M0 0H${FIGURE.width}V${FIGURE.height}H0Z`
+
+/** What stays of the top under the others. The trousers begin at 268, and the arms are left and right of them. */
+const VISIBLE: Record<Exclude<Hidden, 'none'>, string> = {
+  tucked: `${ALL}M66 274H174V${FIGURE.height}H66Z`,
+  sleeves: `M80 0H160V${FIGURE.height}H80Z`,
+  covered: 'M80 0H160V274H80Z',
+}
+
+function Worn({ item, hidden }: FigureLayer) {
+  const id = useId()
+  const { opening } = item.figure
+  const paths = [
+    ...(opening ? [`${ALL}M${opening.map((corner) => corner.join(' ')).join('L')}Z`] : []),
+    ...(hidden === 'none' ? [] : [VISIBLE[hidden]]),
+  ]
+
+  return paths.reduce(
+    (drawing, path, index) => (
+      <>
+        <clipPath id={`${id}${index}`}>
+          <path d={path} clipRule="evenodd" />
+        </clipPath>
+        <g clipPath={`url(#${id}${index})`}>{drawing}</g>
+      </>
+    ),
+    <Drawing item={item} />,
+  )
+}
+
+function Drawing({ item }: { item: WornItem }) {
+  const { data: picture } = useQuery(imageQuery(item.drawingId))
+  const { x, y, width, height } = item.figure
+  if (!picture) return null
+  if (!isPair(item)) return <Image blob={picture} x={x} y={y} width={width} height={height} />
+
+  // One picture holds both gloves, and each hand gets its half.
+  return [x, FIGURE.width - x - width].map((left, index) => (
+    <svg
+      key={left}
+      x={left}
+      y={y}
+      width={width}
+      height={height}
+      viewBox={`${index * width} 0 ${width} ${height}`}
+    >
+      <Image blob={picture} width={2 * width} height={height} />
+    </svg>
+  ))
+}
+
+type ImageProps = { blob: Blob; x?: number; y?: number; width: number; height: number }
+
+function Image({ blob, ...place }: ImageProps) {
+  return <image ref={(image) => showBlob(image, blob)} {...place} />
+}
+
+function showBlob(image: SVGImageElement | null, blob: Blob) {
+  if (!image) return undefined
+
+  const url = URL.createObjectURL(blob)
+  image.setAttribute('href', url)
+
+  return () => URL.revokeObjectURL(url)
+}
+
+function Mannequin() {
+  const id = useId()
+
+  return (
+    <>
+      <linearGradient id={id}>
+        <stop offset="0" stopColor="var(--mannequin-light)" />
+        <stop offset="1" stopColor="var(--mannequin)" />
+      </linearGradient>
+      <ellipse cx="120" cy="581" rx="74" ry="7" className="fill-foreground opacity-12" />
+      <path
+        fill={`url(#${id})`}
+        d="M97 48Q96 20 120 20Q144 20 143 48Q142 66 131 77L131 92L160 101Q172 106 176 124L198 276Q202 296 196 308Q188 312 184 298L160 176L156 232L158 290L152 420L146 552L166 572Q168 580 158 580L130 580L127 560L121 340L119 340L113 560L110 580L82 580Q72 580 74 572L94 552L88 420L82 290L84 232L80 176L56 298Q52 312 44 308Q38 296 42 276L64 124Q68 106 80 101L109 92L109 77Q98 66 97 48Z"
+      />
+      <path
+        className="fill-mannequin-shade opacity-50"
+        d="M109 78Q120 86 131 78L131 86Q120 94 109 86Z"
+      />
+    </>
+  )
+}

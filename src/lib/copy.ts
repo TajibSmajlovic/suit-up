@@ -257,6 +257,7 @@ export const copy = {
   },
   properties: {
     drawingId: 'Picture',
+    figure: 'Place on the figure',
     photoId: 'Photo',
     name: 'Name',
     wardrobeId: 'Wardrobe',
@@ -276,6 +277,7 @@ export const copy = {
   },
   /** The same word as for any other property that an item does not have. */
   graphic: { yes: 'Yes', no: 'None' },
+  hasFigure: 'Yes',
   /** Why the app asks for a property. */
   propertyTexts: {
     wardrobeId: 'Where the item is. You can move it at any time.',

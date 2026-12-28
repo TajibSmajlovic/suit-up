@@ -1,36 +1,52 @@
 # Avatar
 
-One drawing per item is enough. The app makes two pictures from it: the sticker for the wardrobe and the
-layer that the figure wears. This is a proposal, tried only on 32 of our own sample drawings.
+The outfit of the day stands on a figure, dressed from head to toe. The owner approved the figure on 2026-12-28. What happens
+when a drawing is missing, and the order of the layers, are proposals.
 
-`docs/product/avatar-types.json` holds the placement of every type on a figure of 240 × 600 units. The avatar
-feature turns it into code and then owns the values.
+`src/domain/figure.ts` decides what the figure wears, in which order, and what is hidden.
+`src/features/outfit/figure.tsx` draws it.
 
-## From a drawing to a layer
+## A real drawing has a place on the figure
 
-1. **Cut the background.** Drawings arrive on bright pink, `#FF2FA8`. Take the median color of the edge,
-   then clear every pixel connected to the edge that differs from it by less than 26 per channel. On a pale
-   background, white clothes disappeared.
-2. **Fit** the piece into the `frame` of its type by `fitBy`, and hold it by `anchor`. For `shoulder`, line
-   up the first row that is at least 60 % as wide as the piece with `shoulderY`, so a high collar does not
-   push the piece down. Gloves have two frames: split the drawing in the middle.
-3. **Cut the opening**, a polygon at the neck or front, so that the layer below shows.
-4. **Draw by `z`**, lowest first. Under a middle or outer layer, clip the base layer to x 80–160 and
-   y 0–274. Without a middle layer the base is tucked in: hidden below y 274 between x 66 and 174.
+The figure is 240 × 600 units. An item with a real drawing has `figure`, the place of that drawing in these units:
 
-The sticker is the cut piece with a white edge of 5 % of its size.
+| Value                | Meaning                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `x`, `y`             | The left and top edge of the picture                                                          |
+| `width`, `height`    | Its size. The picture has the same proportions, no background and no empty space around it    |
+| `opening`, if needed | The corners of the neck or the open front. The figure cuts this out, so the layer below shows |
 
-Keep the original picture, so a better cutout can be made later without asking for the drawing again.
+- Without `figure`, the picture is a photo or a cut-out of one, and the figure never wears it.
+- The app does not fit anything by itself. To move a piece, import its drawing again with another `figure`.
+- Everywhere else the whole drawing shows, with the inside of its back in the opening.
+- A pair of gloves is one picture with both of them. `figure` is the place of the left one, and the right one goes to the
+  same place on the other side.
+- The place belongs to one drawing. Another picture, from a package or from the phone, takes it away.
 
-## Corrections
+We draw the pieces ourselves and send them in a [package](import.md#the-file). A sharp picture has 4 points for each unit.
 
-The screen "Adjust on the figure" changes position, size and opening for one item. They are saved with the
-item and applied after the values of the type.
+## Layers
 
-## What is known
+From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat, gloves, watch, bag, umbrella.
 
-Automatic placement covers placement by hand by 97.5 % (median). The cap reaches 82 % and everything else at
-least 94 %. The values for `shorts` and `shoes` are derived, because no sample was drawn.
+- Under a sweater, a blazer, a jacket or a coat, only the middle of the top shows, so wide sleeves do not stick out.
+- A vest has no sleeves, so those of the top below it show.
+- A top is tucked into the trousers. A turtleneck falls over them, unless a sweater or a blazer is over it.
 
-`long-sleeve`, `polo`, `turtleneck`, `zip-sweatshirt` and `vest` came later and have no tested frame yet, so they are not in
-`avatar-types.json`. The avatar needs one for each before it can show them.
+## When a drawing is missing
+
+- A piece without a real drawing keeps the whole outfit on the [rails](../design/design-system.md#motion). A half-dressed
+  figure would look like a wrong suggestion.
+- An accessory without one stays below the figure, and the figure wears the rest.
+
+## A tap on a piece
+
+The names stand beside the figure, clothes on the right and accessories mostly on the left. A tap on a name or on the
+piece itself opens the sheet with Lock, Replace and Without. Its picture is the figure from close by: the piece is sharp
+and whole, also when a coat covers it, and the rest is blurred. The approved design blurs the figure on the screen itself.
+The sheet does both in one place, and this is a proposal.
+
+## Later
+
+The design also has a screen "Adjust on the figure", for moving one piece by hand. The owner has not decided about it. The
+history still shows drawings in a row.

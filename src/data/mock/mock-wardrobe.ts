@@ -1,7 +1,7 @@
 import { deleteDB } from 'idb'
 
-import { isAccessorySlot } from '@/domain/item-types.ts'
-import { itemSchema, type Item } from '@/domain/item.ts'
+import { isAccessorySlot, type ItemType } from '@/domain/item-types.ts'
+import { figurePlaceSchema, itemSchema, type FigurePlace, type Item } from '@/domain/item.ts'
 import { pieceIdsSchema, slotOf } from '@/domain/outfit.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
@@ -13,6 +13,7 @@ import { MOCK_ITEMS, MOCK_WARDROBES, type MockItem } from './mock-items.ts'
 /** Open any screen with `?mock=<name>` to start from that wardrobe. */
 const MOCK_STARTS: ReadonlyMap<string, readonly MockItem[]> = new Map([
   ['full', MOCK_ITEMS],
+  ['photos', MOCK_ITEMS.map((item) => ({ ...item, isPhoto: true as const }))],
   ['empty', []],
   ['many', [1, 2, 3, 4].flatMap((copy) => MOCK_ITEMS.map((item) => copyOf(item, copy)))],
 ])
@@ -66,12 +67,13 @@ export async function storeMockItems(
   await Promise.all(wardrobes.map((wardrobe) => database.put('wardrobes', wardrobe)))
 
   await Promise.all(
-    items.map(async ({ drawing, wardrobe = 'City flat', ...properties }, index) => {
+    items.map(async ({ drawing, isPhoto, wardrobe = 'City flat', ...properties }, index) => {
       const item = itemSchema.parse({
         ...properties,
         id: mockId('a', index),
         wardrobeId: wardrobes.find(({ name }) => name === wardrobe)?.id,
         drawingId: mockId('b', index),
+        ...(!isPhoto && { figure: mockFigure(drawing, properties.type) }),
       })
 
       await storeItems(database, [item], new Map([[item.drawingId, mockDrawing(drawing)]]))
@@ -112,10 +114,85 @@ function findByName(name: string, items: readonly Item[]): Item {
 const isAccessory = (item: Item) => isAccessorySlot(slotOf(item))
 
 export function mockDrawing(name: string): Blob {
+  return new Blob([readDrawing(name)], { type: 'image/svg+xml' })
+}
+
+function readDrawing(name: string): string {
   const svg = DRAWINGS[`/src/assets/drawings/${name}.svg`]
   if (!svg) throw new Error(`There is no drawing named ${name}.`)
 
-  return new Blob([svg], { type: 'image/svg+xml' })
+  return svg
+}
+
+const JACKET_OPENING = [
+  [108, 84],
+  [132, 84],
+  [130, 104],
+  [135, 160],
+  [138, 306],
+  [102, 306],
+  [105, 160],
+  [110, 104],
+]
+
+const OPENINGS: Partial<Record<ItemType, number[][]>> = {
+  sweater: [
+    [99, 84],
+    [141, 84],
+    [138, 97],
+    [131, 105],
+    [125.5, 108.5],
+    [120, 109.5],
+    [114.5, 108.5],
+    [109, 105],
+    [102, 97],
+  ],
+  'half-zip': [
+    [104, 80],
+    [112, 83.5],
+    [128, 83.5],
+    [136, 80],
+    [133, 92],
+    [121.5, 158],
+    [118.5, 158],
+    [107, 92],
+  ],
+  blazer: [
+    [108, 84],
+    [132, 84],
+    [132, 104],
+    [121, 224],
+    [119, 224],
+    [108, 104],
+  ],
+  'zip-sweatshirt': JACKET_OPENING,
+  vest: JACKET_OPENING,
+  jacket: JACKET_OPENING,
+  coat: [
+    [108, 84],
+    [132, 84],
+    [129, 104],
+    [134, 176],
+    [139, 408],
+    [101, 408],
+    [106, 176],
+    [111, 104],
+  ],
+}
+
+/** The mock clothes were drawn on the figure itself, so the `viewBox` of each one is its place there. */
+export function mockFigure(drawing: string, type: ItemType): FigurePlace {
+  const [, viewBox = ''] = readDrawing(drawing).match(/viewBox="([^"]+)"/) ?? []
+  const [x, y, width = 0, height] = viewBox.split(' ').map(Number)
+
+  return figurePlaceSchema.parse({
+    x,
+    y,
+    // A pair of gloves is one drawing, and its place is that of the left one.
+    width: type === 'gloves' ? width / 2 : width,
+    height,
+    opening: OPENINGS[type],
+  })
 }
 
 /** The same item or wardrobe keeps its id in every tab, so a link to it keeps working. */

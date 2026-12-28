@@ -17,7 +17,8 @@ several can run at once. Tell the owner the exact address.
 - It shows mock clothes, marked "Mock data". The owner's own clothes appear only under `pnpm dev`, so leave that
   server to the owner.
 - A new browser tab or Playwright context starts with all 30 mock items. A reload keeps what you changed.
-- `/wardrobe?mock=empty` starts with an empty wardrobe, and `?mock=many` with 120 items. Add another start to `MOCK_STARTS` in
+- `/wardrobe?mock=empty` starts with an empty wardrobe, `?mock=many` with 120 items, and `?mock=photos` with
+  pictures that the figure cannot wear. Add another start to `MOCK_STARTS` in
   `src/data/mock/mock-wardrobe.ts` when a state is hard to reach by hand.
 - `/?weather=snow` changes the weather. [Real and mock data](../../../docs/engineering/harness.md#real-and-mock-data)
   has the other names.

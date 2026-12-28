@@ -1,6 +1,13 @@
 import * as z from 'zod'
 
-import { everyProperty, itemIdSchema, OCCASIONS, type ItemId } from './item.ts'
+import {
+  everyProperty,
+  figurePlaceSchema,
+  itemIdSchema,
+  OCCASIONS,
+  type FigurePlace,
+  type ItemId,
+} from './item.ts'
 import { parseJson } from './parse-json.ts'
 
 /** Far above any real wardrobe, and low enough that a broken file cannot stop the phone. */
@@ -44,6 +51,8 @@ export type PackagedItem = Description &
     id: ItemId | undefined
     /** Paths inside the package. */
     drawing: string | undefined
+    /** Only of a drawing that the figure can wear. */
+    figure: FigurePlace | undefined
     photo: string | undefined
   }>
 
@@ -54,6 +63,7 @@ const packageSchema = z.object({
       z.looseObject({
         id: itemIdSchema.optional().catch(undefined),
         drawing: z.string().optional().catch(undefined),
+        figure: figurePlaceSchema.optional().catch(undefined),
         photo: z.string().optional().catch(undefined),
       }),
     )
@@ -66,12 +76,12 @@ export function parsePackage(contents: unknown): PackagedItem[] | undefined {
   const items = packageSchema.safeParse(contents).data?.items
   const ids = items?.map(({ id }) => id)
 
-  return items?.map(({ id, drawing, photo, ...fields }, index) => {
+  return items?.map(({ id, drawing, figure, photo, ...fields }, index) => {
     const { properties, unsure } = describe(fields)
     // Only one item can keep an id that is there twice.
     const isFirst = ids?.indexOf(id) === index
 
-    return { id: isFirst ? id : undefined, drawing, photo, properties, unsure }
+    return { id: isFirst ? id : undefined, drawing, figure, photo, properties, unsure }
   })
 }
 

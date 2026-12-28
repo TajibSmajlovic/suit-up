@@ -37,6 +37,9 @@ phone renames a file that is downloaded twice.
 The values are those of `src/domain/item.ts`. The file differs from a stored item in this:
 
 - `drawing` and `photo` are paths inside the zip. The app stores the pictures under its own ids, made smaller.
+- `figure`, beside `drawing`, is the [place of the drawing on the figure](avatar.md#a-real-drawing-has-a-place-on-the-figure):
+  `{ "x": 35, "y": 74, "width": 170, "height": 221, "opening": [[106, 74], [134, 74], [120, 137]] }`. Only a real drawing
+  has it. Without `drawing` it is ignored, and one that cannot be read is left out.
 - An optional property may be missing or `null`.
 - `hasGraphic` is `true` or `false` and says whether a top has
   [text or a picture on the front](items.md#properties). `false` takes it away from an item that has it. Missing leaves it
@@ -103,6 +106,8 @@ A package never names a [wardrobe](items.md#wardrobes), because the owner can re
 | The same `id`, something different                        | shows the difference and keeps the owner's version unless the new one is chosen |
 | Another `id`, but the same type, color and a similar name | asks "Is this the same item?"                                                   |
 | Missing, but in the wardrobe                              | leaves it alone                                                                 |
+
+A package can hold items with only `id`, `drawing` and `figure`. It changes the pictures and nothing else.
 
 Names are similar when they share more than half of the words of the shorter one. A picture is different only when
 it looks different. An import never changes the history or the status of an item, and never empties a property: what

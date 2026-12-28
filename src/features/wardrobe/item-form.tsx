@@ -78,7 +78,8 @@ export function ItemForm(props: ItemFormProps) {
   function addPicture(property: 'drawingId' | 'photoId', picture: Blob) {
     const id = imageIdSchema.parse(crypto.randomUUID())
     setNewPictures((current) => new Map(current).set(id, picture))
-    change({ [property]: id })
+    // The figure wears only the drawing that its place was made for.
+    change(property === 'drawingId' ? { drawingId: id, figure: undefined } : { photoId: id })
   }
 
   function submit(event: SubmitEvent) {

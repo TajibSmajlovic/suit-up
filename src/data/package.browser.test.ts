@@ -87,6 +87,42 @@ test('another drawing of the same item is a difference', async () => {
   expect(newDrawing && (await looksSame(newDrawing, picture))).toBe(true)
 })
 
+test('a package of drawings changes only the drawing and its place, and a broken place is left out', async () => {
+  await storeMockItems(
+    database,
+    MOCK_ITEMS.slice(0, 2).map((item) => Object.assign({}, item, { isPhoto: true })),
+  )
+  const [tShirt, shirt] = await readItems(database)
+  const picture = await shrinkPicture(mockDrawing('black-t-shirt'))
+  if (!tShirt || !shirt || !picture) throw new Error('There is nothing to compare.')
+  const place = { x: 47, y: 91, width: 145, height: 203 }
+  const drawing = 'images/new.webp'
+
+  const review = await readPackage(
+    database,
+    zip({
+      'items.json': strToU8(
+        JSON.stringify({
+          version: 1,
+          items: [
+            { id: tShirt.id, drawing, figure: place },
+            { id: shirt.id, drawing, figure: { ...place, width: 'wide' } },
+          ],
+        }),
+      ),
+      [drawing]: await picture.bytes(),
+    }),
+    tShirt.wardrobeId,
+  )
+
+  const steps = review?.items.map((item) => nextStep(item, [tShirt, shirt]))
+  expect(steps).toMatchObject([
+    { kind: 'changed', differences: ['drawingId', 'figure'] },
+    { kind: 'changed', differences: ['drawingId'] },
+  ])
+  expect(review?.items[0]?.draft.figure).toEqual(place)
+})
+
 test('a package brings back a picture that was lost', async () => {
   await storeMockItems(database, MOCK_ITEMS)
   const jacket = (await readItems(database)).find(({ name }) => name === 'Rain jacket')

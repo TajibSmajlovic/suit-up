@@ -40,11 +40,13 @@ type OutfitRailsProps = {
   /** It came while the outfit was on the screen, so it moves in and the others stay still. */
   isNew: (item: Item) => boolean
   onPress: (item: Item) => void
+  /** Then the chosen pieces make room for the figure once the rails have stopped. */
+  leadsToFigure: boolean
 }
 
 /** The outfit from head to toe. Each rail holds the clothes of one slot, with the chosen piece in the middle. */
 export function OutfitRails(props: OutfitRailsProps) {
-  const { look, spin, onStopped, drawing, isNew, onPress } = props
+  const { look, spin, onStopped, drawing, isNew, onPress, leadsToFigure } = props
   const list = useRef<HTMLUListElement>(null)
   const { outfit, situation } = look
   const rails = MAIN_SLOTS.flatMap((slot) => {
@@ -52,6 +54,7 @@ export function OutfitRails(props: OutfitRailsProps) {
 
     return item ? [{ slot, item, isLocked: situation.locked.includes(item.id) }] : []
   })
+  const isBehindFigure = leadsToFigure && !spin
   const moving = spin ? rails.filter(({ isLocked }) => !isLocked) : []
 
   useEffect(() => {
@@ -68,7 +71,8 @@ export function OutfitRails(props: OutfitRailsProps) {
   return (
     <ul
       ref={list}
-      className="-mx-6 mt-3 flex scroll-mt-4 scroll-mb-[calc(var(--spacing-nav)+5rem)] flex-col gap-2"
+      aria-hidden={isBehindFigure}
+      className="col-start-1 row-start-1 flex min-w-0 scroll-mt-4 scroll-mb-[calc(var(--spacing-nav)+5rem)] flex-col justify-evenly gap-2"
     >
       {rails.map(({ slot, item, isLocked }) => {
         const order = moving.findIndex((rail) => rail.slot === slot)
@@ -91,24 +95,29 @@ export function OutfitRails(props: OutfitRailsProps) {
             >
               {cells.map(({ position, piece }) =>
                 position === 0 ? (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    onClick={() => onPress(item)}
-                    className={`absolute inset-0 grid w-full press grid-cols-[1fr_120px_1fr] grid-rows-[100%] items-center text-left text-sm ${isNew(item) ? 'arrive' : ''}`}
+                    // It fades while the figure appears, so the middle is never empty.
+                    className={`absolute inset-0 transition-[opacity,visibility] duration-250 ${isBehindFigure ? 'invisible opacity-0' : ''}`}
                   >
-                    {drawing(item, 'col-start-2 size-full')}
-                    <span
-                      className={`mr-6 ml-2 line-clamp-3 font-medium wrap-anywhere transition-opacity duration-250 ${spin ? 'opacity-0' : ''}`}
+                    <button
+                      type="button"
+                      onClick={() => onPress(item)}
+                      className={`absolute inset-0 grid w-full press grid-cols-[1fr_120px_1fr] grid-rows-[100%] items-center text-left text-sm ${isNew(item) ? 'arrive' : ''}`}
                     >
-                      {item.name}
-                    </span>
-                    {isLocked && (
-                      <span className="absolute inset-y-0 left-1/2 -ml-[60px] w-[120px]">
-                        <LockBadge />
+                      {drawing(item, 'col-start-2 size-full')}
+                      <span
+                        className={`mr-6 ml-2 line-clamp-3 font-medium wrap-anywhere transition-opacity duration-250 ${spin || leadsToFigure ? 'opacity-0' : ''}`}
+                      >
+                        {item.name}
                       </span>
-                    )}
-                  </button>
+                      {isLocked && (
+                        <span className="absolute inset-y-0 left-1/2 -ml-[60px] w-[120px]">
+                          <LockBadge />
+                        </span>
+                      )}
+                    </button>
+                  </div>
                 ) : (
                   <div
                     key={position}

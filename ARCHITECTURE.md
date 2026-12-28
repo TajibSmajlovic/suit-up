@@ -55,7 +55,8 @@ a number of days ago, so the domain needs no calendar. The rules are in
 [Suggestions](docs/product/suggestions.md).
 
 `OutfitList` in `src/features/outfit/` shows the outfit on rails, and `reel.ts` beside it
-puts the clothes on each of them. The figure of phase 3 takes the middle of the rails with the same props.
+puts the clothes on each of them. When `dress` in `src/domain/figure.ts` can dress the whole outfit, `OutfitFigure` takes
+the middle of the rails once they have stopped.
 `src/routes/-use-spin.ts` connects the button with the rails.
 
 ## Stored data

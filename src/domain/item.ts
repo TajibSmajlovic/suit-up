@@ -60,10 +60,32 @@ export const itemIdSchema = z.uuid().brand('ItemId')
 export const wardrobeIdSchema = z.uuid().brand('WardrobeId')
 export const imageIdSchema = z.uuid().brand('ImageId')
 
+const position = z.number().min(-1000).max(1000)
+const size = z.number().positive().max(1000)
+
+/**
+ * Where a drawing goes on the figure, in its units: see `FIGURE` in figure.ts. For gloves it is the place of the
+ * left one. Only a real drawing has it. A photo with its background cut out would look wrong there.
+ */
+export const figurePlaceSchema = z.strictObject({
+  x: position,
+  y: position,
+  width: size,
+  height: size,
+  /** Corners of the neck or the open front, where the layer below shows. */
+  opening: z
+    .array(z.tuple([position, position]))
+    .min(3)
+    .max(100)
+    .optional(),
+})
+
 const sharedProperties = {
   id: itemIdSchema,
   wardrobeId: wardrobeIdSchema,
   drawingId: imageIdSchema,
+  /** Belongs to this one drawing, so another drawing never keeps it. */
+  figure: figurePlaceSchema.optional(),
   photoId: imageIdSchema.optional(),
   name: z.string().trim().min(1),
   primaryColor: z.enum(COLORS),
@@ -103,6 +125,7 @@ export type Item = z.infer<typeof itemSchema>
 export type ItemId = z.infer<typeof itemIdSchema>
 export type WardrobeId = z.infer<typeof wardrobeIdSchema>
 export type ImageId = z.infer<typeof imageIdSchema>
+export type FigurePlace = z.infer<typeof figurePlaceSchema>
 
 /** Every property that an item of some type can have, each with its own rule. */
 export const everyProperty = z.object({

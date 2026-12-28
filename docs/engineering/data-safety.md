@@ -69,7 +69,7 @@ An import package, a backup and a pasted item are untrusted, also when the owner
 - Parse all of it before writing anything. A file that cannot be read changes nothing in the wardrobe.
 - Limit the number of files, the size of each file and the total size after unpacking.
 - Use names from a zip only to look up entries in that zip.
-- Show pictures only through `<img>`, where an SVG cannot run code.
+- Show pictures only through `<img>` or `<image>`, where an SVG cannot run code.
 
 `src/data/zip-file.ts` holds the limits, and every file that comes as a zip goes through it.
 

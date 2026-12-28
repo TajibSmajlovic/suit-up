@@ -1,0 +1,81 @@
+import { expect, test } from 'vitest'
+
+import { dress } from './figure.ts'
+import type { Item } from './item.ts'
+import { clothes } from './test-clothes.ts'
+
+const figure = { x: 20, y: 70, width: 200, height: 240 }
+const drawn = (type: Item['type']) =>
+  clothes(type, { type, warmth: 'medium', waterproofing: 'none', figure })
+
+/** Without the properties that a type does not have. */
+const accessory = (type: 'belt' | 'bag', properties = {}) => clothes(type, { type, ...properties })
+
+const top = (type: 't-shirt' | 'shirt' | 'turtleneck' | 'blazer' | 'sweater') =>
+  clothes(type, { type, warmth: 'medium', figure })
+
+const legs = {
+  bottom: clothes('trousers', { type: 'trousers', warmth: 'medium', figure }),
+  footwear: drawn('boots'),
+}
+
+const layersOf = (...outfit: Parameters<typeof dress>) =>
+  dress(...outfit)?.map(({ item, hidden }) => `${item.name}: ${hidden}`)
+
+test('a shirt is tucked in, and the belt is over the trousers', () => {
+  expect(layersOf({ ...legs, base: top('shirt') }, [accessory('belt', { figure })])).toEqual([
+    'boots: none',
+    'shirt: tucked',
+    'trousers: none',
+    'belt: none',
+  ])
+})
+
+test('a turtleneck falls over the trousers, unless a sweater or a blazer is over it', () => {
+  const base = top('turtleneck')
+
+  expect(layersOf({ ...legs, base }, [])).toEqual([
+    'boots: none',
+    'trousers: none',
+    'turtleneck: none',
+  ])
+  expect(layersOf({ ...legs, base, outer: drawn('coat') }, [])).toEqual([
+    'boots: none',
+    'trousers: none',
+    'turtleneck: sleeves',
+    'coat: none',
+  ])
+  expect(layersOf({ ...legs, base, middle: top('blazer') }, [])).toEqual([
+    'boots: none',
+    'turtleneck: covered',
+    'trousers: none',
+    'blazer: none',
+  ])
+})
+
+test('a vest leaves the sleeves of a shirt visible, and a coat does not', () => {
+  const base = top('shirt')
+
+  expect(layersOf({ ...legs, base, outer: drawn('vest') }, [])).toContain('shirt: tucked')
+  expect(layersOf({ ...legs, base, outer: drawn('coat') }, [])).toContain('shirt: covered')
+  expect(layersOf({ ...legs, base, middle: top('sweater'), outer: drawn('vest') }, [])).toEqual([
+    'boots: none',
+    'shirt: covered',
+    'trousers: none',
+    'sweater: none',
+    'vest: none',
+  ])
+})
+
+test('one piece without a drawing keeps the outfit off the figure, and an accessory only itself', () => {
+  const base = top('t-shirt')
+  const photo = clothes('photo', { type: 't-shirt', warmth: 'medium' })
+
+  expect(dress({ ...legs, base: photo }, [])).toBeUndefined()
+  expect(layersOf({ ...legs, base }, [accessory('belt', { figure }), accessory('bag')])).toEqual([
+    'boots: none',
+    't-shirt: tucked',
+    'trousers: none',
+    'belt: none',
+  ])
+})

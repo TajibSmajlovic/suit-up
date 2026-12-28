@@ -40,7 +40,7 @@ test('the address chooses the wardrobe to start from', async () => {
   expect(await countMockOutfits()).toBe(0)
 
   goTo('/wardrobe?mock=summer')
-  await expect(startMockWardrobe()).rejects.toThrow('Use one of: full, empty, many.')
+  await expect(startMockWardrobe()).rejects.toThrow('Use one of: full, photos, empty, many.')
 })
 
 function openTab(): void {

@@ -11,9 +11,11 @@ type MockWardrobeName = (typeof MOCK_WARDROBES)[number]['name']
 /** `drawing` names a file in `src/assets/drawings/`. Without a wardrobe it is in the first one. */
 export type MockItem = DistributiveOmit<
   z.input<typeof itemSchema>,
-  'id' | 'drawingId' | 'wardrobeId'
+  'id' | 'drawingId' | 'figure' | 'wardrobeId'
 > & {
   drawing: string
+  /** The figure cannot wear a photo. */
+  isPhoto?: true
   wardrobe?: MockWardrobeName
 }
 type DistributiveOmit<T, Key extends PropertyKey> = T extends unknown ? Omit<T, Key> : never

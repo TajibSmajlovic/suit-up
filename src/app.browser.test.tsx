@@ -9,7 +9,7 @@ import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { shrinkPicture } from './data/picture-file.ts'
 import { openApp } from './open-app.tsx'
 
-const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 6 }') })], 'newer.zip')
+const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 7 }') })], 'newer.zip')
 
 test('an empty wardrobe leads to adding clothes', async () => {
   const app = await openApp('/wardrobe')
@@ -211,6 +211,9 @@ test('an item that lost its picture stops the backup, until it gets a new one', 
   await expect.element(app.getByRole('dialog')).not.toBeInTheDocument()
   await app.getByRole('button', { name: 'Save' }).click()
   await expect.element(app.getByRole('heading', { name: 'Rain jacket' })).toBeVisible()
+  // The place on the figure was made for the lost drawing.
+  const saved = (await readItems(database)).find(({ id }) => id === jacket.id)
+  expect([jacket.figure?.width, saved?.figure]).toEqual([196, undefined])
 
   await app.getByRole('link', { name: 'Today' }).click()
   await app.getByRole('link', { name: 'Settings' }).click()

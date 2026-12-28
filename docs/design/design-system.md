@@ -6,8 +6,8 @@ English with words from the [glossary](../product/glossary.md).
 
 ## Character
 
-Clothes are drawn stickers with a white edge on a cool pale background. The clothes bring the color, and
-the interface stays neutral around them. One light theme: the drawings, their white edges and the
+Clothes are drawings without a background, with a soft shadow, on a cool pale screen. The clothes bring the color, and
+the interface stays neutral around them. One light theme: the drawings and the
 background were chosen together.
 
 ## Color
@@ -75,8 +75,9 @@ Two motions are outside these rules: the rails of Suit up and the opening of the
 **The rails.** Suit up and "Again" spin the outfit like a slot machine, as in the drawing of G1. Every slot of the outfit
 has a rail with its clothes from the open wardrobe, three to five of them from head to toe.
 
-- The rails stop one by one from the top, the last one after 1.8 seconds at most. Then the chosen pieces stand in the
-  middle, the clothes beside them fade and blur, and the names and accessories appear.
+- The rails stop one by one from the top, the last one after 1.8 seconds at most. Then the
+  [figure](../product/avatar.md) appears in the middle and wears them, the clothes beside it fade and blur, and the names
+  appear. When the figure cannot wear the outfit, the chosen pieces stay in the middle themselves.
 - The button says "Stop" meanwhile. A tap shows the outfit at once, so nobody has to wait.
 - The rail of a locked piece stands still. Accessories have no rails: up to eight more would not fit on the phone.
 - Only Suit up spins the rails. Replace, another occasion, and opening the app show the outfit at once.

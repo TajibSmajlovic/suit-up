@@ -1,11 +1,18 @@
 import { strToU8, zipSync } from 'fflate'
 
+import type { ItemType } from '@/domain/item-types.ts'
+
 import { shrinkPicture } from '../picture-file.ts'
 import { MOCK_ITEMS } from './mock-items.ts'
-import { mockDrawing, mockId } from './mock-wardrobe.ts'
+import { mockDrawing, mockFigure, mockId } from './mock-wardrobe.ts'
 
 /** `drawing` names a file in `src/assets/drawings/`. */
-type MockPackagedItem = Readonly<{ drawing?: string; name: string; [property: string]: unknown }>
+type MockPackagedItem = Readonly<{
+  drawing?: string
+  name: string
+  type: ItemType
+  [property: string]: unknown
+}>
 
 /** Two of the mock clothes with something else about them. */
 const CHANGED_ITEMS: readonly MockPackagedItem[] = [
@@ -142,7 +149,9 @@ export async function createMockPackage(): Promise<Blob> {
 }
 
 function packItem({ drawing, ...item }: MockPackagedItem, id: string) {
-  return drawing === undefined ? { ...item, id } : { ...item, id, drawing: pathOf(drawing) }
+  if (drawing === undefined) return { ...item, id }
+
+  return { ...item, id, drawing: pathOf(drawing), figure: mockFigure(drawing, item.type) }
 }
 
 async function packDrawing(name: string): Promise<Uint8Array> {

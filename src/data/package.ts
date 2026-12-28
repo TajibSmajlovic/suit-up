@@ -84,7 +84,9 @@ export async function readPackage(
         id,
         wardrobeId,
         status: 'clean',
-        ...(drawingId && { drawingId }),
+        // A new drawing also takes away the place of the old one.
+        ...(drawingId && { drawingId, figure: item.figure }),
+        ...(!drawingId && current && item.drawing && item.figure && { figure: item.figure }),
         ...(photoId && { photoId }),
       },
       unsure: item.unsure,

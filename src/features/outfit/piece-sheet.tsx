@@ -3,12 +3,14 @@ import { useState, type ReactNode } from 'react'
 import { LockIcon } from '@/components/icons.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
+import { dress } from '@/domain/figure.ts'
 import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
 import { choose, replace, toggleLock, type Look, type Plan } from '@/domain/plan.ts'
 import { OPTIONAL_SLOTS } from '@/domain/situation.ts'
 import { copy, joinFacts } from '@/lib/copy.ts'
 
+import { Figure } from './figure.tsx'
 import type { RenderDrawing } from './outfit-list.tsx'
 
 type PieceSheetProps = {
@@ -35,6 +37,9 @@ export function PieceSheet(props: PieceSheetProps) {
   const slot = slotOf(item)
   const optionalSlot = OPTIONAL_SLOTS.find((optional) => optional === slot)
 
+  const layers = dress(look.outfit, look.accessories)
+  const focused = layers?.find((layer) => layer.item.id === item.id)?.item
+
   function showNext() {
     const replaced = replace(plan, look, item)
     if (!replaced) {
@@ -48,7 +53,11 @@ export function PieceSheet(props: PieceSheetProps) {
 
   return (
     <Sheet title={item.name} isOpen={isOpen} onOpenChange={onOpenChange}>
-      {drawing(item, 'h-52 w-full')}
+      {layers && focused ? (
+        <Figure layers={layers} focused={focused} className="h-52 w-full" />
+      ) : (
+        drawing(item, 'h-52 w-full')
+      )}
       <p className="mt-4 text-center text-muted-foreground">{factsOf(item)}</p>
       <p className="text-center text-muted-foreground">
         {lastWorn ? copy.item.lastWorn(lastWorn) : copy.item.neverWorn}

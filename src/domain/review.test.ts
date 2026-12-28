@@ -83,6 +83,52 @@ test('a changed item shows only what is different, and stays what and where it w
   })
 })
 
+describe('the place on the figure belongs to the drawing', () => {
+  const place = { x: 80, y: 268, width: 80, height: 275 }
+  const drawn: Item = { ...trousers, figure: place }
+
+  test('it comes with a new drawing, and nothing else changes', () => {
+    const item: ImportedItem = {
+      draft: {
+        id: trousers.id,
+        wardrobeId: flat,
+        status: 'clean',
+        drawingId: newDrawing,
+        figure: place,
+      },
+      unsure: [],
+    }
+
+    expect(nextStep(acceptItem(item, trousers), [trousers])).toEqual({
+      kind: 'ready',
+      item: { ...trousers, drawingId: newDrawing, figure: place },
+      unsure: [],
+    })
+  })
+
+  test('a photo instead of the drawing takes it away', () => {
+    const item = imported({ drawingId: newDrawing, figure: undefined })
+
+    expect(nextStep(acceptItem(item, drawn), [drawn])).toMatchObject({
+      kind: 'ready',
+      item: { drawingId: newDrawing, figure: undefined },
+    })
+  })
+
+  test('the same drawing in another place is a change', () => {
+    const moved = imported({ figure: { ...place, y: 270 } })
+
+    expect(startReview(flat, [imported({ figure: { ...place } })], [drawn]).skipped).toBe(1)
+    expect(nextStep(moved, [drawn])).toMatchObject({ kind: 'changed', differences: ['figure'] })
+  })
+
+  test('it goes with the drawing of an item that the owner deletes', () => {
+    const accepted = acceptItem(imported({ warmth: 'warm' }), drawn)
+
+    expect(draftToSave(accepted, [])).not.toHaveProperty('figure')
+  })
+})
+
 describe('while an accepted change waits to be saved', () => {
   const changed = imported({ warmth: 'warm', brand: 'Mango' })
   const accepted = acceptItem(changed, trousers)

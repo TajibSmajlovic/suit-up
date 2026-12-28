@@ -25,7 +25,7 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-test('the rails bring the outfit, and the accessories come once the last rail has stopped', async () => {
+test('the rails bring the outfit, and the figure wears it once the last rail has stopped', async () => {
   const app = await openApp('/')
   await app.getByRole('button', { name: 'Suit up' }).click()
 
@@ -51,7 +51,8 @@ test('a tap on Stop shows the outfit at once, and does not skip it', async () =>
   await app.getByRole('button', { name: 'Stop' }).click()
 
   await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
-  expect(outfitShown()).toEqual(coming)
+  expect(coming.length).toBeGreaterThanOrEqual(3)
+  expect(outfitShown()).toEqual(expect.arrayContaining(coming))
   expect(heldRails()).toEqual([])
 })
 
@@ -93,4 +94,6 @@ const targetOf = ({ effect }: Animation) =>
   effect instanceof KeyframeEffect ? effect.target : null
 
 const outfitShown = () =>
-  [...document.querySelectorAll('main li button')].map((button) => button.textContent)
+  [...document.querySelectorAll('main li button')]
+    .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+    .map((button) => button.textContent)

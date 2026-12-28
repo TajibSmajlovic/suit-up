@@ -23,9 +23,10 @@ export function ItemComparison(props: ItemComparisonProps) {
   const { step, packaged, place, pictures, onKeep, onAccept } = props
   const { current, differences } = step
   const isAlike = step.kind === 'alike'
-  const isDifferent = (property: DescribedProperty) => differences.includes(property)
+  const isDifferent = (property: DescribedProperty | 'figure') => differences.includes(property)
   // What decides comes first. The names stand under the pictures.
   const properties = [
+    ...(['figure'] as const).filter(isDifferent),
     ...DESCRIBED_PROPERTIES.filter(isDifferent),
     ...DESCRIBED_PROPERTIES.filter(
       (property) => isAlike && !isDifferent(property) && valueText(property, current),

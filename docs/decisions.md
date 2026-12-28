@@ -26,6 +26,7 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | Text or a picture on the front is a property of tops             | A printed t-shirt came to work under a blazer. Formality alone does not say it | 2026-12-28 |
 | All changes of a package can be taken at once                    | Small updates and the drawings change many items                               | 2026-12-28 |
 | Suit up spins the clothes like a slot machine                    | It was in design G1, and the owner asked where it went                         | 2026-12-28 |
+| The figure wears the outfit, and we draw the clothes ourselves   | The owner asked for the figure, and does not want to make drawings with an AI  | 2026-12-28 |
 | pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                        | 2026-12-27 |
 
 ## Technical choices
@@ -43,6 +44,7 @@ These are ours and can change without asking, as long as the product stays the s
 | An app update waits until the app is closed                                                  | Code never changes under an open screen. The cost: an update arrives one start later              |
 | Item types in one table, the schema built from it                                            | A new type is one row, and wrong combinations of properties cannot be stored                      |
 | Our own screen change instead of the router's                                                | The router turns both screens into pictures, which lose taps for as long as they move             |
+| A drawing brings its own place on the figure                                                 | We draw it, so we know where it goes. Fitting it by type would be guesswork, with a table to keep |
 | Pictures in their own store                                                                  | A list reads the items without loading every picture                                              |
 | Mock clothes in a database of their own, on another port                                     | They can never mix with real ones, and both can run at once                                       |
 | fflate for the backup file                                                                   | A zip opens on any computer, and the import package will be one too                               |

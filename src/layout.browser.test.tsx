@@ -15,7 +15,8 @@ beforeEach(async () => {
   const db = await connect()
   await storeMockItems(db, MOCK_ITEMS)
   const items = (await readItems(db)).map((item) =>
-    itemSchema.parse({ ...item, name: `${item.name} ${LONG_NAME}` }),
+    // The figure wears no photos, so this is the outfit on its rails.
+    itemSchema.parse({ ...item, figure: undefined, name: `${item.name} ${LONG_NAME}` }),
   )
   const pictures = await Promise.all(
     items.map(async (item) => [item.drawingId, await cutOutOf(item)] as const),
