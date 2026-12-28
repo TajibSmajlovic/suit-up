@@ -31,8 +31,12 @@ the map, the checks, the running app and the plans. Read this when you change on
 only switch, and only `src/data/`, `src/main.tsx` and the "Mock data" label read it. Screens and features never
 know which one they show.
 
-When a feature reads something from outside, such as the forecast, give it a mock in `src/data/mock/` in the
+When a feature reads something from outside, give it a mock in `src/data/mock/` in the
 same change. Mock mode then works without a network and reaches the states that are rare for real.
+
+The forecast is the example: `src/data/mock/mock-weather.ts` answers in place of Open-Meteo, so the code that reads the
+answer runs in mock mode and in the tests too. `?weather=` takes `rain`, `snow`, `cold`, `mild`, `heat`, `failed`
+(there was never a forecast) and `outdated` (only yesterday's).
 
 A tap on the "Mock data" label saves a package with every case that an import can meet. Import it on Add as a real
 one: with `?mock=full` most of it is already there, and with `?mock=empty` all of it is new.

@@ -36,7 +36,8 @@ function createPolicy(html: string): string {
     // The pictures of the clothes are blobs from the database.
     'img-src': "'self' blob:",
     'font-src': "'self'",
-    'connect-src': "'self'",
+    // The forecast, and the search for the place of a wardrobe: src/data/open-meteo.ts.
+    'connect-src': "'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",
     'manifest-src': "'self'",
     'worker-src': "'self'",
     'base-uri': "'none'",

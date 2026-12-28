@@ -9,7 +9,9 @@ import { createAppRouter } from './router.tsx'
 
 if (IS_MOCK) {
   const { startMockWardrobe } = await import('./data/mock/mock-wardrobe.ts')
+  const { startMockWeather } = await import('./data/mock/mock-weather.ts')
   await startMockWardrobe()
+  await startMockWeather()
 }
 
 const root = document.getElementById('root')

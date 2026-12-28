@@ -14,6 +14,7 @@ going out, and a family home with fewer and more relaxed ones.
   and the suggestions use only its clothes.
 - A new item goes into the open wardrobe, unless another one is chosen in the form.
 - The wardrobe says nothing about the occasion: a shirt in the family home can still be for work.
+- A wardrobe has a place, for the [forecast](suggestions.md#forecast). It is optional.
 - The app always has at least one wardrobe. The first one is named "My wardrobe" and can be renamed.
 - Deleting a wardrobe never deletes clothes: the owner chooses where they go, and Undo puts everything back.
 

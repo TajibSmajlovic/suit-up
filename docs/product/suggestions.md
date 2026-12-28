@@ -7,7 +7,7 @@ them together as named values in one file.
 ## Input
 
 The clothes of the open [wardrobe](items.md#wardrobes), the occasion, the locked items, the choice for each accessory, and the forecast for the hours outside:
-the lowest and highest apparent temperature, rain, average cloud cover and whether it is day. The forecast
+the lowest and highest apparent temperature, rain or snow, and the sky. The forecast
 and the random numbers are arguments, so the same input always gives the same outfit.
 
 ## Steps
@@ -99,12 +99,34 @@ A locked black belt means that leather footwear must be black.
 
 ## Forecast
 
-[Open-Meteo](https://open-meteo.com/en/docs) gives hourly `apparent_temperature`, `precipitation`,
-`cloud_cover` and `is_day` without a key. Checked on 2026-12-27:
+Every [wardrobe](items.md#wardrobes) has its own place. The owner finds the town by name or lets the phone say where it is.
+Without a place there is no forecast, and Today asks for it.
 
+**Hours outside** are 8:00 to 18:00 until the owner changes them in Settings. Only their weather counts:
+
+- During the day, what is left of them. When they are over, those of tomorrow.
+- The title of Today shows the coldest of them, because that is what one dresses for: "3°, rain from 15:00".
+- Rain and snow count from 0.2 mm in an hour. "From" is the first such hour and "until" is the end of the last one.
+- Without rain or snow, the title says how the sky is: average cloud cover under 40 % is sunny, under 80 % partly
+  cloudy.
+
+The hours, 0.2 mm and the two percentages are proposals, as every number on this page.
+
+The last known forecast stays on the phone. A new one is asked for when it is older than an hour. When that fails, Today
+shows the old one and says from when it is. It covers three days.
+
+`outlookFor` in `src/domain/forecast.ts` holds these rules.
+
+### Open-Meteo
+
+[Open-Meteo](https://open-meteo.com/en/docs) gives hourly `apparent_temperature`, `precipitation`,
+`weather_code`, `cloud_cover` and `is_day` without a key. Checked on 2026-12-28:
+
+- Precipitation is the sum of the hour **before** the given time, so the rain from 15:00 to 16:00 is at 16:00.
+  `src/data/forecast.ts` moves it to the hour in which it falls.
 - Next to the weather there must be a link "Weather data by Open-Meteo.com" to `https://open-meteo.com/`,
-  and somewhere a link to its [CC BY 4.0 licence](https://open-meteo.com/en/licence). The design does not
-  show this link yet.
+  and somewhere a link to its [CC BY 4.0 licence](https://open-meteo.com/en/licence). The names of towns come from
+  [GeoNames](https://www.geonames.org/). Today has the first link, and Settings has all three.
 - It is free for non-commercial use, up to 10,000 calls a day.
 - Its server logs may hold coordinates for 90 days, so send them rounded to two decimals (about 1 km).
 

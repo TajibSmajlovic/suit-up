@@ -48,14 +48,16 @@ An import package, a backup and a pasted item are untrusted, also when the owner
 `src/data/zip-file.ts` holds the limits, and every file that comes as a zip goes through it.
 
 The production build has a Content Security Policy as the last line of defense: only the app's own files run or load,
-and nothing can be sent to another address. `tools/content-security-policy.ts` writes it, and
+and nothing can be sent to another address than those of the forecast. `tools/content-security-policy.ts` writes it, and
 `tests/e2e/security-policy.spec.ts` proves both that the app works under it and that foreign code does not run. When a
-feature needs another host, such as the forecast, add exactly that host to `connect-src`.
+feature needs another host, add exactly that host to `connect-src`.
 
 ## Private data
 
 - Photos and clothes never leave the phone, unless the owner exports them.
-- Location is asked for when the forecast needs it, and only rounded coordinates go to Open-Meteo.
+- The phone is asked where it is only after a tap on "Use my location". `placeSchema` rounds every position to about
+  1 km, so nothing more exact is stored or sent.
+- Open-Meteo gets that position, and what is typed into the search for a town. Nothing else leaves the phone.
 - Errors and logs hold ids, never names, notes or coordinates.
 
 ## Before real clothes go in

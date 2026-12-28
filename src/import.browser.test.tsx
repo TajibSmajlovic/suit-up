@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { userEvent, type Locator } from 'vitest/browser'
 
 import { connect } from './data/database.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
@@ -34,7 +34,12 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await app.getByRole('button', { name: 'Leave it out' }).click()
   await app.getByRole('link', { name: /^Black boots/ }).click()
   await app.getByRole('button', { name: 'Leave it out' }).click()
-  await app.getByRole('button', { name: 'Save 7 items' }).click()
+  const message = app.getByText('“Black boots” is left out')
+  const save = app.getByRole('button', { name: 'Save 7 items' })
+  await expect.element(message).toBeVisible()
+  await expect.element(save).toBeVisible()
+  expect(edgesOf(message).bottom).toBeLessThan(edgesOf(save).top)
+  await save.click()
 
   await expect
     .element(app.getByRole('button', { name: 'Family home, choose another wardrobe' }))
@@ -116,3 +121,5 @@ async function pickFile(app: App, file: Blob) {
   })
   await userEvent.upload(input, new File([file], 'file'))
 }
+
+const edgesOf = (locator: Locator) => locator.element().getBoundingClientRect()

@@ -26,20 +26,13 @@ export function PropertyField(props: PropertyFieldProps) {
 
   return (
     <>
-      <button
-        type="button"
+      <FieldButton
+        label={label}
+        value={value}
+        placeholder={isOptional ? copy.itemForm.none : copy.itemForm.choose}
+        isUnsure={isUnsure}
         onClick={() => onOpenChange(true)}
-        className={`press ${isUnsure ? UNSURE_ROW : ROW}`}
-      >
-        <Label isUnsure={isUnsure}>{label}</Label>
-        {value ? (
-          <span className="text-right font-semibold">{value}</span>
-        ) : (
-          <span className="text-muted-foreground">
-            {isOptional ? copy.itemForm.none : copy.itemForm.choose}
-          </span>
-        )}
-      </button>
+      />
       <Sheet
         title={label}
         text={copy.propertyTexts[property]}
@@ -49,6 +42,29 @@ export function PropertyField(props: PropertyFieldProps) {
         {children}
       </Sheet>
     </>
+  )
+}
+
+type FieldButtonProps = {
+  label: string
+  value: string | undefined
+  /** Shown while there is no value. */
+  placeholder: string
+  isUnsure?: boolean | undefined
+  onClick: () => void
+}
+
+/** A row that opens the choices for its value. */
+export function FieldButton({ label, value, placeholder, isUnsure, onClick }: FieldButtonProps) {
+  return (
+    <button type="button" onClick={onClick} className={`press ${isUnsure ? UNSURE_ROW : ROW}`}>
+      <Label isUnsure={isUnsure}>{label}</Label>
+      {value ? (
+        <span className="text-right font-semibold">{value}</span>
+      ) : (
+        <span className="text-muted-foreground">{placeholder}</span>
+      )}
+    </button>
   )
 }
 

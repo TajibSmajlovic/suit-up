@@ -4,6 +4,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { BackLink } from '@/components/back-link.tsx'
 import { saveWardrobeMutation } from '@/data/wardrobes.ts'
 import { wardrobeIdSchema } from '@/domain/item.ts'
+import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { WardrobeForm } from '@/features/wardrobe/wardrobe-form.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { leaveTo } from '@/lib/leave-to.ts'
@@ -17,9 +18,12 @@ function NewWardrobeScreen() {
   const router = useRouter()
   const { mutate, isPending } = useMutation(saveWardrobeMutation)
 
-  function save(name: string) {
+  function save(draft: Omit<Wardrobe, 'id'>) {
     const id = wardrobeIdSchema.parse(crypto.randomUUID())
-    mutate({ wardrobe: { id, name } }, { onSuccess: () => leaveTo(router, { to: '/wardrobe' }) })
+    mutate(
+      { wardrobe: { id, ...draft } },
+      { onSuccess: () => leaveTo(router, { to: '/wardrobe' }) },
+    )
   }
 
   return (

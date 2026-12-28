@@ -8,6 +8,7 @@ import { Sheet } from '@/components/ui/sheet.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
 import { deleteWardrobeMutation, saveWardrobeMutation } from '@/data/wardrobes.ts'
 import type { WardrobeId } from '@/domain/item.ts'
+import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { WardrobeForm } from '@/features/wardrobe/wardrobe-form.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
@@ -33,9 +34,9 @@ function EditWardrobeScreen() {
   const others = wardrobes.filter(({ id }) => id !== wardrobe.id)
   const [firstOther] = others
 
-  function rename(name: string) {
+  function save(changes: Partial<Wardrobe>) {
     saving.mutate(
-      { wardrobe: { ...wardrobe, name } },
+      { wardrobe: { ...wardrobe, ...changes } },
       { onSuccess: () => leaveTo(router, { to: '/wardrobe' }) },
     )
   }
@@ -60,7 +61,7 @@ function EditWardrobeScreen() {
     <>
       <BackLink to="/wardrobe">{copy.nav.wardrobe}</BackLink>
       <h1 className="text-title">{copy.wardrobes.editTitle}</h1>
-      <WardrobeForm name={wardrobe.name} isSaving={saving.isPending} onSave={rename} />
+      <WardrobeForm draft={wardrobe} isSaving={saving.isPending} onSave={save} />
       {firstOther && (
         <Button
           variant="ghost"

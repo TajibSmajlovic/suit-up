@@ -5,3 +5,13 @@ export function formatDay(iso: string): string {
   // A plain day has no time zone. Midnight here keeps it on the same day everywhere.
   return day.format(new Date(iso.includes('T') ? iso : `${iso}T00:00`))
 }
+
+const moment = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+
+/** `27 December at 18:40`, from milliseconds since 1970. */
+export const formatMoment = (time: number): string => moment.format(time)

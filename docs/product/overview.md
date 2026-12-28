@@ -29,7 +29,7 @@ point, and the owner may still change it.
 | Item     | Drawing, photo, properties, wardrobe and last worn. From here an item is edited, sent to the laundry, stored or deleted                                       |
 | Add      | Import a package, add one item with an AI prompt, or enter it by hand                                                                                         |
 | History  | What was worn and when                                                                                                                                        |
-| Settings | Location, the hours usually spent outside, and backup                                                                                                         |
+| Settings | The hours usually spent outside, and backup                                                                                                                   |
 
 On Today, a tap on an item blurs the rest of the outfit and offers Lock, Replace and Without. This is a
 proposal, and it is drawn in the approved design.

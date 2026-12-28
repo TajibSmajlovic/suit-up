@@ -1,19 +1,24 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 
 import { Button } from '@/components/ui/button.tsx'
+import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
 
+import { PlaceField } from './place-field.tsx'
 import { TextField } from './property-field.tsx'
 
+type Draft = Pick<Wardrobe, 'name' | 'place'>
+
 type WardrobeFormProps = {
-  /** The name to start with. */
-  name?: string
+  /** What to start with. */
+  draft?: Draft
   isSaving: boolean
-  onSave: (name: string) => void
+  onSave: (draft: Draft) => void
 }
 
-export function WardrobeForm({ name: startName = '', isSaving, onSave }: WardrobeFormProps) {
-  const [name, setName] = useState(startName)
+export function WardrobeForm({ draft, isSaving, onSave }: WardrobeFormProps) {
+  const [name, setName] = useState(draft?.name ?? '')
+  const [place, setPlace] = useState(draft?.place)
   const input = useRef<HTMLInputElement>(null)
   const isMissing = name.trim() === ''
 
@@ -21,7 +26,7 @@ export function WardrobeForm({ name: startName = '', isSaving, onSave }: Wardrob
     event.preventDefault()
 
     if (isMissing) input.current?.focus()
-    else onSave(name.trim())
+    else onSave({ name: name.trim(), place })
   }
 
   return (
@@ -35,6 +40,7 @@ export function WardrobeForm({ name: startName = '', isSaving, onSave }: Wardrob
         enterKeyHint="done"
         onChange={(event) => setName(event.target.value)}
       />
+      <PlaceField place={place} onChange={setPlace} />
       <Button type="submit" disabled={isSaving} className="mt-5 h-14 w-full">
         {isMissing ? copy.wardrobes.enterName : copy.itemForm.save}
       </Button>

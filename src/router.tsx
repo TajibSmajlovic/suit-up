@@ -25,7 +25,8 @@ window.addEventListener('popstate', (event) => {
 
 /** The whole app. Tests pass their own history, the browser uses the address bar. */
 export function createAppRouter(history: RouterHistory = createBrowserHistory()) {
-  // Queries read this phone's database, which works offline and changes only through this app.
+  // Queries read this phone's database, which works offline and changes only through this app. The
+  // forecast is the exception, and says at once that there is no connection.
   const queryClient = new QueryClient({
     // Every write is a mutation, so none of them can fail in silence.
     mutationCache: new MutationCache({ onError: () => showToast(copy.error.notSaved) }),

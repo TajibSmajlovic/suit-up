@@ -9,11 +9,13 @@ import {
   type Color,
   type Item,
 } from './item.ts'
+import { placeSchema } from './place.ts'
 
 /** The clothes at one place, such as a flat. Every item is in exactly one. */
 export const wardrobeSchema = z.strictObject({
   id: wardrobeIdSchema,
   name: z.string().trim().min(1),
+  place: placeSchema.optional(),
 })
 
 export type Wardrobe = z.infer<typeof wardrobeSchema>

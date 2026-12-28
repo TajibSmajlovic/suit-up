@@ -26,27 +26,29 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 
 These are ours and can change without asking, as long as the product stays the same.
 
-| Decision                                                 | Reason                                                                                            |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| No server framework (TanStack Start)                     | Nothing to render or run on a server. The routes would move over if that changes                  |
-| Query over a hand-written store                          | It already does caching, loading and invalidation for IndexedDB reads                             |
-| oxlint and oxfmt instead of ESLint and Prettier          | One fast tool that also runs type-aware rules, the TanStack rules and our own                     |
-| Our own lint rule for boundaries                         | Built-in rules cannot say "one feature must not import another" with a message that names the fix |
-| shadcn components on Base UI, copied in when first used  | We own the code, and unused components do not pile up                                             |
-| React Compiler                                           | Memoization by hand is not needed, so do not add `useMemo` or `useCallback` for speed             |
-| An app update waits until the app is closed              | Code never changes under an open screen. The cost: an update arrives one start later              |
-| Item types in one table, the schema built from it        | A new type is one row, and wrong combinations of properties cannot be stored                      |
-| Our own screen change instead of the router's            | The router turns both screens into pictures, which lose taps for as long as they move             |
-| Pictures in their own store                              | A list reads the items without loading every picture                                              |
-| Mock clothes in a database of their own, on another port | They can never mix with real ones, and both can run at once                                       |
-| fflate for the backup file                               | A zip opens on any computer, and the import package will be one too                               |
-| A restore replaces the wardrobe instead of merging       | The result is always exactly what is in the file. It asks first when there is something to lose   |
-| The last backup and the open wardrobe in `localStorage`  | They describe this phone, not the clothes, so they must not travel with a backup                  |
-| Wardrobes are in version 1 of the database               | The name of the database changed with the app, before there were real clothes to convert          |
-| Deleting a wardrobe asks where its clothes go            | No item can be left without a place, and the last wardrobe can never be deleted                   |
-| The opening picture is written into `index.html`         | It has to show before the code of the app arrives                                                 |
-| The main button of the form is never disabled            | A gray button does not say what is missing. This one says it and opens it                         |
-| Two picture inputs, camera and gallery                   | The picture picker of Android offers no camera                                                    |
-| A review of a package lives only in memory               | The file is still on the phone. A stored review could get old and would need versions of its own  |
-| The policy of the page is a `<meta>` in the build        | It works at any address, also where the headers of the host cannot be set                         |
-| No analytics or error reporting                          | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |
+| Decision                                                                   | Reason                                                                                            |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| No server framework (TanStack Start)                                       | Nothing to render or run on a server. The routes would move over if that changes                  |
+| Query over a hand-written store                                            | It already does caching, loading and invalidation for IndexedDB reads                             |
+| oxlint and oxfmt instead of ESLint and Prettier                            | One fast tool that also runs type-aware rules, the TanStack rules and our own                     |
+| Our own lint rule for boundaries                                           | Built-in rules cannot say "one feature must not import another" with a message that names the fix |
+| shadcn components on Base UI, copied in when first used                    | We own the code, and unused components do not pile up                                             |
+| React Compiler                                                             | Memoization by hand is not needed, so do not add `useMemo` or `useCallback` for speed             |
+| An app update waits until the app is closed                                | Code never changes under an open screen. The cost: an update arrives one start later              |
+| Item types in one table, the schema built from it                          | A new type is one row, and wrong combinations of properties cannot be stored                      |
+| Our own screen change instead of the router's                              | The router turns both screens into pictures, which lose taps for as long as they move             |
+| Pictures in their own store                                                | A list reads the items without loading every picture                                              |
+| Mock clothes in a database of their own, on another port                   | They can never mix with real ones, and both can run at once                                       |
+| fflate for the backup file                                                 | A zip opens on any computer, and the import package will be one too                               |
+| A restore replaces the wardrobe instead of merging                         | The result is always exactly what is in the file. It asks first when there is something to lose   |
+| The last backup, the open wardrobe and the hours outside in `localStorage` | They describe this phone, not the clothes, so they must not travel with a backup                  |
+| Wardrobes are in version 1 of the database                                 | The name of the database changed with the app, before there were real clothes to convert          |
+| Deleting a wardrobe asks where its clothes go                              | No item can be left without a place, and the last wardrobe can never be deleted                   |
+| The opening picture is written into `index.html`                           | It has to show before the code of the app arrives                                                 |
+| The main button of the form is never disabled                              | A gray button does not say what is missing. This one says it and opens it                         |
+| Two picture inputs, camera and gallery                                     | The picture picker of Android offers no camera                                                    |
+| The forecast in `localStorage`, not in the database                        | It is there before the first screen shows, and a lost forecast is no loss                         |
+| Mock weather answers instead of the network                                | The reading of the answer, the errors and the offline case are the same code as for real          |
+| A review of a package lives only in memory                                 | The file is still on the phone. A stored review could get old and would need versions of its own  |
+| The policy of the page is a `<meta>` in the build                          | It works at any address, also where the headers of the host cannot be set                         |
+| No analytics or error reporting                                            | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |

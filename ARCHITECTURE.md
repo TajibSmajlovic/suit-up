@@ -12,7 +12,7 @@ flowchart TD
   data --> domain["domain: pure rules and schemas"]
   features --> domain
   data --> idb[("IndexedDB")]
-  data -. later .-> weather["Open-Meteo"]
+  data --> weather["Open-Meteo"]
 ```
 
 Dependencies point down only. [Boundaries](docs/engineering/boundaries.md) has the exact rules.
@@ -45,6 +45,6 @@ table, so a belt with warmth or a coat without waterproofing cannot exist. A new
 
 ## Stored data
 
-The database has two stores: `items`, by id, and `images`, which holds the picture files by their own
-id. Pictures are apart so that a list never loads them all. [Data safety](docs/engineering/data-safety.md)
+The database has three stores: `items` and `wardrobes`, by id, and `images`, which holds the picture files by their
+own id. Pictures are apart so that a list never loads them all. [Data safety](docs/engineering/data-safety.md)
 covers versions, updates and backup.

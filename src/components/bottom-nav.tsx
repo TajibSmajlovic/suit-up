@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import type { MouseEvent, ReactNode } from 'react'
 
 import { copy } from '@/lib/copy.ts'
@@ -30,10 +30,22 @@ export function BottomNav() {
 type TabProps = { to: TabPath; icon: ReactNode; label: string }
 
 function Tab({ to, icon, label }: TabProps) {
+  const router = useRouter()
+
+  /** On a phone, a tap on the tab you are on leads back to the top of it. */
+  function scrollUpIfHere(event: MouseEvent) {
+    if (router.latestLocation.pathname !== to) return
+
+    // The router would put the page back where it was.
+    event.preventDefault()
+    const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: isCalm ? 'instant' : 'smooth' })
+  }
+
   return (
     <Link
       to={to}
-      activeOptions={{ exact: to === '/' }}
+      activeOptions={{ exact: to === '/', includeSearch: false }}
       onClick={scrollUpIfHere}
       className="flex press flex-col items-center justify-end gap-[6px] pb-[17px] text-nav font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-brand"
     >
@@ -41,16 +53,6 @@ function Tab({ to, icon, label }: TabProps) {
       {label}
     </Link>
   )
-}
-
-/** On a phone, a tap on the tab you are on leads back to the top of it. */
-function scrollUpIfHere(event: MouseEvent<HTMLAnchorElement>) {
-  if (event.currentTarget.pathname !== window.location.pathname) return
-
-  // The router would put the page back where it was.
-  event.preventDefault()
-  const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top: 0, behavior: isCalm ? 'instant' : 'smooth' })
 }
 
 /** Disabled until the Suit up feature exists: docs/plans/active/v1.md. */

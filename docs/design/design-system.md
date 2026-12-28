@@ -82,7 +82,7 @@ up, in under a second. `index.html` draws it before anything else has loaded, an
 - **A choice** opens a sheet from the bottom: `src/components/ui/sheet.tsx`. One value closes it at once, and
   several values have "Done". A swipe down, Back, Escape and a tap beside it close it.
 - **The result of an action** that is not visible by itself is a toast: `showToast`. It holds at most one
-  button, stays for 7 seconds, and a new one replaces the old one.
+  button, stays for 7 seconds, and a new one replaces the old one. It never covers the main action.
 - **The main action of a long screen** stays above the navigation: `BottomActions`.
 - **A way back** is a `BackLink`. It goes back in the history when it can, so the list keeps its filters and
   its place.
@@ -90,7 +90,8 @@ up, in under a second. `index.html` draws it before anything else has loaded, an
 ## States to design and check
 
 One wardrobe, two wardrobes, a long name of a wardrobe, no items, 1 item, 20 items, 120 items, a long name such as "Dark blue cotton shirt with short sleeves", an
-item without a drawing (a dashed box with a camera), a white item, a black item, no forecast, and no result.
+item without a drawing (a dashed box with a camera), a white item, a black item, no place, no forecast, an old
+forecast, and no result.
 
 ## Decided when needed
 

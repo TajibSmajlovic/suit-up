@@ -35,7 +35,10 @@ export function EmptyState({ art, title, text, action }: EmptyStateProps) {
  */
 export function BottomActions({ children }: { children: ReactNode }) {
   return (
-    <div className="pointer-events-none sticky bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] -mx-6 flex flex-wrap gap-3 bg-linear-to-t from-background from-75% px-6 pt-6 pb-2 *:pointer-events-auto after:absolute after:inset-x-0 after:top-full after:h-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] after:bg-background">
+    <div
+      data-bottom-actions
+      className="pointer-events-none sticky bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] -mx-6 flex flex-wrap gap-3 bg-linear-to-t from-background from-75% px-6 pt-6 pb-2 *:pointer-events-auto after:absolute after:inset-x-0 after:top-full after:h-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] after:bg-background"
+    >
       {children}
     </div>
   )

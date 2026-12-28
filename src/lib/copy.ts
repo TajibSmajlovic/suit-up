@@ -18,6 +18,49 @@ export const copy = {
     emptyWardrobe: 'Your wardrobe is empty, so there is nothing to suggest yet.',
     notReady: 'Outfit suggestions are not ready yet.',
     openSettings: 'Settings',
+    noPlace: (wardrobe: string) =>
+      `Say where “${wardrobe}” is, and the weather there shows up here.`,
+    choosePlace: 'Choose the place',
+  },
+  weather: {
+    skies: {
+      sunny: 'sunny',
+      'clear-night': 'clear',
+      'partly-cloudy': 'partly cloudy',
+      cloudy: 'cloudy',
+    },
+    wet: { rain: 'rain', snow: 'snow', 'rain-and-snow': 'rain and snow' },
+    wetFrom: (wet: string, hour: string) => `${wet} from ${hour}`,
+    wetUntil: (wet: string, hour: string) => `${wet} until ${hour}`,
+    range: (low: string, high: string) => `${low} to ${high}`,
+    details: ({ isTomorrow, from, to, place, temperatures }: WeatherDetails) =>
+      `${isTomorrow ? 'Tomorrow' : 'Today'} ${from} to ${to}, ${place}. Feels like ${temperatures}.`,
+    loading: 'Getting the forecast…',
+    failed: 'There is no forecast. Check the connection, then try again.',
+    outdated: (moment: string) => `This is from ${moment}. A newer forecast did not arrive.`,
+    /** Open-Meteo asks for exactly this link beside its data. */
+    source: 'Weather data by Open-Meteo.com',
+    licence: 'CC BY 4.0',
+    townsSource: 'Towns by GeoNames',
+  },
+  hoursOutside: {
+    title: 'Hours outside',
+    text: 'Only the weather in these hours counts. When they are over, Today shows tomorrow.',
+    from: 'From',
+    to: 'To',
+  },
+  places: {
+    label: 'Place',
+    title: 'Where is this wardrobe?',
+    text: 'The forecast needs it. The position is kept to about 1 km.',
+    town: 'Town',
+    here: 'Use my location',
+    asking: 'Asking the phone…',
+    refused: 'The phone did not say where it is. Search for the town instead.',
+    searching: 'Searching…',
+    none: 'No town starts like that. Try a bigger one nearby.',
+    failed: 'The search did not work. Check the connection, then try again.',
+    unnamed: 'Set by location',
   },
   wardrobe: {
     title: 'Wardrobe',
@@ -373,6 +416,10 @@ export const copy = {
   },
   notFound: { title: 'There is no such screen', action: 'Go to Today' },
 } as const
+
+type WeatherDetails = Readonly<
+  Record<'from' | 'to' | 'place' | 'temperatures', string> & { isTomorrow: boolean }
+>
 
 export const pageTitle = (screen: string): string => `${screen} · ${copy.appName}`
 

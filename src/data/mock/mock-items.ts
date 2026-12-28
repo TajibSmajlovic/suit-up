@@ -2,8 +2,11 @@ import type * as z from 'zod'
 
 import type { itemSchema } from '../../domain/item.ts'
 
-export const MOCK_WARDROBE_NAMES = ['City flat', 'Family home'] as const
-type MockWardrobeName = (typeof MOCK_WARDROBE_NAMES)[number]
+export const MOCK_WARDROBES = [
+  { name: 'City flat', place: { name: 'Vienna', latitude: 48.21, longitude: 16.37 } },
+  { name: 'Family home', place: { name: 'Graz', latitude: 47.07, longitude: 15.45 } },
+] as const
+type MockWardrobeName = (typeof MOCK_WARDROBES)[number]['name']
 
 /** `drawing` names a file in `src/assets/drawings/`. Without a wardrobe it is in the first one. */
 export type MockItem = DistributiveOmit<

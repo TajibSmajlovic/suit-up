@@ -5,10 +5,10 @@ import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
 import { MOCK_DATABASE_NAME, openDatabase, type AppDatabase } from '../database.ts'
 import { storeItems } from '../items.ts'
-import { MOCK_ITEMS, MOCK_WARDROBE_NAMES, type MockItem } from './mock-items.ts'
+import { MOCK_ITEMS, MOCK_WARDROBES, type MockItem } from './mock-items.ts'
 
 /** Open any screen with `?mock=<name>` to start from that wardrobe. */
-const MOCK_WARDROBES: ReadonlyMap<string, readonly MockItem[]> = new Map([
+const MOCK_STARTS: ReadonlyMap<string, readonly MockItem[]> = new Map([
   ['full', MOCK_ITEMS],
   ['empty', []],
   ['many', Array.from({ length: 6 }, () => MOCK_ITEMS.map(putInFirstWardrobe)).flat()],
@@ -33,9 +33,9 @@ export async function startMockWardrobe(): Promise<void> {
   const name = requested ?? startedFrom ?? 'full'
   if (name === startedFrom) return
 
-  const items = MOCK_WARDROBES.get(name)
+  const items = MOCK_STARTS.get(name)
   if (!items) {
-    const names = [...MOCK_WARDROBES.keys()].join(', ')
+    const names = [...MOCK_STARTS.keys()].join(', ')
     throw new Error(`There is no mock wardrobe named ${name}. Use one of: ${names}.`)
   }
 
@@ -55,8 +55,8 @@ export async function storeMockItems(
   localStorage.clear()
   if (items.length === 0) return
 
-  const wardrobes = MOCK_WARDROBE_NAMES.map((name, index) =>
-    wardrobeSchema.parse({ id: mockId('8', index), name }),
+  const wardrobes = MOCK_WARDROBES.map((wardrobe, index) =>
+    wardrobeSchema.parse({ id: mockId('8', index), ...wardrobe }),
   )
   await database.clear('wardrobes')
   await Promise.all(wardrobes.map((wardrobe) => database.put('wardrobes', wardrobe)))
@@ -88,5 +88,5 @@ export function mockId(kind: '8' | '9' | 'a' | 'b', index: number): string {
 }
 
 function putInFirstWardrobe(item: MockItem): MockItem {
-  return { ...item, wardrobe: MOCK_WARDROBE_NAMES[0] }
+  return { ...item, wardrobe: 'City flat' }
 }
