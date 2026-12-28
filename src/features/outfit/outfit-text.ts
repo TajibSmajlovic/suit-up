@@ -1,9 +1,9 @@
 import { needFor } from '@/domain/accessories.ts'
 import { isAccessorySlot, type AccessorySlot } from '@/domain/item-types.ts'
-import type { Item } from '@/domain/item.ts'
+import type { Item, Occasion } from '@/domain/item.ts'
 import { feelOf, rateOutfit, type Verdict, type Weather } from '@/domain/outfit-score.ts'
 import { slotOf } from '@/domain/outfit.ts'
-import type { Look } from '@/domain/plan.ts'
+import type { Look, suitUpWith } from '@/domain/plan.ts'
 import type { OptionalSlot, Situation } from '@/domain/situation.ts'
 import type { Answer } from '@/domain/suggest.ts'
 import { GOOD_FROM, SHORTS_FROM } from '@/domain/suggestion-rules.ts'
@@ -117,6 +117,44 @@ export function messageFor(
     // The screen lists what is missing.
     case 'missing':
       return undefined
+    default:
+      return answer satisfies never
+  }
+}
+
+/** What to say about an outfit around one item, or why there is none. */
+export function messageAround(
+  { name }: Item,
+  occasionBefore: Occasion,
+  { plan, answer, hasUnlocked }: ReturnType<typeof suitUpWith>,
+  weather: Weather,
+): string | undefined {
+  const { around } = copy.outfit
+  const occasion = copy.occasionsInText[plan.occasion]
+
+  switch (answer.kind) {
+    case 'outfit':
+    case 'only-one': {
+      const notes = [
+        plan.occasion !== occasionBefore &&
+          around.otherOccasion(name, copy.occasionsInText[occasionBefore], occasion),
+        hasUnlocked && around.unlocked,
+        answer.kind === 'only-one' && around.onlyOne(name),
+      ]
+
+      return notes.filter(Boolean).join(' ') || undefined
+    }
+    case 'missing':
+      return copy.today.missing(
+        answer.slots.map((slot) => copy.outfit.parts[slot]),
+        occasion,
+      )
+    case 'nothing-fits': {
+      const { because } = answer
+      const temperature = because === 'too-warm' ? weather.warmest : weather.coldest
+
+      return around.nothingFits[because](name, degrees(temperature))
+    }
     default:
       return answer satisfies never
   }

@@ -22,6 +22,8 @@ and the interface. The import package uses exactly these values.
 | plan dana, izbor, zaključano         | plan, choice, locked                 |
 | večerašnji izlazak                   | going out tonight                    |
 | ponovo                               | again                                |
+| prethodni prijedlog                  | previous outfit                      |
+| outfit oko komada                    | suit up with this                    |
 | obukao sam ovo                       | I wore this                          |
 | paket, uvezi, pregled                | package, import, review              |
 | uzmi sve iz paketa, zadrži moje      | use all from the package, keep mine  |

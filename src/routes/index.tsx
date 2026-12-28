@@ -2,7 +2,7 @@ import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { SlidersIcon } from '@/components/icons.tsx'
+import { PreviousIcon, SlidersIcon } from '@/components/icons.tsx'
 import { BottomActions, Screen } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { lastBackupQuery } from '@/data/backup.ts'
@@ -13,6 +13,7 @@ import { needsBackup } from '@/domain/backup-reminder.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import {
+  goBack,
   lookFor,
   situationFor,
   unlockAll,
@@ -177,6 +178,7 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
   const today = dayOn(useNow())
   const lastWorn = opened && lastWornOn(opened.id, worn)
   const hasLocked = look.situation.locked.length > 0
+  const previous = goBack(plan, look)
 
   return (
     <>
@@ -217,8 +219,18 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
       {isForTomorrow && (
         <p className="mt-6 text-pretty text-muted-foreground">{copy.outfit.wearTomorrow}</p>
       )}
-      {(hasLocked || !isForTomorrow) && (
+      {(previous || hasLocked || !isForTomorrow) && (
         <BottomActions>
+          {previous && (
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label={copy.outfit.previous}
+              onClick={() => onChange(previous)}
+            >
+              <PreviousIcon />
+            </Button>
+          )}
           {hasLocked && (
             <Button variant="secondary" onClick={() => onChange(unlockAll(plan))} className="px-5">
               {copy.outfit.unlockAll}

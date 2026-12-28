@@ -62,6 +62,13 @@ export const BackIcon = () => (
   </Icon>
 )
 
+/** Leads to what was there before. */
+export const PreviousIcon = () => (
+  <Icon>
+    <path d="M8.5 5 4 9.5 8.5 14M4 9.5h10.5a5 5 0 0 1 0 10H9.5" />
+  </Icon>
+)
+
 export const OpenBelowIcon = () => (
   <Icon>
     <path d="M6 9.5l6 6 6-6" />

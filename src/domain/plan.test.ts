@@ -6,11 +6,13 @@ import { piecesOf } from './outfit.ts'
 import {
   choose,
   EMPTY_PLAN,
+  goBack,
   lookFor,
   planFor,
   planSchema,
   replace,
   suitUp,
+  suitUpWith,
   toggleLock,
   unlockAll,
   withOccasion,
@@ -81,6 +83,16 @@ function replaced(plan: Plan, item: Item): Plan {
   if (!change) throw new Error(`Nothing can replace ${item.name}.`)
 
   return change.plan
+}
+
+const around = (item: Item, plan: Plan = EMPTY_PLAN, clothesNow: readonly Item[] = items) =>
+  suitUpWith(item, plan, { ...conditions, items: clothesNow }, 0)
+
+const back = (plan: Plan, clothesNow?: readonly Item[]) => {
+  const previous = goBack(plan, lookOf(plan, clothesNow))
+  if (!previous) throw new Error('There is no previous outfit.')
+
+  return previous
 }
 
 test('the plan lasts for one day, and the occasion stays for the next', () => {
@@ -236,5 +248,177 @@ describe('a choice', () => {
 
     expect(wornIn(without)).toEqual(wornIn(plan).filter((name) => name !== 'scarf'))
     expect(lookOf(without).situation.locked).toEqual([])
+  })
+})
+
+describe('an outfit around one item', () => {
+  test('has it locked, also when it is the first outfit of the day', () => {
+    const { plan } = around(navySweater)
+
+    expect(find(plan, 'middle')).toEqual(navySweater)
+    expect(lookOf(plan).situation.locked).toEqual([navySweater.id])
+    expect(find(suitedUp(plan), 'middle')).toEqual(navySweater)
+  })
+
+  test('wears an accessory that the day does not ask for', () => {
+    const glasses = clothes('glasses', { type: 'glasses' })
+    const withGlasses = [...items, glasses]
+    const { plan } = around(glasses, EMPTY_PLAN, withGlasses)
+
+    expect(namesOf(lookOf(plan, withGlasses.slice(0, -1)).accessories)).not.toContain('glasses')
+    expect(namesOf(lookOf(plan, withGlasses).accessories)).toContain('glasses')
+  })
+
+  test('takes the place of what was locked there, and keeps the other locks', () => {
+    const plan = toggleLock(around(burgundySweater).plan, blackShoes.id)
+    const next = around(navySweater, plan)
+
+    expect(next.hasUnlocked).toBe(false)
+    expect(lookOf(next.plan).situation.locked).toEqual([blackShoes.id, navySweater.id])
+    expect(find(next.plan, 'footwear')).toEqual(blackShoes)
+  })
+
+  test('takes back a choice to go without it', () => {
+    const plan = suitedUp()
+    const without = choose(plan, lookOf(plan), 'middle', 'without')
+
+    expect(find(around(navySweater, without).plan, 'middle')).toEqual(navySweater)
+  })
+
+  test('unlocks the others when nothing goes with all of them', () => {
+    const sneakers = clothes('sneakers', {
+      type: 'sneakers',
+      warmth: 'medium',
+      waterproofing: 'none',
+      formality: 2,
+    })
+    const plan = toggleLock(around(grayTrousers).plan, blackShoes.id)
+    const casual = clothes('casual top', { type: 't-shirt', warmth: 'warm', formality: 2 })
+    const next = around(casual, plan, [...items, sneakers, casual])
+
+    expect(next.hasUnlocked).toBe(true)
+    expect(lookOf(next.plan, [...items, sneakers, casual]).situation.locked).toEqual([casual.id])
+  })
+
+  test('changes to an occasion that the item is for', () => {
+    const forDate = clothes('red trousers', {
+      type: 'trousers',
+      warmth: 'medium',
+      occasions: ['relax', 'date'],
+    })
+    const { plan } = around(forDate, EMPTY_PLAN, [...items, forDate])
+
+    expect(plan.occasion).toBe('date')
+    expect(lookOf(plan, [...items, forDate]).outfit.bottom).toEqual(forDate)
+  })
+
+  test('leaves the plan alone and says why when nothing goes with it', () => {
+    const suited = suitedUp()
+    const plan = choose(suited, lookOf(suited), 'outer', 'without')
+    const frost = { ...conditions, weather: { ...weather, coldest: -15, warmest: -10 } }
+    const { answer, ...next } = suitUpWith(burgundySweater, plan, frost, 0)
+
+    expect(answer).toEqual({ kind: 'nothing-fits', because: 'too-cold' })
+    expect(next).toEqual({ plan, hasUnlocked: false })
+  })
+
+  test('is the present one when there is no other', () => {
+    const only = [lightBlueShirt, navySweater, blackRaincoat, grayTrousers, blackShoes]
+    let { plan } = around(navySweater, EMPTY_PLAN, only)
+    plan = choose(plan, lookOf(plan, only), 'outer', 'wear')
+    const next = around(navySweater, unlockAll(plan), only)
+
+    expect(next.answer.kind).toBe('only-one')
+    expect(lookOf(next.plan, only).situation.locked).toEqual([navySweater.id])
+  })
+})
+
+describe('Previous', () => {
+  test('needs another outfit', () => {
+    const plan = suitedUp()
+
+    expect(goBack(plan, lookOf(plan))).toBeUndefined()
+    expect(goBack(suitedUp(plan), lookOf(suitedUp(plan)))).toBeDefined()
+  })
+
+  test('goes through what was shown and comes round to the last one', () => {
+    const first = suitedUp()
+    const second = suitedUp(first)
+    const third = suitedUp(second)
+
+    expect(new Set([first, second, third].map((plan) => wornIn(plan).join())).size).toBe(3)
+    expect(wornIn(back(third))).toEqual(wornIn(second))
+    expect(wornIn(back(back(third)))).toEqual(wornIn(first))
+    expect(wornIn(back(back(back(third))))).toEqual(wornIn(third))
+  })
+
+  test('brings back what was replaced in the outfit, and its scarf', () => {
+    const scarves = [...items, clothes('second scarf', { type: 'scarf', warmth: 'medium' })]
+    const again = (plan: Plan) => suitUp(plan, { ...conditions, items: scarves }, 0).plan
+    const namesIn = (plan: Plan) => {
+      const { outfit, accessories } = lookOf(plan, scarves)
+
+      return namesOf([...piecesOf(outfit), ...accessories])
+    }
+    const first = again(EMPTY_PLAN)
+    const replacedShoes = replace(first, lookOf(first, scarves), find(first, 'footwear'))
+    if (!replacedShoes) throw new Error('There are no other shoes.')
+    const second = again(replacedShoes.plan)
+
+    expect(namesIn(second)).not.toEqual(namesIn(replacedShoes.plan))
+    expect(namesIn(back(second, scarves))).toEqual(namesIn(replacedShoes.plan))
+  })
+
+  test('works after everything was shown and the round starts over', () => {
+    const only = [lightBlueShirt, navySweater, burgundySweater, blackRaincoat, grayTrousers]
+    const few = { ...conditions, items: [...only, blackShoes] }
+    let plan = suitUp(EMPTY_PLAN, few, 0).plan
+    let before = plan
+    let startsOver = false
+    while (!startsOver) {
+      before = plan
+      const next = suitUp(plan, few, 0)
+      if (next.answer.kind !== 'outfit') throw new Error('There is only one outfit.')
+      startsOver = next.answer.startsOver
+      plan = next.plan
+    }
+
+    expect(lookOf(back(plan, few.items), few.items).outfit).toEqual(
+      lookOf(before, few.items).outfit,
+    )
+  })
+
+  test('skips an outfit with a piece in the laundry', () => {
+    const first = suitedUp()
+    const second = suitedUp(first)
+    const onlyInFirst = piecesOf(lookOf(first).outfit).find(
+      (item) => !piecesOf(lookOf(second).outfit).includes(item),
+    )
+    if (!onlyInFirst) throw new Error('Again changed nothing.')
+
+    expect(goBack(second, lookOf(second, withInLaundry(onlyInFirst)))).toBeUndefined()
+  })
+
+  test('takes back a lock and a choice that the outfit does not keep to', () => {
+    const first = suitedUp()
+    const other = find(first, 'middle') === navySweater ? burgundySweater : navySweater
+    const next = around(other, toggleLock(first, scarf.id)).plan
+    expect(lookOf(back(next)).situation.locked).toEqual([scarf.id])
+
+    const without = choose(next, lookOf(next), 'middle', 'without')
+    expect(lookOf(back(without)).situation.choices).toEqual({})
+    expect(wornIn(back(without))).toEqual(wornIn(first))
+  })
+
+  test('works with a plan from before it, which has no accessories', () => {
+    const pieces = { base: lightBlueShirt.id, bottom: grayTrousers.id, footwear: blackShoes.id }
+    const suggestion = suitedUp().suggestions.work
+    const saved = { ...EMPTY_PLAN, suggestions: { work: { ...suggestion, earlier: [pieces] } } }
+
+    expect(namesOf(piecesOf(lookOf(back(planSchema.parse(saved))).outfit))).toEqual([
+      'light blue shirt',
+      'gray trousers',
+      'black shoes',
+    ])
   })
 })

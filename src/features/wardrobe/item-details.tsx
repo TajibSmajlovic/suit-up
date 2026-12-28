@@ -14,21 +14,23 @@ import { SwitchField } from './property-field.tsx'
 
 type ItemDetailsProps = {
   item: Item
-  /** The name of its wardrobe, when there are several. */
-  place: string | undefined
+  /** Its wardrobe, when there are several. */
+  place: Readonly<{ name: string; isOpen: boolean }> | undefined
   /** The day it was last worn, in words. */
   lastWorn: string | undefined
+  /** Nothing for an item that cannot be worn now. */
+  onSuitUp: (() => void) | undefined
   onStatusChange: (status: ItemStatus) => void
   onGraphicChange: (hasGraphic: boolean) => void
 }
 
 export function ItemDetails(props: ItemDetailsProps) {
-  const { item, place, lastWorn, onStatusChange, onGraphicChange } = props
+  const { item, place, lastWorn, onSuitUp, onStatusChange, onGraphicChange } = props
   const [showsPhoto, setShowsPhoto] = useState(false)
   const { drawingId, photoId } = item
   const hasSwitch = canHave(item.type, 'hasGraphic')
   // The switch has to be seen without scrolling.
-  const height = hasSwitch ? 'h-[36dvh]' : 'h-[44dvh]'
+  const height = hasSwitch ? 'h-[30dvh]' : 'h-[38dvh]'
 
   return (
     <>
@@ -71,6 +73,11 @@ export function ItemDetails(props: ItemDetailsProps) {
       )}
 
       <BottomActions>
+        {onSuitUp && (
+          <Button onClick={onSuitUp} className="w-full">
+            {copy.item.suitUp}
+          </Button>
+        )}
         <StatusButtons status={item.status} onChange={onStatusChange} />
         <Link
           to="/wardrobe/$itemId/edit"
@@ -101,7 +108,7 @@ function SmallPicture({ label, onPress, children }: SmallPictureProps) {
 }
 
 function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place' | 'lastWorn'>) {
-  const { formality, occasions, brand, material, purchaseDate, notes } = item
+  const { formality, occasions, brand, material, purchaseDate, notes, status } = item
   const kind = [copy.types[item.type], material && copy.materials[material], brand]
   const weather = [
     'warmth' in item && copy.item.warmth(copy.warmths[item.warmth]),
@@ -117,7 +124,13 @@ function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place
       <p className="text-muted-foreground">
         {copy.item.occasions(occasions.map((occasion) => copy.occasions[occasion]))}
       </p>
-      {place && <p className="text-muted-foreground">{copy.item.wardrobe(place)}</p>}
+      {place && (
+        <p className="text-pretty text-muted-foreground">
+          {place.isOpen || status !== 'clean'
+            ? copy.item.wardrobe(place.name)
+            : copy.item.closedWardrobe(place.name)}
+        </p>
+      )}
       <p className="text-muted-foreground">
         {lastWorn ? copy.item.lastWorn(lastWorn) : copy.item.neverWorn}
       </p>

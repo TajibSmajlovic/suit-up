@@ -4,13 +4,13 @@ Suit up chooses with rules and points, without AI. The approach and the item pro
 agreed. Every number on this page is a proposal until the owner has used it on real clothes. All of them are
 named values in `src/domain/suggestion-rules.ts`, so tuning them changes that file and this page.
 
-| Part                                     | Where                                        |
-| ---------------------------------------- | -------------------------------------------- |
-| The numbers                              | `src/domain/suggestion-rules.ts`             |
-| Points of one outfit                     | `src/domain/outfit-score.ts`                 |
-| Choosing an outfit, and other pieces     | `src/domain/suggest.ts`                      |
-| Accessories                              | `src/domain/accessories.ts`                  |
-| Again, lock, replace, without, one's day | `src/domain/plan.ts` and `src/domain/day.ts` |
+| Part                                                                | Where                                        |
+| ------------------------------------------------------------------- | -------------------------------------------- |
+| The numbers                                                         | `src/domain/suggestion-rules.ts`             |
+| Points of one outfit                                                | `src/domain/outfit-score.ts`                 |
+| Choosing an outfit, and other pieces                                | `src/domain/suggest.ts`                      |
+| Accessories                                                         | `src/domain/accessories.ts`                  |
+| Again, previous, around one item, lock, replace, without, one's day | `src/domain/plan.ts` and `src/domain/day.ts` |
 
 ## Input
 
@@ -236,9 +236,42 @@ day starts empty, with the same occasion.
 
 - **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
   does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Without** leaves out a layer or an accessory until the next day.
+- **Suit up with this**, on the page of an item, makes an [outfit around it](#an-outfit-around-one-item).
+- **Previous**, the arrow below the outfit, brings back [the one before](#the-previous-outfit).
 - An accessory put in with Replace stays until "Again", unless it is locked.
 - An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
 - Suit up on another screen leads to the outfit that is there. Only on Today does it make the next one.
+
+### An outfit around one item
+
+The owner asked for it on 2026-12-28. How it behaves in the cases below is a proposal.
+
+The page of an item has "Suit up with this". It locks the item, makes the next outfit and opens Today. From there on it is
+a lock as any other: "Again" keeps the item, until it is unlocked. The rules and the points stay the same.
+
+| When                                              | Then                                                                                    |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The item is not for the chosen occasion           | The occasion changes to the first one that it is for, and a message says so             |
+| Something else is locked in its place             | The item takes over that lock                                                           |
+| Its layer or accessory was set to Without         | That choice is taken back                                                               |
+| Nothing goes with it and with the other locks     | The other locks are taken off, and a message says so                                    |
+| It suits the weather badly, but not impossibly    | The outfit comes, with the usual note that it may feel cold or warm                     |
+| No outfit with it passes, or something is missing | Its page stays open and says why. The outfit on Today does not change                   |
+| It already is in the only outfit that passes      | Today opens with that outfit, and the item is locked                                    |
+| It is in the laundry or stored                    | There is no button. "It is clean" or "Take out" brings it                               |
+| It is in another wardrobe                         | There is no button, and its page says to open that wardrobe, because its weather counts |
+
+### The previous outfit
+
+Previous shows at once the outfit from before the last "Again", with the pieces that were replaced in it and with its
+accessories. The owner asked for it on 2026-12-28, and the details are a proposal.
+
+- Each tap goes one further back. After the first outfit comes the last one again, so nothing is lost by going back.
+- "Again" still gives something new, not one of those already shown. When a round starts over, only the last outfit of
+  the old round can be brought back.
+- A lock on something that the outfit does not have is taken off, and so is a choice about a layer that it does not keep to.
+  Choices about accessories stay.
+- An outfit with a piece that is not clean any more is skipped. Without another outfit there is no arrow.
 
 ## Forecast
 

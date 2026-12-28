@@ -21,15 +21,15 @@ point, and the owner may still change it.
 
 ## Screens
 
-| Screen   | What it does                                                                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today    | Weather, wardrobe, occasion (work, date, relax), the suggested outfit with the reason, and "I wore this". It reminds of a backup when the last one is old     |
-| Suit up  | The middle button, on every screen. It leads to the suggestion, "Again" makes the next one, and "Stop" ends the spin of the clothes                           |
-| Wardrobe | The clothes of the open wardrobe, by section, with filters by color, occasion and status. Its title leads to the other wardrobes, and there clothes are moved |
-| Item     | Drawing, photo, properties, wardrobe and last worn. From here an item is edited, sent to the laundry, stored or deleted                                       |
-| Add      | Import a package, add one item with an AI prompt, or enter it by hand                                                                                         |
-| History  | What was worn and when                                                                                                                                        |
-| Settings | The hours usually spent outside, and backup                                                                                                                   |
+| Screen   | What it does                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Today    | Weather, wardrobe, occasion (work, date, relax), the suggested outfit with the reason, the way back to the previous one, and "I wore this". It reminds of a backup when the last one is old |
+| Suit up  | The middle button, on every screen. It leads to the suggestion, "Again" makes the next one, and "Stop" ends the spin of the clothes                                                         |
+| Wardrobe | The clothes of the open wardrobe, by section, with filters by color, occasion and status. Its title leads to the other wardrobes, and there clothes are moved                               |
+| Item     | Drawing, photo, properties, wardrobe and last worn. From here an outfit is made around the item, or it is edited, sent to the laundry, stored or deleted                                    |
+| Add      | Import a package, add one item with an AI prompt, or enter it by hand                                                                                                                       |
+| History  | What was worn and when                                                                                                                                                                      |
+| Settings | The hours usually spent outside, and backup                                                                                                                                                 |
 
 On Today, a tap on an item opens a sheet with Lock, Replace and Without. "What I wear" shows what was decided about
 layers and accessories, and why. The outfit stands on the [figure](avatar.md) when every

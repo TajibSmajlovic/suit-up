@@ -4,17 +4,36 @@ import { accessoryOptions, chooseAccessories } from './accessories.ts'
 import { isAccessorySlot } from './item-types.ts'
 import { itemIdSchema, OCCASIONS, type Item, type ItemId, type Occasion } from './item.ts'
 import type { Weather } from './outfit-score.ts'
-import { findOutfit, pieceIdsOf, pieceIdsSchema, slotOf, withPiece, type Outfit } from './outfit.ts'
+import {
+  differences,
+  findOutfit,
+  pieceIdsOf,
+  pieceIdsSchema,
+  slotOf,
+  withPiece,
+  type Outfit,
+} from './outfit.ts'
 import { choicesSchema, type Choices, type OptionalSlot, type Situation } from './situation.ts'
 import { layerFor, replacementsFor, suggest, type Answer } from './suggest.ts'
 import { RECENT_WEIGHTS } from './suggestion-rules.ts'
 import type { Wear } from './worn.ts'
 
+const shownSchema = z.strictObject({
+  pieces: pieceIdsSchema,
+  /** So that Previous brings the same ones back. */
+  accessories: z.array(itemIdSchema),
+})
+
+type Shown = z.infer<typeof shownSchema>
+
 /** What Suit up suggested for one occasion, and what the owner changed about it. */
 const suggestionSchema = z.strictObject({
   pieces: pieceIdsSchema,
   /** The outfits before this one, oldest first. */
-  earlier: z.array(pieceIdsSchema),
+  earlier: z.array(
+    // A plan from before Previous holds only the pieces.
+    shownSchema.or(pieceIdsSchema.transform((pieces) => ({ pieces, accessories: [] }))),
+  ),
   /** Newest first, including a gap when the outfit had no scarf. */
   recentScarves: z.array(itemIdSchema.nullable()).default([]),
   choices: choicesSchema,
@@ -36,6 +55,8 @@ export const planSchema = z.strictObject({
 
 export type Plan = z.infer<typeof planSchema>
 type Suggestion = z.infer<typeof suggestionSchema>
+/** What the owner decided. It holds for the next outfit too. */
+type Decisions = Pick<Suggestion, 'choices' | 'locked'>
 
 export const EMPTY_PLAN: Plan = {
   dayEndsAt: 0,
@@ -68,8 +89,7 @@ export type Look = Readonly<{
 /** @returns nothing before the first suggestion, or when one of its pieces is not clean or not here. */
 export function lookFor(plan: Plan, conditions: Conditions): Look | undefined {
   const suggestion = plan.suggestions[plan.occasion]
-  const clean = conditions.items.filter(({ status }) => status === 'clean')
-  const outfit = suggestion && findOutfit(suggestion.pieces, clean)
+  const outfit = suggestion && findOutfit(suggestion.pieces, cleanAmong(conditions.items))
   if (!outfit) return undefined
 
   const situation = situationFor(plan, conditions)
@@ -81,46 +101,142 @@ export function lookFor(plan: Plan, conditions: Conditions): Look | undefined {
   }
 }
 
-export function situationFor(plan: Plan, conditions: Conditions): Situation {
-  const { occasion, suggestions } = plan
-  const { choices = {}, locked = [] } = suggestions[occasion] ?? {}
-  const isHere = (id: ItemId) =>
-    conditions.items.some((item) => item.id === id && item.status === 'clean')
+const cleanAmong = (items: readonly Item[]) => items.filter(({ status }) => status === 'clean')
 
-  return { ...conditions, occasion, choices, locked: locked.filter(isHere) }
+export function situationFor(
+  plan: Plan,
+  conditions: Conditions,
+  { choices, locked }: Decisions = decisionsIn(plan),
+): Situation {
+  const clean = cleanAmong(conditions.items)
+  const isHere = (id: ItemId) => clean.some((item) => item.id === id)
+
+  return { ...conditions, occasion: plan.occasion, choices, locked: locked.filter(isHere) }
 }
 
+const decisionsIn = ({ suggestions, occasion }: Plan): Decisions =>
+  suggestions[occasion] ?? { choices: {}, locked: [] }
+
+type Next = Readonly<{ plan: Plan; answer: Answer }>
+
 /** The next outfit for the chosen occasion. The plan stays as it was when there is none. */
-export function suitUp(
+export function suitUp(plan: Plan, conditions: Conditions, random: number): Next {
+  return nextOutfit(plan, conditions, random, decisionsIn(plan))
+}
+
+/**
+ * An outfit around one clean item of the open wardrobe, which gets locked. When the item is not for the chosen
+ * occasion, the plan changes to one that it is for. Other locks stay, unless nothing goes with all of them.
+ */
+export function suitUpWith(
+  item: Item,
   plan: Plan,
   conditions: Conditions,
   random: number,
-): { plan: Plan; answer: Answer } {
-  const {
-    pieces,
-    earlier = [],
-    recentScarves = [],
-    ...kept
-  } = plan.suggestions[plan.occasion] ?? {}
-  const shown = pieces ? [...earlier, pieces] : earlier
-  const answer = suggest(situationFor(plan, conditions), shown, random)
+): Next & Readonly<{ hasUnlocked: boolean }> {
+  const occasion =
+    [plan.occasion, ...OCCASIONS].find((other) => item.occasions.includes(other)) ?? plan.occasion
+  const forItem = withOccasion(plan, occasion)
+  const slot = slotOf(item)
+  const { choices, locked } = decisionsIn(forItem)
+  const freeChoices = Object.fromEntries(
+    Object.entries(choices).filter(([decided]) => decided !== slot),
+  )
+  const isInItsPlace = (id: ItemId) =>
+    conditions.items.some((other) => other.id === id && slotOf(other) === slot)
+  const others = locked.filter((id) => !isInItsPlace(id))
+
+  const attempt = (kept: readonly ItemId[]): Next => {
+    const decisions = { choices: freeChoices, locked: [...kept, item.id] }
+    const next = nextOutfit(forItem, conditions, random, decisions)
+
+    // Then the present outfit has the item already, and only the lock is new.
+    return next.answer.kind === 'only-one'
+      ? { ...next, plan: change(forItem, () => decisions) }
+      : next
+  }
+  const withOthers = attempt(others)
+  if (others.length === 0 || hasOutfit(withOthers.answer)) {
+    return { ...withOthers, hasUnlocked: false }
+  }
+
+  const alone = attempt([])
+
+  return { ...alone, hasUnlocked: hasOutfit(alone.answer) }
+}
+
+/** Whether there is an outfit to show, a new one or the present one. */
+export const hasOutfit = ({ kind }: Answer): boolean => kind === 'outfit' || kind === 'only-one'
+
+function nextOutfit(
+  plan: Plan,
+  conditions: Conditions,
+  random: number,
+  decisions: Decisions,
+): Next {
+  const present = plan.suggestions[plan.occasion]
+  const look = lookFor(plan, conditions)
+  const shown = present ? [...present.earlier, shownIn(present, look)] : []
+  const answer = suggest(
+    situationFor(plan, conditions, decisions),
+    shown.map(({ pieces }) => pieces),
+    random,
+  )
   if (answer.kind !== 'outfit') return { plan, answer }
 
-  const scarf =
-    pieces && lookFor(plan, conditions)?.accessories.find((item) => item.type === 'scarf')
   const next = {
-    choices: {},
-    locked: [],
-    ...kept,
+    ...decisions,
     pieces: pieceIdsOf(answer.outfit),
-    earlier: answer.startsOver ? [] : shown,
-    recentScarves: pieces
-      ? [scarf?.id ?? null, ...recentScarves].slice(0, RECENT_WEIGHTS.length)
-      : [],
+    // A new round forgets the others, but Previous still leads to the last one.
+    earlier: answer.startsOver ? shown.slice(-1) : shown,
+    recentScarves: present ? scarvesAfter(present, look) : [],
     picked: [],
   }
 
   return { plan: withSuggestion(plan, next), answer }
+}
+
+const shownIn = ({ pieces }: Suggestion, look: Look | undefined): Shown => ({
+  pieces,
+  accessories: look?.accessories.map(({ id }) => id) ?? [],
+})
+
+function scarvesAfter({ recentScarves }: Suggestion, look: Look | undefined) {
+  const scarf = look?.accessories.find(({ type }) => type === 'scarf')
+
+  return [scarf?.id ?? null, ...recentScarves].slice(0, RECENT_WEIGHTS.length)
+}
+
+/**
+ * Goes back to the outfit shown before this one, with its accessories. It goes round, so the present one is not lost
+ * either. A lock or a choice about a layer that the outfit does not keep to is taken back.
+ *
+ * @returns nothing when there is no other outfit with all of its pieces clean and here.
+ */
+export function goBack(plan: Plan, look: Look): Plan | undefined {
+  const suggestion = plan.suggestions[plan.occasion]
+  if (!suggestion) return undefined
+
+  const { earlier, choices, locked } = suggestion
+  const clean = cleanAmong(look.situation.items)
+  const previous = earlier.findLast(
+    ({ pieces }) => findOutfit(pieces, clean) && differences(look.outfit, pieces) > 0,
+  )
+  if (!previous) return undefined
+
+  const { pieces, accessories } = previous
+  const worn = new Set([...Object.values(pieces), ...accessories])
+  const isKept = ([slot, choice]: [string, string]) =>
+    (slot !== 'middle' && slot !== 'outer') || (choice === 'wear') === slot in pieces
+
+  return withSuggestion(plan, {
+    pieces,
+    earlier: [shownIn(suggestion, look), ...earlier.filter((shown) => shown !== previous)],
+    recentScarves: scarvesAfter(suggestion, look),
+    choices: Object.fromEntries(Object.entries(choices).filter(isKept)),
+    locked: locked.filter((id) => worn.has(id)),
+    picked: accessories,
+  })
 }
 
 export function toggleLock(plan: Plan, id: ItemId): Plan {

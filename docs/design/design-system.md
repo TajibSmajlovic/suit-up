@@ -80,7 +80,7 @@ has a rail with its clothes from the open wardrobe, three to five of them from h
   appear. When the figure cannot wear the outfit, the chosen pieces stay in the middle themselves.
 - The button says "Stop" meanwhile. A tap shows the outfit at once, so nobody has to wait.
 - The rail of a locked piece stands still. Accessories have no rails: up to eight more would not fit on the phone.
-- Only Suit up spins the rails. Replace, another occasion, and opening the app show the outfit at once.
+- Only Suit up and "Suit up with this" spin the rails. Replace, Previous, another occasion, and opening the app show the outfit at once.
 - With reduced motion nothing spins. The outfit is simply there.
 - The rails show small copies of the pictures, made ahead while the app is open. In their full size, the clothes were
   invisible for the first third of the spin.

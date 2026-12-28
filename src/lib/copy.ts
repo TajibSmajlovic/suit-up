@@ -60,6 +60,7 @@ export const copy = {
     noOther: 'Nothing else goes with the rest.',
     openItem: 'Open in the wardrobe',
     unlockAll: 'Unlock all',
+    previous: 'Previous outfit',
     wear: 'I wore this',
     undoWear: 'Worn today. Undo',
     wearTomorrow: 'Tomorrow, tap “I wore this” here once you have it on.',
@@ -85,6 +86,20 @@ export const copy = {
       'too-cold': (temperature: string) => `Nothing clean is warm enough for ${temperature}.`,
       'too-warm': (temperature: string) => `Everything clean is too warm for ${temperature}.`,
       clash: () => 'The clean clothes do not go together.',
+    },
+    /** About an outfit around one item. */
+    around: {
+      otherOccasion: (name: string, occasion: string, other: string) =>
+        `“${name}” is not for ${occasion}, so this is for ${other}.`,
+      unlocked: 'It does not go with what was locked, so that is unlocked.',
+      onlyOne: (name: string) => `This is the only outfit with “${name}” today.`,
+      nothingFits: {
+        'too-cold': (name: string, temperature: string) =>
+          `Nothing clean makes “${name}” warm enough for ${temperature}.`,
+        'too-warm': (name: string, temperature: string) =>
+          `Every outfit with “${name}” is too warm for ${temperature}.`,
+        clash: (name: string) => `Nothing clean goes with “${name}”.`,
+      },
     },
   },
   choices: {
@@ -197,6 +212,7 @@ export const copy = {
     clear: 'Clear filters',
   },
   item: {
+    suitUp: 'Suit up with this',
     edit: 'Edit',
     showPhoto: 'Show the photo',
     showDrawing: 'Show the drawing',
@@ -208,6 +224,7 @@ export const copy = {
     formality: (level: number) => `Formality ${level}`,
     occasions: (names: readonly string[]) => `For ${joinWords(names).toLowerCase()}`,
     wardrobe: (name: string) => `In ${name}`,
+    closedWardrobe: (name: string) => `In ${name}. Open that wardrobe to suit up with this.`,
     lastWorn: (day: string) => `Last worn: ${day}`,
     neverWorn: 'Not worn yet',
     bought: (day: string) => `Bought on ${day}`,

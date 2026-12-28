@@ -4,7 +4,7 @@ import { chooseAccessories } from '@/domain/accessories.ts'
 import type { Item } from '@/domain/item.ts'
 import type { Weather } from '@/domain/outfit-score.ts'
 import type { Outfit } from '@/domain/outfit.ts'
-import type { Look } from '@/domain/plan.ts'
+import { EMPTY_PLAN, type Look } from '@/domain/plan.ts'
 import type { Situation } from '@/domain/situation.ts'
 import {
   beigeChinos,
@@ -17,7 +17,7 @@ import {
   lightBlueShirt,
 } from '@/domain/test-clothes.ts'
 
-import { decisionOn, noteOn } from './outfit-text.ts'
+import { decisionOn, messageAround, noteOn } from './outfit-text.ts'
 
 const scarf = clothes('scarf', { type: 'scarf', warmth: 'medium' })
 const dirtyScarf: Item = { ...scarf, status: 'laundry' }
@@ -94,4 +94,36 @@ test('the note does not promise more than the clothes can', () => {
     'This is too cold for −20°.',
   )
   expect(noteOn(lookWith({}), false)).toBe('Without a forecast, this is for a dry day at 4°.')
+})
+
+describe('about an outfit around one item', () => {
+  const next = { plan: EMPTY_PLAN, hasUnlocked: false }
+  const only = { kind: 'only-one' } as const
+  const nothing = (because: 'too-cold' | 'too-warm' | 'clash') =>
+    messageAround(
+      burgundySweater,
+      'work',
+      { ...next, answer: { kind: 'nothing-fits', because } },
+      cold,
+    )
+
+  test('it says why there is none', () => {
+    expect(nothing('too-cold')).toBe('Nothing clean makes “burgundy sweater” warm enough for 4°.')
+    expect(nothing('too-warm')).toBe('Every outfit with “burgundy sweater” is too warm for 8°.')
+    expect(nothing('clash')).toBe('Nothing clean goes with “burgundy sweater”.')
+  })
+
+  test('it says what else has changed', () => {
+    const outfit = { kind: 'outfit', outfit: warmOutfit, startsOver: false } as const
+
+    expect(messageAround(scarf, 'work', { ...next, answer: outfit }, cold)).toBeUndefined()
+    expect(messageAround(scarf, 'work', { ...next, answer: only }, cold)).toBe(
+      'This is the only outfit with “scarf” today.',
+    )
+    expect(
+      messageAround(scarf, 'relax', { ...next, answer: outfit, hasUnlocked: true }, cold),
+    ).toBe(
+      '“scarf” is not for relaxing, so this is for work. It does not go with what was locked, so that is unlocked.',
+    )
+  })
 })
