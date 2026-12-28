@@ -1,10 +1,13 @@
 import { deleteDB } from 'idb'
 
-import { itemSchema } from '@/domain/item.ts'
+import { isAccessorySlot } from '@/domain/item-types.ts'
+import { itemSchema, type Item } from '@/domain/item.ts'
+import { pieceIdsSchema, slotOf } from '@/domain/outfit.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
 import { MOCK_DATABASE_NAME, openDatabase, type AppDatabase } from '../database.ts'
-import { storeItems } from '../items.ts'
+import { readItems, storeItems } from '../items.ts'
+import { mockHistory } from './mock-history.ts'
 import { MOCK_ITEMS, MOCK_WARDROBES, type MockItem } from './mock-items.ts'
 
 /** Open any screen with `?mock=<name>` to start from that wardrobe. */
@@ -42,6 +45,7 @@ export async function startMockWardrobe(): Promise<void> {
   await deleteDB(MOCK_DATABASE_NAME)
   const database = await openDatabase(MOCK_DATABASE_NAME)
   await storeMockItems(database, items)
+  if (items.length > 0) await storeMockHistory(database, Date.now())
   database.close()
 
   sessionStorage.setItem(STARTED_FROM, name)
@@ -74,6 +78,38 @@ export async function storeMockItems(
     }),
   )
 }
+
+/** Eight weeks of outfits, up to the day before this time. */
+export async function storeMockHistory(database: AppDatabase, now: number): Promise<void> {
+  const items = await readItems(database)
+
+  await Promise.all(
+    mockHistory(now).flatMap(({ day, outfits }) =>
+      outfits.map(({ occasion, names }) => {
+        const worn = names.map((name) => findByName(name, items))
+        const pieces = worn.filter((item) => !isAccessory(item))
+
+        return database.put('worn', {
+          day,
+          occasion,
+          pieces: pieceIdsSchema.parse(
+            Object.fromEntries(pieces.map((item) => [slotOf(item), item.id])),
+          ),
+          accessories: worn.filter(isAccessory).map(({ id }) => id),
+        })
+      }),
+    ),
+  )
+}
+
+function findByName(name: string, items: readonly Item[]): Item {
+  const item = items.find((other) => other.name === name)
+  if (!item) throw new Error(`There is no mock item named ${name}.`)
+
+  return item
+}
+
+const isAccessory = (item: Item) => isAccessorySlot(slotOf(item))
 
 export function mockDrawing(name: string): Blob {
   const svg = DRAWINGS[`/src/assets/drawings/${name}.svg`]

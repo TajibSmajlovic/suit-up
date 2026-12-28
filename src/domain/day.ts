@@ -3,6 +3,7 @@ import type { Item } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { planFor, type Conditions, type Plan } from './plan.ts'
 import { ASSUMED_TEMPERATURE } from './suggestion-rules.ts'
+import type { Wear } from './worn.ts'
 
 /** What Today shows: the day it is about, its weather, and the plan for it. */
 export type Day = Readonly<{
@@ -21,6 +22,8 @@ type Known = Readonly<{
   /** The clothes of the open wardrobe. */
   items: readonly Item[]
   saved: Plan
+  /** Counted from today. */
+  worn: readonly Wear[]
   forecast: Forecast | undefined
   outside: HoursOutside
   now: number
@@ -28,10 +31,10 @@ type Known = Readonly<{
   midnight: number
 }>
 
-export function dayFor({ items, saved, forecast, outside, now, midnight }: Known): Day {
+export function dayFor({ items, saved, worn, forecast, outside, now, midnight }: Known): Day {
   const usual = forecast && outlookFor(forecast, outside, now)
   if (!usual) {
-    const conditions = { items, weather: ASSUMED_WEATHER }
+    const conditions = { items, weather: ASSUMED_WEATHER, worn }
 
     return { plan: planFor(midnight, saved), conditions, outlook: undefined, switched: undefined }
   }
@@ -44,11 +47,17 @@ export function dayFor({ items, saved, forecast, outside, now, midnight }: Known
 
   return {
     plan: (isForTonight && forTonight) || forTomorrow,
-    conditions: { items, weather: outlook },
+    conditions: {
+      items,
+      weather: outlook,
+      worn: outlook.isTomorrow ? worn.map(oneDayEarlier) : worn,
+    },
     outlook,
     switched: isForTonight ? forTomorrow : forTonight,
   }
 }
+
+const oneDayEarlier = ({ pieces, daysAgo }: Wear): Wear => ({ pieces, daysAgo: daysAgo + 1 })
 
 const ASSUMED_WEATHER: Weather = {
   coldest: ASSUMED_TEMPERATURE,

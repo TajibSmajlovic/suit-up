@@ -14,6 +14,7 @@ export const copy = {
     add: 'Add',
     history: 'History',
   },
+  days: { today: 'today', yesterday: 'yesterday' },
   today: {
     title: 'Today',
     emptyWardrobe: 'Your wardrobe is empty, so there is nothing to suggest yet.',
@@ -58,6 +59,9 @@ export const copy = {
     noOther: 'Nothing else goes with the rest.',
     openItem: 'Open in the wardrobe',
     unlockAll: 'Unlock all',
+    wear: 'I wore this',
+    undoWear: 'Worn today. Undo',
+    wearTomorrow: 'Tomorrow, tap “I wore this” here once you have it on.',
     parts: { base: 'top', bottom: 'bottom', footwear: 'footwear' },
     warmEnough: (temperature: string) => `Warm enough for ${temperature}.`,
     lightEnough: (temperature: string) => `Light enough for ${temperature}.`,
@@ -202,6 +206,8 @@ export const copy = {
     formality: (level: number) => `Formality ${level}`,
     occasions: (names: readonly string[]) => `For ${joinWords(names).toLowerCase()}`,
     wardrobe: (name: string) => `In ${name}`,
+    lastWorn: (day: string) => `Last worn: ${day}`,
+    neverWorn: 'Not worn yet',
     bought: (day: string) => `Bought on ${day}`,
     deleted: (name: string) => `“${name}” is deleted`,
   },
@@ -454,14 +460,20 @@ export const copy = {
     title: 'History',
     empty: {
       title: 'No outfits yet',
-      text: 'SuitUp does not remember what you wear yet.',
+      text: 'When you put on a suggestion, tap “I wore this” and it shows up here.',
       action: 'Go to Today',
     },
+    open: (occasion: string, items: readonly string[]) => `${occasion}: ${joinWords(items)}`,
+    deleted: (count: number) =>
+      count === 1 ? '1 item was deleted since.' : `${count} items were deleted since.`,
+    wornOn: (day: string) => `Worn ${day}`,
+    remove: 'Remove from the history',
+    removed: 'It is not in the history any more',
   },
   settings: { title: 'Settings' },
   backup: {
     title: 'Your data',
-    text: 'Your clothes and pictures are only on this phone. Save a backup so you do not lose them with it.',
+    text: 'Your clothes, pictures and history are only on this phone. Save a backup so you do not lose them with it.',
     create: 'Save a backup',
     restore: 'Restore',
     none: 'No backup yet',
@@ -474,7 +486,7 @@ export const copy = {
     replace: {
       title: 'Replace all your clothes?',
       text: (current: number, day: string, restored: number) =>
-        `You have ${countItems(current)} now. The backup from ${day} has ${restored}. All wardrobes become what is in the backup, and this cannot be undone.`,
+        `You have ${countItems(current)} now. The backup from ${day} has ${restored}. All wardrobes and the history become what is in the backup, and this cannot be undone.`,
       confirm: 'Replace',
       cancel: 'Keep what I have',
     },

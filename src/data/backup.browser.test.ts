@@ -5,8 +5,9 @@ import { createBackup, readBackup, restoreBackup } from './backup.ts'
 import { openDatabase } from './database.ts'
 import { readImage, readItems } from './items.ts'
 import { MOCK_ITEMS } from './mock/mock-items.ts'
-import { storeMockItems } from './mock/mock-wardrobe.ts'
+import { storeMockHistory, storeMockItems } from './mock/mock-wardrobe.ts'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
+import { readWorn } from './worn.ts'
 
 const OLD_PHONE = 'suitup-old-phone'
 const NEW_PHONE = 'suitup-new-phone'
@@ -26,6 +27,14 @@ test('a backup brings the same items and pictures to another phone', async () =>
   expect(items.map(({ name }) => name)).toEqual(MOCK_ITEMS.map(({ name }) => name))
   expect(items[5]).toMatchObject({ type: 'sweater', status: 'laundry', warmth: 'medium' })
   expect(await newPhone.count('images')).toBe(25)
+
+  const worn = await readWorn(newPhone)
+  expect(worn).toHaveLength(48)
+  expect(worn.at(-1)).toMatchObject({
+    day: '2026-12-26',
+    occasion: 'work',
+    pieces: { base: items[1]?.id, middle: items[4]?.id },
+  })
 
   const wardrobes = await readWardrobes(newPhone)
   const nameOfWardrobe = (index: number) =>
@@ -57,8 +66,19 @@ test('a file that is not a whole backup is refused', async () => {
   expect(await readBackup(withContents(withoutWardrobe(contents)))).toBeUndefined()
   expect(await readBackup(withContents(contents.replace('"cotton"', '"silk"')))).toBeUndefined()
   expect(
-    await readBackup(withContents(contents.replace('"version": 1', '"version": 2'))),
+    await readBackup(withContents(contents.replace('"version": 2', '"version": 3'))),
   ).toBeUndefined()
+})
+
+test('a backup from before the history still brings the clothes back', async () => {
+  const files = unzipSync(await (await backUpMockWardrobe()).bytes())
+  const { worn: _worn, ...older } = JSON.parse(strFromU8(files['backup.json'] ?? new Uint8Array()))
+  files['backup.json'] = strToU8(JSON.stringify({ ...older, version: 1 }))
+
+  const backup = await readBackup(zip(files))
+
+  expect(backup?.items).toHaveLength(25)
+  expect(backup?.worn).toEqual([])
 })
 
 test('a file that unpacks into too much is refused', async () => {
@@ -70,6 +90,7 @@ test('a file that unpacks into too much is refused', async () => {
 async function backUpMockWardrobe(): Promise<Blob> {
   const oldPhone = await openDatabase(OLD_PHONE)
   await storeMockItems(oldPhone, MOCK_ITEMS)
+  await storeMockHistory(oldPhone, Date.parse('2026-12-27T09:00:00.000Z'))
   const file = await createBackup(oldPhone, '2026-12-27T09:00:00.000Z')
   oldPhone.close()
 

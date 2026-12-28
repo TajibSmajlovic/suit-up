@@ -1,12 +1,13 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { SlidersIcon } from '@/components/icons.tsx'
-import { Screen } from '@/components/screen.tsx'
+import { BottomActions, Screen } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { savePlanMutation } from '@/data/plan.ts'
 import { chooseWardrobeMutation, saveWardrobeMutation } from '@/data/wardrobes.ts'
+import { deleteWornMutation, saveWornMutation, wornQuery } from '@/data/worn.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import {
@@ -19,6 +20,7 @@ import {
 } from '@/domain/plan.ts'
 import { missingSlots } from '@/domain/suggest.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
+import { isWornOn, lastWornOn, wornOutfitOf, type WornOutfit } from '@/domain/worn.ts'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
 import { OccasionChoice } from '@/features/outfit/occasion-choice.tsx'
 import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.tsx'
@@ -30,6 +32,8 @@ import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { headline } from '@/features/weather/weather-text.ts'
 import { WeatherDetails } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
+import { dayOn, namePastDay } from '@/lib/days.ts'
+import { useNow } from '@/lib/use-now.ts'
 
 import { useDay } from './-use-day.ts'
 
@@ -109,7 +113,12 @@ function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
           <output className="mt-2 block text-pretty wrap-anywhere">
             {noteOn(look, outlook !== undefined)}
           </output>
-          <WornOutfit plan={plan} look={look} onChange={onChange} />
+          <SuggestedOutfit
+            plan={plan}
+            look={look}
+            isForTomorrow={outlook?.isTomorrow === true}
+            onChange={onChange}
+          />
           <ChoicesSheet
             plan={plan}
             look={look}
@@ -126,11 +135,20 @@ function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
   )
 }
 
-type WornOutfitProps = { plan: Plan; look: Look; onChange: (plan: Plan) => void }
+type SuggestedOutfitProps = {
+  plan: Plan
+  look: Look
+  isForTomorrow: boolean
+  onChange: (plan: Plan) => void
+}
 
-function WornOutfit({ plan, look, onChange }: WornOutfitProps) {
+function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfitProps) {
   const [opened, setOpened] = useState<Item>()
   const [isOpen, setIsOpen] = useState(false)
+  const { data: worn } = useSuspenseQuery(wornQuery)
+  const today = dayOn(useNow())
+  const lastWorn = opened && lastWornOn(opened.id, worn)
+  const hasLocked = look.situation.locked.length > 0
 
   return (
     <>
@@ -144,16 +162,12 @@ function WornOutfit({ plan, look, onChange }: WornOutfitProps) {
           setIsOpen(true)
         }}
       />
-      {look.situation.locked.length > 0 && (
-        <Button variant="secondary" onClick={() => onChange(unlockAll(plan))} className="mt-6">
-          {copy.outfit.unlockAll}
-        </Button>
-      )}
       {opened && (
         <PieceSheet
           plan={plan}
           look={look}
           item={opened}
+          lastWorn={lastWorn && namePastDay(lastWorn, today)}
           isOpen={isOpen}
           onOpenChange={setIsOpen}
           drawing={drawItem}
@@ -170,7 +184,40 @@ function WornOutfit({ plan, look, onChange }: WornOutfitProps) {
           onChange={onChange}
         />
       )}
+      {isForTomorrow && (
+        <p className="mt-6 text-pretty text-muted-foreground">{copy.outfit.wearTomorrow}</p>
+      )}
+      {(hasLocked || !isForTomorrow) && (
+        <BottomActions>
+          {hasLocked && (
+            <Button variant="secondary" onClick={() => onChange(unlockAll(plan))} className="px-5">
+              {copy.outfit.unlockAll}
+            </Button>
+          )}
+          {!isForTomorrow && <WearButton look={look} today={today} worn={worn} />}
+        </BottomActions>
+      )}
     </>
+  )
+}
+
+type WearButtonProps = { look: Look; today: string; worn: readonly WornOutfit[] }
+
+/** Saves the outfit in the history, and takes it out again. */
+function WearButton({ look, today, worn }: WearButtonProps) {
+  const saving = useMutation(saveWornMutation)
+  const removing = useMutation(deleteWornMutation)
+  const isWorn = isWornOn(today, look, worn)
+
+  return (
+    <Button
+      variant={isWorn ? 'secondary' : 'primary'}
+      disabled={saving.isPending || removing.isPending}
+      onClick={() => (isWorn ? removing : saving).mutate(wornOutfitOf(look, today))}
+      className="px-5"
+    >
+      {isWorn ? copy.outfit.undoWear : copy.outfit.wear}
+    </Button>
   )
 }
 

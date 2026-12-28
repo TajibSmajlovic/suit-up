@@ -49,13 +49,14 @@ table, so a belt with warmth or a coat without waterproofing cannot exist. A new
 
 `dayFor` in `src/domain/day.ts` turns the clothes, the forecast, the time and the saved plan into one `Day`. Everything
 that Today can do is a function in `src/domain/plan.ts` from one plan to the next, and `src/data/plan.ts` saves it. The
-time and the random number come from outside, so every rule is tested without a browser. The rules are in
+time and the random number come from outside, so every rule is tested without a browser. What was worn comes in as
+a number of days ago, so the domain needs no calendar. The rules are in
 [Suggestions](docs/product/suggestions.md).
 
 `OutfitList` in `src/features/outfit/` shows the outfit. The figure of phase 3 takes its place with the same props.
 
 ## Stored data
 
-The database has three stores: `items` and `wardrobes`, by id, and `images`, which holds the picture files by their
-own id. Pictures are apart so that a list never loads them all. [Data safety](docs/engineering/data-safety.md)
+The database has four stores: `items` and `wardrobes`, by id, `images`, which holds the picture files by their own id,
+and `worn`, the history, by day and occasion. Pictures are apart so that a list never loads them all. [Data safety](docs/engineering/data-safety.md)
 covers versions, updates and backup.

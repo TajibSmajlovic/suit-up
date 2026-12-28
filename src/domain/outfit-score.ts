@@ -1,15 +1,17 @@
 import type { Outlook } from './forecast.ts'
-import type { ItemType, MainSlot } from './item-types.ts'
-import { COLORS, type Item } from './item.ts'
-import { isStrongPattern, isWaterproof, type Outfit } from './outfit.ts'
+import { isAccessorySlot, type ItemType, type MainSlot } from './item-types.ts'
+import { COLORS, type Item, type ItemId } from './item.ts'
+import { isStrongPattern, isWaterproof, slotOf, type Outfit } from './outfit.ts'
 import {
   CLO,
   FORMALITY_CLASH,
+  LEAST_FRESH,
   LOOKS,
   LOST_COLOR,
   LOST_POINTS,
   neededClo,
   POINTS,
+  REST_DAYS,
   SAME_LIGHTNESS,
   TOO_COLD,
   TOO_WARM,
@@ -22,20 +24,31 @@ export type Weather = Pick<Outlook, 'coldest' | 'warmest' | 'sky' | 'wet'>
 /** Points from 0 to 100, or why the outfit is out of the question. */
 export type Verdict = number | 'clash' | 'too-cold' | 'too-warm'
 
-export function rateOutfit(outfit: Outfit, weather: Weather): Verdict {
-  return rate(insideOfOutfit(outfit), traitsOf(outfit.outer), demandsOf(weather))
+/** How many days ago each item was worn. An item that is not here counts as fresh. */
+export type LastWorn = ReadonlyMap<ItemId, number>
+
+/** @param lastWorn Leave it out to judge how the clothes go together, whenever they were worn. */
+export function rateOutfit(outfit: Outfit, weather: Weather, lastWorn?: LastWorn): Verdict {
+  return rate(
+    insideOfOutfit(outfit, lastWorn),
+    traitsOf(outfit.outer, lastWorn),
+    demandsOf(weather),
+  )
 }
 
-const insideOfOutfit = ({ base, middle, bottom, footwear }: Outfit): Inside =>
+const insideOfOutfit = ({ base, middle, bottom, footwear }: Outfit, lastWorn?: LastWorn): Inside =>
   insideOf({
-    base: traitsOf(base),
-    middle: traitsOf(middle),
-    bottom: traitsOf(bottom),
-    footwear: traitsOf(footwear),
+    base: traitsOf(base, lastWorn),
+    middle: traitsOf(middle, lastWorn),
+    bottom: traitsOf(bottom, lastWorn),
+    footwear: traitsOf(footwear, lastWorn),
   })
 
 /** What counts about one piece, or about several of them together. */
 type SharedTraits = Readonly<{
+  pieces: number
+  /** From `LEAST_FRESH` to 1 for each piece. */
+  freshness: number
   mostFormal: number
   leastFormal: number
   /** How many pieces have one. */
@@ -55,6 +68,8 @@ export type Traits = SharedTraits &
 const NO_LAYER: Traits = {
   type: 'none',
   clo: 0,
+  pieces: 0,
+  freshness: 0,
   mostFormal: 0,
   leastFormal: Infinity,
   patterns: 0,
@@ -66,7 +81,7 @@ const NO_LAYER: Traits = {
   isWaterproof: false,
 }
 
-export function traitsOf(item: Item | undefined): Traits {
+export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
   if (!item) return NO_LAYER
 
   const { type, formality, pattern, primaryColor: color } = item
@@ -79,6 +94,8 @@ export function traitsOf(item: Item | undefined): Traits {
   return {
     type,
     clo: cloOf(item),
+    pieces: 1,
+    freshness: freshnessOf(item, lastWorn),
     mostFormal: formality,
     leastFormal: formality,
     patterns: Number(pattern !== 'solid'),
@@ -89,6 +106,16 @@ export function traitsOf(item: Item | undefined): Traits {
     lightness,
     isWaterproof: isWaterproof(item),
   }
+}
+
+/** Grows evenly while the item rests. */
+function freshnessOf(item: Item, lastWorn: LastWorn | undefined): number {
+  const daysAgo = lastWorn?.get(item.id)
+  const slot = slotOf(item)
+  if (daysAgo === undefined || isAccessorySlot(slot)) return 1
+  const rested = Math.min(1, Math.max(0, daysAgo / REST_DAYS[slot]))
+
+  return LEAST_FRESH + (1 - LEAST_FRESH) * rested
 }
 
 /** The accessories have warmth too, but they are chosen by the temperature alone. */
@@ -129,6 +156,8 @@ export function insideOf(pieces: InsidePieces): Inside {
 
 function together(one: SharedTraits, other: SharedTraits): SharedTraits {
   return {
+    pieces: one.pieces + other.pieces,
+    freshness: one.freshness + other.freshness,
     mostFormal: Math.max(one.mostFormal, other.mostFormal),
     leastFormal: Math.min(one.leastFormal, other.leastFormal),
     patterns: one.patterns + other.patterns,
@@ -150,8 +179,7 @@ export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
     POINTS.warmth * warmth +
     POINTS.colors * colorShare(all, inside.isTopLikeBottom) +
     POINTS.formality * (formalityRange(all) < FORMALITY_CLASH - 1 ? 1 : 0.5) +
-    // Nothing knows yet when an item was worn, so all of them count as fresh.
-    POINTS.freshness -
+    POINTS.freshness * (all.freshness / all.pieces) -
     lostPoints(inside.pieces, outer, demands)
   )
 }

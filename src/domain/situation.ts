@@ -4,6 +4,7 @@ import { ACCESSORY_SLOTS, type Slot } from './item-types.ts'
 import type { Item, ItemId, Occasion } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { slotOf } from './outfit.ts'
+import type { Wear } from './worn.ts'
 
 /** What an outfit can go without. */
 export const OPTIONAL_SLOTS = ['middle', 'outer', ...ACCESSORY_SLOTS] as const
@@ -21,6 +22,8 @@ export type Situation = Readonly<{
   items: readonly Item[]
   occasion: Occasion
   weather: Weather
+  /** What was worn lately, in any order. */
+  worn: readonly Wear[]
   choices: Choices
   /** They stay, whatever else changes. */
   locked: readonly ItemId[]

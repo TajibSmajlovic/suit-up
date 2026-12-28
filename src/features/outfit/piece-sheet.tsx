@@ -16,6 +16,8 @@ type PieceSheetProps = {
   look: Look
   /** It stays while the sheet closes, so that the sheet does not empty before it is gone. */
   item: Item
+  /** The day it was last worn, in words. */
+  lastWorn: string | undefined
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   drawing: RenderDrawing
@@ -26,7 +28,8 @@ type PieceSheetProps = {
 
 /** One item of the outfit, and what can be done about it. */
 export function PieceSheet(props: PieceSheetProps) {
-  const { plan, look, item, isOpen, onOpenChange, drawing, link, onReplace, onChange } = props
+  const { plan, look, item, lastWorn, isOpen, onOpenChange, drawing, link } = props
+  const { onReplace, onChange } = props
   const [withoutOther, setWithoutOther] = useState<Item>()
   const isLocked = look.situation.locked.includes(item.id)
   const slot = slotOf(item)
@@ -47,6 +50,9 @@ export function PieceSheet(props: PieceSheetProps) {
     <Sheet title={item.name} isOpen={isOpen} onOpenChange={onOpenChange}>
       {drawing(item, 'h-52 w-full')}
       <p className="mt-4 text-center text-muted-foreground">{factsOf(item)}</p>
+      <p className="text-center text-muted-foreground">
+        {lastWorn ? copy.item.lastWorn(lastWorn) : copy.item.neverWorn}
+      </p>
       <output className="block text-center text-muted-foreground">
         {withoutOther === item && copy.outfit.noOther}
       </output>

@@ -7,6 +7,7 @@ import type { Weather } from './outfit-score.ts'
 import { findOutfit, pieceIdsOf, pieceIdsSchema, slotOf, withPiece, type Outfit } from './outfit.ts'
 import { choicesSchema, type Choices, type OptionalSlot, type Situation } from './situation.ts'
 import { layerFor, replacementsFor, suggest, type Answer } from './suggest.ts'
+import type { Wear } from './worn.ts'
 
 /** What Suit up suggested for one occasion, and what the owner changed about it. */
 const suggestionSchema = z.strictObject({
@@ -47,8 +48,12 @@ export function planFor(dayEndsAt: number, saved: Plan): Plan {
     : { ...EMPTY_PLAN, dayEndsAt, occasion: saved.occasion }
 }
 
-/** What a plan is made from: the clothes of the open wardrobe, and the weather of the day. */
-export type Conditions = Readonly<{ items: readonly Item[]; weather: Weather }>
+/** What a plan is made from: the clothes of the open wardrobe, the weather of the day, and what was worn lately. */
+export type Conditions = Readonly<{
+  items: readonly Item[]
+  weather: Weather
+  worn: readonly Wear[]
+}>
 
 /** An outfit as it is worn, from the outside in. */
 export type Look = Readonly<{

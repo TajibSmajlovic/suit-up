@@ -46,12 +46,12 @@ const items = [
   scarf,
 ]
 const weather: Weather = { coldest: 4, warmest: 7, sky: 'cloudy' }
-const conditions = { items, weather }
+const conditions = { items, weather, worn: [] }
 
 const suitedUp = (plan: Plan = EMPTY_PLAN) => suitUp(plan, conditions, 0).plan
 
 function lookOf(plan: Plan, clothesNow: readonly Item[] = items) {
-  const look = lookFor(plan, { items: clothesNow, weather })
+  const look = lookFor(plan, { items: clothesNow, weather, worn: [] })
   if (!look) throw new Error('There is no outfit.')
 
   return look
@@ -106,8 +106,8 @@ test('an outfit is gone when one of its pieces is in the laundry', () => {
   const plan = suitedUp()
   const worn = find(plan, 'footwear')
 
-  expect(lookFor(plan, { items, weather })).toBeDefined()
-  expect(lookFor(plan, { items: withInLaundry(worn), weather })).toBeUndefined()
+  expect(lookFor(plan, conditions)).toBeDefined()
+  expect(lookFor(plan, { ...conditions, items: withInLaundry(worn) })).toBeUndefined()
 })
 
 test('Again keeps what is locked, until it is unlocked', () => {

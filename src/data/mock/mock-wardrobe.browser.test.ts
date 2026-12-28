@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, test } from 'vitest'
 
 import { connect, openDatabase } from '../database.ts'
 import { readItems } from '../items.ts'
+import { readWorn } from '../worn.ts'
 import { startMockWardrobe } from './mock-wardrobe.ts'
 
 const testAddress = window.location.href
@@ -31,10 +32,12 @@ test('a reload keeps what changed, and a new tab starts fresh', async () => {
 
 test('the address chooses the wardrobe to start from', async () => {
   await startMockWardrobe()
+  expect(await countMockOutfits()).toBe(48)
 
   goTo('/wardrobe?mock=empty')
   await startMockWardrobe()
   expect(await countMockItems()).toBe(0)
+  expect(await countMockOutfits()).toBe(0)
 
   goTo('/wardrobe?mock=summer')
   await expect(startMockWardrobe()).rejects.toThrow('Use one of: full, empty, many.')
@@ -55,6 +58,14 @@ async function countMockItems(): Promise<number> {
   database.close()
 
   return items.length
+}
+
+async function countMockOutfits(): Promise<number> {
+  const database = await openDatabase('suitup-mock')
+  const worn = await readWorn(database)
+  database.close()
+
+  return worn.length
 }
 
 async function deleteOneMockItem(): Promise<void> {

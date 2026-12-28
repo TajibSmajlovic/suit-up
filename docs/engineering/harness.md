@@ -38,6 +38,8 @@ The forecast is the example: `src/data/mock/mock-weather.ts` answers in place of
 answer runs in mock mode and in the tests too. `?weather=` takes `rain`, `snow`, `cold`, `mild`, `heat`, `failed`
 (there was never a forecast) and `outdated` (only yesterday's).
 
+The mock clothes come with eight weeks of history, up to yesterday: `src/data/mock/mock-history.ts`.
+
 A tap on the "Mock data" label saves a package with every case that an import can meet. Import it on Add as a real
 one: with `?mock=full` most of it is already there, and with `?mock=empty` all of it is new.
 

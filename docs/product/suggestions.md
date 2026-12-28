@@ -52,7 +52,8 @@ with "Not ideal, but it works." It also says when it may feel cold or warm, and 
 Then subtract 15 for a blazer under a jacket, because it shows below the hem, 5 for a half-zip over a
 t-shirt, because it belongs over a shirt, and in rain 5 for outerwear and 5 for footwear that is not fully waterproof.
 
-Until the app has a history, every item counts as fresh.
+An item that is not in the [history](#history) counts as fresh. The note under the occasion and "Not ideal, but it works"
+leave freshness out, because they are about how the clothes go together today.
 
 Colors are judged on the middle layer too, because it shows when the outer layer comes off.
 
@@ -90,7 +91,21 @@ warm easily", which shifts `t`.
 
 ### Resting days
 
-Freshness grows from 0.1 to 1 over: base 7 days, middle 4, bottom 3, outer 1, footwear 1.
+Freshness grows from 0.1 to 1 over: base 7 days, middle 4, bottom 3, outer 1, footwear 1. The outfit gets the average
+of its main pieces. The days count up to the day that the plan is for, so in the evening they count up to tomorrow.
+
+An outfit from today or the day before does not come again, unless nothing else passes.
+
+## History
+
+"I wore this" saves the outfit with its accessories under today's date. A second tap takes it out again.
+
+- There is one outfit for each occasion of a day. Another one replaces it, because the owner put on something else.
+- The outfit counts as the same when its main pieces are the same. The accessories follow the weather, so they may change
+  after the tap.
+- The plan for tomorrow has no button yet. It comes in the morning, with the same outfit.
+- The history can remove an outfit, with undo. A deleted item stays counted in its old outfits ("1 item was deleted
+  since"), and an outfit is hidden when all of its items are deleted.
 
 ### Colors
 

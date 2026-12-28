@@ -55,6 +55,7 @@ function accessoriesFor(changes: Partial<Situation> = {}, worn = outfit) {
     items,
     occasion: 'work',
     weather: cloudy,
+    worn: [],
     choices: {},
     locked: [],
     ...changes,

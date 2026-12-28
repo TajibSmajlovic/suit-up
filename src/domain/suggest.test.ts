@@ -42,6 +42,7 @@ const at = (changes: Partial<Situation> = {}): Situation => ({
   items: wardrobe,
   occasion: 'work',
   weather: dry,
+  worn: [],
   choices: {},
   locked: [],
   ...changes,
@@ -202,6 +203,33 @@ describe('Again', () => {
     const first = outfitFor({ locked })
 
     expect(suggest(at({ locked }), [pieceIdsOf(first)], 0)).toEqual({ kind: 'only-one' })
+  })
+})
+
+const lately = (outfit: Outfit, daysAgo: number) => [{ pieces: pieceIdsOf(outfit), daysAgo }]
+
+describe('an outfit from yesterday', () => {
+  test('does not come again, and rested clothes come first', () => {
+    const first = outfitFor()
+
+    const next = outfitFor({ worn: lately(first, 1) })
+
+    expect(first.base.name).toBe('light blue shirt')
+    expect(differences(next, pieceIdsOf(first))).toBeGreaterThan(1)
+    expect(outfitFor({ worn: lately(first, 30) })).toEqual(first)
+  })
+
+  test('comes again when there is nothing else', () => {
+    const items = [lightBlueShirt, navySweater, beigeChinos, brownBoots, blackRaincoat]
+    const only = outfitFor({ items, choices: { middle: 'wear', outer: 'wear' } })
+
+    const answer = suggest(
+      at({ items, choices: { middle: 'wear', outer: 'wear' }, worn: lately(only, 1) }),
+      [],
+      0,
+    )
+
+    expect(answer).toEqual({ kind: 'outfit', outfit: only, startsOver: false })
   })
 })
 

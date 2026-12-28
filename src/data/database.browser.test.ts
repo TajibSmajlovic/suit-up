@@ -7,6 +7,7 @@ import { wardrobeSchema } from '@/domain/wardrobe.ts'
 import { openDatabase } from './database.ts'
 import { readImage, readItems, storeItems } from './items.ts'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
+import { readWorn } from './worn.ts'
 
 const DATABASE = 'suitup-test'
 
@@ -26,6 +27,19 @@ const ITEM_FROM_VERSION_1 = {
   formality: 4,
   occasions: ['work', 'date'],
   status: 'stored',
+}
+
+/** Exactly what version 2 wrote. Never edit it either. */
+const WORN_FROM_VERSION_2 = {
+  day: '2026-12-28',
+  occasion: 'work',
+  pieces: {
+    outer: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+    base: '0b7f4f0e-6f0c-4c53-9d0e-5f1f3a1c2d11',
+    bottom: '1c8a5b1f-7a1d-4d64-8e1f-6a2a4b2d3e22',
+    footwear: '2d9b6c2a-8b2e-4e75-9f2a-7b3b5c3e4f33',
+  },
+  accessories: ['4e0c7d3b-9c3f-4f86-8a3b-8c4c6d4f5a44'],
 }
 
 async function saveWithVersion1(): Promise<void> {
@@ -64,6 +78,25 @@ test('a wardrobe saved by version 1 opens in the current version', async () => {
 
   const drawing = await readImage(current, imageIdSchema.parse(ITEM_FROM_VERSION_1.drawingId))
   expect(await drawing.text()).toBe('drawing')
+
+  current.close()
+})
+
+test('a history saved by version 2 opens in the current version', async () => {
+  const old = await openDB(DATABASE, 2, {
+    upgrade(database) {
+      database.createObjectStore('items', { keyPath: 'id' })
+      database.createObjectStore('images')
+      database.createObjectStore('wardrobes', { keyPath: 'id' })
+      database.createObjectStore('worn', { keyPath: ['day', 'occasion'] })
+    },
+  })
+  await old.put('worn', WORN_FROM_VERSION_2)
+  old.close()
+
+  const current = await openDatabase(DATABASE)
+
+  expect(await readWorn(current)).toEqual([WORN_FROM_VERSION_2])
 
   current.close()
 })

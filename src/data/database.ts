@@ -2,6 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 import { wardrobeIdSchema, type Item } from '@/domain/item.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
+import type { WornOutfit } from '@/domain/worn.ts'
 
 /** `pnpm dev:mock` shows made-up clothes. A production build never does. */
 export const IS_MOCK = import.meta.env.DEV && import.meta.env.MODE === 'mock'
@@ -11,7 +12,7 @@ export const MOCK_DATABASE_NAME = 'suitup-mock'
 const DATABASE_NAME = IS_MOCK ? MOCK_DATABASE_NAME : 'suitup'
 
 /** Raise this together with a new step in `upgrade`. See docs/engineering/data-safety.md. */
-const DATABASE_VERSION = 1
+const DATABASE_VERSION = 2
 
 /** Only its first name. It can be renamed as any other. */
 const FIRST_WARDROBE = 'My wardrobe'
@@ -21,6 +22,7 @@ interface AppSchema extends DBSchema {
   items: { key: string; value: Item }
   images: { key: string; value: Blob }
   wardrobes: { key: string; value: Wardrobe }
+  worn: { key: [day: string, occasion: string]; value: WornOutfit }
 }
 
 export type AppDatabase = IDBPDatabase<AppSchema>
@@ -52,6 +54,7 @@ export async function openDatabase(name: string, onClosed?: () => void): Promise
         const id = wardrobeIdSchema.parse(crypto.randomUUID())
         void wardrobes.add({ id, name: FIRST_WARDROBE })
       }
+      if (oldVersion < 2) upgrading.createObjectStore('worn', { keyPath: ['day', 'occasion'] })
     },
     // A newer version of the app is waiting in another tab, so make room for its upgrade.
     blocking() {

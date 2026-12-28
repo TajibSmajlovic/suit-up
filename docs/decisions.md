@@ -50,6 +50,8 @@ These are ours and can change without asking, as long as the product stays the s
 | The forecast in `localStorage`, not in the database                        | It is there before the first screen shows, and a lost forecast is no loss                         |
 | The plan of the day in `localStorage`                                      | It is worth one day, so it needs no backup and no version of the database                         |
 | Accessories are worked out again, not stored                               | They follow the weather, the footwear and the choices, so a stored list would get old             |
+| The history is stored by day and occasion, without an id                   | A second tap can never save the same outfit twice                                                 |
+| The history holds the ids of items, not copies                             | A new name or drawing shows there too. The cost: a deleted item is only a number                  |
 | Every combination of clothes is tried                                      | 100 items take a fraction of a second, so nothing smarter is needed                               |
 | Suit up is in the root route, not in a feature                             | It needs the wardrobe, the forecast and the plan together                                         |
 | Mock weather answers instead of the network                                | The reading of the answer, the errors and the offline case are the same code as for real          |

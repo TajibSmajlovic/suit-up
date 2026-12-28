@@ -1,4 +1,4 @@
-import type { AccessorySlot, ItemType } from './item-types.ts'
+import type { AccessorySlot, ItemType, MainSlot } from './item-types.ts'
 import type { Color, WARMTHS } from './item.ts'
 
 /*
@@ -28,6 +28,19 @@ export const GOOD_FROM = 60
 
 /** "Again" changes at least this many pieces, as long as more than two are free to change. */
 export const NEW_PIECES = 2
+
+/** For how many days an item rests after it was worn, until it counts as fresh again. */
+export const REST_DAYS = {
+  base: 7,
+  middle: 4,
+  bottom: 3,
+  outer: 1,
+  footwear: 1,
+} as const satisfies Record<MainSlot, number>
+/** The share of freshness that is left on the day it was worn. It grows to 1 while the item rests. */
+export const LEAST_FRESH = 0.1
+/** An outfit worn this many days ago or less comes again only when there is nothing else. */
+export const NO_REPEAT_DAYS = 1
 
 /** Items that differ in formality by this much do not go together. One less costs half of the points. */
 export const FORMALITY_CLASH = 3

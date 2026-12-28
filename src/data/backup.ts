@@ -5,10 +5,12 @@ import * as z from 'zod'
 import { imageIdSchema, imageIdsOf, itemSchema, type ImageId } from '@/domain/item.ts'
 import { MOST_ITEMS } from '@/domain/package.ts'
 import { wardrobesSchema } from '@/domain/wardrobe.ts'
+import { wornOutfitSchema } from '@/domain/worn.ts'
 
 import { connect, type AppDatabase } from './database.ts'
 import { LostPictureError, readItems, type Pictures } from './items.ts'
 import { readWardrobes, refreshAll } from './wardrobes.ts'
+import { readWorn, refreshWorn } from './worn.ts'
 import { readJson, readZip } from './zip-file.ts'
 
 const CONTENTS_FILE = 'backup.json'
@@ -27,11 +29,8 @@ const isPictureType = (type: string): type is PictureType => Object.hasOwn(EXTEN
 
 const pictureTypes = Object.keys(EXTENSIONS).filter(isPictureType)
 
-/**
- * A backup holds items exactly as the database does. When their stored shape changes, this gets version
- * 2 and still has to read version 1.
- */
-const contentsSchema = z.strictObject({
+/** Never edit it: a file from then may be the only copy left. */
+const version1Schema = z.strictObject({
   version: z.literal(1),
   createdAt: z.iso.datetime(),
   wardrobes: wardrobesSchema,
@@ -39,10 +38,23 @@ const contentsSchema = z.strictObject({
   pictures: z.array(z.strictObject({ id: imageIdSchema, type: z.enum(pictureTypes) })),
 })
 
-type Contents = z.infer<typeof contentsSchema>
+/**
+ * A backup holds everything exactly as the database does. When a stored shape changes, this gets another
+ * version and still has to read the older ones.
+ */
+const version2Schema = version1Schema.extend({
+  version: z.literal(2),
+  worn: z.array(wornOutfitSchema),
+})
+
+const contentsSchema = z.discriminatedUnion('version', [version2Schema, version1Schema])
+
+type Contents = z.infer<typeof version2Schema>
 type PictureEntry = Contents['pictures'][number]
 
-export type Backup = Pick<Contents, 'createdAt' | 'wardrobes' | 'items'> & { pictures: Pictures }
+export type Backup = Pick<Contents, 'createdAt' | 'wardrobes' | 'items' | 'worn'> & {
+  pictures: Pictures
+}
 
 export const lastBackupQuery = queryOptions({
   queryKey: ['last-backup'],
@@ -60,11 +72,16 @@ export const createBackupMutation = mutationOptions({
 
 export const restoreBackupMutation = mutationOptions({
   mutationFn: async (backup: Backup) => restoreBackup(await connect(), backup),
-  onSuccess: (_result, _backup, _context, { client }) => refreshAll(client),
+  onSuccess: (_result, _backup, _context, { client }) =>
+    Promise.all([refreshAll(client), refreshWorn(client)]),
 })
 
 export async function createBackup(database: AppDatabase, createdAt: string): Promise<Blob> {
-  const [items, wardrobes] = await Promise.all([readItems(database), readWardrobes(database)])
+  const [items, wardrobes, worn] = await Promise.all([
+    readItems(database),
+    readWardrobes(database),
+    readWorn(database),
+  ])
   const pictures = await Promise.all(
     items.flatMap((item) =>
       imageIdsOf(item).map(async (id) => {
@@ -78,10 +95,11 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
   )
 
   const contents: Contents = {
-    version: 1,
+    version: 2,
     createdAt,
     wardrobes,
     items,
+    worn,
     pictures: pictures.map(({ entry }) => entry),
   }
   const files = Object.fromEntries(pictures.map(({ entry, bytes }) => [fileOf(entry), bytes]))
@@ -109,6 +127,7 @@ export async function readBackup(file: Blob): Promise<Backup | undefined> {
   if (!files || !contents.success) return undefined
 
   const { createdAt, wardrobes, items, pictures: entries } = contents.data
+  const worn = contents.data.version === 1 ? [] : contents.data.worn
   const pictures = new Map<ImageId, Blob>()
   for (const entry of entries) {
     const bytes = files.get(fileOf(entry))
@@ -118,25 +137,30 @@ export async function readBackup(file: Blob): Promise<Backup | undefined> {
   const hasEveryPicture = items.flatMap(imageIdsOf).every((id) => pictures.has(id))
   const hasEveryWardrobe = items.every((item) => wardrobes.some(({ id }) => id === item.wardrobeId))
 
-  return hasEveryPicture && hasEveryWardrobe ? { createdAt, wardrobes, items, pictures } : undefined
+  return hasEveryPicture && hasEveryWardrobe
+    ? { createdAt, wardrobes, items, worn, pictures }
+    : undefined
 }
 
-/** Replaces all wardrobes and clothes, or leaves everything as it was. */
+/** Replaces all wardrobes, clothes and the history, or leaves everything as it was. */
 export async function restoreBackup(
   database: AppDatabase,
-  { wardrobes, items, pictures }: Backup,
+  { wardrobes, items, worn, pictures }: Backup,
 ): Promise<void> {
-  const transaction = database.transaction(['wardrobes', 'items', 'images'], 'readwrite')
+  const transaction = database.transaction(['wardrobes', 'items', 'images', 'worn'], 'readwrite')
   const wardrobeStore = transaction.objectStore('wardrobes')
   const itemStore = transaction.objectStore('items')
   const imageStore = transaction.objectStore('images')
+  const wornStore = transaction.objectStore('worn')
 
   await Promise.all([
     wardrobeStore.clear(),
     itemStore.clear(),
     imageStore.clear(),
+    wornStore.clear(),
     ...wardrobes.map((wardrobe) => wardrobeStore.put(wardrobe)),
     ...items.map((item) => itemStore.put(item)),
+    ...worn.map((outfit) => wornStore.put(outfit)),
     ...Array.from(pictures, ([id, picture]) => imageStore.put(picture, id)),
     transaction.done,
   ])

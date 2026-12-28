@@ -24,6 +24,7 @@ const forecast: Forecast = {
 const dayAt = (hour: number, saved = EMPTY_PLAN) =>
   dayFor({
     items: [],
+    worn: [{ pieces: {}, daysAgo: 0 }],
     saved,
     forecast,
     outside: { from: 8, to: 18 },
@@ -42,6 +43,14 @@ test('in the evening, the day is tomorrow, or tonight when the owner goes out', 
   expect(dayAt(20, goingOut.switched).outlook).toMatchObject({ isTomorrow: true })
 })
 
+test('for tomorrow, what was worn today is a day old', () => {
+  const evening = dayAt(20)
+
+  expect(dayAt(9).conditions.worn).toEqual([{ pieces: {}, daysAgo: 0 }])
+  expect(evening.conditions.worn).toEqual([{ pieces: {}, daysAgo: 1 }])
+  expect(dayAt(20, evening.switched).conditions.worn).toEqual([{ pieces: {}, daysAgo: 0 }])
+})
+
 test('the plan for tonight is over in the morning', () => {
   const tonight = dayAt(20).switched
   const morning = dayAt(32, tonight)
@@ -53,6 +62,7 @@ test('the plan for tonight is over in the morning', () => {
 test('without a forecast, the plan is for a dry day at 15°', () => {
   const day = dayFor({
     items: [],
+    worn: [],
     saved: withOccasion(EMPTY_PLAN, 'date'),
     forecast: undefined,
     outside: { from: 8, to: 18 },
@@ -62,7 +72,7 @@ test('without a forecast, the plan is for a dry day at 15°', () => {
 
   expect(day).toEqual({
     plan: { dayEndsAt: at(24), isForTonight: false, occasion: 'date', suggestions: {} },
-    conditions: { items: [], weather: { coldest: 15, warmest: 15, sky: 'cloudy' } },
+    conditions: { items: [], weather: { coldest: 15, warmest: 15, sky: 'cloudy' }, worn: [] },
     outlook: undefined,
     switched: undefined,
   })

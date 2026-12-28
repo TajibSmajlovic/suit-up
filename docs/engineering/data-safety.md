@@ -26,10 +26,10 @@ show it. Writing the same thing twice leaves the same data.
 ## Backup
 
 `src/data/backup.ts` writes a zip with `backup.json` and the pictures, so it can be opened on any computer. It
-holds every wardrobe and which item is in which. A restore replaces all of it in one transaction, or changes nothing.
+holds every wardrobe, which item is in which, and the history. A restore replaces all of it in one transaction, or changes nothing.
 When the picture of an item is missing, there is no backup, and the message names the item.
 
-A backup has a version of its own. When the stored shape of an item changes, raise it, and keep reading every
+A backup has a version of its own. When a stored shape changes, or there is something new to keep, raise it, and keep reading every
 older version: the file may be the only copy left.
 
 ## App updates

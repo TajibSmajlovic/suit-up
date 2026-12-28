@@ -39,6 +39,7 @@ function lookWith(changes: Partial<Situation>, outfit = warmOutfit): Look {
     items: [scarf],
     occasion: 'work',
     weather: cold,
+    worn: [],
     choices: {},
     locked: [],
     ...changes,

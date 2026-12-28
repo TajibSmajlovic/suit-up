@@ -132,6 +132,16 @@ test('an outfit that is good enough can still feel cold or warm', () => {
   expect(feelOf(indoors, { ...dry, coldest: 14, warmest: 24 })).toBe('warm')
 })
 
+const wornDaysAgo = (days: number) =>
+  rateOutfit(example, rainy, new Map(Object.values(example).map(({ id }) => [id, days])))
+
+test('clothes that were worn lately cost points until they have rested', () => {
+  expect(wornDaysAgo(0)).toBeCloseTo(86.5)
+  expect(wornDaysAgo(1)).toBeCloseTo(93.86)
+  expect(wornDaysAgo(6)).toBeCloseTo(99.61)
+  expect(wornDaysAgo(7)).toBeCloseTo(100)
+})
+
 test('two strong patterns fight, and one does not', () => {
   const checked = clothes('checked trousers', {
     type: 'trousers',
