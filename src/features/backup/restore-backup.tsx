@@ -1,0 +1,77 @@
+import { useIsMutating, useMutation } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
+
+import { FileInput } from '@/components/file-input.tsx'
+import { Button } from '@/components/ui/button.tsx'
+import { Sheet } from '@/components/ui/sheet.tsx'
+import { readBackup, restoreBackupMutation, type Backup } from '@/data/backup.ts'
+import { copy } from '@/lib/copy.ts'
+import { formatDay } from '@/lib/format-day.ts'
+
+type RestoreBackupProps = {
+  /** What a restore would replace. Nothing when the clothes on the phone cannot be read. */
+  itemCount: number | undefined
+  onRestored: (itemCount: number) => void
+}
+
+/** The button and everything after it. It asks first, unless there is surely nothing to lose. */
+export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
+  const { mutate } = useMutation(restoreBackupMutation)
+  const isBusy = useIsMutating() > 0
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [isUnreadable, setIsUnreadable] = useState(false)
+  const [waiting, setWaiting] = useState<Backup>()
+
+  async function open(file: File) {
+    const backup = await readBackup(file)
+    setIsUnreadable(!backup)
+    if (!backup) return
+
+    if (itemCount === 0) restore(backup)
+    else setWaiting(backup)
+  }
+
+  function restore(backup: Backup) {
+    setWaiting(undefined)
+    mutate(backup, { onSuccess: () => onRestored(backup.items.length) })
+  }
+
+  return (
+    <>
+      <Button variant="secondary" disabled={isBusy} onClick={() => fileInput.current?.click()}>
+        {copy.backup.restore}
+      </Button>
+      <FileInput
+        ref={fileInput}
+        label={copy.backup.restore}
+        accept=".zip,application/zip"
+        onPick={(file) => void open(file)}
+      />
+      {isUnreadable && (
+        <p role="alert" className="w-full text-pretty">
+          {copy.backup.unreadable}
+        </p>
+      )}
+
+      {waiting && (
+        <Sheet
+          title={copy.backup.replace.title}
+          text={copy.backup.replace.text(
+            itemCount,
+            formatDay(waiting.createdAt),
+            waiting.items.length,
+          )}
+          isOpen
+          onOpenChange={() => setWaiting(undefined)}
+        >
+          <div className="flex flex-col gap-3">
+            <Button onClick={() => setWaiting(undefined)}>{copy.backup.replace.cancel}</Button>
+            <Button variant="secondary" onClick={() => restore(waiting)}>
+              {copy.backup.replace.confirm}
+            </Button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  )
+}

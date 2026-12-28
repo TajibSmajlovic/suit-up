@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Link, Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 
 import { BottomNav } from '@/components/bottom-nav.tsx'
 import { EmptyState } from '@/components/screen.tsx'
@@ -9,27 +10,44 @@ import { IS_MOCK } from '@/data/database.ts'
 import { copy } from '@/lib/copy.ts'
 import { saveFile } from '@/lib/save-file.ts'
 
+import { ScreenError } from './-screen-error.tsx'
 import { SuitUp } from './-suit-up.tsx'
 import { loadDay } from './-use-day.ts'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: loadDay,
   component: AppShell,
+  errorComponent: AppError,
   notFoundComponent: NotFound,
 })
 
 function AppShell() {
   return (
+    <Frame navigation={<BottomNav suitUp={<SuitUp />} />}>
+      <Outlet />
+    </Frame>
+  )
+}
+
+/** Without the navigation, because Suit up needs the clothes that did not load. */
+function AppError() {
+  return (
+    <Frame>
+      <ScreenError />
+    </Frame>
+  )
+}
+
+function Frame({ navigation, children }: { navigation?: ReactNode; children: ReactNode }) {
+  return (
     <>
       <HeadContent />
       <div className="mx-auto max-w-md overflow-x-clip">
-        <main className="screen px-6 pt-8.5 pb-[calc(var(--spacing-nav)+1.5rem)]">
-          <Outlet />
-        </main>
+        <main className="screen px-6 pt-8.5 pb-[calc(var(--spacing-nav)+1.5rem)]">{children}</main>
       </div>
       <div className="above-screens">
         {IS_MOCK && <MockLabel />}
-        <BottomNav suitUp={<SuitUp />} />
+        {navigation}
         <Toaster />
       </div>
     </>

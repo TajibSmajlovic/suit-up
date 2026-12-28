@@ -1,11 +1,13 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
-import { createBackup, readBackup, restoreBackup } from './backup.ts'
+import { BrokenBackupError, createBackup, readBackup, restoreBackup } from './backup.ts'
 import { openDatabase } from './database.ts'
 import { readImage, readItems } from './items.ts'
 import { MOCK_ITEMS } from './mock/mock-items.ts'
 import { storeMockHistory, storeMockItems } from './mock/mock-wardrobe.ts'
+import version1 from './old-backups/version-1.zip?url'
+import version2 from './old-backups/version-2.zip?url'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 import { readWorn } from './worn.ts'
 
@@ -53,32 +55,114 @@ test('a backup brings the same items and pictures to another phone', async () =>
 
 test('a file that is not a whole backup is refused', async () => {
   const whole = unzipSync(await (await backUpMockWardrobe()).bytes())
-  const contents = strFromU8(whole['backup.json'] ?? new Uint8Array())
   const [firstPicture = ''] = Object.keys(whole)
   const { [firstPicture]: _missing, ...withoutOnePicture } = whole
-  const withContents = (text: string) => zip({ ...whole, 'backup.json': strToU8(text) })
+  const { 'checksums.json': _checksums, ...withoutChecksums } = whole
 
   expect(await readBackup(zip(whole))).toHaveProperty('items.length', 25)
 
   expect(await readBackup(new Blob(['not a zip']))).toBeUndefined()
   expect(await readBackup(zip(withoutOnePicture))).toBeUndefined()
-  expect(await readBackup(withContents(contents.slice(0, -2)))).toBeUndefined()
-  expect(await readBackup(withContents(withoutWardrobe(contents)))).toBeUndefined()
-  expect(await readBackup(withContents(contents.replace('"cotton"', '"silk"')))).toBeUndefined()
-  expect(
-    await readBackup(withContents(contents.replace('"version": 2', '"version": 3'))),
-  ).toBeUndefined()
+  expect(await readBackup(zip(withoutChecksums))).toBeUndefined()
 })
 
-test('a backup from before the history still brings the clothes back', async () => {
-  const files = unzipSync(await (await backUpMockWardrobe()).bytes())
-  const { worn: _worn, ...older } = JSON.parse(strFromU8(files['backup.json'] ?? new Uint8Array()))
-  files['backup.json'] = strToU8(JSON.stringify({ ...older, version: 1 }))
+test('one damaged byte in any file of a backup is enough to refuse it', async () => {
+  const whole = unzipSync(await (await backUpMockWardrobe()).bytes())
+  const names = Object.keys(whole)
+  expect(names).toHaveLength(27)
 
-  const backup = await readBackup(zip(files))
+  const accepted = await Promise.all(
+    names.map(async (name) => {
+      const damaged = whole[name]?.slice() ?? new Uint8Array()
+      const middle = Math.floor(damaged.length / 2)
+      damaged[middle] = (damaged[middle] ?? 0) ^ 1
 
-  expect(backup?.items).toHaveLength(25)
-  expect(backup?.worn).toEqual([])
+      return (await readBackup(zip({ ...whole, [name]: damaged }))) ? name : undefined
+    }),
+  )
+
+  expect(accepted.filter(Boolean)).toEqual([])
+})
+
+// Real files, made by the app as it was then. One of them may be the only copy left, so never edit them.
+test.for([
+  { version: 1, url: version1, worn: [] },
+  {
+    version: 2,
+    url: version2,
+    worn: [
+      {
+        day: '2026-12-27',
+        occasion: 'work',
+        pieces: {
+          outer: '00000000-0000-4000-a000-000000000001',
+          base: '00000000-0000-4000-a000-000000000000',
+          bottom: '00000000-0000-4000-a000-000000000002',
+          footwear: '00000000-0000-4000-a000-000000000003',
+        },
+        accessories: [
+          '00000000-0000-4000-a000-000000000004',
+          '4e0c7d3b-9c3f-4f86-8a3b-8c4c6d4f5a44',
+        ],
+      },
+    ],
+  },
+])('a backup from version $version still brings everything back', async ({ url, worn }) => {
+  const phone = await openDatabase(NEW_PHONE)
+
+  const backup = await readBackup(await (await fetch(url)).blob())
+  if (!backup) throw new Error('The backup could not be read.')
+  await restoreBackup(phone, backup)
+
+  const items = await readItems(phone)
+  expect(items.map(({ name }) => name)).toEqual([
+    'Light blue shirt',
+    'Rain jacket',
+    'Blue jeans',
+    'Brown boots',
+    'Brown belt',
+  ])
+  expect(items[1]).toMatchObject({ type: 'jacket', warmth: 'light', waterproofing: 'full' })
+  expect(items[4]).toMatchObject({
+    status: 'laundry',
+    brand: 'Zara',
+    purchaseDate: '2025-03-14',
+    notes: 'A gift',
+    photoId: '0b9a4d4c-3b0e-4f0e-9f38-5a55f1a3f0d2',
+  })
+  expect(await phone.count('images')).toBe(6)
+  expect((await readWardrobes(phone)).map(({ name }) => name)).toEqual(['City flat', 'Family home'])
+  expect(await readWorn(phone)).toEqual(worn)
+
+  phone.close()
+})
+
+test.for([
+  { reason: 'an item is there twice', change: ['a000-000000000001', 'a000-000000000000'] },
+  { reason: 'two items share a picture', change: ['b000-000000000001', 'b000-000000000000'] },
+  { reason: 'an item is in no wardrobe', change: ['8000-000000000001', '8000-000000000009'] },
+  { reason: 'a value is unknown', change: ['"cotton"', '"silk"'] },
+  { reason: 'it comes from a newer app', change: ['"version": 2', '"version": 4'] },
+  { reason: 'it is cut', change: [/\}\s*$/, ''] },
+] as const)('an older backup is refused when $reason', async ({ change: [from, to] }) => {
+  const files = unzipSync(await (await fetch(version2)).bytes())
+  const contents = strFromU8(files['backup.json'] ?? new Uint8Array())
+  const changed = contents.replace(from, to)
+  expect(changed).not.toBe(contents)
+
+  expect(await readBackup(zip({ ...files, 'backup.json': strToU8(changed) }))).toBeUndefined()
+})
+
+test('a backup that could not be restored is never handed over', async () => {
+  const phone = await openDatabase(OLD_PHONE)
+  await storeMockItems(phone, MOCK_ITEMS.slice(0, 1))
+  const [item] = await readItems(phone)
+  if (!item) throw new Error('The wardrobe is empty.')
+  await phone.put('images', new Blob([], { type: 'image/webp' }), item.drawingId)
+
+  await expect(createBackup(phone, '2026-12-27T09:00:00.000Z')).rejects.toThrow(BrokenBackupError)
+
+  phone.close()
 })
 
 test('a file that unpacks into too much is refused', async () => {
@@ -95,11 +179,6 @@ async function backUpMockWardrobe(): Promise<Blob> {
   oldPhone.close()
 
   return file
-}
-
-/** The second wardrobe gets another id, so its items are in none. */
-function withoutWardrobe(contents: string): string {
-  return contents.replace('8000-000000000001', '8000-000000000009')
 }
 
 function zip(files: Record<string, Uint8Array<ArrayBuffer>>): Blob {

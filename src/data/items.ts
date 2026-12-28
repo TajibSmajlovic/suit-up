@@ -4,6 +4,7 @@ import * as z from 'zod'
 import { imageIdsOf, itemSchema, type ImageId, type Item, type WardrobeId } from '@/domain/item.ts'
 
 import { connect, type AppDatabase } from './database.ts'
+import { askToKeepData } from './kept-data.ts'
 
 const storedItems = z.array(itemSchema)
 
@@ -26,7 +27,7 @@ type ItemsWithNewPictures = { items: readonly Item[]; newPictures?: Pictures }
 export const saveItemsMutation = mutationOptions({
   mutationFn: async ({ items, newPictures }: ItemsWithNewPictures) => {
     await storeItems(await connect(), items, newPictures)
-    askToKeepData()
+    void askToKeepData()
   },
   onSuccess: (_result, _variables, _context, { client }) => refreshItems(client),
 })
@@ -40,11 +41,6 @@ export const deleteItemMutation = mutationOptions({
 /** The list is read again before the next screen shows it, so it never opens with an old one. */
 export function refreshItems(client: QueryClient): Promise<void> {
   return client.invalidateQueries({ queryKey: itemsQuery.queryKey, refetchType: 'all' })
-}
-
-/** Without this the browser may clear everything when the phone runs out of space. */
-function askToKeepData(): void {
-  void navigator.storage.persist()
 }
 
 export async function readItems(database: AppDatabase): Promise<Item[]> {

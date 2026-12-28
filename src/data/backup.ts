@@ -9,11 +9,13 @@ import { wornOutfitSchema } from '@/domain/worn.ts'
 
 import { connect, type AppDatabase } from './database.ts'
 import { LostPictureError, readItems, type Pictures } from './items.ts'
+import { askToKeepData } from './kept-data.ts'
 import { readWardrobes, refreshAll } from './wardrobes.ts'
 import { readWorn, refreshWorn } from './worn.ts'
-import { readJson, readZip } from './zip-file.ts'
+import { readJson, readZip, type ZipContents } from './zip-file.ts'
 
 const CONTENTS_FILE = 'backup.json'
+const CHECKSUMS_FILE = 'checksums.json'
 const LAST_BACKUP = 'suitup-last-backup'
 
 /** The kinds of pictures the app stores. In the zip each one has its usual name, so any computer opens it. */
@@ -38,19 +40,28 @@ const version1Schema = z.strictObject({
   pictures: z.array(z.strictObject({ id: imageIdSchema, type: z.enum(pictureTypes) })),
 })
 
-/**
- * A backup holds everything exactly as the database does. When a stored shape changes, this gets another
- * version and still has to read the older ones.
- */
 const version2Schema = version1Schema.extend({
   version: z.literal(2),
   worn: z.array(wornOutfitSchema),
 })
 
-const contentsSchema = z.discriminatedUnion('version', [version2Schema, version1Schema])
+/**
+ * A backup holds everything exactly as the database does. When a stored shape changes, this gets another
+ * version and still has to read the older ones. Since version 3 there are checksums beside it.
+ */
+const version3Schema = version2Schema.extend({ version: z.literal(3) })
 
-type Contents = z.infer<typeof version2Schema>
+const contentsSchema = z.discriminatedUnion('version', [
+  version3Schema,
+  version2Schema,
+  version1Schema,
+])
+
+type Contents = z.infer<typeof version3Schema>
 type PictureEntry = Contents['pictures'][number]
+
+/** The SHA-256 of every other file in the zip. A zip has sums of its own, but the reader ignores them. */
+const checksumsSchema = z.record(z.string(), z.string())
 
 export type Backup = Pick<Contents, 'createdAt' | 'wardrobes' | 'items' | 'worn'> & {
   pictures: Pictures
@@ -71,10 +82,24 @@ export const createBackupMutation = mutationOptions({
 })
 
 export const restoreBackupMutation = mutationOptions({
-  mutationFn: async (backup: Backup) => restoreBackup(await connect(), backup),
-  onSuccess: (_result, _backup, _context, { client }) =>
-    Promise.all([refreshAll(client), refreshWorn(client)]),
+  mutationFn: async (backup: Backup) => {
+    await restoreBackup(await connect(), backup)
+    void askToKeepData()
+  },
+  onSuccess: (_result, { createdAt }, _context, { client }) => {
+    // The phone now has exactly what is in that file.
+    localStorage.setItem(LAST_BACKUP, createdAt)
+
+    return Promise.all([
+      refreshAll(client),
+      refreshWorn(client),
+      client.invalidateQueries({ queryKey: lastBackupQuery.queryKey }),
+    ])
+  },
 })
+
+/** It was made, but it could not be restored. */
+export class BrokenBackupError extends Error {}
 
 export async function createBackup(database: AppDatabase, createdAt: string): Promise<Blob> {
   const [items, wardrobes, worn] = await Promise.all([
@@ -95,7 +120,7 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
   )
 
   const contents: Contents = {
-    version: 2,
+    version: 3,
     createdAt,
     wardrobes,
     items,
@@ -104,9 +129,28 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
   }
   const files = Object.fromEntries(pictures.map(({ entry, bytes }) => [fileOf(entry), bytes]))
   files[CONTENTS_FILE] = strToU8(JSON.stringify(contents, undefined, 2))
+  files[CHECKSUMS_FILE] = strToU8(JSON.stringify(await checksumsOf(files), undefined, 2))
 
   // Pictures are compressed already, so the zip only holds them together.
-  return new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' })
+  const file = new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' })
+  // Now there is still something to make another one from.
+  if (!(await readBackup(file))) throw new BrokenBackupError('The backup cannot be read back.')
+
+  return file
+}
+
+async function checksumsOf(files: Readonly<Record<string, Uint8Array<ArrayBuffer>>>) {
+  const entries = Object.entries(files).map(
+    async ([name, bytes]) => [name, await checksumOf(bytes)] as const,
+  )
+
+  return Object.fromEntries(await Promise.all(entries))
+}
+
+async function checksumOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 async function packPicture(id: ImageId, picture: Blob) {
@@ -126,20 +170,49 @@ export async function readBackup(file: Blob): Promise<Backup | undefined> {
   const contents = contentsSchema.safeParse(readJson(files, CONTENTS_FILE))
   if (!files || !contents.success) return undefined
 
-  const { createdAt, wardrobes, items, pictures: entries } = contents.data
+  const { version, createdAt, wardrobes, items, pictures: entries } = contents.data
+  const isOlder = version < 3 && !files.has(CHECKSUMS_FILE)
+  if (!isOlder && !(await matchesChecksums(files))) return undefined
+
   const worn = contents.data.version === 1 ? [] : contents.data.worn
   const pictures = new Map<ImageId, Blob>()
   for (const entry of entries) {
     const bytes = files.get(fileOf(entry))
-    if (bytes) pictures.set(entry.id, new Blob([bytes], { type: entry.type }))
+    if (bytes?.length) pictures.set(entry.id, new Blob([bytes], { type: entry.type }))
   }
+  const backup = { createdAt, wardrobes, items, worn, pictures }
 
-  const hasEveryPicture = items.flatMap(imageIdsOf).every((id) => pictures.has(id))
-  const hasEveryWardrobe = items.every((item) => wardrobes.some(({ id }) => id === item.wardrobeId))
+  return isWhole(backup) ? backup : undefined
+}
 
-  return hasEveryPicture && hasEveryWardrobe
-    ? { createdAt, wardrobes, items, worn, pictures }
-    : undefined
+async function matchesChecksums(files: ZipContents): Promise<boolean> {
+  const checksums = checksumsSchema.safeParse(readJson(files, CHECKSUMS_FILE)).data
+  if (!checksums) return false
+
+  const matches = Object.entries(checksums).map(async ([name, checksum]) => {
+    const bytes = files.get(name)
+
+    return bytes !== undefined && (await checksumOf(bytes)) === checksum
+  })
+
+  return (await Promise.all(matches)).every(Boolean)
+}
+
+const isUnique = (ids: readonly string[]) => new Set(ids).size === ids.length
+
+/** Everything that an item points to is there, and nothing would take the place of something else. */
+function isWhole({ wardrobes, items, worn, pictures }: Backup): boolean {
+  const imageIds = items.flatMap(imageIdsOf)
+  const wardrobeIds = wardrobes.map(({ id }) => id)
+
+  return (
+    imageIds.every((id) => pictures.has(id)) &&
+    items.every(({ wardrobeId }) => wardrobeIds.includes(wardrobeId)) &&
+    isUnique(imageIds) &&
+    isUnique(wardrobeIds) &&
+    isUnique(items.map(({ id }) => id)) &&
+    isUnique(worn.map(({ day, occasion }) => `${day} ${occasion}`))
+  )
 }
 
 /** Replaces all wardrobes, clothes and the history, or leaves everything as it was. */

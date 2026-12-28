@@ -2,18 +2,17 @@ import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react
 import {
   createBrowserHistory,
   createRouter,
-  useRouter,
   type AnyRouter,
   type RouterHistory,
 } from '@tanstack/react-router'
 
-import { EmptyState } from '@/components/screen.tsx'
-import { Button } from '@/components/ui/button.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
+import { BrokenBackupError } from '@/data/backup.ts'
 import { LostPictureError } from '@/data/items.ts'
 import { copy } from '@/lib/copy.ts'
 import { replaceScreen } from '@/lib/replace-screen.ts'
 
+import { ScreenError } from './routes/-screen-error.tsx'
 import { routeTree } from './routeTree.gen.ts'
 
 /** Android can move the old screen away itself during a Back gesture. Animating it again would flash. */
@@ -57,6 +56,7 @@ export function createAppRouter(history: RouterHistory = createBrowserHistory())
 
 function reasonFor(error: Error): string {
   if (error instanceof LostPictureError) return copy.backup.lostPicture(error.itemName)
+  if (error instanceof BrokenBackupError) return copy.backup.broken
 
   return error.name === 'QuotaExceededError' ? copy.error.noSpace : copy.error.notSaved
 }
@@ -80,16 +80,4 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof createAppRouter>
   }
-}
-
-function ScreenError() {
-  const { invalidate } = useRouter()
-
-  return (
-    <EmptyState
-      title={copy.error.title}
-      text={copy.error.text}
-      action={<Button onClick={() => void invalidate()}>{copy.error.action}</Button>}
-    />
-  )
 }

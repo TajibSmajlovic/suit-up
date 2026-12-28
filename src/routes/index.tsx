@@ -5,9 +5,11 @@ import { useState } from 'react'
 import { SlidersIcon } from '@/components/icons.tsx'
 import { BottomActions, Screen } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
+import { lastBackupQuery } from '@/data/backup.ts'
 import { savePlanMutation } from '@/data/plan.ts'
 import { chooseWardrobeMutation, saveWardrobeMutation } from '@/data/wardrobes.ts'
 import { deleteWornMutation, saveWornMutation, wornQuery } from '@/data/worn.ts'
+import { needsBackup } from '@/domain/backup-reminder.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import {
@@ -32,12 +34,13 @@ import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { headline } from '@/features/weather/weather-text.ts'
 import { WeatherDetails } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
-import { dayOn, namePastDay } from '@/lib/days.ts'
+import { dayOn, daysBetween, namePastDay } from '@/lib/days.ts'
 import { useNow } from '@/lib/use-now.ts'
 
 import { useDay } from './-use-day.ts'
 
 export const Route = createFileRoute('/')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(lastBackupQuery),
   head: () => ({ meta: [{ title: pageTitle(copy.today.title) }] }),
   component: TodayScreen,
 })
@@ -65,6 +68,7 @@ function TodayScreen() {
           {plan.isForTonight ? copy.weather.getReady : copy.weather.goOut}
         </Button>
       )}
+      <BackupReminder itemCount={allItems.length} />
       {wardrobes.length > 1 && (
         <div className="mt-3 text-section">
           <WardrobeSwitch
@@ -81,6 +85,24 @@ function TodayScreen() {
         <Outfit day={day} onChange={savePlan} />
       )}
     </Screen>
+  )
+}
+
+/** Leads to Settings, where a backup is made. It goes away only with a backup. */
+function BackupReminder({ itemCount }: { itemCount: number }) {
+  const { data: lastBackup } = useSuspenseQuery(lastBackupQuery)
+  const today = dayOn(useNow())
+  const daysSince = lastBackup ? daysBetween(dayOn(Date.parse(lastBackup)), today) : undefined
+  if (!needsBackup({ itemCount, daysSince })) return null
+
+  return (
+    <Link
+      to="/settings"
+      className="mt-3 flex min-h-12 press items-center justify-between gap-3 rounded-2xl bg-card px-4 py-2"
+    >
+      <span className="text-pretty">{copy.backup.remind(daysSince)}</span>
+      <span className="shrink-0 font-semibold">{copy.backup.create}</span>
+    </Link>
   )
 }
 

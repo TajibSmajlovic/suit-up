@@ -473,8 +473,14 @@ export const copy = {
   settings: { title: 'Settings' },
   backup: {
     title: 'Your data',
-    text: 'Your clothes, pictures and history are only on this phone. Save a backup so you do not lose them with it.',
+    text: 'Your clothes, pictures and history are only on this phone. Save a backup and keep it on Drive or a computer, so you do not lose them with the phone.',
+    notKept:
+      'The phone may delete them when it runs out of space. That is less likely when SuitUp is installed on the home screen.',
+    remind: (days: number | undefined) =>
+      days === undefined ? 'You have no backup yet' : `The last backup is ${days} days old`,
     create: 'Save a backup',
+    created: 'The backup is whole. Now move it from the downloads to Drive or a computer.',
+    broken: 'The backup did not come out whole, so it was not saved. Try again.',
     restore: 'Restore',
     none: 'No backup yet',
     last: (day: string) => `Last backup: ${day}`,
@@ -485,8 +491,9 @@ export const copy = {
     restored: (count: number) => (count === 1 ? '1 item is back' : `${count} items are back`),
     replace: {
       title: 'Replace all your clothes?',
-      text: (current: number, day: string, restored: number) =>
-        `You have ${countItems(current)} now. The backup from ${day} has ${restored}. All wardrobes and the history become what is in the backup, and this cannot be undone.`,
+      /** Without the first number when the clothes on the phone cannot be read. */
+      text: (current: number | undefined, day: string, restored: number) =>
+        `${current === undefined ? '' : `You have ${countItems(current)} now. `}The backup from ${day} has ${countItems(restored)}. All wardrobes and the history become what is in the backup, and this cannot be undone.`,
       confirm: 'Replace',
       cancel: 'Keep what I have',
     },
@@ -495,6 +502,10 @@ export const copy = {
     title: 'This screen did not load',
     text: 'Try again. If it keeps happening, close SuitUp and open it once more.',
     action: 'Try again',
+    restore: {
+      title: 'If that does not help',
+      text: 'Bring everything back from your last backup.',
+    },
     notSaved: 'That was not saved. Try again.',
     noSpace:
       'That was not saved, because the phone is full. Make some space on it, then try again.',

@@ -96,8 +96,10 @@ export function draftToSave({ draft, accepted }: ReviewedItem, owned: readonly I
     return { ...current, ...draft, wardrobeId, status }
   }
 
+  if (!accepted) return draft
+
   // The owner deleted it meanwhile, and its pictures are gone with it.
-  const { drawingId: _drawingId, photoId: _photoId, ...described } = accepted ?? draft
+  const { drawingId: _drawingId, photoId: _photoId, ...described } = accepted
 
   return { ...described, ...draft }
 }

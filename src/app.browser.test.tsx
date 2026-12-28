@@ -1,5 +1,6 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
+import { createBackup } from './data/backup.ts'
 import { connect } from './data/database.ts'
 import { readItems } from './data/items.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
@@ -187,6 +188,61 @@ test('an item that lost its picture stops the backup, until it gets a new one', 
   await app.getByRole('link', { name: 'Settings' }).click()
   await app.getByRole('button', { name: 'Save a backup' }).click()
   await expect.element(app.getByText(/^Last backup:/)).toBeVisible()
+})
+
+test('a backup brings everything back when no screen opens', async () => {
+  const database = await connect()
+  await storeMockItems(database, MOCK_ITEMS)
+  const backup = await createBackup(database, '2026-12-01T09:00:00.000Z')
+  // What an older version of the app could write: a belt is not a piece.
+  const [item] = await readItems(database)
+  if (!item) throw new Error('The wardrobe is empty.')
+  const pieces = JSON.parse(`{ "belt": "${item.id}" }`)
+  await database.put('worn', { day: '2026-12-27', occasion: 'work', pieces, accessories: [] })
+
+  const app = await openApp('/wardrobe')
+  await expect.element(app.getByText('This screen did not load')).toBeVisible()
+  await app.getByLabelText('Restore').upload(new File(['not a backup'], 'other.zip'))
+  await expect.element(app.getByText(/^This file is not a whole SuitUp backup/)).toBeVisible()
+  await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
+  const question = app.getByRole('dialog', { name: 'Replace all your clothes?' })
+  await expect
+    .element(question.getByText(/^The backup from 1 December 2026 has 25 items/))
+    .toBeVisible()
+  await question.getByRole('button', { name: 'Replace' }).click()
+
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+  await expect.element(app.getByRole('button', { name: 'Suit up' })).toBeVisible()
+})
+
+test('Today reminds of a backup until there is one', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/')
+  const reminder = app.getByRole('link', { name: /^You have no backup yet/ })
+
+  await reminder.click()
+  await app.getByRole('button', { name: 'Save a backup' }).click()
+  await expect.element(app.getByText(/^The backup is whole/)).toBeVisible()
+  await app.getByRole('link', { name: 'Today' }).first().click()
+
+  await expect.element(app.getByRole('link', { name: 'Settings' })).toBeVisible()
+  await expect.element(reminder).not.toBeInTheDocument()
+})
+
+test('Settings warns while the phone does not promise to keep the clothes', async () => {
+  const asking = vi.spyOn(navigator.storage, 'persist').mockResolvedValue(false)
+  onTestFinished(() => asking.mockRestore())
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/settings')
+  const warning = app.getByText(/may delete them when it runs out of space/)
+  await expect.element(warning).toBeVisible()
+
+  asking.mockResolvedValue(true)
+  await app.getByRole('link', { name: 'Today' }).first().click()
+  await app.getByRole('link', { name: 'Settings' }).click()
+
+  await expect.element(app.getByRole('heading', { name: 'Your data' })).toBeVisible()
+  await expect.element(warning).not.toBeInTheDocument()
 })
 
 function widthOf(image: Element): number {
