@@ -1,4 +1,3 @@
-import { deleteDB } from 'idb'
 import { afterAll, beforeEach, expect, test } from 'vitest'
 
 import { connect, openDatabase } from '../database.ts'
@@ -7,10 +6,7 @@ import { startMockWardrobe } from './mock-wardrobe.ts'
 
 const testAddress = window.location.href
 
-beforeEach(async () => {
-  openTab()
-  await Promise.all([deleteDB('suitup'), deleteDB('suitup-mock')])
-})
+beforeEach(openTab)
 
 afterAll(() => goTo(testAddress))
 

@@ -3,16 +3,17 @@ import type { MainSlot } from './item-types.ts'
 import type { Item } from './item.ts'
 import {
   demandsOf,
+  insideOf,
   isClash,
-  NO_LAYER,
   rate,
   rateOutfit,
   traitsOf,
+  type Inside,
   type Verdict,
   type Weather,
 } from './outfit-score.ts'
-import { differences, withPiece, type Outfit, type PieceIds } from './outfit.ts'
-import { cleanIn, preferring, type Situation } from './situation.ts'
+import { differences, INSIDE_SLOTS, withPiece, type Outfit, type PieceIds } from './outfit.ts'
+import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   BOOTS_BELOW,
   CLOSE_TO_BEST,
@@ -86,14 +87,16 @@ function poolsFor(situation: Situation): Pools {
 }
 
 function neededPool(slot: NeededSlot, situation: Situation): readonly Item[] {
-  return lockedIn(slot, situation) ?? cleanFor(slot, situation)
+  const locked = lockedIn(slot, situation)
+
+  return locked ? [locked] : cleanFor(slot, situation)
 }
 
 /** A layer that is left out stands as `undefined` among the items. */
 function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (Item | undefined)[] {
   const { choices, weather } = situation
   const locked = lockedIn(slot, situation)
-  if (locked) return locked
+  if (locked) return [locked]
   if (choices[slot] === 'without') return [undefined]
 
   const isWanted = choices[slot] === 'wear'
@@ -102,12 +105,6 @@ function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (It
   const isNeeded = isWanted || (slot === 'outer' && weather.wet !== undefined)
 
   return isNeeded && pool.length > 0 ? pool : [undefined, ...pool]
-}
-
-function lockedIn(slot: MainSlot, situation: Situation): [Item] | undefined {
-  const item = cleanIn(slot, situation).find(({ id }) => situation.locked.includes(id))
-
-  return item && [item]
 }
 
 function cleanFor(slot: MainSlot, situation: Situation): readonly Item[] {
@@ -164,20 +161,28 @@ type Round = Readonly<{ shown: readonly PieceIds[]; newPieces: number }>
 
 /** Every outfit that is close to the best one, among those that are new enough. */
 function findBest(pools: Pools, weather: Weather, { shown, newPieces }: Round): Rated[] {
+  const demands = demandsOf(weather)
+  const outers = pools.outer.map(withTraits)
   let best = 0
   let found: Rated[] = []
 
-  forEachOutfit(pools, weather, (verdict, toOutfit) => {
-    if (typeof verdict !== 'number' || verdict < best - CLOSE_TO_BEST) return
+  forEachInside(pools, (inside, pieces) => {
+    // The other ones differ enough already, whatever goes on top.
+    const alike = shown.filter((other) => differences(pieces, other, INSIDE_SLOTS) < newPieces)
 
-    const outfit = toOutfit()
-    if (shown.some((other) => differences(outfit, other) < newPieces)) return
+    for (const outer of outers) {
+      const points = rate(inside, outer.traits, demands)
+      if (typeof points !== 'number' || points < best - CLOSE_TO_BEST) continue
 
-    if (verdict > best) {
-      best = verdict
-      found = found.filter(({ points }) => points >= best - CLOSE_TO_BEST)
+      const outfit = { ...pieces, outer: outer.item }
+      if (alike.some((other) => differences(outfit, other) < newPieces)) continue
+
+      if (points > best) {
+        best = points
+        found = found.filter((rated) => rated.points >= best - CLOSE_TO_BEST)
+      }
+      found.push({ outfit, points })
     }
-    found.push({ outfit, points: verdict })
   })
 
   return found
@@ -199,58 +204,56 @@ function pickOne(rated: readonly Rated[], random: number): Outfit | undefined {
 }
 
 function whyNothing(pools: Pools, weather: Weather): Answer {
+  const demands = demandsOf(weather)
+  const outers = pools.outer.map(traitsOf)
   const verdicts = new Set<Verdict | 'fits'>()
-  forEachOutfit(pools, weather, (verdict) =>
-    verdicts.add(typeof verdict === 'number' ? 'fits' : verdict),
-  )
+
+  forEachInside(pools, (inside) => {
+    for (const outer of outers) {
+      const verdict = rate(inside, outer, demands)
+      verdicts.add(typeof verdict === 'number' ? 'fits' : verdict)
+    }
+  })
   if (verdicts.has('fits')) return { kind: 'only-one' }
   const because = (['too-cold', 'too-warm'] as const).find((reason) => verdicts.has(reason))
 
   return { kind: 'nothing-fits', because: because ?? 'clash' }
 }
 
-/** Goes through every combination, apart from those that clash before the layers. The outfit is put together only when somebody asks for it. */
-function forEachOutfit(
+/** Goes through all the clothes that can be under an outer layer, apart from those that clash. */
+function forEachInside(
   pools: Pools,
-  weather: Weather,
-  visit: (verdict: Verdict, toOutfit: () => Outfit) => void,
+  visit: (inside: Inside, pieces: Omit<Outfit, 'outer'>) => void,
 ): void {
-  const demands = demandsOf(weather)
   const bottoms = pools.bottom.map(withTraits)
   const pairs = pools.footwear.map(withTraits)
   const middles = pools.middle.map(withTraits)
-  const outers = pools.outer.map(withTraits)
 
   for (const base of pools.base.map(withTraits)) {
     for (const bottom of bottoms) {
       for (const footwear of pairs) {
-        const needed = {
-          base: base.traits,
-          bottom: bottom.traits,
-          footwear: footwear.traits,
-          middle: NO_LAYER,
-          outer: NO_LAYER,
-        }
-        if (isClash(needed)) continue
-
         for (const middle of middles) {
-          for (const outer of outers) {
-            const verdict = rate({ ...needed, middle: middle.traits, outer: outer.traits }, demands)
-            visit(verdict, () => ({
-              base: base.item,
-              bottom: bottom.item,
-              footwear: footwear.item,
-              ...(middle.item && { middle: middle.item }),
-              ...(outer.item && { outer: outer.item }),
-            }))
-          }
+          const inside = insideOf({
+            base: base.traits,
+            middle: middle.traits,
+            bottom: bottom.traits,
+            footwear: footwear.traits,
+          })
+          if (isClash(inside.traits)) continue
+
+          visit(inside, {
+            base: base.item,
+            middle: middle.item,
+            bottom: bottom.item,
+            footwear: footwear.item,
+          })
         }
       }
     }
   }
 }
 
-const withTraits = <One extends Item | undefined>(item: One) => ({
+const withTraits = <Piece extends Item | undefined>(item: Piece) => ({
   item,
-  traits: item ? traitsOf(item) : NO_LAYER,
+  traits: traitsOf(item),
 })

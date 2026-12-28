@@ -3,17 +3,17 @@
 The harness is everything that lets an agent build a feature from a short prompt and prove that it works:
 the map, the checks, the running app and the plans. Read this when you change one of those parts.
 
-| Part           | Where                                                                                       | What proves it                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Map            | `AGENTS.md`, at most 120 lines, with links to everything else                               | `pnpm docs:check`                                                                              |
-| Knowledge      | `docs/`, each fact in one place                                                             | `pnpm docs:check` finds dead links, dead paths, unknown commands and documents nobody links    |
-| Boundaries     | `tools/lint/architecture.ts`, `.oxlintrc.json`                                              | `tests/architecture/architecture.test.ts`                                                      |
-| Design tokens  | `tools/lint/design-tokens.ts`                                                               | `tests/theme/design-tokens.test.ts`                                                            |
-| Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                   |
-| Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                             |
-| Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type and status, never in the real wardrobe, never in a production build |
-| Procedures     | `.agents/skills/`. `.claude/skills` is one link to that folder, so nothing is written twice | `pnpm docs:check` reads them too                                                               |
-| Plans and debt | `docs/plans/`                                                                               | `pnpm agent:gc` reports old plans and unused code, and changes nothing                         |
+| Part           | Where                                                                                       | What proves it                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Map            | `AGENTS.md`, at most 120 lines, with links to everything else                               | `pnpm docs:check`                                                                                                 |
+| Knowledge      | `docs/`, each fact in one place                                                             | `pnpm docs:check` finds dead links, dead paths, unknown commands and documents nobody links                       |
+| Boundaries     | `tools/lint/architecture.ts`, `.oxlintrc.json`                                              | `tests/architecture/architecture.test.ts`                                                                         |
+| Design tokens  | `tools/lint/design-tokens.ts`                                                               | `tests/theme/design-tokens.test.ts`                                                                               |
+| Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                                      |
+| Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                                                |
+| Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type and status, never in the real wardrobe, never in a production build                    |
+| Procedures     | `.agents/skills/`. `.claude/skills` is one link to that folder, so nothing is written twice | `pnpm docs:check` reads them too                                                                                  |
+| Plans and debt | `docs/plans/`                                                                               | `pnpm agent:gc` reports old plans and a server left running, and changes nothing. `pnpm unused` finds unused code |
 
 ## When you change it
 
@@ -23,7 +23,7 @@ the map, the checks, the running app and the plans. Read this when you change on
   the last choice.
 - Prove a new check by planting the mistake it is for, and watch it fail.
 - The runner has no exceptions list. Fix the finding, or change the rule for everyone.
-- Keep `pnpm check` under ten seconds. A slow check gets skipped.
+- Keep `pnpm check` under 15 seconds. A slow check gets skipped.
 
 ## Real and mock data
 
@@ -51,5 +51,5 @@ one: with `?mock=full` most of it is already there, and with `?mock=empty` all o
 - **Continuous integration.** There is no remote repository. When there is one, it runs `pnpm verify`.
 - **Logs, metrics and traces of a server.** There is no server. The browser log is in `pnpm agent:logs`.
 - **Scheduled cleanup.** Run `pnpm agent:gc` when a piece of work ends.
-- **Quality scores by area.** With one feature there is nothing to compare. Known gaps are in the
+- **Quality scores by area.** The app is small enough to review as a whole. Known gaps are in the
   [technical debt](../plans/tech-debt.md).

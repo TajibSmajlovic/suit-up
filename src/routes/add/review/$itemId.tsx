@@ -7,9 +7,10 @@ import { showToast } from '@/components/ui/toaster.tsx'
 import type { OpenReview } from '@/data/package.ts'
 import type { ImageId } from '@/domain/item.ts'
 import { acceptItem, nextStep, undoItem, updateItem, type ReviewedItem } from '@/domain/review.ts'
+import { checkText } from '@/features/import/check-text.ts'
 import { ItemComparison } from '@/features/import/item-comparison.tsx'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
-import { DraftPicture } from '@/features/wardrobe/item-picture.tsx'
+import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { leaveTo } from '@/lib/leave-to.ts'
 
@@ -64,12 +65,7 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
 
   const picture = (imageId: ImageId | undefined, growsWith?: string) =>
     imageId && (
-      <DraftPicture
-        imageId={imageId}
-        newPictures={review.pictures}
-        data-grows={growsWith}
-        className="max-h-full max-w-full drop-shadow-garment"
-      />
+      <DraftDrawing imageId={imageId} newPictures={review.pictures} growsWith={growsWith} />
     )
 
   if (step.kind === 'alike' || step.kind === 'changed') {
@@ -105,9 +101,7 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
       <BackLink to="/add/review">{copy.review.back}</BackLink>
       <h1 className="text-title">{copy.review.checkTitle}</h1>
       <p className="mt-0.5 text-pretty text-muted-foreground">
-        {step.kind === 'incomplete'
-          ? copy.review.completeText
-          : copy.review.checkText(unsure.length)}
+        {step.kind === 'incomplete' ? copy.review.completeText : checkText(item)}
       </p>
       <ItemForm
         start={draft}

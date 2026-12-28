@@ -25,7 +25,6 @@ const ANSWER = {
 }
 
 beforeEach(() => {
-  localStorage.clear()
   vi.useFakeTimers({ toFake: ['Date'], now: START * 1000 })
 })
 

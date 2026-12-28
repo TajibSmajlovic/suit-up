@@ -2,12 +2,10 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { connect } from './data/database.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
-import { mockId, storeMockItems } from './data/mock/mock-wardrobe.ts'
-import { wardrobeSchema } from './domain/wardrobe.ts'
+import { storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { openApp } from './open-app.tsx'
 
-beforeEach(async () => {
-  await storeNewWardrobe()
+beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) })
 })
 
@@ -74,11 +72,3 @@ test('without a connection, Today shows the last known forecast', async () => {
     .toHaveTextContent('2°, rain from 15:00')
   await expect.element(withForecast.getByText(/This is from 9 April at 17:30/)).toBeVisible()
 })
-
-/** As on a phone that opens the app for the first time. */
-async function storeNewWardrobe(): Promise<void> {
-  const database = await connect()
-  await storeMockItems(database, [])
-  await Promise.all([database.clear('items'), database.clear('wardrobes')])
-  await database.put('wardrobes', wardrobeSchema.parse({ id: mockId('8', 0), name: 'My wardrobe' }))
-}

@@ -57,6 +57,11 @@ function lookOf(plan: Plan, clothesNow: readonly Item[] = items) {
   return look
 }
 
+const withInLaundry = (dirty: Item): Item[] => [
+  ...items.filter(({ id }) => id !== dirty.id),
+  { ...dirty, status: 'laundry' },
+]
+
 const wornIn = (plan: Plan) => {
   const { outfit, accessories } = lookOf(plan)
 
@@ -100,12 +105,9 @@ test('every occasion has its own outfit', () => {
 test('an outfit is gone when one of its pieces is in the laundry', () => {
   const plan = suitedUp()
   const worn = find(plan, 'footwear')
-  const later = items.map((item): Item =>
-    item.id === worn.id ? { ...item, status: 'laundry' } : item,
-  )
 
   expect(lookFor(plan, { items, weather })).toBeDefined()
-  expect(lookFor(plan, { items: later, weather })).toBeUndefined()
+  expect(lookFor(plan, { items: withInLaundry(worn), weather })).toBeUndefined()
 })
 
 test('Again keeps what is locked, until it is unlocked', () => {
@@ -118,6 +120,13 @@ test('Again keeps what is locked, until it is unlocked', () => {
   ])
   expect(lookOf(unlockAll(plan)).situation.locked).toEqual([])
   expect(lookOf(toggleLock(plan, burgundySweater.id)).situation.locked).toEqual([])
+})
+
+test('a lock waits while its item is in the laundry', () => {
+  const plan = toggleLock(suitedUp(), scarf.id)
+
+  expect(lookOf(plan, withInLaundry(scarf)).situation.locked).toEqual([])
+  expect(lookOf(plan).situation.locked).toEqual([scarf.id])
 })
 
 describe('Replace', () => {

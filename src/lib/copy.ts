@@ -454,7 +454,7 @@ export const copy = {
     title: 'History',
     empty: {
       title: 'No outfits yet',
-      text: 'When you wear a suggestion, tap “I wore this” and it shows up here.',
+      text: 'SuitUp does not remember what you wear yet.',
       action: 'Go to Today',
     },
   },
@@ -468,6 +468,8 @@ export const copy = {
     last: (day: string) => `Last backup: ${day}`,
     unreadable:
       'This file is not a whole SuitUp backup. Nothing has changed, so you can choose another one.',
+    lostPicture: (name: string) =>
+      `“${name}” has lost its picture, so there is no backup. Give it a new one, then try again.`,
     restored: (count: number) => (count === 1 ? '1 item is back' : `${count} items are back`),
     replace: {
       title: 'Replace all your clothes?',
@@ -481,12 +483,18 @@ export const copy = {
     title: 'This screen did not load',
     text: 'Try again. If it keeps happening, close SuitUp and open it once more.',
     action: 'Try again',
-    notSaved: 'That was not saved. Check that the phone has free space, then try again.',
+    notSaved: 'That was not saved. Try again.',
+    noSpace:
+      'That was not saved, because the phone is full. Make some space on it, then try again.',
   },
   notFound: { title: 'There is no such screen', action: 'Go to Today' },
 } as const
 
 type WeatherDetails = Readonly<Record<'day' | 'from' | 'to' | 'place' | 'temperatures', string>>
+
+/** What is known about an item, on one line. */
+export const joinFacts = (facts: readonly (string | false | undefined)[]): string =>
+  facts.filter(Boolean).join(' · ')
 
 export const pageTitle = (screen: string): string => `${screen} · ${copy.appName}`
 

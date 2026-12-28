@@ -23,6 +23,18 @@ export function DraftPicture({ newPictures, ...props }: DraftPictureProps) {
   return newPicture ? <Picture blob={newPicture} {...imageProps} /> : <ItemPicture {...props} />
 }
 
+/** As large as its box lets it be. */
+const FITTED_DRAWING = 'max-h-full max-w-full drop-shadow-garment'
+
+type DraftDrawingProps = Pick<DraftPictureProps, 'imageId' | 'newPictures'> & {
+  /** The item whose drawing on the next screen this one grows into. */
+  growsWith: string | undefined
+}
+
+export function DraftDrawing({ growsWith, ...props }: DraftDrawingProps) {
+  return <DraftPicture {...props} data-grows={growsWith} className={FITTED_DRAWING} />
+}
+
 type ItemDrawingProps = { item: Item; className: string }
 
 /**
@@ -32,11 +44,7 @@ type ItemDrawingProps = { item: Item; className: string }
 export function ItemDrawing({ item, className }: ItemDrawingProps) {
   return (
     <div className={`flex items-center justify-center ${className}`}>
-      <ItemPicture
-        imageId={item.drawingId}
-        data-grows={item.id}
-        className="max-h-full max-w-full drop-shadow-garment"
-      />
+      <ItemPicture imageId={item.drawingId} data-grows={item.id} className={FITTED_DRAWING} />
     </div>
   )
 }

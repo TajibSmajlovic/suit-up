@@ -4,10 +4,11 @@ import { useState } from 'react'
 
 import { BackLink } from '@/components/back-link.tsx'
 import { saveItemsMutation, type Pictures } from '@/data/items.ts'
-import type { ItemDraft } from '@/domain/item-draft.ts'
 import { imageIdSchema, itemIdSchema, type Item } from '@/domain/item.ts'
-import type { Description, DescribedProperty } from '@/domain/package.ts'
+import type { Description } from '@/domain/package.ts'
+import type { ImportedItem } from '@/domain/review.ts'
 import { AiSteps } from '@/features/import/ai-steps.tsx'
+import { checkText } from '@/features/import/check-text.ts'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute('/add/ai')({
   component: AiScreen,
 })
 
-type Answer = { draft: ItemDraft; pictures: Pictures; unsure: readonly DescribedProperty[] }
+type Answer = ImportedItem & { pictures: Pictures }
 
 function AiScreen() {
   const { wardrobes, chosen } = useWardrobe()
@@ -58,7 +59,7 @@ function AiScreen() {
       <BackLink to="/add">{copy.nav.add}</BackLink>
       <h1 className="text-title">{answer ? copy.review.checkTitle : copy.ai.title}</h1>
       <p className="mt-0.5 text-pretty text-muted-foreground">
-        {answer ? textAbout(answer.unsure) : copy.ai.text}
+        {answer ? checkText(answer) : copy.ai.text}
       </p>
       {answer ? (
         <ItemForm
@@ -75,6 +76,3 @@ function AiScreen() {
     </>
   )
 }
-
-const textAbout = (unsure: readonly DescribedProperty[]) =>
-  unsure.length > 0 ? copy.review.checkText(unsure.length) : copy.itemForm.editText

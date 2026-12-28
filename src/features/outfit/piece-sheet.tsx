@@ -7,7 +7,7 @@ import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
 import { choose, replace, toggleLock, type Look, type Plan } from '@/domain/plan.ts'
 import { OPTIONAL_SLOTS } from '@/domain/situation.ts'
-import { copy } from '@/lib/copy.ts'
+import { copy, joinFacts } from '@/lib/copy.ts'
 
 import type { RenderDrawing } from './outfit-list.tsx'
 
@@ -81,12 +81,9 @@ export function PieceSheet(props: PieceSheetProps) {
   )
 }
 
-function factsOf(item: Item): string {
-  const facts = [
+const factsOf = (item: Item) =>
+  joinFacts([
     copy.types[item.type],
     'warmth' in item && copy.item.warmth(copy.warmths[item.warmth]),
     copy.formalities[item.formality].name,
-  ]
-
-  return facts.filter(Boolean).join(' · ')
-}
+  ])

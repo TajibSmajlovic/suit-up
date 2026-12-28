@@ -27,7 +27,7 @@ test('Suit up leads to an outfit from any screen, and Again to another one', asy
   await app.getByRole('link', { name: 'History' }).click()
   await app.getByRole('button', { name: 'Suit up' }).click()
   await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
-  expect(namesOf(app.getByRole('button', pieces))).toEqual(first)
+  await expect.poll(() => namesOf(app.getByRole('button', pieces))).toEqual(first)
 
   await app.getByRole('button', { name: 'Again' }).click()
   await expect.poll(() => namesOf(app.getByRole('button', pieces))).not.toEqual(first)
@@ -36,7 +36,7 @@ test('Suit up leads to an outfit from any screen, and Again to another one', asy
   await app.unmount()
   const reopened = await openApp('/')
   await expect.element(reopened.getByRole('button', { name: 'Again' })).toBeVisible()
-  expect(namesOf(reopened.getByRole('button', pieces))).toEqual(second)
+  await expect.poll(() => namesOf(reopened.getByRole('button', pieces))).toEqual(second)
 })
 
 test('a locked item stays, and the others are replaced or left out', async () => {
@@ -92,6 +92,19 @@ test('in the evening, Suit up is for tomorrow or for going out tonight', async (
   await app.getByRole('button', { name: 'Get ready for tomorrow' }).click()
   await expect.element(app.getByText(/^Tomorrow 8:00 to 18:00/)).toBeVisible()
   await expect.element(app.getByRole('button', { name: 'Suit up' })).toBeVisible()
+})
+
+test('what changes while Suit up waits for the forecast is not lost', async () => {
+  const { promise: forecastAfter, resolve: letForecastCome } = Promise.withResolvers<void>()
+  const app = await openApp('/', { forecastAfter })
+  const date = app.getByRole('button', { name: 'Date', exact: true })
+
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await date.click()
+  letForecastCome()
+
+  await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
+  await expect.element(date).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('without a forecast it still suggests, and says for what', async () => {

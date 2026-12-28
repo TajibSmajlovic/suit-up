@@ -15,7 +15,7 @@ import type { ItemDraft } from '@/domain/item-draft.ts'
 import type { WardrobeId } from '@/domain/item.ts'
 import { nextStep, sendTo, updateItem, type ReviewStep } from '@/domain/review.ts'
 import { ReviewList } from '@/features/import/review-list.tsx'
-import { DraftPicture } from '@/features/wardrobe/item-picture.tsx'
+import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
@@ -100,11 +100,10 @@ function OpenItems({ review }: { review: OpenReview }) {
           // While it waits for an answer, its row says how it differs.
           note: step.kind === 'changed' ? undefined : noteOf(draft),
           picture: draft.drawingId && (
-            <DraftPicture
+            <DraftDrawing
               imageId={draft.drawingId}
               newPictures={review.pictures}
-              data-grows={draft.id}
-              className="max-h-full max-w-full drop-shadow-garment"
+              growsWith={draft.id}
             />
           ),
         }))}

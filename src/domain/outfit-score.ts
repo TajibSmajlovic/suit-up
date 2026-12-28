@@ -23,49 +23,52 @@ export type Weather = Pick<Outlook, 'coldest' | 'warmest' | 'sky' | 'wet'>
 export type Verdict = number | 'clash' | 'too-cold' | 'too-warm'
 
 export function rateOutfit(outfit: Outfit, weather: Weather): Verdict {
-  return rate(traitsOfOutfit(outfit), demandsOf(weather))
+  return rate(insideOfOutfit(outfit), traitsOf(outfit.outer), demandsOf(weather))
 }
 
-const traitsOfOutfit = ({ base, middle, outer, bottom, footwear }: Outfit): OutfitTraits => ({
-  base: traitsOf(base),
-  middle: middle ? traitsOf(middle) : NO_LAYER,
-  outer: outer ? traitsOf(outer) : NO_LAYER,
-  bottom: traitsOf(bottom),
-  footwear: traitsOf(footwear),
-})
+const insideOfOutfit = ({ base, middle, bottom, footwear }: Outfit): Inside =>
+  insideOf({
+    base: traitsOf(base),
+    middle: traitsOf(middle),
+    bottom: traitsOf(bottom),
+    footwear: traitsOf(footwear),
+  })
 
-/** What counts about one item, worked out once, because a wardrobe has millions of combinations. */
-export type Traits = Readonly<{
-  type: ItemType | 'none'
-  clo: number
+/** What counts about one piece, or about several of them together. */
+type SharedTraits = Readonly<{
   mostFormal: number
   leastFormal: number
-  lightness: number
-  isPatterned: boolean
-  isStrongPattern: boolean
-  isDenim: boolean
-  isWaterproof: boolean
-  /** One bit for its color, when that is not neutral, so that a repeated color counts once. */
+  /** How many pieces have one. */
+  patterns: number
+  strongPatterns: number
+  denim: number
+  /** One bit for each color that is not neutral, so that a repeated color counts once. */
   bright: number
   muted: number
 }>
 
-/** Changes nothing about the rest of an outfit. */
-export const NO_LAYER: Traits = {
+/** Worked out once for each item, because a wardrobe has millions of combinations. */
+export type Traits = SharedTraits &
+  Readonly<{ type: ItemType | 'none'; clo: number; lightness: number; isWaterproof: boolean }>
+
+/** A layer that is left out changes nothing about the rest. */
+const NO_LAYER: Traits = {
   type: 'none',
   clo: 0,
   mostFormal: 0,
   leastFormal: Infinity,
-  lightness: 0,
-  isPatterned: false,
-  isStrongPattern: false,
-  isDenim: false,
-  isWaterproof: false,
+  patterns: 0,
+  strongPatterns: 0,
+  denim: 0,
   bright: 0,
   muted: 0,
+  lightness: 0,
+  isWaterproof: false,
 }
 
-export function traitsOf(item: Item): Traits {
+export function traitsOf(item: Item | undefined): Traits {
+  if (!item) return NO_LAYER
+
   const { type, formality, pattern, primaryColor: color } = item
   const isDenim = type === 'jeans' || item.material === 'denim'
   // Blue is the color that denim is expected to have, so it does not stand out.
@@ -78,13 +81,13 @@ export function traitsOf(item: Item): Traits {
     clo: cloOf(item),
     mostFormal: formality,
     leastFormal: formality,
-    lightness,
-    isPatterned: pattern !== 'solid',
-    isStrongPattern: isStrongPattern(item),
-    isDenim,
-    isWaterproof: isWaterproof(item),
+    patterns: Number(pattern !== 'solid'),
+    strongPatterns: Number(isStrongPattern(item)),
+    denim: Number(isDenim),
     bright: strength === 'bright' ? bit : 0,
     muted: strength === 'muted' ? bit : 0,
+    lightness,
+    isWaterproof: isWaterproof(item),
   }
 }
 
@@ -102,76 +105,88 @@ export function demandsOf({ coldest, warmest, wet }: Weather): Demands {
   return { clo: neededClo(coldest), cloWithoutOuter: neededClo(warmest), isWet: wet !== undefined }
 }
 
-export type OutfitTraits = Readonly<Record<MainSlot, Traits>>
+type InsidePieces = Readonly<Record<Exclude<MainSlot, 'outer'>, Traits>>
 
-export function rate(pieces: OutfitTraits, demands: Demands): Verdict {
-  if (isClash(pieces)) return 'clash'
+/** An outfit without its outer layer, worked out once for all the layers that can go over it. */
+export type Inside = Readonly<{
+  pieces: InsidePieces
+  traits: SharedTraits
+  clo: number
+  isTopLikeBottom: boolean
+}>
 
-  const warmth = warmthShare(pieces, demands)
+export function insideOf(pieces: InsidePieces): Inside {
+  const { base, middle, bottom, footwear } = pieces
+  const top = middle.type === 'none' ? base : middle
+
+  return {
+    pieces,
+    traits: together(together(base, middle), together(bottom, footwear)),
+    clo: UNDERWEAR_CLO + base.clo + middle.clo + bottom.clo + footwear.clo,
+    isTopLikeBottom: Math.abs(top.lightness - bottom.lightness) < SAME_LIGHTNESS,
+  }
+}
+
+function together(one: SharedTraits, other: SharedTraits): SharedTraits {
+  return {
+    mostFormal: Math.max(one.mostFormal, other.mostFormal),
+    leastFormal: Math.min(one.leastFormal, other.leastFormal),
+    patterns: one.patterns + other.patterns,
+    strongPatterns: one.strongPatterns + other.strongPatterns,
+    denim: one.denim + other.denim,
+    bright: one.bright | other.bright,
+    muted: one.muted | other.muted,
+  }
+}
+
+export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
+  const all = together(inside.traits, outer)
+  if (isClash(all)) return 'clash'
+
+  const warmth = warmthShare(inside, outer, demands)
   if (typeof warmth !== 'number') return warmth
 
   return (
     POINTS.warmth * warmth +
-    POINTS.colors * colorShare(pieces) +
-    POINTS.formality * (formalityApart(pieces) < FORMALITY_CLASH - 1 ? 1 : 0.5) +
+    POINTS.colors * colorShare(all, inside.isTopLikeBottom) +
+    POINTS.formality * (formalityRange(all) < FORMALITY_CLASH - 1 ? 1 : 0.5) +
     // Nothing knows yet when an item was worn, so all of them count as fresh.
     POINTS.freshness -
-    lostPoints(pieces, demands)
+    lostPoints(inside.pieces, outer, demands)
   )
 }
 
 /** More pieces never make up for it, so whoever tries combinations can stop early. */
-export function isClash(pieces: OutfitTraits): boolean {
-  return formalityApart(pieces) >= FORMALITY_CLASH || count(pieces, 'isStrongPattern') > 1
+export function isClash(traits: SharedTraits): boolean {
+  return formalityRange(traits) >= FORMALITY_CLASH || traits.strongPatterns > 1
 }
 
-function formalityApart({ base, middle, outer, bottom, footwear }: OutfitTraits): number {
-  const most = Math.max(
-    base.mostFormal,
-    middle.mostFormal,
-    outer.mostFormal,
-    bottom.mostFormal,
-    footwear.mostFormal,
-  )
-  const least = Math.min(
-    base.leastFormal,
-    middle.leastFormal,
-    outer.leastFormal,
-    bottom.leastFormal,
-    footwear.leastFormal,
-  )
+const formalityRange = ({ mostFormal, leastFormal }: SharedTraits) => mostFormal - leastFormal
 
-  return most - least
-}
-
-function warmthShare(pieces: OutfitTraits, demands: Demands): number | 'too-cold' | 'too-warm' {
-  const inside = cloInside(pieces)
-  const over = inside + pieces.outer.clo - demands.clo
-  const overWithoutOuter = inside - demands.cloWithoutOuter
+function warmthShare(
+  { clo }: Inside,
+  outer: Traits,
+  demands: Demands,
+): number | 'too-cold' | 'too-warm' {
+  const over = clo + outer.clo - demands.clo
+  const overWithoutOuter = clo - demands.cloWithoutOuter
 
   if (-over > TOO_COLD.to) return 'too-cold'
   if (overWithoutOuter > TOO_WARM_WITHOUT_OUTER.most) return 'too-warm'
 
   const share = over < 0 ? shareLeft(-over, TOO_COLD) : shareLeft(over, TOO_WARM)
   // Whoever wears an outer layer can take it off in the warmest hour.
-  return pieces.outer.type === 'none'
-    ? share
-    : share * shareLeft(overWithoutOuter, TOO_WARM_WITHOUT_OUTER)
+  return outer.type === 'none' ? share : share * shareLeft(overWithoutOuter, TOO_WARM_WITHOUT_OUTER)
 }
-
-/** Warmth without the outer layer. */
-const cloInside = ({ base, middle, bottom, footwear }: OutfitTraits) =>
-  UNDERWEAR_CLO + base.clo + middle.clo + bottom.clo + footwear.clo
 
 /** How an outfit that is good enough will feel: a little cold, a little warm, or just right. */
 export function feelOf(outfit: Outfit, weather: Weather): 'cold' | 'right' | 'warm' {
-  const pieces = traitsOfOutfit(outfit)
   const demands = demandsOf(weather)
-  const inside = cloInside(pieces)
+  const { clo } = insideOfOutfit(outfit)
 
-  if (demands.clo - inside - pieces.outer.clo > TOO_COLD.from) return 'cold'
+  if (demands.clo - clo - traitsOf(outfit.outer).clo > TOO_COLD.from) return 'cold'
   // Whoever wears an outer layer can take it off in the warmest hour.
-  return inside - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
+  return clo - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
 }
 
 /** All of it up to `from`, and nothing from `to` on. */
@@ -179,46 +194,35 @@ function shareLeft(distance: number, { from, to }: { from: number; to: number })
   return Math.min(1, Math.max(0, (to - distance) / (to - from)))
 }
 
-function colorShare(pieces: OutfitTraits): number {
-  const { base, middle, outer, bottom, footwear } = pieces
-  const bright = countBits(
-    base.bright | middle.bright | outer.bright | bottom.bright | footwear.bright,
-  )
-  const colorful =
-    bright + countBits(base.muted | middle.muted | outer.muted | bottom.muted | footwear.muted)
-  const top = middle.type === 'none' ? base : middle
+function colorShare(
+  { bright, muted, patterns, denim }: SharedTraits,
+  isTopLikeBottom: boolean,
+): number {
+  const brightColors = countBits(bright)
+  const colors = brightColors + countBits(muted)
 
   const share =
     1 -
-    LOST_COLOR.secondBright * Math.max(0, bright - 1) -
-    LOST_COLOR.thirdColor * Math.max(0, colorful - 2) -
-    LOST_COLOR.secondPattern * Math.max(0, count(pieces, 'isPatterned') - 1) -
-    (colorful === 0 ? LOST_COLOR.onlyNeutral : 0) -
-    (Math.abs(top.lightness - bottom.lightness) < SAME_LIGHTNESS ? LOST_COLOR.topLikeBottom : 0) -
-    (count(pieces, 'isDenim') > 1 ? LOST_COLOR.denimOnDenim : 0)
+    LOST_COLOR.secondBright * Math.max(0, brightColors - 1) -
+    LOST_COLOR.thirdColor * Math.max(0, colors - 2) -
+    LOST_COLOR.secondPattern * Math.max(0, patterns - 1) -
+    (colors === 0 ? LOST_COLOR.onlyNeutral : 0) -
+    (isTopLikeBottom ? LOST_COLOR.topLikeBottom : 0) -
+    (denim > 1 ? LOST_COLOR.denimOnDenim : 0)
 
   return Math.max(0, share)
 }
 
-function lostPoints({ base, middle, outer, footwear }: OutfitTraits, { isWet }: Demands): number {
+function lostPoints(
+  { base, middle, footwear }: InsidePieces,
+  outer: Traits,
+  { isWet }: Demands,
+): number {
   return (
     (middle.type === 'blazer' && outer.type === 'jacket' ? LOST_POINTS.blazerUnderJacket : 0) +
     (middle.type === 'half-zip' && base.type !== 'shirt' ? LOST_POINTS.halfZipOverTShirt : 0) +
     (isWet && !outer.isWaterproof ? LOST_POINTS.notWaterproof : 0) +
     (isWet && !footwear.isWaterproof ? LOST_POINTS.notWaterproof : 0)
-  )
-}
-
-function count(
-  { base, middle, outer, bottom, footwear }: OutfitTraits,
-  trait: 'isPatterned' | 'isStrongPattern' | 'isDenim',
-): number {
-  return (
-    Number(base[trait]) +
-    Number(middle[trait]) +
-    Number(outer[trait]) +
-    Number(bottom[trait]) +
-    Number(footwear[trait])
   )
 }
 

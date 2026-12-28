@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import type { Item, ItemStatus } from '@/domain/item.ts'
-import { copy } from '@/lib/copy.ts'
+import { copy, joinFacts } from '@/lib/copy.ts'
 import { formatDay } from '@/lib/format-day.ts'
 
 import { ItemDrawing, ItemPicture } from './item-picture.tsx'
@@ -106,9 +106,6 @@ function Facts({ item, place }: Pick<ItemDetailsProps, 'item' | 'place'>) {
     </div>
   )
 }
-
-const joinFacts = (facts: readonly (string | false | undefined)[]) =>
-  facts.filter(Boolean).join(' · ')
 
 type StatusButtonsProps = { status: ItemStatus; onChange: (status: ItemStatus) => void }
 

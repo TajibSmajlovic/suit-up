@@ -1,5 +1,4 @@
 import { strToU8, zipSync } from 'fflate'
-import { deleteDB } from 'idb'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { nextStep } from '@/domain/review.ts'
@@ -21,10 +20,7 @@ beforeEach(async () => {
   database = await openDatabase(DATABASE)
 })
 
-afterEach(async () => {
-  database.close()
-  await deleteDB(DATABASE)
-})
+afterEach(() => database.close())
 
 test('a package is compared with the clothes that are already there', async () => {
   await storeMockItems(database, MOCK_ITEMS)

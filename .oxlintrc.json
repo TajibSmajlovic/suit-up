@@ -47,24 +47,29 @@
         "no-restricted-globals": [
           "error",
           {
-            "name": "fetch",
-            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
-          },
-          {
-            "name": "indexedDB",
-            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
-          },
-          {
-            "name": "localStorage",
-            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
-          },
-          {
-            "name": "sessionStorage",
-            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
-          },
-          {
-            "name": "caches",
-            "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+            "globals": [
+              {
+                "name": "fetch",
+                "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+              },
+              {
+                "name": "indexedDB",
+                "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+              },
+              {
+                "name": "localStorage",
+                "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+              },
+              {
+                "name": "sessionStorage",
+                "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+              },
+              {
+                "name": "caches",
+                "message": "data-access: only data/ touches storage and the network. Fix: add a query or a write function in data/ and call that. See docs/engineering/boundaries.md#data-access"
+              }
+            ],
+            "checkGlobalObject": true
           }
         ]
       }
@@ -81,32 +86,61 @@
         "no-restricted-globals": [
           "error",
           {
-            "name": "Date",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the time as an argument. See docs/engineering/boundaries.md#pure-domain"
-          },
-          {
-            "name": "fetch",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
-          },
-          {
-            "name": "indexedDB",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
-          },
-          {
-            "name": "localStorage",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
-          },
-          {
-            "name": "crypto",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the random value as an argument. See docs/engineering/boundaries.md#pure-domain"
-          },
-          {
-            "name": "window",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
-          },
-          {
-            "name": "document",
-            "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+            "globals": [
+              {
+                "name": "Date",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the time as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "performance",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the time as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "crypto",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the random value as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "fetch",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "indexedDB",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "localStorage",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "sessionStorage",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "caches",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the data as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "window",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "document",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "navigator",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "globalThis",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+              },
+              {
+                "name": "self",
+                "message": "pure-domain: the same input must always give the same result. Fix: take the value as an argument. See docs/engineering/boundaries.md#pure-domain"
+              }
+            ],
+            "checkGlobalObject": true
           }
         ],
         "no-restricted-properties": [

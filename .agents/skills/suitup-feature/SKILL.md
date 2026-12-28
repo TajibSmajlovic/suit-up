@@ -26,8 +26,9 @@ Skip the layers that the change does not touch.
    reading [Data safety](../../../docs/engineering/data-safety.md) first. Whatever comes from outside gets a
    [mock beside it](../../../docs/engineering/harness.md#real-and-mock-data).
 3. **`src/features/<name>/`**: components that take plain values and callbacks. Texts go to `src/lib/copy.ts`.
-4. **`src/routes/`**: load in `loader`, read with `useSuspenseQuery`, put features together. State that Back
-   should undo goes in the address, parsed with zod in `validateSearch`.
+4. **`src/routes/`**: read with `useSuspenseQuery`, put features together. The root route loads the clothes, the
+   wardrobes and the plan before any screen. What only one screen needs, it loads in its own `loader`. State that
+   Back should undo goes in the address, parsed with zod in `validateSearch`.
 
 `src/routes/wardrobe/index.tsx` with `src/features/wardrobe/` and `src/data/items.ts` is the example to follow.
 For anything visible, use the skill `suitup-design` too.

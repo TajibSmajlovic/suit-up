@@ -1,5 +1,5 @@
-import { expect, test, vi } from 'vitest'
-import { userEvent, type Locator } from 'vitest/browser'
+import { expect, test } from 'vitest'
+import type { Locator } from 'vitest/browser'
 
 import { connect } from './data/database.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
@@ -11,7 +11,7 @@ import { openApp } from './open-app.tsx'
 test('a package is reviewed, and everything from it goes to the chosen wardrobe', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/add')
-  await pickFile(app, await createMockPackage())
+  await pickPackage(app, await createMockPackage())
   await expect.element(app.getByRole('heading', { name: 'Review 11 items' })).toBeVisible()
 
   await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
@@ -56,7 +56,7 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
 test('Undo brings an item back to the review', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/add')
-  await pickFile(app, await createMockPackage())
+  await pickPackage(app, await createMockPackage())
 
   await app.getByRole('link', { name: /^Black boots/ }).click()
   await app.getByRole('button', { name: 'Leave it out' }).click()
@@ -69,10 +69,30 @@ test('Undo brings an item back to the review', async () => {
     .toBeVisible()
 })
 
+test('when its wardrobe is deleted, the review goes on in the open one', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/add')
+  await pickPackage(app, await createMockPackage())
+  await expect.element(app.getByRole('heading', { name: 'Review 11 items' })).toBeVisible()
+
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('link', { name: 'Edit wardrobe' }).click()
+  await app.getByRole('button', { name: 'Delete wardrobe' }).click()
+  await app.getByRole('button', { name: 'Family home 5 items' }).click()
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+
+  await app.getByRole('link', { name: 'Add' }).click()
+  await app.getByRole('link', { name: 'Continue the review' }).click()
+  await app.getByRole('button', { name: /^Save \d+ items$/ }).click()
+
+  await expect.element(app.getByText(/^\d+ items are saved$/)).toBeVisible()
+})
+
 test('a file that is not a package is refused', async () => {
   const app = await openApp('/add')
 
-  await pickFile(app, new Blob(['holiday photos']))
+  await pickPackage(app, new Blob(['holiday photos']))
 
   await expect
     .element(app.getByRole('heading', { name: 'This package cannot be read' }))
@@ -91,7 +111,7 @@ test('the answer of an AI becomes an item', async () => {
   await expect.element(app.getByText(/^This is not an answer to the prompt/)).toBeVisible()
   await answer.fill(ANSWER)
   await expect.element(app.getByText('The app has read them.')).toBeVisible()
-  await pickFile(app, drawing)
+  await app.getByLabelText('Choose the drawing').upload(new File([drawing], 'drawing.png'))
   await app.getByRole('button', { name: 'Check the item' }).click()
 
   await expect.element(app.getByRole('button', { name: 'Material Check Wool' })).toBeVisible()
@@ -112,14 +132,7 @@ And this is the drawing.`
 
 type App = Awaited<ReturnType<typeof openApp>>
 
-async function pickFile(app: App, file: Blob) {
-  const input = await vi.waitFor(() => {
-    const element = app.container.querySelector('input[type=file]')
-    if (!element) throw new Error('This screen takes no file.')
-
-    return element
-  })
-  await userEvent.upload(input, new File([file], 'file'))
-}
+const pickPackage = (app: App, file: Blob) =>
+  app.getByLabelText('Import a package').upload(new File([file], 'package.zip'))
 
 const edgesOf = (locator: Locator) => locator.element().getBoundingClientRect()

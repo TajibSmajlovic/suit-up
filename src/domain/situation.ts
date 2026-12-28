@@ -30,6 +30,11 @@ export function cleanIn(slot: Slot, { items }: Situation): Item[] {
   return items.filter((item) => slotOf(item) === slot && item.status === 'clean')
 }
 
+/** It goes before every other rule. */
+export function lockedIn(slot: Slot, situation: Situation): Item | undefined {
+  return cleanIn(slot, situation).find(({ id }) => situation.locked.includes(id))
+}
+
 /** Those that pass, or all of them when none does: wet shoes are better than no shoes. */
 export function preferring(items: readonly Item[], passes: (item: Item) => boolean): Item[] {
   const passing = items.filter(passes)

@@ -47,10 +47,14 @@ export async function startMockWeather(): Promise<void> {
   await mockWeather(name)
 }
 
-/** From now on, Open-Meteo and the location of the phone are made up. */
-export async function mockWeather(name: MockWeather): Promise<void> {
+/**
+ * From now on, Open-Meteo and the location of the phone are made up.
+ *
+ * @param after Open-Meteo gives no answer before this.
+ */
+export async function mockWeather(name: MockWeather, after?: Promise<void>): Promise<void> {
   if (name === 'outdated') await saveYesterdaysForecasts()
-  mockOutside(isWeather(name) ? name : undefined)
+  mockOutside(isWeather(name) ? name : undefined, after)
 }
 
 async function saveYesterdaysForecasts(): Promise<void> {
@@ -66,7 +70,7 @@ async function saveYesterdaysForecasts(): Promise<void> {
 const realFetch = window.fetch.bind(window)
 
 /** Without a weather there is no connection, and the phone does not say where it is. */
-function mockOutside(weather: WeatherName | undefined): void {
+function mockOutside(weather: WeatherName | undefined, after?: Promise<void>): void {
   window.fetch = async (input, init) => {
     const { origin, pathname, searchParams } = new URL(
       input instanceof Request ? input.url : input,
@@ -74,6 +78,7 @@ function mockOutside(weather: WeatherName | undefined): void {
     )
     const address = origin + pathname
     if (address !== FORECAST_ADDRESS && address !== PLACES_ADDRESS) return realFetch(input, init)
+    await after
     if (!weather) throw new TypeError('Failed to fetch')
 
     return Response.json(

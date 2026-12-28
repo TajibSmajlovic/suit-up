@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import type { Color, Item } from './item.ts'
 import { feelOf, rateOutfit, type Weather } from './outfit-score.ts'
 import type { Outfit } from './outfit.ts'
 import {
@@ -65,6 +66,57 @@ describe('the examples of the product document', () => {
 
     expect(pointsOf(outfit, rainy)).toBe('clash')
   })
+})
+
+const inColor = (item: Item, primaryColor: Color): Item => ({ ...item, primaryColor })
+const striped = (item: Item): Item => ({ ...item, pattern: 'stripes' })
+
+test.each<{ mistake: string; good: Partial<Outfit>; worse: Partial<Outfit>; weather?: Weather }>([
+  {
+    mistake: 'a second bright color',
+    good: { base: inColor(lightBlueShirt, 'white'), middle: inColor(navySweater, 'red') },
+    worse: { base: inColor(lightBlueShirt, 'yellow'), middle: inColor(navySweater, 'red') },
+  },
+  {
+    mistake: 'a third color that is not neutral',
+    good: { outer: blackRaincoat },
+    worse: { outer: inColor(blackRaincoat, 'olive') },
+  },
+  {
+    mistake: 'a second pattern',
+    good: { base: striped(lightBlueShirt) },
+    worse: { base: striped(lightBlueShirt), bottom: striped(beigeChinos) },
+  },
+  {
+    mistake: 'only neutral colors',
+    good: { base: inColor(lightBlueShirt, 'white'), middle: burgundySweater },
+    worse: { base: inColor(lightBlueShirt, 'white'), middle: inColor(burgundySweater, 'navy') },
+  },
+  {
+    mistake: 'a top that looks like the bottom',
+    good: { bottom: beigeChinos },
+    worse: { bottom: inColor(beigeChinos, 'dark-gray') },
+  },
+  {
+    mistake: 'a shirt that looks like the bottom, without a middle layer',
+    good: { middle: undefined, bottom: inColor(beigeChinos, 'dark-gray') },
+    worse: { middle: undefined, bottom: beigeChinos },
+  },
+  {
+    mistake: 'pieces that are almost too far apart in formality',
+    good: { footwear: brownBoots },
+    worse: { footwear: { ...brownBoots, formality: 2 } },
+  },
+  {
+    mistake: 'an outer layer that lets the rain in',
+    good: { outer: blackRaincoat },
+    worse: { outer: clothes('coat', { ...blackRaincoat, waterproofing: 'partial' }) },
+    weather: rainy,
+  },
+])('$mistake costs points', ({ good, worse, weather }) => {
+  expect(pointsOf({ ...example, ...worse }, weather)).toBeLessThan(
+    Number(pointsOf({ ...example, ...good }, weather)),
+  )
 })
 
 test('it has to be warm enough in the coldest hour, and not hot in the warmest', () => {

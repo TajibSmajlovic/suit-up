@@ -1,10 +1,12 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useSuspenseQuery, type QueryClient } from '@tanstack/react-query'
 
 import { forecastQuery } from '@/data/forecast.ts'
 import { hoursOutsideQuery } from '@/data/hours-outside.ts'
+import { itemsQuery } from '@/data/items.ts'
 import { planQuery } from '@/data/plan.ts'
+import { wardrobesQuery } from '@/data/wardrobes.ts'
 import { dayFor, type Day } from '@/domain/day.ts'
-import type { Forecast } from '@/domain/forecast.ts'
+import { itemsIn } from '@/domain/wardrobe.ts'
 import { midnightAfter, useNow } from '@/lib/use-now.ts'
 
 import { loadWardrobe, useWardrobe, type LoaderContext } from './-use-wardrobe.ts'
@@ -25,28 +27,51 @@ export function useDay() {
   const { data: saved } = useSuspenseQuery(planQuery)
   const request = useQuery(forecastQuery(chosen.place))
   const now = useNow()
-
-  const dayWith = (forecast: Forecast | undefined) =>
-    dayFor({ items, saved, forecast, outside, now, midnight: midnightAfter(now) })
-  const day = dayWith(request.data)
+  const client = useQueryClient()
 
   return {
     wardrobes,
     chosen,
     allItems,
-    day,
+    day: dayFor({
+      items,
+      saved,
+      forecast: request.data,
+      outside,
+      now,
+      midnight: midnightAfter(now),
+    }),
     request: {
       receivedAt: request.dataUpdatedAt,
       isFetching: request.isFetching,
       hasFailed: request.isError,
       retry: () => void request.refetch(),
     },
-    /** The day once the first forecast is here or has failed. */
+    /** The day once the first forecast is here or has failed, with what has changed meanwhile. */
     settledDay: async (): Promise<Day> => {
-      if (request.data || !request.isFetching) return day
-      const { data } = await request.refetch({ cancelRefetch: false })
+      if (!request.data && request.isFetching) await request.refetch({ cancelRefetch: false })
 
-      return dayWith(data)
+      return readDay(client)
     },
   }
+}
+
+/** The day as it is at this moment, for what goes on after the screen has changed. */
+async function readDay(client: QueryClient): Promise<Day> {
+  const [{ chosen }, allItems, saved, outside] = await Promise.all([
+    client.ensureQueryData(wardrobesQuery),
+    client.ensureQueryData(itemsQuery),
+    client.ensureQueryData(planQuery),
+    client.ensureQueryData(hoursOutsideQuery),
+  ])
+  const now = Date.now()
+
+  return dayFor({
+    items: itemsIn(chosen, allItems),
+    saved,
+    forecast: client.getQueryData(forecastQuery(chosen.place).queryKey),
+    outside,
+    now,
+    midnight: midnightAfter(now),
+  })
 }

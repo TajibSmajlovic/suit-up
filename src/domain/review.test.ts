@@ -5,6 +5,7 @@ import { imageIdSchema, itemIdSchema, itemSchema, wardrobeIdSchema, type Item } 
 import {
   acceptItem,
   nextStep,
+  replaceLostWardrobes,
   sendTo,
   startReview,
   type ImportedItem,
@@ -145,5 +146,29 @@ test('another wardrobe takes the new items, and no others', () => {
     ['New', work],
     ['Sent home', home],
     ['Owned', flat],
+  ])
+})
+
+test('what was on its way to a deleted wardrobe goes to the open one', () => {
+  const deleted = wardrobeIdSchema.parse('d4f8b2a6-1e93-4c7d-8b50-7a6c9e3f0d15')
+  const review: Review = {
+    wardrobeId: deleted,
+    skipped: 0,
+    items: [
+      imported({ id: otherId, name: 'New', wardrobeId: deleted }),
+      imported({ id: anotherId, name: 'Sent home', wardrobeId: home }),
+    ],
+  }
+  const wardrobes = [
+    { id: flat, name: 'Flat' },
+    { id: home, name: 'Home' },
+  ]
+
+  const { wardrobeId, items } = replaceLostWardrobes(review, wardrobes, flat)
+
+  expect(wardrobeId).toBe(flat)
+  expect(items.map(({ draft }) => [draft.name, draft.wardrobeId])).toEqual([
+    ['New', flat],
+    ['Sent home', home],
   ])
 })

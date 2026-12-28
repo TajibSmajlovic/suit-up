@@ -1,6 +1,7 @@
 import { canHave, finishItem, type ItemDraft, type RequiredProperty } from './item-draft.ts'
 import type { Item, ItemId, ItemProperties, WardrobeId } from './item.ts'
 import { DESCRIBED_PROPERTIES, type DescribedProperty } from './package.ts'
+import type { Wardrobe } from './wardrobe.ts'
 
 /** An item from a package, before it is in a wardrobe. */
 export type ImportedItem = Readonly<{
@@ -74,11 +75,12 @@ export function nextStep(
   const result = finishItem(draft)
   if ('missing' in result) return { kind: 'incomplete', missing: result.missing }
 
-  return {
-    kind: 'ready',
-    item: result.item,
-    unsure: unsure.filter((property) => canHave(draft.type, property)),
-  }
+  return { kind: 'ready', item: result.item, unsure: openQuestions({ draft, unsure }) }
+}
+
+/** What the owner should look at. A property that the type does not have is no question. */
+export function openQuestions({ draft, unsure }: ImportedItem): DescribedProperty[] {
+  return unsure.filter((property) => canHave(draft.type, property))
 }
 
 /** Takes the item as the package has it. What the package says nothing about stays as it is. */
@@ -111,6 +113,25 @@ export function sendTo<AnyReview extends Review>(
     items: review.items.map((item) =>
       moves(item) ? { ...item, draft: { ...item.draft, wardrobeId } } : item,
     ),
+  }
+}
+
+/** What was on its way to a wardrobe that is not there any more goes to this one. */
+export function replaceLostWardrobes<AnyReview extends Review>(
+  review: AnyReview,
+  wardrobes: readonly Wardrobe[],
+  instead: WardrobeId,
+): AnyReview {
+  const existing = (id: WardrobeId) =>
+    wardrobes.some((wardrobe) => wardrobe.id === id) ? id : instead
+
+  return {
+    ...review,
+    wardrobeId: existing(review.wardrobeId),
+    items: review.items.map((item) => ({
+      ...item,
+      draft: { ...item.draft, wardrobeId: existing(item.draft.wardrobeId) },
+    })),
   }
 }
 

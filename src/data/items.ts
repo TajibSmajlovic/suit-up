@@ -100,6 +100,16 @@ export async function storeItems(
 
 type WardrobeStore = { getKey: (id: WardrobeId) => Promise<string | undefined> }
 
+/** The picture of this item is gone from the database. */
+export class LostPictureError extends Error {
+  readonly itemName: string
+
+  constructor({ id, name }: Item) {
+    super(`A picture of item ${id} is missing from the database.`)
+    this.itemName = name
+  }
+}
+
 /** Another window may have deleted it. An item in no wardrobe would be on no screen. */
 export async function requireWardrobe(wardrobes: WardrobeStore, id: WardrobeId): Promise<void> {
   if (!(await wardrobes.getKey(id))) throw new Error(`Wardrobe ${id} does not exist.`)

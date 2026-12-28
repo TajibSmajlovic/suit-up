@@ -32,7 +32,7 @@ and the random numbers are arguments, so the same input always gives the same ou
 6. **Add accessories.** They never cause an outfit to be rejected.
 
 "Again" gives an outfit that differs in at least two items from every one already shown, or in one when
-almost everything is locked. A change of accessories alone does not count as a new outfit.
+almost everything is locked or no outfit with two is left. A change of accessories alone does not count as a new outfit.
 
 When everything has been shown, the round starts over and says so.
 
@@ -138,7 +138,8 @@ A locked black belt means that leather footwear must be black.
 Today keeps one plan, in `localStorage`. It holds an outfit for each occasion, what is locked, and the choices. The next
 day starts empty, with the same occasion.
 
-- **Lock** keeps an item through every "Again". **Replace** puts the next best item in its place and goes round, while
+- **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
+  does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while
   everything else stays. **Without** leaves out a layer or an accessory until the next day.
 - An accessory put in with Replace stays until "Again", unless it is locked.
 - An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
@@ -194,6 +195,14 @@ At -6 °C for relax, the best outfit had 69 points, because the wardrobe had no 
 These examples are tests in `src/domain/outfit-score.test.ts`. On 184,409 invented outfits the app and the trial
 gave the same verdict, except for 12 that lie exactly on a limit.
 
-With 100 items and every combination allowed, a suggestion took about 0.1 seconds on the owner's Mac. In the browser with a
-processor slowed down 6 times, the outfit of 100 mock items was on the screen after about 0.2 seconds. It was not
-measured on a phone. If it is slow there, move it to a web worker.
+How long one suggestion takes on the owner's Mac, for invented wardrobes:
+
+| Clothes and footwear, without accessories                            | Usually | Slowest |
+| -------------------------------------------------------------------- | ------- | ------- |
+| 100, some of them in the laundry and not all for the occasion        | 0.01 s  | 0.03 s  |
+| 150 of the same kind                                                 | 0.04 s  | 0.08 s  |
+| 200 of the same kind                                                 | 0.2 s   | 0.4 s   |
+| 100, all clean, for the occasion and in colors that go with anything | 0.3 s   | 0.4 s   |
+
+In the browser with a processor slowed down 6 times, the outfit of 100 mock items was on the screen after about 0.2
+seconds. It was not measured on a phone. If it is slow there, move it to a web worker.

@@ -6,7 +6,7 @@ import type { ItemDraft } from '@/domain/item-draft.ts'
 import type { ItemId } from '@/domain/item.ts'
 import type { DescribedProperty } from '@/domain/package.ts'
 import type { ReviewStep } from '@/domain/review.ts'
-import { copy } from '@/lib/copy.ts'
+import { copy, joinFacts } from '@/lib/copy.ts'
 import { valueText } from '@/lib/value-text.ts'
 
 type ReviewEntry = {
@@ -114,7 +114,7 @@ function describeStep(draft: ItemDraft, step: ReviewStep): { text: string; actio
 
   const facts = (['type', 'material', 'warmth'] as const).map((name) => factAbout(name, draft))
 
-  return { text: facts.filter(Boolean).join(' · ') }
+  return { text: joinFacts(facts) }
 }
 
 /** What the AI wrote, as a question. Without a value the app can read, the question is about the property. */

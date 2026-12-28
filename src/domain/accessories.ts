@@ -2,7 +2,7 @@ import { ACCESSORY_SLOTS, type AccessorySlot } from './item-types.ts'
 import type { Color, Item, ItemId } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { isStrongPattern, isWaterproof, piecesOf, slotOf, type Outfit } from './outfit.ts'
-import { cleanIn, preferring, type Situation } from './situation.ts'
+import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   ACCENT,
   ACCESSORY_SHARES,
@@ -83,17 +83,17 @@ export function chooseAccessories(
   situation: Situation,
   picked: readonly ItemId[],
 ): Item[] {
-  const preferred = new Set([...situation.locked, ...picked])
   const chosen: Item[] = []
 
   for (const slot of ACCESSORY_SLOTS) {
     const choice = situation.choices[slot]
-    const options = accessoryOptions(slot, outfit, situation, chosen)
-    const item = options.find(({ id }) => preferred.has(id)) ?? options[0]
-    if (!item || choice === 'without') continue
+    const locked = lockedIn(slot, situation)
+    const isWorn = locked || choice === 'wear' || needFor(slot, outfit, situation).isNeeded
+    if (choice === 'without' || !isWorn) continue
 
-    const isWorn = choice === 'wear' || situation.locked.includes(item.id)
-    if (isWorn || needFor(slot, outfit, situation).isNeeded) chosen.push(item)
+    const options = accessoryOptions(slot, outfit, situation, chosen)
+    const item = locked ?? options.find(({ id }) => picked.includes(id)) ?? options[0]
+    if (item) chosen.push(item)
   }
 
   return chosen
@@ -137,12 +137,12 @@ function shareOf(item: Item, outfit: Outfit, worn: readonly Item[]): number {
 
   return (
     ACCESSORY_SHARES.formality * (formalityApart(item, outfit) <= 1 ? 1 : 0.5) +
-    ACCESSORY_SHARES.color * colorShare(item, worn) +
+    ACCESSORY_SHARES.color * accentShare(item, worn) +
     (isLikeBelt ? ACCESSORY_SHARES.watchLikeBelt : 0)
   )
 }
 
-function colorShare({ primaryColor }: Item, worn: readonly Item[]): number {
+function accentShare({ primaryColor }: Item, worn: readonly Item[]): number {
   const accents = new Set(worn.map((item) => item.primaryColor).filter(isAccent))
   if (!isAccent(primaryColor) || accents.has(primaryColor)) return ACCENT.none
   if (accents.size === 0) return ACCENT.first

@@ -1,4 +1,3 @@
-import { deleteDB } from 'idb'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { imageIdSchema, itemSchema, type Item } from '@/domain/item.ts'
@@ -31,10 +30,7 @@ beforeEach(async () => {
   await storeItems(database, [belt], picturesOf(belt))
 })
 
-afterEach(async () => {
-  database.close()
-  await deleteDB(DATABASE)
-})
+afterEach(() => database.close())
 
 test('changing a property keeps the pictures', async () => {
   await storeItems(database, [{ ...belt, status: 'laundry' }])

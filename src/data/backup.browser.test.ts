@@ -1,6 +1,5 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { deleteDB } from 'idb'
-import { afterEach, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 
 import { createBackup, readBackup, restoreBackup } from './backup.ts'
 import { openDatabase } from './database.ts'
@@ -11,8 +10,6 @@ import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 
 const OLD_PHONE = 'suitup-old-phone'
 const NEW_PHONE = 'suitup-new-phone'
-
-afterEach(() => Promise.all([deleteDB(OLD_PHONE), deleteDB(NEW_PHONE)]))
 
 test('a backup brings the same items and pictures to another phone', async () => {
   const file = await backUpMockWardrobe()

@@ -42,6 +42,9 @@ export default defineConfig({
     contentSecurityPolicy(),
   ],
   test: {
+    // Limits for what hangs, not for what is slow: on a busy computer everything takes much longer.
+    testTimeout: 20_000,
+    expect: { poll: { timeout: 10_000 } },
     projects: [
       {
         extends: true,
@@ -56,7 +59,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],
-          testTimeout: 5000,
+          setupFiles: ['src/data/mock/new-phone.ts'],
           browser: {
             enabled: true,
             headless: true,

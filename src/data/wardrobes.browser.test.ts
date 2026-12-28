@@ -1,4 +1,3 @@
-import { deleteDB } from 'idb'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { itemIdSchema, wardrobeIdSchema, type ItemId } from '@/domain/item.ts'
@@ -18,10 +17,7 @@ beforeEach(async () => {
   database = await openDatabase(DATABASE)
 })
 
-afterEach(async () => {
-  database.close()
-  await deleteDB(DATABASE)
-})
+afterEach(() => database.close())
 
 test('a new phone starts with one wardrobe', async () => {
   expect(await readWardrobes(database)).toEqual([{ id: expect.any(String), name: 'My wardrobe' }])

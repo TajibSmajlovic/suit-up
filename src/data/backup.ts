@@ -7,7 +7,7 @@ import { MOST_ITEMS } from '@/domain/package.ts'
 import { wardrobesSchema } from '@/domain/wardrobe.ts'
 
 import { connect, type AppDatabase } from './database.ts'
-import { readImage, readItems, type Pictures } from './items.ts'
+import { LostPictureError, readItems, type Pictures } from './items.ts'
 import { readWardrobes, refreshAll } from './wardrobes.ts'
 import { readJson, readZip } from './zip-file.ts'
 
@@ -66,7 +66,15 @@ export const restoreBackupMutation = mutationOptions({
 export async function createBackup(database: AppDatabase, createdAt: string): Promise<Blob> {
   const [items, wardrobes] = await Promise.all([readItems(database), readWardrobes(database)])
   const pictures = await Promise.all(
-    items.flatMap(imageIdsOf).map(async (id) => packPicture(id, await readImage(database, id))),
+    items.flatMap((item) =>
+      imageIdsOf(item).map(async (id) => {
+        const picture = await database.get('images', id)
+        // Without it the backup could not be restored.
+        if (!picture) throw new LostPictureError(item)
+
+        return packPicture(id, picture)
+      }),
+    ),
   )
 
   const contents: Contents = {

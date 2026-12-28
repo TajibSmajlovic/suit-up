@@ -5,6 +5,7 @@ import { forecastSchema, type Forecast } from '@/domain/forecast.ts'
 import type { Place } from '@/domain/place.ts'
 
 import { askOpenMeteo, FORECAST_ADDRESS } from './open-meteo.ts'
+import { readSaved } from './read-saved.ts'
 
 const HOUR = 3_600_000
 const SAVED_FORECASTS = 'suitup-forecasts'
@@ -91,7 +92,7 @@ type SavedForecast = z.infer<typeof savedForecastSchema>
 
 /** One forecast for each place. Those whose last hour is over go away. */
 export function saveForecast(position: Position, saved: SavedForecast): void {
-  const useful = Object.entries(readSaved()).filter(([, { forecast }]) =>
+  const useful = Object.entries(savedForecasts()).filter(([, { forecast }]) =>
     forecast.hours.some(({ startsAt }) => startsAt > Date.now()),
   )
 
@@ -106,14 +107,9 @@ export function forgetForecasts(): void {
 }
 
 function findSaved(position: Position): SavedForecast | undefined {
-  return readSaved()[keyOf(position)]
+  return savedForecasts()[keyOf(position)]
 }
 
-/** What an older version of the app wrote in another shape counts as nothing. A new forecast replaces it. */
-function readSaved(): Record<string, SavedForecast> {
-  const saved: unknown = JSON.parse(localStorage.getItem(SAVED_FORECASTS) ?? '{}')
-
-  return savedForecastsSchema.safeParse(saved).data ?? {}
-}
+const savedForecasts = () => readSaved(SAVED_FORECASTS, savedForecastsSchema) ?? {}
 
 const keyOf = ({ latitude, longitude }: Position) => `${latitude},${longitude}`

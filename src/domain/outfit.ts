@@ -5,7 +5,9 @@ import { itemIdSchema, type Item } from './item.ts'
 
 /** The clothes and footwear of one suggestion. Accessories come on top of it. */
 export type Outfit = Readonly<
-  Record<'base' | 'bottom' | 'footwear', Item> & Partial<Record<'middle' | 'outer', Item>>
+  Record<'base' | 'bottom' | 'footwear', Item> & {
+    [Layer in 'middle' | 'outer']?: Item | undefined
+  }
 >
 
 /** An outfit as it is stored: which item sits in which slot. */
@@ -39,22 +41,31 @@ export function findOutfit(ids: PieceIds, items: readonly Item[]): Outfit | unde
   if (!base || !bottom || !footwear) return undefined
   if ((ids.middle && !middle) || (ids.outer && !outer)) return undefined
 
-  return { base, bottom, footwear, ...(middle && { middle }), ...(outer && { outer }) }
+  return { base, bottom, footwear, middle, outer }
 }
 
 /** The same outfit with another item in one slot, or without the layer in it. */
-export function withPiece(outfit: Outfit, slot: MainSlot, item: Item | undefined): Outfit {
-  const { middle, outer, ...others } = { ...outfit, [slot]: item ?? outfit[slot] }
-  const keeps = (layer: MainSlot) => item !== undefined || layer !== slot
-
-  return {
-    ...others,
-    ...(middle && keeps('middle') && { middle }),
-    ...(outer && keeps('outer') && { outer }),
-  }
+export function withPiece<Changed extends MainSlot>(
+  outfit: Outfit,
+  slot: Changed,
+  item: Outfit[Changed],
+): Outfit {
+  return { ...outfit, [slot]: item }
 }
 
+/** Everything that is worn under an outer layer. */
+export const INSIDE_SLOTS = MAIN_SLOTS.filter((slot) => slot !== 'outer')
+
 /** In how many slots two outfits differ. */
-export function differences(outfit: Outfit, other: PieceIds): number {
-  return MAIN_SLOTS.filter((slot) => outfit[slot]?.id !== other[slot]).length
+export function differences(
+  outfit: Outfit,
+  other: PieceIds,
+  slots: readonly MainSlot[] = MAIN_SLOTS,
+): number {
+  let count = 0
+  for (const slot of slots) {
+    if (outfit[slot]?.id !== other[slot]) count += 1
+  }
+
+  return count
 }

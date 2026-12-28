@@ -2,16 +2,14 @@ import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
 import { hoursOutsideSchema, USUAL_HOURS, type HoursOutside } from '@/domain/forecast.ts'
 
+import { readSaved } from './read-saved.ts'
+
 /** A habit of who carries this phone, so it does not travel with a backup of the clothes. */
 const HOURS_OUTSIDE = 'suitup-hours-outside'
 
 export const hoursOutsideQuery = queryOptions({
   queryKey: ['hours-outside'],
-  queryFn: (): HoursOutside => {
-    const saved: unknown = JSON.parse(localStorage.getItem(HOURS_OUTSIDE) ?? 'null')
-
-    return hoursOutsideSchema.safeParse(saved).data ?? USUAL_HOURS
-  },
+  queryFn: () => readSaved(HOURS_OUTSIDE, hoursOutsideSchema) ?? USUAL_HOURS,
 })
 
 export const saveHoursOutsideMutation = mutationOptions({

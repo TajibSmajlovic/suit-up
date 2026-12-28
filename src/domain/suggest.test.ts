@@ -21,7 +21,8 @@ import {
 } from './test-clothes.ts'
 
 const dry: Weather = { coldest: 4, warmest: 8, sky: 'cloudy' }
-const rainy: Weather = { ...dry, wet: { kind: 'rain', from: 8, to: 18 } }
+const rain = { wet: { kind: 'rain', from: 8, to: 18 } } as const
+const rainy: Weather = { ...dry, ...rain }
 const warm: Weather = { coldest: 22, warmest: 26, sky: 'sunny' }
 
 const wardrobe = [
@@ -53,11 +54,11 @@ function outfitFor(changes?: Partial<Situation>, shown: PieceIds[] = [], random 
   return answer.outfit
 }
 
-/** What can come out, whatever the random number is. */
-function possiblePieces(changes?: Partial<Situation>): Set<string> {
+/** Every piece of 50 outfits, for random numbers from one end to the other. */
+function suggestedNames(changes?: Partial<Situation>): string[] {
   const numbers = Array.from({ length: 50 }, (_, index) => index / 49)
 
-  return new Set(numbers.flatMap((random) => namesOf(piecesOf(outfitFor(changes, [], random)))))
+  return numbers.flatMap((random) => namesOf(piecesOf(outfitFor(changes, [], random))))
 }
 
 test('only clean clothes for the occasion come out', () => {
@@ -65,9 +66,9 @@ test('only clean clothes for the occasion come out', () => {
   const dirty = clothes('dirty shirt', { type: 'shirt', warmth: 'medium', status: 'laundry' })
   const items = [...wardrobe, party, dirty]
 
-  expect(possiblePieces({ items })).not.toContain('dirty shirt')
-  expect(possiblePieces({ items })).not.toContain('party shirt')
-  expect(possiblePieces({ items, occasion: 'date' })).toContain('party shirt')
+  expect(suggestedNames({ items })).not.toContain('dirty shirt')
+  expect(suggestedNames({ items })).not.toContain('party shirt')
+  expect(suggestedNames({ items, occasion: 'date' })).toContain('party shirt')
 })
 
 describe('in the rain', () => {
@@ -78,12 +79,16 @@ describe('in the rain', () => {
     waterproofing: 'none',
   })
 
-  test('something goes over the rest, and footwear keeps some water out', () => {
+  test('something goes over the rest, also when it is warm', () => {
+    expect(outfitFor({ weather: warm }).outer).toBeUndefined()
+    expect(outfitFor({ weather: { ...warm, ...rain } }).outer).toBeDefined()
+  })
+
+  test('footwear keeps some water out', () => {
     const items = [...wardrobe, suede]
 
-    expect(outfitFor({ items, weather: rainy }).outer).toBeDefined()
-    expect(possiblePieces({ items, weather: rainy })).not.toContain('suede shoes')
-    expect(possiblePieces({ items })).toContain('suede shoes')
+    expect(suggestedNames({ items, weather: rainy })).not.toContain('suede shoes')
+    expect(suggestedNames({ items })).toContain('suede shoes')
   })
 
   test('wet shoes are better than no shoes', () => {
@@ -98,10 +103,10 @@ test('shorts wait for warm weather, and boots for cold', () => {
   const sneakers = clothes('sneakers', { type: 'sneakers', warmth: 'light', waterproofing: 'none' })
   const items = [...wardrobe, shorts, sneakers]
 
-  expect(possiblePieces({ items, weather: warm })).toContain('shorts')
-  expect(possiblePieces({ items, weather: warm })).not.toContain('brown boots')
-  expect(possiblePieces({ items })).not.toContain('shorts')
-  expect(possiblePieces({ items })).toContain('brown boots')
+  expect(suggestedNames({ items, weather: warm })).toContain('shorts')
+  expect(suggestedNames({ items, weather: warm })).not.toContain('brown boots')
+  expect(suggestedNames({ items })).not.toContain('shorts')
+  expect(suggestedNames({ items })).toContain('brown boots')
 })
 
 describe('what the owner decided', () => {
@@ -127,27 +132,63 @@ describe('what the owner decided', () => {
     const blackBelt = clothes('black belt', { type: 'belt' })
     const changes = { items: [...wardrobe, blackBelt], locked: idsOf(blackBelt) }
 
-    expect(possiblePieces(changes)).toContain('black shoes')
-    expect(possiblePieces(changes)).not.toContain('brown boots')
+    expect(suggestedNames(changes)).toContain('black shoes')
+    expect(suggestedNames(changes)).not.toContain('brown boots')
+  })
+})
+
+describe('the better an outfit is', () => {
+  const best = [lightBlueShirt, burgundySweater, beigeChinos, brownBoots, blackRaincoat]
+
+  test('the more often it comes out', () => {
+    // As dark as the sweater, which costs a few points.
+    const darkChinos = clothes('dark chinos', {
+      type: 'trousers',
+      primaryColor: 'navy',
+      warmth: 'light',
+    })
+    const names = suggestedNames({ items: [darkChinos, ...best] })
+    const timesOf = (name: string) => names.filter((other) => other === name).length
+
+    expect(timesOf('dark chinos')).toBeGreaterThan(0)
+    expect(timesOf('beige chinos')).toBeGreaterThan(3 * timesOf('dark chinos'))
+  })
+
+  test('and one that is much worse never does', () => {
+    const redJacket = clothes('red jacket', {
+      type: 'jacket',
+      primaryColor: 'red',
+      warmth: 'medium',
+      waterproofing: 'full',
+      formality: 2,
+    })
+    const items = [...best, redJacket]
+
+    expect(suggestedNames({ items })).not.toContain('red jacket')
   })
 })
 
 describe('Again', () => {
-  test('gives something else every time, and starts over at the end', () => {
+  test('shows every outfit once, and then starts over', () => {
+    const whiteShirt = clothes('white shirt', {
+      type: 'shirt',
+      primaryColor: 'white',
+      warmth: 'medium',
+    })
+    const items = [lightBlueShirt, whiteShirt, beigeChinos, grayTrousers, brownBoots, blackShoes]
+    const mild: Weather = { coldest: 17, warmest: 19, sky: 'cloudy' }
     const shown: PieceIds[] = []
-    const answers: boolean[] = []
 
-    while (!answers.at(-1)) {
-      const answer = suggest(at(), shown, 0.5)
+    const startsOver = Array.from({ length: 9 }, () => {
+      const answer = suggest(at({ items, weather: mild }), shown, 0.5)
       if (answer.kind !== 'outfit') throw new Error('Again stopped.')
-      const isRepeated = shown.some((other) => differences(answer.outfit, other) === 0)
-      expect(isRepeated).toBe(answer.startsOver)
-
       shown.push(pieceIdsOf(answer.outfit))
-      answers.push(answer.startsOver)
-    }
 
-    expect(shown.length).toBeGreaterThan(5)
+      return answer.startsOver
+    })
+
+    expect(startsOver.indexOf(true)).toBe(8)
+    expect(new Set(shown.map((ids) => JSON.stringify(ids))).size).toBe(8)
   })
 
   test('changes two pieces while it can', () => {

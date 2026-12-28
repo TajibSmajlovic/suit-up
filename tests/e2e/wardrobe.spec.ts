@@ -55,10 +55,10 @@ async function enterHat(page: Page) {
   await expect(page.getByRole('heading', { name: 'Crvena kapa' })).toBeVisible()
 }
 
-/** The width of the stored file, and 0 when it does not show. */
+/** The width of the stored file. */
 async function widthOfPicture(page: Page): Promise<number> {
   const picture = page.getByRole('main').getByRole('presentation')
-  await expect(picture).toBeVisible()
+  await expect(picture).not.toHaveJSProperty('naturalWidth', 0)
 
   return picture.evaluate((image: HTMLImageElement) => image.naturalWidth)
 }

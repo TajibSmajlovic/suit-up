@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { connect } from './data/database.ts'
+import { readItems } from './data/items.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
 import { storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { openApp } from './open-app.tsx'
@@ -144,6 +145,31 @@ test('a wardrobe is deleted only after its clothes have another place', async ()
   await app.getByRole('button', { name: 'Undo' }).click()
   await expect.element(app.getByRole('link', { name: 'Blue jeans' })).not.toBeInTheDocument()
   await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+})
+
+test('a phone without space says so', async () => {
+  const app = await openApp('/settings')
+  const saving = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('There is no space left.', 'QuotaExceededError')
+  })
+  onTestFinished(() => saving.mockRestore())
+
+  await app.getByRole('combobox', { name: 'From' }).selectOptions('9:00')
+
+  await expect.element(app.getByText(/because the phone is full/)).toBeVisible()
+})
+
+test('a backup that would not be whole says which picture is missing', async () => {
+  const database = await connect()
+  await storeMockItems(database, MOCK_ITEMS)
+  const jacket = (await readItems(database)).find(({ name }) => name === 'Rain jacket')
+  if (!jacket) throw new Error('There is no rain jacket.')
+  await database.delete('images', jacket.drawingId)
+  const app = await openApp('/settings')
+
+  await app.getByRole('button', { name: 'Save a backup' }).click()
+
+  await expect.element(app.getByText(/^“Rain jacket” has lost its picture/)).toBeVisible()
 })
 
 function widthOf(image: Element): number {

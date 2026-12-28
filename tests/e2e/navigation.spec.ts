@@ -1,24 +1,25 @@
 import { expect, test, type Page } from '@playwright/test'
 
 test('the opening bow tie takes no taps, and goes away', async ({ page }) => {
+  await holdAnimations(page, '#opening *')
   await page.goto('/')
-  await expect(page.locator('#opening')).toBeAttached()
   await page.getByRole('link', { name: 'Settings' }).tap()
   await expectScreen(page, 'Settings')
+  await expect(page.locator('#opening')).toBeAttached()
 
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) animation.play()
+  })
   await expect(page.locator('#opening')).not.toBeAttached()
 })
 
 test('a screen takes taps while it is still moving in', async ({ page }) => {
+  await holdAnimations(page, 'main')
   await page.goto('/')
   await page.getByRole('link', { name: 'Settings' }).tap()
   await expectScreen(page, 'Settings')
 
-  // Holding the screen in the middle of its way makes the test independent of the speed of the computer.
   const settings = page.getByRole('main')
-  await settings.evaluate((main) => {
-    for (const animation of main.getAnimations()) animation.pause()
-  })
   await page.evaluate(() => document.activeViewTransition?.finished)
   expect(await settings.evaluate((main) => main.getAnimations().length)).toBe(1)
 
@@ -56,6 +57,19 @@ test('Back is animated once, by Android or by the app', async ({ page }) => {
   await expectScreen(page, 'Today')
   expect(await countAnimations()).toBe(3)
 })
+
+/**
+ * Stops these elements as soon as they start to move. A test about something that moves then has all the
+ * time it needs, on a slow computer too.
+ */
+async function holdAnimations(page: Page, selector: string) {
+  await page.addInitScript((held) => {
+    document.addEventListener('animationstart', ({ target }) => {
+      if (!(target instanceof Element) || !target.matches(held)) return
+      for (const animation of target.getAnimations()) animation.pause()
+    })
+  }, selector)
+}
 
 async function expectScreen(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()

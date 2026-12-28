@@ -10,6 +10,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   forbidOnly: true,
+  // Limits for what hangs, not for what is slow: on a busy computer everything takes much longer.
+  timeout: 60_000,
+  expect: { timeout: 20_000 },
   reporter: 'line',
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [

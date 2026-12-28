@@ -78,6 +78,7 @@ A package never names a [wardrobe](items.md#wardrobes), because the owner can re
 - With more than one wardrobe, the review says where the new clothes go. It starts with the open one, and another
   one can be chosen for the whole package, or for one item on its own page.
 - When everything is saved, that wardrobe opens.
+- When a wardrobe is deleted while the review waits, what was on its way there goes to the open one.
 - An item that is already in the app stays where it is. An import never moves anything.
 - "Is this the same item?" looks in all wardrobes and names the one it found, because two homes can have similar
   clothes.

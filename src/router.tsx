@@ -10,6 +10,7 @@ import {
 import { EmptyState } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
+import { LostPictureError } from '@/data/items.ts'
 import { copy } from '@/lib/copy.ts'
 import { replaceScreen } from '@/lib/replace-screen.ts'
 
@@ -29,7 +30,7 @@ export function createAppRouter(history: RouterHistory = createBrowserHistory())
   // forecast is the exception, and says at once that there is no connection.
   const queryClient = new QueryClient({
     // Every write is a mutation, so none of them can fail in silence.
-    mutationCache: new MutationCache({ onError: () => showToast(copy.error.notSaved) }),
+    mutationCache: new MutationCache({ onError: (error) => showToast(reasonFor(error)) }),
     defaultOptions: {
       queries: { networkMode: 'always', staleTime: Infinity, retry: false },
       mutations: { networkMode: 'always' },
@@ -52,6 +53,12 @@ export function createAppRouter(history: RouterHistory = createBrowserHistory())
   animateNavigation(router)
 
   return router
+}
+
+function reasonFor(error: Error): string {
+  if (error instanceof LostPictureError) return copy.backup.lostPicture(error.itemName)
+
+  return error.name === 'QuotaExceededError' ? copy.error.noSpace : copy.error.notSaved
 }
 
 /**

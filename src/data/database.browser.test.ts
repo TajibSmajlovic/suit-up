@@ -1,5 +1,5 @@
 import { deleteDB, openDB } from 'idb'
-import { afterEach, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 
 import { imageIdSchema, itemSchema } from '@/domain/item.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
@@ -52,8 +52,6 @@ async function readShape() {
 
   return stores
 }
-
-afterEach(() => deleteDB(DATABASE))
 
 test('a wardrobe saved by version 1 opens in the current version', async () => {
   await saveWithVersion1()
