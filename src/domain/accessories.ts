@@ -11,6 +11,7 @@ import {
   CAP_FROM,
   FORMALITY_CLASH,
   LOOKS,
+  RECENT_WEIGHTS,
   WARM_COLORS,
   WORN_BELOW,
 } from './suggestion-rules.ts'
@@ -86,6 +87,7 @@ export function chooseAccessories(
   outfit: Outfit,
   situation: Situation,
   picked: readonly ItemId[],
+  recentScarves: readonly (ItemId | null)[] = [],
 ): Item[] {
   const chosen: Item[] = []
 
@@ -95,7 +97,7 @@ export function chooseAccessories(
     const isWorn = locked || choice === 'wear' || needFor(slot, outfit, situation).isNeeded
     if (choice === 'without' || !isWorn) continue
 
-    const options = accessoryOptions(slot, outfit, situation, chosen)
+    const options = accessoryOptions(slot, outfit, situation, chosen, recentScarves)
     const item = locked ?? options.find(({ id }) => picked.includes(id)) ?? options[0]
     if (item) chosen.push(item)
   }
@@ -113,6 +115,7 @@ export function accessoryOptions(
   outfit: Outfit,
   situation: Situation,
   chosen: readonly Item[],
+  recentScarves: readonly (ItemId | null)[] = [],
 ): Item[] {
   const { because } = needFor(slot, outfit, situation)
   const isWanted = situation.choices[slot] === 'wear'
@@ -130,7 +133,12 @@ export function accessoryOptions(
   const options = isWanted ? preferring(suitable, isForToday) : suitable.filter(isForToday)
 
   return bestFirst(
-    options.map((item) => ({ item, share: shareOf(item, outfit, worn) })),
+    options.map((item) => {
+      const last = recentScarves.indexOf(item.id)
+      const cost =
+        slot === 'scarf' ? (RECENT_WEIGHTS[last] ?? 0) * ACCESSORY_SHARES.repeatedScarf : 0
+      return { item, share: shareOf(item, outfit, worn) - cost }
+    }),
     outfit,
   )
 }

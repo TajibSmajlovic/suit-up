@@ -8,6 +8,7 @@ import {
   EMPTY_PLAN,
   lookFor,
   planFor,
+  planSchema,
   replace,
   suitUp,
   toggleLock,
@@ -130,6 +131,44 @@ test('Again keeps what is locked, until it is unlocked', () => {
   ])
   expect(lookOf(unlockAll(plan)).situation.locked).toEqual([])
   expect(lookOf(toggleLock(plan, burgundySweater.id)).situation.locked).toEqual([])
+})
+
+test('a saved plan from before scarf rotation keeps the outfit and its locks', () => {
+  const saved = {
+    ...EMPTY_PLAN,
+    suggestions: {
+      work: {
+        pieces: { base: lightBlueShirt.id, bottom: grayTrousers.id, footwear: blackShoes.id },
+        earlier: [],
+        choices: {},
+        locked: [lightBlueShirt.id],
+        picked: [],
+      },
+    },
+  }
+  const look = lookOf(planSchema.parse(saved))
+  expect(namesOf(piecesOf(look.outfit))).toEqual([
+    'light blue shirt',
+    'gray trousers',
+    'black shoes',
+  ])
+  expect(look.situation.locked).toEqual([lightBlueShirt.id])
+})
+
+test('Again turns to another equally good scarf unless the current one is locked', () => {
+  const second = clothes('second scarf', { type: 'scarf', warmth: 'medium' })
+  const withScarves = { ...conditions, items: [...items, second] }
+  const next = (plan: Plan) => suitUp(plan, withScarves, 0).plan
+  const scarfOf = (plan: Plan) =>
+    lookOf(plan, withScarves.items).accessories.find((item) => item.type === 'scarf')
+  const first = next(EMPTY_PLAN)
+  const current = scarfOf(first)
+  if (!current) throw new Error('No scarf on a cold day.')
+
+  expect(new Set([current.name, scarfOf(next(first))?.name])).toEqual(
+    new Set(['scarf', 'second scarf']),
+  )
+  expect(scarfOf(next(toggleLock(first, current.id)))).toEqual(current)
 })
 
 test('a lock waits while its item is in the laundry', () => {

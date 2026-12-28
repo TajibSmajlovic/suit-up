@@ -7,6 +7,7 @@ import type { Weather } from './outfit-score.ts'
 import { findOutfit, pieceIdsOf, pieceIdsSchema, slotOf, withPiece, type Outfit } from './outfit.ts'
 import { choicesSchema, type Choices, type OptionalSlot, type Situation } from './situation.ts'
 import { layerFor, replacementsFor, suggest, type Answer } from './suggest.ts'
+import { RECENT_WEIGHTS } from './suggestion-rules.ts'
 import type { Wear } from './worn.ts'
 
 /** What Suit up suggested for one occasion, and what the owner changed about it. */
@@ -14,6 +15,8 @@ const suggestionSchema = z.strictObject({
   pieces: pieceIdsSchema,
   /** The outfits before this one, oldest first. */
   earlier: z.array(pieceIdsSchema),
+  /** Newest first, including a gap when the outfit had no scarf. */
+  recentScarves: z.array(itemIdSchema.nullable()).default([]),
   choices: choicesSchema,
   /** They stay when the next outfit comes. */
   locked: z.array(itemIdSchema),
@@ -21,7 +24,7 @@ const suggestionSchema = z.strictObject({
   picked: z.array(itemIdSchema),
 })
 
-/** What to wear on one day. Accessories are not part of it, because they follow the weather. */
+/** The day's plan remembers past scarves. The current accessories still follow the weather. */
 export const planSchema = z.strictObject({
   /** The midnight after the day it is for. */
   dayEndsAt: z.number(),
@@ -73,7 +76,7 @@ export function lookFor(plan: Plan, conditions: Conditions): Look | undefined {
 
   return {
     outfit,
-    accessories: chooseAccessories(outfit, situation, suggestion.picked),
+    accessories: chooseAccessories(outfit, situation, suggestion.picked, suggestion.recentScarves),
     situation,
   }
 }
@@ -93,17 +96,27 @@ export function suitUp(
   conditions: Conditions,
   random: number,
 ): { plan: Plan; answer: Answer } {
-  const { pieces, earlier = [], ...kept } = plan.suggestions[plan.occasion] ?? {}
+  const {
+    pieces,
+    earlier = [],
+    recentScarves = [],
+    ...kept
+  } = plan.suggestions[plan.occasion] ?? {}
   const shown = pieces ? [...earlier, pieces] : earlier
   const answer = suggest(situationFor(plan, conditions), shown, random)
   if (answer.kind !== 'outfit') return { plan, answer }
 
+  const scarf =
+    pieces && lookFor(plan, conditions)?.accessories.find((item) => item.type === 'scarf')
   const next = {
     choices: {},
     locked: [],
     ...kept,
     pieces: pieceIdsOf(answer.outfit),
     earlier: answer.startsOver ? [] : shown,
+    recentScarves: pieces
+      ? [scarf?.id ?? null, ...recentScarves].slice(0, RECENT_WEIGHTS.length)
+      : [],
     picked: [],
   }
 

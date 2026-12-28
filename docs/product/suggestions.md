@@ -33,13 +33,21 @@ and the random numbers are arguments, so the same input always gives the same ou
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong
    patterns (`checks`, `print`), or has a formality difference of 3 or more.
 4. **Score** the rest from 0 to 100.
-5. **Choose** at random among those within 10 points of the best. Better ones have a better chance. The chance of each
+5. **Prefer warmth.** Among the outfits that differ enough, first take those with at least 60 points that would
+   not warn about the cold. If there are none, keep all the outfits that passed. Use the same order for replacement
+   pieces and automatic layers. This does not change the temperature limits or hide a warning.
+6. **Choose** at random among those within 10 points of the best in that group. Better ones have a better chance. The chance of each
    outfit is divided by the number of found outfits with the same base. Otherwise a shirt that goes with 14 sweaters would
    push out a turtleneck that is worn alone.
-6. **Add accessories.** They never cause an outfit to be rejected.
+7. **Add accessories.** They never cause an outfit to be rejected.
 
 "Again" gives an outfit that differs in at least two items from every one already shown, or in one when
 almost everything is locked or no outfit with two is left. A change of accessories alone does not count as a new outfit.
+
+For the draw only, a piece from the previous suggestion costs 8 points for the middle layer, 6 for the outer layer,
+5 for the base or bottom and 4 for footwear. Two suggestions back it costs half, three back a quarter. The costs add
+up. Locked pieces cost nothing. The chance before sharing by base is `exp((points - best - repeat cost) / 4)`.
+Only the suggestions for the current occasion count here. Clothes actually worn still have their own resting days.
 
 When everything has been shown, the round starts over and says so.
 
@@ -53,7 +61,7 @@ with "Not ideal, but it works." It also says when it may feel cold or warm, and 
 | --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Warmth    | 35     | The sum of the items against what the coldest hour needs. In the warmest hour it must not be hot without the outer layer                       |
 | Colors    | 25     | Neutral colors go with everything. Points are lost for several bright colors, for a top and bottom that blend together, and for denim on denim |
-| Formality | 25     | Full for a difference up to 1, half for 2                                                                                                      |
+| Formality | 25     | Full for a difference up to 1, half for 2, then less when the average misses the target for the occasion                                       |
 | Freshness | 15     | Grows with days since the item was worn. Tops rest longer than outerwear and footwear                                                          |
 
 Then subtract for each of these:
@@ -77,6 +85,10 @@ A blazer makes a casual piece look more formal. The base under it and the outer 
 formal, as long as they are less formal than the blazer. So a t-shirt (2), a blazer (4), a jacket (2), chinos (3) and
 ankle boots (3) are only one level apart. The bottom and the footwear stay as they are. This counts for the points and for
 what is rejected in step 3, but not for accessories.
+
+For work and date the target average is 3 to 4, for relax 2 to 3, inclusive. Average the main pieces actually worn,
+including the outer layer and the effect of a blazer. For every level outside that range, take 12 points from formality,
+in proportion to the distance, down to zero. A casual outfit can still win when there is no dressier choice.
 
 An outfit never has less than 0 points. The 40 are so many that a turtleneck comes under a sweater only when the owner locks
 both or nothing else is left for the cold.
@@ -195,10 +207,11 @@ A hat with `light` warmth is a cap. Accessories 3 or more away in formality stay
 cold. Two strong patterns never meet here either.
 
 **Taking turns.** Formality and color bring up to half a point each, and a watch in the color of the belt 0.2 more. A
-scarf in a [warm color](#warm-colors) gets 0.15 more when something worn has one too. All
-options that are at most 0.1 behind the best one are equally good, and each outfit has its own order of them. So the same
-outfit always comes with the same scarf, and another outfit may come with another one, also when Replace or Without has
-changed one of its main pieces. The rest follow by their points. A watch in a color that is not neutral is as good as one in the color of the
+scarf in a [warm color](#warm-colors) gets 0.15 more when something worn has one too. For an automatic scarf, take
+0.2 off if it last appeared one suggestion ago, 0.1 two ago or 0.05 three ago. The day plan remembers those last
+three scarf choices for each occasion, including gaps. A lock or a manual choice still wins.
+Options that are at most 0.1 behind the best one are equally good, and each outfit has its own stable order of them.
+The rest follow by their points. A watch in a color that is not neutral is as good as one in the color of the
 belt, when the outfit has only neutral colors.
 
 ### Belt
@@ -269,13 +282,13 @@ These come from a trial with 20 invented items, work, 4 to 8 °C and rain:
 | Outfit                                                                              | Result                          |
 | ----------------------------------------------------------------------------------- | ------------------------------- |
 | Light blue shirt, burgundy sweater, beige chinos, brown ankle boots, black raincoat | about 100                       |
-| The same without a middle layer, with gray trousers and black shoes                 | about 79, rather cold           |
+| The same without a middle layer, with gray trousers and black shoes                 | about 76, rather cold           |
 | White t-shirt, navy sweater, dark jeans, black oxford shoes, Gore-Tex jacket        | rejected, formality 5 against 2 |
 
 In the trial, the best outfit at -6 °C for relax had 69 points, because the wardrobe had no real winter jacket.
 
-These examples are tests in `src/domain/outfit-score.test.ts`. The second one had 63 points until partly waterproof shoes
-began to cost 2.5 instead of 5, then 66 until less warmth was enough. With the numbers from before that change, the app and the trial gave the same verdict on
+These examples are tests in `src/domain/outfit-score.test.ts`. The second one loses 3 points for an average formality of
+4.25 at work. Before tuning warmth and adding the occasion target, the app and the trial gave the same verdict on
 184,409 invented outfits, except for 12 that lie exactly on a limit.
 
 The rules for the new types, warm days, the same base, equally good accessories and belts with sneakers were tuned on

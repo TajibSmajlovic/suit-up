@@ -15,7 +15,7 @@ const { reasons } = copy.choices
 /** Why this outfit, or what to know before going out in it. */
 export function noteOn({ outfit, situation }: Look, hasForecast: boolean): string {
   const { weather } = situation
-  const verdict = rateOutfit(outfit, weather)
+  const verdict = rateOutfit(outfit, situation)
   const notes = hasForecast
     ? [
         verdict === 'clash' && copy.outfit.clash,

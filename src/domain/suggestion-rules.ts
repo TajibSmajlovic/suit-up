@@ -1,5 +1,5 @@
 import type { AccessorySlot, ItemType, MainSlot } from './item-types.ts'
-import type { Color, WARMTHS, WATERPROOFINGS } from './item.ts'
+import type { Color, Occasion, WARMTHS, WATERPROOFINGS } from './item.ts'
 
 /*
  * Every number that decides what Suit up suggests. All of them are proposals until the owner has used them on
@@ -44,6 +44,16 @@ export const GOOD_FROM = 60
 /** "Again" changes at least this many pieces, as long as more than two are free to change. */
 export const NEW_PIECES = 2
 
+/** Only the draw changes. A repeat never makes a good outfit bad. */
+export const REPEAT_COST = {
+  middle: 8,
+  outer: 6,
+  bottom: 5,
+  footwear: 4,
+  base: 5,
+} as const satisfies Record<MainSlot, number>
+export const RECENT_WEIGHTS = [1, 0.5, 0.25] as const
+
 /** For how many days an item rests after it was worn, until it counts as fresh again. */
 export const REST_DAYS = {
   base: 7,
@@ -59,6 +69,12 @@ export const NO_REPEAT_DAYS = 1
 
 /** Items that differ in formality by this much do not go together. One less costs half of the points. */
 export const FORMALITY_CLASH = 3
+export const FORMALITY_TARGET = {
+  work: { min: 3, max: 4 },
+  date: { min: 3, max: 4 },
+  relax: { min: 2, max: 3 },
+} as const satisfies Record<Occasion, { min: number; max: number }>
+export const POINTS_PER_FORMALITY_LEVEL = 12
 /** A blazer makes the less formal base under it and outer layer over it count as this much more formal. */
 export const BLAZER_LIFTS = 1
 
@@ -180,6 +196,7 @@ export const ACCESSORY_SHARES = {
   color: 0.5,
   watchLikeBelt: 0.2,
   warmScarf: 0.15,
+  repeatedScarf: 0.2,
 } as const
 /** How well the color of an accessory suits an outfit. One accent is welcome, and a third one is not. */
 export const ACCENT = { first: 1, second: 0.5, more: 0, none: 0.8 } as const

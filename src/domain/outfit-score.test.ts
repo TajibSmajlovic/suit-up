@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import type { Color, Item } from './item.ts'
-import { feelOf, rateOutfit, type Weather } from './outfit-score.ts'
+import { feelOf, rateOutfit, type LastWorn, type Weather } from './outfit-score.ts'
 import type { Outfit } from './outfit.ts'
 import {
   beigeChinos,
@@ -34,8 +34,11 @@ const example = {
   footwear: brownBoots,
 } satisfies Outfit
 
+const rateForWork = (outfit: Outfit, weather: Weather, lastWorn?: LastWorn) =>
+  rateOutfit(outfit, { weather, occasion: 'work' }, lastWorn)
+
 const pointsOf = (outfit: Outfit, weather = dry) => {
-  const verdict = rateOutfit(outfit, weather)
+  const verdict = rateForWork(outfit, weather)
 
   return typeof verdict === 'number' ? Math.round(verdict) : verdict
 }
@@ -52,7 +55,7 @@ describe('the examples of the product document', () => {
       footwear: blackShoes,
     }
 
-    expect(pointsOf(thinner, rainy)).toBe(79)
+    expect(pointsOf(thinner, rainy)).toBe(76)
   })
 
   test('elegant shoes do not go with a t-shirt and jeans', () => {
@@ -133,7 +136,7 @@ test('an outfit that is good enough can still feel cold or warm', () => {
 })
 
 const wornDaysAgo = (days: number) =>
-  rateOutfit(example, rainy, new Map(Object.values(example).map(({ id }) => [id, days])))
+  rateForWork(example, rainy, new Map(Object.values(example).map(({ id }) => [id, days])))
 
 test('clothes that were worn lately cost points until they have rested', () => {
   expect(wornDaysAgo(0)).toBeCloseTo(86.5)
@@ -145,8 +148,8 @@ test('clothes that were worn lately cost points until they have rested', () => {
 test('without an outer layer to take off, a hot hour costs half as much', () => {
   const { outer: _outer, ...indoors } = example
 
-  expect(rateOutfit(indoors, { ...dry, coldest: 14, warmest: 14 })).toBeCloseTo(100)
-  expect(rateOutfit(indoors, { ...dry, coldest: 14, warmest: 22 })).toBeCloseTo(91.355)
+  expect(rateForWork(indoors, { ...dry, coldest: 14, warmest: 14 })).toBeCloseTo(100)
+  expect(rateForWork(indoors, { ...dry, coldest: 14, warmest: 22 })).toBeCloseTo(91.355)
 })
 
 test.each<{ middle: Color; bottom: Color; points: number }>([
@@ -160,16 +163,16 @@ test.each<{ middle: Color; bottom: Color; points: number }>([
     bottom: inColor(beigeChinos, bottom),
   }
 
-  expect(rateOutfit(outfit, dry)).toBeCloseTo(points)
+  expect(rateForWork(outfit, dry)).toBeCloseTo(points)
 })
 
 test('a fine pattern looks plain, so it goes with any other', () => {
   const checked: Item = { ...beigeChinos, pattern: 'checks' }
   const fine: Item = { ...lightBlueShirt, pattern: 'fine' }
 
-  expect(rateOutfit({ ...example, bottom: checked, base: fine }, dry)).toBeCloseTo(100)
+  expect(rateForWork({ ...example, bottom: checked, base: fine }, dry)).toBeCloseTo(100)
   expect(
-    rateOutfit({ ...example, bottom: checked, base: striped(lightBlueShirt) }, dry),
+    rateForWork({ ...example, bottom: checked, base: striped(lightBlueShirt) }, dry),
   ).toBeCloseTo(92.5)
 })
 
@@ -251,7 +254,7 @@ describe('a turtleneck', () => {
     }
     const wornToday = new Map(Object.values(outfit).map(({ id }) => [id, 0]))
 
-    expect(rateOutfit(outfit, { ...rainy, coldest: -4 }, wornToday)).toBe(0)
+    expect(rateForWork(outfit, { ...rainy, coldest: -4 }, wornToday)).toBe(0)
   })
 })
 
@@ -277,10 +280,10 @@ const underJacket = {
 } satisfies Outfit
 
 const rateInSpring = (changes: Partial<Outfit>) =>
-  rateOutfit({ ...underJacket, ...changes }, { coldest: 4, warmest: 9, sky: 'cloudy' })
+  rateForWork({ ...underJacket, ...changes }, { coldest: 4, warmest: 9, sky: 'cloudy' })
 const withFormality = (item: Item, formality: Item['formality']): Item => ({ ...item, formality })
 
-test('a t-shirt, a zip sweatshirt and a jacket go together', () => {
+test('a t-shirt, a zip sweatshirt and a jacket suit Relax better than Work or Date', () => {
   const zip = clothes('fleece', {
     type: 'zip-sweatshirt',
     primaryColor: 'gray',
@@ -288,7 +291,17 @@ test('a t-shirt, a zip sweatshirt and a jacket go together', () => {
     formality: 2,
   })
 
-  expect(rateInSpring({ middle: zip })).toBeCloseTo(100)
+  const outfit = { ...underJacket, middle: zip }
+  expect(rateOutfit(outfit, { weather: dry, occasion: 'relax' })).toBeCloseTo(100)
+  expect(rateOutfit(outfit, { weather: dry, occasion: 'work' })).toBeCloseTo(92.8)
+  expect(rateOutfit(outfit, { weather: dry, occasion: 'date' })).toBeCloseTo(92.8)
+})
+
+test('a dressy outfit costs points even when all the pieces match one another', () => {
+  const dressy = { base: lightBlueShirt, bottom: grayTrousers, footwear: blackShoes }
+  const weather = { ...dry, coldest: 18, warmest: 20 }
+  expect(rateOutfit(dressy, { weather, occasion: 'work' })).toBeCloseTo(96)
+  expect(rateOutfit(dressy, { weather, occasion: 'relax' })).toBeCloseTo(84)
 })
 
 describe('a blazer', () => {
@@ -324,7 +337,7 @@ describe('a blazer', () => {
   test('is the only middle layer that lifts', () => {
     const formalSweater = withFormality({ ...burgundySweater, primaryColor: 'gray' }, 4)
 
-    expect(rateInSpring({ middle: formalSweater })).toBeCloseTo(87.5)
+    expect(rateInSpring({ middle: formalSweater })).toBeCloseTo(85.1)
     expect(rateInSpring({ middle: formalSweater, base: withFormality(thickTShirt, 1) })).toBe(
       'clash',
     )
@@ -356,17 +369,17 @@ describe.each([
     const coat = clothes('coat', { ...blackRaincoat, waterproofing })
     const boots = clothes('boots', { ...brownBoots, waterproofing })
 
-    expect(rateOutfit({ ...example, outer: coat }, weather)).toBeCloseTo(points)
-    expect(rateOutfit({ ...example, footwear: boots }, weather)).toBeCloseTo(points)
-    expect(rateOutfit({ ...example, outer: coat, footwear: boots }, dry)).toBeCloseTo(100)
+    expect(rateForWork({ ...example, outer: coat }, weather)).toBeCloseTo(points)
+    expect(rateForWork({ ...example, footwear: boots }, weather)).toBeCloseTo(points)
+    expect(rateForWork({ ...example, outer: coat, footwear: boots }, dry)).toBeCloseTo(100)
   })
 
   test('no outer layer is as wet as one that is not waterproof', () => {
     const { outer: _outer, ...indoors } = example
     const mild = { coldest: 14, warmest: 14 }
 
-    expect(rateOutfit(indoors, { ...dry, ...mild })).toBeCloseTo(100)
-    expect(rateOutfit(indoors, { ...weather, ...mild })).toBeCloseTo(95)
+    expect(rateForWork(indoors, { ...dry, ...mild })).toBeCloseTo(100)
+    expect(rateForWork(indoors, { ...weather, ...mild })).toBeCloseTo(95)
   })
 })
 
@@ -452,7 +465,7 @@ describe('in the frost, with clothes as real ones are', () => {
     },
     {
       what: 'a winter jacket',
-      points: 100,
+      points: 97.6,
       outfit: {
         outer: piece('jacket', 'navy', 'warm', 2),
         middle: blueSweater,
@@ -495,15 +508,15 @@ describe('in the frost, with clothes as real ones are', () => {
       },
     },
   ])('$what makes $points points', ({ outfit, points }) => {
-    expect(rateOutfit(outfit, frost)).toBeCloseTo(points)
+    expect(rateForWork(outfit, frost)).toBeCloseTo(points)
     expect(feelOf(outfit, frost)).toBe('right')
   })
 })
 
 /** What the second outfit has less than the first one. */
 const lostBetween = (good: Partial<Outfit>, worse: Partial<Outfit>, weather = dry) =>
-  Number(rateOutfit({ ...example, ...good }, weather)) -
-  Number(rateOutfit({ ...example, ...worse }, weather))
+  Number(rateForWork({ ...example, ...good }, weather)) -
+  Number(rateForWork({ ...example, ...worse }, weather))
 
 describe('a collar under a sweater', () => {
   const whiteSweater = inColor(navySweater, 'white')

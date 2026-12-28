@@ -344,7 +344,73 @@ describe('the better an outfit is', () => {
   })
 })
 
+describe('when an outfit may feel cold', () => {
+  const coat = clothes('warm coat', {
+    type: 'coat',
+    warmth: 'warm',
+    waterproofing: 'full',
+    formality: 4,
+  })
+  const items = [lightBlueShirt, burgundySweater, beigeChinos, brownBoots, blackRaincoat, coat]
+  const weather = { ...dry, coldest: 1 }
+
+  test('even the first draw avoids the thin coat when a warm one works', () => {
+    expect(new Set(outfitsFor({ items, weather }).map(({ outer }) => outer?.name))).toEqual(
+      new Set(['warm coat']),
+    )
+  })
+
+  test('still offers the thin coat when it is locked or the only one', () => {
+    expect(outfitFor({ items, weather, locked: idsOf(blackRaincoat) }).outer).toBe(blackRaincoat)
+    expect(outfitFor({ items: items.slice(0, -1), weather }).outer).toBe(blackRaincoat)
+  })
+})
+
 describe('Again', () => {
+  test('the most recently shown pair of boots is less likely than an equally good pair', () => {
+    const spare = clothes('other boots', {
+      type: 'boots',
+      primaryColor: 'brown',
+      warmth: 'medium',
+      waterproofing: 'full',
+    })
+    const items = [lightBlueShirt, beigeChinos, brownBoots, spare]
+    const changes = { items, weather: { ...dry, coldest: 16, warmest: 18 } }
+    const previous = { base: whiteTShirt.id, bottom: grayTrousers.id, footwear: brownBoots.id }
+
+    expect(outfitFor(changes, [], 0.4).footwear.name).toBe('brown boots')
+    expect(outfitFor(changes, [previous], 0.4).footwear.name).toBe('other boots')
+    expect(outfitFor(changes, [previous], 0.1).footwear.name).toBe('brown boots')
+    expect(outfitFor(changes, [previous, {}, {}, {}], 0.4).footwear.name).toBe('brown boots')
+  })
+
+  test('after the only warm outfit, offers the lighter one before starting over', () => {
+    const warmCoat = clothes('checked coat', {
+      type: 'coat',
+      warmth: 'warm',
+      pattern: 'checks',
+      waterproofing: 'full',
+      formality: 4,
+    })
+    const items = [
+      lightBlueShirt,
+      burgundySweater,
+      beigeChinos,
+      brownBoots,
+      blackRaincoat,
+      warmCoat,
+    ]
+    const changes = {
+      items,
+      weather: { ...dry, coldest: 1 },
+      choices: { middle: 'wear', outer: 'wear' },
+    } satisfies Partial<Situation>
+    const first = outfitFor(changes)
+    const next = outfitFor(changes, [pieceIdsOf(first)])
+    expect(first.outer?.name).toBe('checked coat')
+    expect(next.outer?.name).toBe('black raincoat')
+  })
+
   test('shows every outfit once, and then starts over', () => {
     const whiteShirt = clothes('white shirt', {
       type: 'shirt',

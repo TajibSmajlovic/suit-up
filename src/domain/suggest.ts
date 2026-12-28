@@ -3,6 +3,8 @@ import { MAIN_SLOTS, type MainSlot } from './item-types.ts'
 import type { Item, ItemId } from './item.ts'
 import {
   demandsOf,
+  feelOf,
+  feelsCold,
   insideOf,
   isClash,
   rate,
@@ -18,10 +20,13 @@ import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   BOOTS_BELOW,
   CLOSE_TO_BEST,
+  GOOD_FROM,
   LAYERS_BELOW,
   LESS_LIKELY_AFTER,
   NEW_PIECES,
   NO_REPEAT_DAYS,
+  RECENT_WEIGHTS,
+  REPEAT_COST,
   SHORTS_FROM,
   TURTLENECKS_BELOW,
   WARM_BASES_BELOW,
@@ -66,12 +71,27 @@ export function suggest(situation: Situation, shown: readonly PieceIds[], random
     { shown: shown.slice(-1), newPieces: 1, startsOver: true },
   ]
 
+  const repeats = repeatCosts(shown, situation.locked)
   for (const { startsOver, ...round } of rounds) {
-    const outfit = pickOne(findBest(pools, situation, round), random)
+    const outfit = pickOne(findBest(pools, situation, round), random, repeats)
     if (outfit) return { kind: 'outfit', outfit, startsOver }
   }
 
-  return whyNothing(pools, situation.weather)
+  return whyNothing(pools, situation)
+}
+
+function repeatCosts(shown: readonly PieceIds[], locked: readonly ItemId[]) {
+  const costs = new Map<ItemId, number>()
+  for (const [index, weight] of RECENT_WEIGHTS.entries()) {
+    const previous = shown.at(-1 - index)
+    if (!previous) break
+    for (const slot of MAIN_SLOTS) {
+      const id = previous[slot]
+      if (!id || locked.includes(id)) continue
+      costs.set(id, (costs.get(id) ?? 0) + weight * REPEAT_COST[slot])
+    }
+  }
+  return costs
 }
 
 /** By item, because an item can be part of many outfits. */
@@ -198,35 +218,54 @@ function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
 
   return pool
     .map((item) => {
-      const verdict = rateOutfit(withPiece(outfit, slot, item), situation.weather, lastWorn)
+      const candidate = withPiece(outfit, slot, item)
+      const verdict = rateOutfit(candidate, situation, lastWorn)
+      const points = typeof verdict === 'number' ? verdict : undefined
+      const preferred =
+        points !== undefined &&
+        points >= GOOD_FROM &&
+        feelOf(candidate, situation.weather) !== 'cold'
 
-      return { item, points: typeof verdict === 'number' ? verdict : undefined }
+      return { item, points, preferred }
     })
-    .toSorted((one, other) => (other.points ?? -1) - (one.points ?? -1))
+    .toSorted(
+      (one, other) =>
+        Number(other.preferred) - Number(one.preferred) ||
+        (other.points ?? -1) - (one.points ?? -1),
+    )
 }
 
 type Rated = Readonly<{ outfit: Outfit; points: number }>
 type Round = Readonly<{ shown: readonly PieceIds[]; newPieces: number }>
 
-/** Every outfit that is close to the best one, among those that are new enough. */
+/** Keep the best alternatives until a good, warm outfit passes the same novelty check. */
 function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Round): Rated[] {
   const demands = demandsOf(situation.weather)
   const lastWorn = lastWornIn(situation)
   const outers = pools.outer.map((item) => withTraits(item, lastWorn))
   let best = 0
   let found: Rated[] = []
+  let hasWarmChoice = false
 
   forEachInside(pools, lastWorn, (inside, pieces) => {
     // The other ones differ enough already, whatever goes on top.
     const alike = shown.filter((other) => differences(pieces, other, INSIDE_SLOTS) < newPieces)
 
     for (const outer of outers) {
-      const points = rate(inside, outer.traits, demands)
-      if (typeof points !== 'number' || points < best - CLOSE_TO_BEST) continue
+      const points = rate(inside, outer.traits, demands, situation.occasion)
+      if (typeof points !== 'number') continue
+      const preferred = points >= GOOD_FROM && !feelsCold(inside, outer.traits, demands)
+      if (hasWarmChoice && !preferred) continue
+      if (preferred === hasWarmChoice && points < best - CLOSE_TO_BEST) continue
 
       const outfit = { ...pieces, outer: outer.item }
       if (alike.some((other) => differences(outfit, other) < newPieces)) continue
 
+      if (preferred && !hasWarmChoice) {
+        hasWarmChoice = true
+        best = 0
+        found = []
+      }
       if (points > best) {
         best = points
         found = found.filter((rated) => rated.points >= best - CLOSE_TO_BEST)
@@ -242,16 +281,26 @@ function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Roun
  * At random, where a better one has a better chance. Outfits with the same base share theirs, or a top that
  * goes with every sweater would push out one that is worn alone.
  */
-function pickOne(rated: readonly Rated[], random: number): Outfit | undefined {
+function pickOne(
+  rated: readonly Rated[],
+  random: number,
+  repeats: ReadonlyMap<ItemId, number>,
+): Outfit | undefined {
   const best = rated.reduce((most, { points }) => Math.max(most, points), 0)
   const withBase = new Map<ItemId, number>()
   for (const { outfit } of rated) {
     withBase.set(outfit.base.id, (withBase.get(outfit.base.id) ?? 0) + 1)
   }
-  const chances = rated.map(
-    ({ outfit, points }) =>
-      Math.exp((points - best) / LESS_LIKELY_AFTER) / (withBase.get(outfit.base.id) ?? 1),
-  )
+  const chances = rated.map(({ outfit, points }) => {
+    let cost = 0
+    for (const slot of MAIN_SLOTS) {
+      const item = outfit[slot]
+      if (item) cost += repeats.get(item.id) ?? 0
+    }
+    return (
+      Math.exp((points - best - cost) / LESS_LIKELY_AFTER) / (withBase.get(outfit.base.id) ?? 1)
+    )
+  })
   let left = random * chances.reduce((sum, chance) => sum + chance, 0)
   const index = chances.findIndex((chance) => {
     left -= chance
@@ -263,14 +312,14 @@ function pickOne(rated: readonly Rated[], random: number): Outfit | undefined {
   return rated.at(index)?.outfit
 }
 
-function whyNothing(pools: Pools, weather: Weather): Answer {
+function whyNothing(pools: Pools, { weather, occasion }: Situation): Answer {
   const demands = demandsOf(weather)
   const outers = pools.outer.map((item) => traitsOf(item))
   const verdicts = new Set<Verdict | 'fits'>()
 
   forEachInside(pools, new Map(), (inside) => {
     for (const outer of outers) {
-      const verdict = rate(inside, outer, demands)
+      const verdict = rate(inside, outer, demands, occasion)
       verdicts.add(typeof verdict === 'number' ? 'fits' : verdict)
     }
   })

@@ -1,6 +1,13 @@
 import type { Outlook } from './forecast.ts'
 import { isAccessorySlot, type ItemType, type MainSlot } from './item-types.ts'
-import { COLORS, type Color, type Item, type ItemId, type ItemProperties } from './item.ts'
+import {
+  COLORS,
+  type Color,
+  type Item,
+  type ItemId,
+  type ItemProperties,
+  type Occasion,
+} from './item.ts'
 import { hasVisiblePattern, isStrongPattern, slotOf, type Outfit } from './outfit.ts'
 import {
   BLAZER_LIFTS,
@@ -9,12 +16,14 @@ import {
   DARK_COLLAR_BELOW,
   DARK_UP_TO,
   FORMALITY_CLASH,
+  FORMALITY_TARGET,
   LEAST_FRESH,
   LOOKS,
   LOST_COLOR,
   LOST_POINTS,
   neededClo,
   POINTS,
+  POINTS_PER_FORMALITY_LEVEL,
   REST_DAYS,
   SAME_LIGHTNESS,
   TOO_COLD,
@@ -34,11 +43,16 @@ export type Verdict = number | 'clash' | 'too-cold' | 'too-warm'
 export type LastWorn = ReadonlyMap<ItemId, number>
 
 /** @param lastWorn Leave it out to judge how the clothes go together, whenever they were worn. */
-export function rateOutfit(outfit: Outfit, weather: Weather, lastWorn?: LastWorn): Verdict {
+export function rateOutfit(
+  outfit: Outfit,
+  { weather, occasion }: { weather: Weather; occasion: Occasion },
+  lastWorn?: LastWorn,
+): Verdict {
   return rate(
     insideOfOutfit(outfit, lastWorn),
     traitsOf(outfit.outer, lastWorn),
     demandsOf(weather),
+    occasion,
   )
 }
 
@@ -57,6 +71,7 @@ type SharedTraits = Readonly<{
   freshness: number
   mostFormal: number
   leastFormal: number
+  totalFormality: number
   /** How many pieces have one. */
   patterns: number
   strongPatterns: number
@@ -92,6 +107,7 @@ const NO_LAYER: Traits = {
   freshness: 0,
   mostFormal: 0,
   leastFormal: Infinity,
+  totalFormality: 0,
   patterns: 0,
   strongPatterns: 0,
   denim: 0,
@@ -122,6 +138,7 @@ export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
     freshness: freshnessOf(item, lastWorn),
     mostFormal: formality,
     leastFormal: formality,
+    totalFormality: formality,
     patterns: Number(hasVisiblePattern(item)),
     strongPatterns: Number(isStrongPattern(item)),
     denim: Number(isDenim),
@@ -205,6 +222,7 @@ function liftedBy(middle: Traits, piece: Traits): Traits {
     ...piece,
     mostFormal: piece.mostFormal + BLAZER_LIFTS,
     leastFormal: piece.leastFormal + BLAZER_LIFTS,
+    totalFormality: piece.totalFormality + BLAZER_LIFTS,
   }
 }
 
@@ -221,6 +239,7 @@ function together(one: SharedTraits, other: SharedTraits): SharedTraits {
     freshness: one.freshness + other.freshness,
     mostFormal: Math.max(one.mostFormal, other.mostFormal),
     leastFormal: Math.min(one.leastFormal, other.leastFormal),
+    totalFormality: one.totalFormality + other.totalFormality,
     patterns: one.patterns + other.patterns,
     strongPatterns: one.strongPatterns + other.strongPatterns,
     denim: one.denim + other.denim,
@@ -230,7 +249,7 @@ function together(one: SharedTraits, other: SharedTraits): SharedTraits {
   }
 }
 
-export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
+export function rate(inside: Inside, outer: Traits, demands: Demands, occasion: Occasion): Verdict {
   const all = together(inside.traits, liftedBy(inside.pieces.middle, outer))
   if (isClash(all)) return 'clash'
 
@@ -240,7 +259,7 @@ export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
   const points =
     POINTS.warmth * warmth +
     POINTS.colors * colorShare(all, inside.lostToLikeness) +
-    POINTS.formality * (formalityRange(all) < FORMALITY_CLASH - 1 ? 1 : 0.5) +
+    formalityPoints(all, occasion) +
     POINTS.freshness * (all.freshness / all.pieces) -
     inside.lostPoints -
     lostWithOuter(inside, outer, demands)
@@ -255,6 +274,15 @@ export function isClash(traits: SharedTraits): boolean {
 }
 
 const formalityRange = ({ mostFormal, leastFormal }: SharedTraits) => mostFormal - leastFormal
+
+function formalityPoints(all: SharedTraits, occasion: Occasion): number {
+  const { min, max } = FORMALITY_TARGET[occasion]
+  const average = all.totalFormality / all.pieces
+  const distance = Math.max(0, min - average, average - max)
+  const match = formalityRange(all) < FORMALITY_CLASH - 1 ? 1 : 0.5
+
+  return Math.max(0, POINTS.formality * match - POINTS_PER_FORMALITY_LEVEL * distance)
+}
 
 function warmthShare(
   { clo }: Inside,
@@ -276,14 +304,18 @@ function warmthShare(
     : share * warmestShare
 }
 
+export function feelsCold(inside: Inside, outer: Traits, demands: Demands): boolean {
+  return demands.clo - inside.clo - outer.clo > TOO_COLD.from
+}
+
 /** How an outfit that is good enough will feel: a little cold, a little warm, or just right. */
 export function feelOf(outfit: Outfit, weather: Weather): 'cold' | 'right' | 'warm' {
   const demands = demandsOf(weather)
-  const { clo } = insideOfOutfit(outfit)
+  const inside = insideOfOutfit(outfit)
 
-  if (demands.clo - clo - traitsOf(outfit.outer).clo > TOO_COLD.from) return 'cold'
+  if (feelsCold(inside, traitsOf(outfit.outer), demands)) return 'cold'
   // Whoever wears an outer layer can take it off in the warmest hour.
-  return clo - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
+  return inside.clo - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
 }
 
 /** All of it up to `from`, and nothing from `to` on. */
