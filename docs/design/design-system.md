@@ -70,6 +70,13 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
   addresses. `src/lib/replace-screen.ts` names it only for that navigation, because two equal names on a
   screen cancel the animation.
 
+The opening of the app is the one motion outside these rules. The bow tie of the icon ties itself and lands on Suit
+up, in under a second. `index.html` draws it before anything else has loaded, and `src/opening.ts` ends it.
+
+- Android shows a still picture first, made from the icon and `background_color`. The motion starts from the same
+  bow tie on the same color, so change them together.
+- It never makes anyone wait: the first screen shows behind it as soon as it is ready, and takes taps through it.
+
 ## Asking and answering
 
 - **A choice** opens a sheet from the bottom: `src/components/ui/sheet.tsx`. One value closes it at once, and
@@ -82,7 +89,7 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
 
 ## States to design and check
 
-No items, 1 item, 20 items, 120 items, a long name such as "Dark blue cotton shirt with short sleeves", an
+One wardrobe, two wardrobes, a long name of a wardrobe, no items, 1 item, 20 items, 120 items, a long name such as "Dark blue cotton shirt with short sleeves", an
 item without a drawing (a dashed box with a camera), a white item, a black item, no forecast, and no result.
 
 ## Decided when needed

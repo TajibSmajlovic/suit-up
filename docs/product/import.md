@@ -7,7 +7,8 @@ The format gets locked after a trial with real drawings.
 
 ## The file
 
-`klozet-package.zip` holds `wardrobe.json` and a folder `images/`.
+`suitup-package.zip` holds `items.json` and a folder `images/`. The app knows a package by what is in it, because a
+phone renames a file that is downloaded twice.
 
 ```json
 {
@@ -48,6 +49,17 @@ A single item pasted from an AI is one of these objects without `id`, `drawing` 
 2. A review list shows every item. One without a drawing or a required property stays on the list to be
    completed, and the others can be saved at once.
 3. One tap saves all complete items.
+
+## Which wardrobe
+
+Proposal. A package never names a [wardrobe](items.md#wardrobes), because the owner can rename them.
+
+- The review list says where the clothes go. It starts with the open wardrobe, and another one can be chosen for
+  the whole package or for one item.
+- An item that is already in the app stays where it is. An import never moves anything.
+- "Is this the same item?" looks in all wardrobes and names the one it found, because two homes can have similar
+  clothes.
+- Clothes from two places come in two packages.
 
 ## Importing again
 

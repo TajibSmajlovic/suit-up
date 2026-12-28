@@ -1,6 +1,6 @@
 ---
-name: klozet-verify
-description: Run, inspect, screenshot, test or debug Klozet. Use to start or stop the app, read its errors, check a change before calling it finished, or find out why a check fails.
+name: suitup-verify
+description: Run, inspect, screenshot, test or debug SuitUp. Use to start or stop the app, read its errors, check a change before calling it finished, or find out why a check fails.
 ---
 
 # Run and verify

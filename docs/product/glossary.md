@@ -9,6 +9,7 @@ and the interface. The import package uses exactly these values.
 | ------------------------------------ | ------------------------------------ |
 | komad                                | item                                 |
 | ormar                                | wardrobe                             |
+| otvoreni ormar, premjesti            | open wardrobe, move                  |
 | outfit, prijedlog                    | outfit, suggestion                   |
 | sloj: osnovni, srednji, vanjski      | layer: base, middle, outer           |
 | dodatak                              | accessory                            |

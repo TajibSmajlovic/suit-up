@@ -4,6 +4,19 @@ An item is one piece of clothing, one pair of footwear or one accessory. `src/do
 the types and `src/domain/item.ts` lists the properties with their values. This page holds what the code
 cannot say.
 
+## Wardrobes
+
+Agreed on 2026-12-28. The owner keeps clothes in more than one place: a flat in the city with clothes for work and
+going out, and a family home with fewer and more relaxed ones.
+
+- An item is in exactly one wardrobe. It is moved from its form, or together with others from "Move clothes".
+- One wardrobe is open. The owner chooses it by hand, and the app remembers it. The Wardrobe screen, its filters
+  and the suggestions use only its clothes.
+- A new item goes into the open wardrobe, unless another one is chosen in the form.
+- The wardrobe says nothing about the occasion: a shirt in the family home can still be for work.
+- The app always has at least one wardrobe. The first one is named "My wardrobe" and can be renamed.
+- Deleting a wardrobe never deletes clothes: the owner chooses where they go, and Undo puts everything back.
+
 ## Layers
 
 Agreed on 2026-12-27. The upper body has three layers with at most one item in each:
@@ -58,7 +71,7 @@ their values in case the type is changed back.
 ## Filters
 
 An item has to match the occasion, one of the chosen colors and one of the chosen statuses. The second color
-counts too. Only colors that are in the wardrobe are offered.
+counts too. Only colors that are in the open wardrobe are offered.
 
 ## Status
 

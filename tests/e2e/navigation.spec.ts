@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 
+test('the opening bow tie takes no taps, and goes away', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#opening')).toBeAttached()
+  await page.getByRole('link', { name: 'Settings' }).tap()
+  await expectScreen(page, 'Settings')
+
+  await expect(page.locator('#opening')).not.toBeAttached()
+})
+
 test('a screen takes taps while it is still moving in', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Settings' }).tap()

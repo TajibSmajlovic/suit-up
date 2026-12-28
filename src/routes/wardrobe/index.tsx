@@ -1,37 +1,44 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { EmptyState, Screen } from '@/components/screen.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
-import { itemsQuery } from '@/data/wardrobe.ts'
+import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
 import { filterItems, wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ActiveFilters, FiltersLink, OccasionTabs } from '@/features/wardrobe/wardrobe-filters.tsx'
 import { WardrobeList } from '@/features/wardrobe/wardrobe-list.tsx'
+import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
+
+import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
 
 export const Route = createFileRoute('/wardrobe/')({
   validateSearch: wardrobeFiltersSchema,
-  loader: ({ context }) => context.queryClient.ensureQueryData(itemsQuery),
+  loader: loadWardrobe,
   head: () => ({ meta: [{ title: pageTitle(copy.wardrobe.title) }] }),
   component: WardrobeScreen,
 })
 
 function WardrobeScreen() {
-  const { data: items } = useSuspenseQuery(itemsQuery)
+  const { wardrobes, chosen, items, allItems } = useWardrobe()
+  const { mutate: choose } = useMutation(chooseWardrobeMutation)
   const filters = Route.useSearch()
   const shownItems = filterItems(items, filters)
+  const title = (
+    <WardrobeSwitch wardrobes={wardrobes} chosen={chosen} items={allItems} onChoose={choose} />
+  )
 
   if (items.length === 0) {
     return (
-      <Screen title={copy.wardrobe.title}>
+      <Screen title={title}>
         <EmptyWardrobe />
       </Screen>
     )
   }
 
   return (
-    <Screen title={copy.wardrobe.title} action={<FiltersLink filters={filters} />}>
+    <Screen title={title} action={<FiltersLink filters={filters} />}>
       <OccasionTabs filters={filters} />
       <ActiveFilters filters={filters} />
       {shownItems.length > 0 ? <WardrobeList items={shownItems} /> : <NoMatch />}

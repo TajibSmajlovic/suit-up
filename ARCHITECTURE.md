@@ -1,6 +1,6 @@
 # Architecture
 
-Klozet is a static web app. The browser downloads it once, a service worker keeps it for offline use,
+SuitUp is a static web app. The browser downloads it once, a service worker keeps it for offline use,
 and all data stays in IndexedDB on the phone.
 
 ```mermaid
@@ -25,7 +25,7 @@ Dependencies point down only. [Boundaries](docs/engineering/boundaries.md) has t
    the exception: `ItemDrawing` loads its own, so a list never waits for all of them.
 4. A write goes through a function in `src/data/`, and the mutation then invalidates the query.
 
-`src/routes/wardrobe/index.tsx` is the example for steps 1 to 3. No screen writes yet.
+`src/routes/wardrobe/index.tsx` is the example for steps 1 to 3. `src/routes/wardrobe/move.tsx` writes.
 
 Query holds what comes from the database. The address holds what the back button should undo, such as
 filters. React state holds the rest. There is no other store.

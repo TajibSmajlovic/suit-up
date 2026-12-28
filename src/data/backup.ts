@@ -3,9 +3,11 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Unzipped } from 'fflate'
 import * as z from 'zod'
 
 import { imageIdSchema, imageIdsOf, itemSchema, type ImageId } from '@/domain/item.ts'
+import { wardrobesSchema } from '@/domain/wardrobe.ts'
 
-import { connect, type KlozetDatabase } from './database.ts'
-import { readImage, readItems, refreshItems, type Pictures } from './wardrobe.ts'
+import { connect, type AppDatabase } from './database.ts'
+import { readImage, readItems, type Pictures } from './items.ts'
+import { readWardrobes, refreshAll } from './wardrobes.ts'
 
 /** Far above any real wardrobe, and low enough that a broken file cannot fill the phone's memory. */
 const MOST_ITEMS = 2000
@@ -13,7 +15,7 @@ const LARGEST_FILE = 20 * 1024 ** 2
 const LARGEST_BACKUP = 500 * 1024 ** 2
 
 const CONTENTS_FILE = 'backup.json'
-const LAST_BACKUP = 'klozet-last-backup'
+const LAST_BACKUP = 'suitup-last-backup'
 
 /** The kinds of pictures the app stores. In the zip each one has its usual name, so any computer opens it. */
 const EXTENSIONS = {
@@ -35,6 +37,7 @@ const pictureTypes = Object.keys(EXTENSIONS).filter(isPictureType)
 const contentsSchema = z.strictObject({
   version: z.literal(1),
   createdAt: z.iso.datetime(),
+  wardrobes: wardrobesSchema,
   items: z.array(itemSchema).max(MOST_ITEMS),
   pictures: z.array(z.strictObject({ id: imageIdSchema, type: z.enum(pictureTypes) })),
 })
@@ -42,7 +45,7 @@ const contentsSchema = z.strictObject({
 type Contents = z.infer<typeof contentsSchema>
 type PictureEntry = Contents['pictures'][number]
 
-export type Backup = Pick<Contents, 'createdAt' | 'items'> & { pictures: Pictures }
+export type Backup = Pick<Contents, 'createdAt' | 'wardrobes' | 'items'> & { pictures: Pictures }
 
 export const lastBackupQuery = queryOptions({
   queryKey: ['last-backup'],
@@ -60,11 +63,11 @@ export const createBackupMutation = mutationOptions({
 
 export const restoreBackupMutation = mutationOptions({
   mutationFn: async (backup: Backup) => restoreBackup(await connect(), backup),
-  onSuccess: (_result, _backup, _context, { client }) => refreshItems(client),
+  onSuccess: (_result, _backup, _context, { client }) => refreshAll(client),
 })
 
-export async function createBackup(database: KlozetDatabase, createdAt: string): Promise<Blob> {
-  const items = await readItems(database)
+export async function createBackup(database: AppDatabase, createdAt: string): Promise<Blob> {
+  const [items, wardrobes] = await Promise.all([readItems(database), readWardrobes(database)])
   const pictures = await Promise.all(
     items.flatMap(imageIdsOf).map(async (id) => packPicture(id, await readImage(database, id))),
   )
@@ -72,6 +75,7 @@ export async function createBackup(database: KlozetDatabase, createdAt: string):
   const contents: Contents = {
     version: 1,
     createdAt,
+    wardrobes,
     items,
     pictures: pictures.map(({ entry }) => entry),
   }
@@ -101,7 +105,7 @@ export async function readBackup(file: Blob): Promise<Backup | undefined> {
   const contents = contentsSchema.safeParse(files && parseJson(files[CONTENTS_FILE]))
   if (!files || !contents.success) return undefined
 
-  const { createdAt, items, pictures: entries } = contents.data
+  const { createdAt, wardrobes, items, pictures: entries } = contents.data
   const pictures = new Map<ImageId, Blob>()
   for (const entry of entries) {
     const bytes = files[fileOf(entry)]
@@ -109,22 +113,26 @@ export async function readBackup(file: Blob): Promise<Backup | undefined> {
   }
 
   const hasEveryPicture = items.flatMap(imageIdsOf).every((id) => pictures.has(id))
+  const hasEveryWardrobe = items.every((item) => wardrobes.some(({ id }) => id === item.wardrobeId))
 
-  return hasEveryPicture ? { createdAt, items, pictures } : undefined
+  return hasEveryPicture && hasEveryWardrobe ? { createdAt, wardrobes, items, pictures } : undefined
 }
 
-/** Replaces the whole wardrobe, or leaves it as it was. */
+/** Replaces all wardrobes and clothes, or leaves everything as it was. */
 export async function restoreBackup(
-  database: KlozetDatabase,
-  { items, pictures }: Backup,
+  database: AppDatabase,
+  { wardrobes, items, pictures }: Backup,
 ): Promise<void> {
-  const transaction = database.transaction(['items', 'images'], 'readwrite')
+  const transaction = database.transaction(['wardrobes', 'items', 'images'], 'readwrite')
+  const wardrobeStore = transaction.objectStore('wardrobes')
   const itemStore = transaction.objectStore('items')
   const imageStore = transaction.objectStore('images')
 
   await Promise.all([
+    wardrobeStore.clear(),
     itemStore.clear(),
     imageStore.clear(),
+    ...wardrobes.map((wardrobe) => wardrobeStore.put(wardrobe)),
     ...items.map((item) => itemStore.put(item)),
     ...Array.from(pictures, ([id, picture]) => imageStore.put(picture, id)),
     transaction.done,

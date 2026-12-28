@@ -1,7 +1,36 @@
 import * as z from 'zod'
 
 import { ITEM_TYPES, itemTypes, SECTIONS, type Section } from './item-types.ts'
-import { COLORS, ITEM_STATUSES, OCCASIONS, type Color, type Item } from './item.ts'
+import {
+  COLORS,
+  ITEM_STATUSES,
+  OCCASIONS,
+  wardrobeIdSchema,
+  type Color,
+  type Item,
+} from './item.ts'
+
+/** The clothes at one place, such as a flat. Every item is in exactly one. */
+export const wardrobeSchema = z.strictObject({
+  id: wardrobeIdSchema,
+  name: z.string().trim().min(1),
+})
+
+export type Wardrobe = z.infer<typeof wardrobeSchema>
+
+/** The app always has a wardrobe, so nothing has to handle having none. */
+export const wardrobesSchema = z.tuple([wardrobeSchema], wardrobeSchema)
+
+export type Wardrobes = z.infer<typeof wardrobesSchema>
+
+/** The wardrobe chosen last, or the first one when that one is gone. */
+export function findChosen(wardrobes: Wardrobes, chosenId: string | null): Wardrobe {
+  return wardrobes.find(({ id }) => id === chosenId) ?? wardrobes[0]
+}
+
+export function itemsIn(wardrobe: Wardrobe, items: readonly Item[]): Item[] {
+  return items.filter(({ wardrobeId }) => wardrobeId === wardrobe.id)
+}
 
 export type WardrobeSection = Readonly<{ section: Section; items: readonly Item[] }>
 

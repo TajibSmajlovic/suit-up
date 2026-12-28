@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
 
 import { Picture } from '@/components/picture.tsx'
-import { imageQuery } from '@/data/wardrobe.ts'
+import { imageQuery } from '@/data/items.ts'
 import type { ImageId, Item } from '@/domain/item.ts'
 
 type ItemPictureProps = Omit<ComponentProps<typeof Picture>, 'blob'> & { imageId: ImageId }

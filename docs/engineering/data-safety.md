@@ -20,12 +20,12 @@ When two windows are open, the old one closes its connection as soon as the new 
 ## Writes
 
 Everything that belongs together is written in one transaction, as `storeItem` does with an item and its
-pictures. Writing the same thing twice leaves the same data.
+pictures. It also refuses an item whose wardrobe is gone, because no screen would show it. Writing the same thing twice leaves the same data.
 
 ## Backup
 
-`src/data/backup.ts` writes a zip with `backup.json` and the pictures, so it can be opened on any computer.
-A restore replaces the whole wardrobe in one transaction, or changes nothing.
+`src/data/backup.ts` writes a zip with `backup.json` and the pictures, so it can be opened on any computer. It
+holds every wardrobe and which item is in which. A restore replaces all of it in one transaction, or changes nothing.
 
 A backup has a version of its own. When the stored shape of an item changes, raise it, and keep reading every
 older version: the file may be the only copy left.

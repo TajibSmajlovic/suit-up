@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-type ScreenProps = { title: string; action?: ReactNode; children: ReactNode }
+type ScreenProps = { title: ReactNode; action?: ReactNode; children: ReactNode }
 
 /** The frame every tab shares: a title, one optional action beside it, and the content. */
 export function Screen({ title, action, children }: ScreenProps) {

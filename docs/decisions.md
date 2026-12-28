@@ -16,6 +16,9 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | The whole harness from the start                                 | Later features should take only a few prompts                                 | 2026-12-27 |
 | Clothes come in one file, prepared outside the app               | No AI inside the app, and no key to protect                                   | 2026-12-27 |
 | Design G1, one light theme                                       | Chosen among drawn directions                                                 | 2026-12-27 |
+| The name SuitUp, before that Klozet                              | It says better what the app does                                              | 2026-12-28 |
+| Several wardrobes, one of them open                              | Clothes can be in more than one place, and only those at hand can be worn     | 2026-12-28 |
+| The bow tie ties itself when the app opens                       | The owner asked for it. It takes under a second and nobody waits for it       | 2026-12-28 |
 | pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                       | 2026-12-27 |
 
 ## Technical choices
@@ -37,7 +40,10 @@ These are ours and can change without asking, as long as the product stays the s
 | Mock clothes in a database of their own, on another port | They can never mix with real ones, and both can run at once                                       |
 | fflate for the backup file                               | A zip opens on any computer, and the import package will be one too                               |
 | A restore replaces the wardrobe instead of merging       | The result is always exactly what is in the file. It asks first when there is something to lose   |
-| The day of the last backup is in `localStorage`          | It describes this phone, not the wardrobe, so it must not travel with a backup                    |
+| The last backup and the open wardrobe in `localStorage`  | They describe this phone, not the clothes, so they must not travel with a backup                  |
+| Wardrobes are in version 1 of the database               | The name of the database changed with the app, before there were real clothes to convert          |
+| Deleting a wardrobe asks where its clothes go            | No item can be left without a place, and the last wardrobe can never be deleted                   |
+| The opening picture is written into `index.html`         | It has to show before the code of the app arrives                                                 |
 | The main button of the form is never disabled            | A gray button does not say what is missing. This one says it and opens it                         |
 | Two picture inputs, camera and gallery                   | The picture picker of Android offers no camera                                                    |
 | No analytics or error reporting                          | One user, private data. Errors show on the screen and in `pnpm agent:logs`                        |

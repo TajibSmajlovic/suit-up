@@ -27,7 +27,7 @@ export function BackupSection({ itemCount }: { itemCount: number }) {
   function create() {
     const now = new Date()
     creating.mutate(now.toISOString(), {
-      onSuccess: (file) => saveFile(file, `klozet-backup-${now.toLocaleDateString('sv')}.zip`),
+      onSuccess: (file) => saveFile(file, `suitup-backup-${now.toLocaleDateString('sv')}.zip`),
     })
   }
 

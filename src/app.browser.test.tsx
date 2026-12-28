@@ -89,6 +89,66 @@ test('leaving a changed item asks first, and does not save it', async () => {
   await expect.element(app.getByRole('heading', { name: 'Rain jacket' })).toBeVisible()
 })
 
+test('another wardrobe shows its own clothes, and stays open', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+
+  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('button', { name: 'Family home 5 items' }).click()
+
+  await expect.element(app.getByRole('link', { name: 'Blue jeans' })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).not.toBeInTheDocument()
+
+  await app.unmount()
+  const reopened = await openApp('/wardrobe')
+  await expect.element(reopened.getByRole('link', { name: 'Blue jeans' })).toBeVisible()
+})
+
+test('clothes move to a new wardrobe, and Undo brings them back', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+
+  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('link', { name: 'New wardrobe' }).click()
+  await app.getByRole('textbox', { name: 'Name' }).fill('Lake house')
+  await app.getByRole('button', { name: 'Save' }).click()
+  await expect.element(app.getByText('Your wardrobe is empty')).toBeVisible()
+
+  await app.getByRole('button', { name: 'Lake house, choose another wardrobe' }).click()
+  await app.getByRole('button', { name: 'City flat 15 items' }).click()
+  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('link', { name: 'Move clothes' }).click()
+  await app.getByRole('button', { name: 'Rain jacket' }).click()
+  await app.getByRole('button', { name: 'Gray blazer' }).click()
+  await app.getByRole('button', { name: 'Move 2 items' }).click()
+  await app.getByRole('button', { name: 'Lake house 0 items' }).click()
+
+  await expect.element(app.getByText('2 items are now in Lake house')).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Green half-zip' })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).not.toBeInTheDocument()
+
+  await app.getByRole('button', { name: 'Undo' }).click()
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+})
+
+test('a wardrobe is deleted only after its clothes have another place', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+
+  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('link', { name: 'Edit wardrobe' }).click()
+  await app.getByRole('button', { name: 'Delete wardrobe' }).click()
+  await app.getByRole('button', { name: 'Family home 5 items' }).click()
+
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Blue jeans' })).toBeVisible()
+
+  await app.getByRole('button', { name: 'Undo' }).click()
+  await expect.element(app.getByRole('link', { name: 'Blue jeans' })).not.toBeInTheDocument()
+  await expect.element(app.getByRole('link', { name: 'Rain jacket' })).toBeVisible()
+})
+
 async function openApp(path: string) {
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }))
 

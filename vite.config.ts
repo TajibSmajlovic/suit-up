@@ -21,8 +21,8 @@ export default defineConfig({
       includeAssets: ['icon.svg'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
-        name: 'Klozet',
-        short_name: 'Klozet',
+        name: 'SuitUp',
+        short_name: 'SuitUp',
         description: 'Your wardrobe, and what to wear today.',
         display: 'standalone',
         orientation: 'portrait',

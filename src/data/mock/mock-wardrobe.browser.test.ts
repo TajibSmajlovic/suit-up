@@ -2,14 +2,14 @@ import { deleteDB } from 'idb'
 import { afterAll, beforeEach, expect, test } from 'vitest'
 
 import { connect, openDatabase } from '../database.ts'
-import { readItems } from '../wardrobe.ts'
+import { readItems } from '../items.ts'
 import { startMockWardrobe } from './mock-wardrobe.ts'
 
 const testAddress = window.location.href
 
 beforeEach(async () => {
   openTab()
-  await Promise.all([deleteDB('klozet'), deleteDB('klozet-mock')])
+  await Promise.all([deleteDB('suitup'), deleteDB('suitup-mock')])
 })
 
 afterAll(() => goTo(testAddress))
@@ -54,7 +54,7 @@ function goTo(address: string): void {
 }
 
 async function countMockItems(): Promise<number> {
-  const database = await openDatabase('klozet-mock')
+  const database = await openDatabase('suitup-mock')
   const items = await readItems(database)
   database.close()
 
@@ -62,7 +62,7 @@ async function countMockItems(): Promise<number> {
 }
 
 async function deleteOneMockItem(): Promise<void> {
-  const database = await openDatabase('klozet-mock')
+  const database = await openDatabase('suitup-mock')
   const [item] = await readItems(database)
   if (item) await database.delete('items', item.id)
   database.close()

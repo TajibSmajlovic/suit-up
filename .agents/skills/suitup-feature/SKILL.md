@@ -1,6 +1,6 @@
 ---
-name: klozet-feature
-description: Build or change behavior in Klozet. Use for a new feature, screen, item property, stored data, import, suggestion rule or bug fix.
+name: suitup-feature
+description: Build or change behavior in SuitUp. Use for a new feature, screen, item property, stored data, import, suggestion rule or bug fix.
 ---
 
 # Build a feature
@@ -29,8 +29,8 @@ Skip the layers that the change does not touch.
 4. **`src/routes/`**: load in `loader`, read with `useSuspenseQuery`, put features together. State that Back
    should undo goes in the address, parsed with zod in `validateSearch`.
 
-`src/routes/wardrobe/index.tsx` with `src/features/wardrobe/` and `src/data/wardrobe.ts` is the example to follow.
-For anything visible, use the skill `klozet-design` too.
+`src/routes/wardrobe/index.tsx` with `src/features/wardrobe/` and `src/data/items.ts` is the example to follow.
+For anything visible, use the skill `suitup-design` too.
 
 Add a shadcn component with `pnpm dlx shadcn@latest add <name>` and fit it to the design tokens.
 
@@ -38,7 +38,7 @@ Run `pnpm check` after each layer. Done when: it passes, and a test fails if you
 
 ## 3. Show that it works
 
-Follow the skill `klozet-verify`. Done when: `pnpm verify` passes and you used the feature in the running app.
+Follow the skill `suitup-verify`. Done when: `pnpm verify` passes and you used the feature in the running app.
 
 ## 4. Leave the documents true
 

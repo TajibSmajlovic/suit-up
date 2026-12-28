@@ -62,6 +62,12 @@ export const BackIcon = () => (
   </Icon>
 )
 
+export const OpenBelowIcon = () => (
+  <Icon>
+    <path d="M6 9.5l6 6 6-6" />
+  </Icon>
+)
+
 export const CloseIcon = () => (
   <Icon>
     <path d="M6 6l12 12M18 6 6 18" />

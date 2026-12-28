@@ -2,9 +2,12 @@ import { expect, test } from 'vitest'
 
 import { finishItem, newItemDraft, type ItemDraft } from './item-draft.ts'
 import { itemTypes } from './item-types.ts'
-import { imageIdSchema, itemIdSchema } from './item.ts'
+import { imageIdSchema, itemIdSchema, wardrobeIdSchema } from './item.ts'
 
-const started = newItemDraft(itemIdSchema.parse('3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713'))
+const started = newItemDraft(
+  itemIdSchema.parse('3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713'),
+  wardrobeIdSchema.parse('9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824'),
+)
 
 const filledIn: ItemDraft = {
   ...started,
@@ -40,6 +43,7 @@ test('a property that the type does not have is left out', () => {
   expect(finishItem({ ...filledIn, type: 'belt' })).toEqual({
     item: {
       id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+      wardrobeId: '9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824',
       drawingId: '6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11',
       name: 'Camel coat',
       type: 'belt',

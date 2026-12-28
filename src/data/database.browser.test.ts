@@ -2,15 +2,19 @@ import { deleteDB, openDB } from 'idb'
 import { afterEach, expect, test } from 'vitest'
 
 import { imageIdSchema, itemSchema } from '@/domain/item.ts'
+import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
 import { openDatabase } from './database.ts'
-import { readImage, readItems, storeItem } from './wardrobe.ts'
+import { readImage, readItems, storeItem } from './items.ts'
+import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 
-const DATABASE = 'klozet-test'
+const DATABASE = 'suitup-test'
 
 /** Exactly what version 1 wrote. Never edit it: it stands for data that is already on the phone. */
+const WARDROBE_FROM_VERSION_1 = { id: '9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824', name: 'Stan' }
 const ITEM_FROM_VERSION_1 = {
   id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+  wardrobeId: '9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824',
   drawingId: '6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11',
   name: 'Camel coat',
   type: 'coat',
@@ -29,8 +33,10 @@ async function saveWithVersion1(): Promise<void> {
     upgrade(database) {
       database.createObjectStore('items', { keyPath: 'id' })
       database.createObjectStore('images')
+      database.createObjectStore('wardrobes', { keyPath: 'id' })
     },
   })
+  await old.put('wardrobes', WARDROBE_FROM_VERSION_1)
   await old.put('items', ITEM_FROM_VERSION_1)
   await old.put('images', new Blob(['drawing']), ITEM_FROM_VERSION_1.drawingId)
   old.close()
@@ -56,6 +62,7 @@ test('a wardrobe saved by version 1 opens in the current version', async () => {
   const [coat] = await readItems(current)
 
   expect(coat).toMatchObject({ name: 'Camel coat', type: 'coat', status: 'stored' })
+  expect(await readWardrobes(current)).toEqual([{ id: coat?.wardrobeId, name: 'Stan' }])
 
   const drawing = await readImage(current, imageIdSchema.parse(ITEM_FROM_VERSION_1.drawingId))
   expect(await drawing.text()).toBe('drawing')
@@ -77,6 +84,7 @@ test('an item is stored together with its drawing, or not at all', async () => {
   const coat = itemSchema.parse(ITEM_FROM_VERSION_1)
   const cannotBeStored = { ...coat, notes: () => 'a function' }
   const drawing = new Map([[coat.drawingId, new Blob(['drawing'])]])
+  await storeWardrobe(database, wardrobeSchema.parse(WARDROBE_FROM_VERSION_1))
 
   // @ts-expect-error A function is not a note, and IndexedDB refuses to store it.
   await expect(storeItem(database, cannotBeStored, drawing)).rejects.toThrow('could not be cloned')

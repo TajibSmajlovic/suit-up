@@ -22,7 +22,7 @@ new RuleTester().run('architecture', architecture, {
     from('routes/wardrobe.tsx', "import '@/features/wardrobe/list.tsx'"),
     from('features/wardrobe/list.tsx', "import './item.tsx'"),
     from('features/wardrobe/list.tsx', "import '@/domain/item.ts'"),
-    from('data/wardrobe.ts', "import 'idb'"),
+    from('data/items.ts', "import 'idb'"),
     from('domain/item.ts', "import 'zod'"),
     from('main.tsx', "import './router.tsx'"),
   ],
@@ -40,15 +40,15 @@ new RuleTester().run('architecture', architecture, {
       errors: violation('layer-direction'),
     },
     {
-      ...from('components/card.tsx', "import '@/data/wardrobe.ts'"),
+      ...from('components/card.tsx', "import '@/data/items.ts'"),
       errors: violation('layer-direction'),
     },
     {
-      ...from('data/wardrobe.ts', "export { a } from '@/features/wardrobe/list.tsx'"),
+      ...from('data/items.ts', "export { a } from '@/features/wardrobe/list.tsx'"),
       errors: violation('layer-direction'),
     },
     {
-      ...from('domain/item.ts', "import('../data/wardrobe.ts')"),
+      ...from('domain/item.ts', "import('../data/items.ts')"),
       errors: violation('layer-direction'),
     },
     { ...from('lib/copy.ts', "import '../router.tsx'"), errors: violation('layer-direction') },

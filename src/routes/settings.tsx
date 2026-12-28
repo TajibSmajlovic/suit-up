@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { BackLink } from '@/components/back-link.tsx'
-import { itemsQuery } from '@/data/wardrobe.ts'
+import { itemsQuery } from '@/data/items.ts'
 import { BackupSection } from '@/features/backup/backup-section.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 

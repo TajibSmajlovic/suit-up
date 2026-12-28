@@ -3,13 +3,15 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { imageIdSchema, itemSchema, type Item } from '@/domain/item.ts'
 
-import { openDatabase, type KlozetDatabase } from './database.ts'
-import { deleteItem, readImage, readItems, storeItem } from './wardrobe.ts'
+import { openDatabase, type AppDatabase } from './database.ts'
+import { deleteItem, readImage, readItems, storeItem } from './items.ts'
+import { storeWardrobe } from './wardrobes.ts'
 
-const DATABASE = 'klozet-test'
+const DATABASE = 'suitup-test'
 
 const belt = itemSchema.parse({
   id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
+  wardrobeId: '9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824',
   drawingId: '6a1d3c1e-52b5-4a0e-8f0b-0d9b6a2f7c11',
   photoId: '0b9a4d4c-3b0e-4f0e-9f38-5a55f1a3f0d2',
   name: 'Belt',
@@ -21,10 +23,11 @@ const belt = itemSchema.parse({
   status: 'clean',
 })
 
-let database: KlozetDatabase
+let database: AppDatabase
 
 beforeEach(async () => {
   database = await openDatabase(DATABASE)
+  await storeWardrobe(database, { id: belt.wardrobeId, name: 'Stan' })
   await storeItem(database, belt, picturesOf(belt))
 })
 

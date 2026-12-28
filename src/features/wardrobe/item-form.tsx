@@ -3,7 +3,7 @@ import { useRef, useState, type SubmitEvent } from 'react'
 import { Picture } from '@/components/picture.tsx'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
-import type { Pictures } from '@/data/wardrobe.ts'
+import type { Pictures } from '@/data/items.ts'
 import {
   finishItem,
   hasWarmth,
@@ -23,7 +23,7 @@ import {
   type ImageId,
   type Item,
 } from '@/domain/item.ts'
-import { toggle } from '@/domain/wardrobe.ts'
+import { toggle, type Wardrobe } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
 
 import { ChoicePills } from './choice-pills.tsx'
@@ -35,16 +35,22 @@ import { PictureField } from './picture-field.tsx'
 import { PropertyField, TextField } from './property-field.tsx'
 
 /** The properties that are chosen in a sheet. The others are typed in. */
-type SheetProperty = Exclude<RequiredProperty, 'name'> | 'photoId' | 'secondaryColor' | 'material'
+type SheetProperty =
+  | Exclude<RequiredProperty, 'name'>
+  | 'wardrobeId'
+  | 'photoId'
+  | 'secondaryColor'
+  | 'material'
 
 type ItemFormProps = {
   /** What the form starts with. Later changes of it are ignored. */
   start: ItemDraft
+  wardrobes: readonly Wardrobe[]
   isSaving: boolean
   onSave: (item: Item, newPictures: Pictures) => void
 }
 
-export function ItemForm({ start, isSaving, onSave }: ItemFormProps) {
+export function ItemForm({ start, wardrobes, isSaving, onSave }: ItemFormProps) {
   const [draft, setDraft] = useState(start)
   const [hasChanges, setHasChanges] = useState(false)
   const [newPictures, setNewPictures] = useState<Pictures>(new Map())
@@ -53,6 +59,7 @@ export function ItemForm({ start, isSaving, onSave }: ItemFormProps) {
 
   const result = finishItem(draft)
   const isMissing = 'missing' in result
+  const wardrobeNames = Object.fromEntries(wardrobes.map(({ id, name }) => [id, name]))
 
   function change(properties: Partial<ItemDraft>) {
     setDraft((current) => ({ ...current, ...properties }))
@@ -118,6 +125,16 @@ export function ItemForm({ start, isSaving, onSave }: ItemFormProps) {
         enterKeyHint="next"
         onChange={(event) => change({ name: event.target.value })}
       />
+      {wardrobes.length > 1 && (
+        <PropertyField {...sheet('wardrobeId')} value={wardrobeNames[draft.wardrobeId]}>
+          <ChoicePills
+            options={wardrobes.map(({ id }) => id)}
+            names={wardrobeNames}
+            chosen={[draft.wardrobeId]}
+            onPress={(wardrobeId) => choose({ wardrobeId })}
+          />
+        </PropertyField>
+      )}
       <PropertyField {...sheet('type')} value={draft.type && copy.types[draft.type]}>
         <ChoicePills
           options={itemTypes}

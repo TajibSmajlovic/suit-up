@@ -10,9 +10,14 @@ import { formatDay } from '@/lib/format-day.ts'
 import { ItemDrawing, ItemPicture } from './item-picture.tsx'
 import { ItemStatusLabel } from './item-status-label.tsx'
 
-type ItemDetailsProps = { item: Item; onStatusChange: (status: ItemStatus) => void }
+type ItemDetailsProps = {
+  item: Item
+  /** The name of its wardrobe, when there are several. */
+  place: string | undefined
+  onStatusChange: (status: ItemStatus) => void
+}
 
-export function ItemDetails({ item, onStatusChange }: ItemDetailsProps) {
+export function ItemDetails({ item, place, onStatusChange }: ItemDetailsProps) {
   const [showsPhoto, setShowsPhoto] = useState(false)
   const { drawingId, photoId } = item
 
@@ -42,7 +47,7 @@ export function ItemDetails({ item, onStatusChange }: ItemDetailsProps) {
         <div className="min-w-0 flex-1">
           <h1 className="text-heading wrap-anywhere">{item.name}</h1>
           <ItemStatusLabel status={item.status} />
-          <Facts item={item} />
+          <Facts item={item} place={place} />
         </div>
       </div>
 
@@ -76,7 +81,7 @@ function SmallPicture({ label, onPress, children }: SmallPictureProps) {
   )
 }
 
-function Facts({ item }: { item: Item }) {
+function Facts({ item, place }: Pick<ItemDetailsProps, 'item' | 'place'>) {
   const { formality, occasions, brand, material, purchaseDate, notes } = item
   const kind = [copy.types[item.type], material && copy.materials[material], brand]
   const weather = [
@@ -93,6 +98,7 @@ function Facts({ item }: { item: Item }) {
       <p className="text-muted-foreground">
         {copy.item.occasions(occasions.map((occasion) => copy.occasions[occasion]))}
       </p>
+      {place && <p className="text-muted-foreground">{copy.item.wardrobe(place)}</p>}
       {purchaseDate && (
         <p className="text-muted-foreground">{copy.item.bought(formatDay(purchaseDate))}</p>
       )}

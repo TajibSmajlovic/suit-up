@@ -1,9 +1,9 @@
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
 import * as z from 'zod'
 
-import { imageIdsOf, itemSchema, type ImageId, type Item } from '@/domain/item.ts'
+import { imageIdsOf, itemSchema, type ImageId, type Item, type WardrobeId } from '@/domain/item.ts'
 
-import { connect, type KlozetDatabase } from './database.ts'
+import { connect, type AppDatabase } from './database.ts'
 
 const storedItems = z.array(itemSchema)
 
@@ -47,11 +47,11 @@ function askToKeepData(): void {
   void navigator.storage.persist()
 }
 
-export async function readItems(database: KlozetDatabase): Promise<Item[]> {
+export async function readItems(database: AppDatabase): Promise<Item[]> {
   return storedItems.parse(await database.getAll('items'))
 }
 
-export async function readImage(database: KlozetDatabase, id: ImageId): Promise<Blob> {
+export async function readImage(database: AppDatabase, id: ImageId): Promise<Blob> {
   const image = await database.get('images', id)
   if (!image) throw new Error(`Image ${id} is missing from the database.`)
 
@@ -64,14 +64,15 @@ export async function readImage(database: KlozetDatabase, id: ImageId): Promise<
  * written yet, and any write that fails later cancels the whole transaction.
  */
 export async function storeItem(
-  database: KlozetDatabase,
+  database: AppDatabase,
   item: Item,
   newPictures: Pictures = new Map(),
 ): Promise<void> {
-  const transaction = database.transaction(['items', 'images'], 'readwrite')
+  const transaction = database.transaction(['wardrobes', 'items', 'images'], 'readwrite')
   const items = transaction.objectStore('items')
   const images = transaction.objectStore('images')
 
+  await requireWardrobe(transaction.objectStore('wardrobes'), item.wardrobeId)
   const imageIds = imageIdsOf(item)
   const previous = await items.get(item.id)
   const unusedIds = previous ? imageIdsOf(previous).filter((id) => !imageIds.includes(id)) : []
@@ -88,7 +89,14 @@ export async function storeItem(
   ])
 }
 
-export async function deleteItem(database: KlozetDatabase, item: Item): Promise<Pictures> {
+type WardrobeStore = { getKey: (id: WardrobeId) => Promise<string | undefined> }
+
+/** Another window may have deleted it. An item in no wardrobe would be on no screen. */
+export async function requireWardrobe(wardrobes: WardrobeStore, id: WardrobeId): Promise<void> {
+  if (!(await wardrobes.getKey(id))) throw new Error(`Wardrobe ${id} does not exist.`)
+}
+
+export async function deleteItem(database: AppDatabase, item: Item): Promise<Pictures> {
   const transaction = database.transaction(['items', 'images'], 'readwrite')
   const images = transaction.objectStore('images')
   const imageIds = imageIdsOf(item)

@@ -1,6 +1,6 @@
 /** Every text the app shows. Components never hold text themselves, and lint checks that. */
 export const copy = {
-  appName: 'Klozet',
+  appName: 'SuitUp',
   mockLabel: 'Mock data',
   back: 'Back',
   close: 'Close',
@@ -40,6 +40,35 @@ export const copy = {
       accessories: 'Accessories',
     },
   },
+  wardrobes: {
+    title: 'Wardrobes',
+    text: 'Suggestions use only the clothes from the one that is open.',
+    switch: (name: string) => `${name}, choose another wardrobe`,
+    add: 'New wardrobe',
+    addText: 'For clothes in another place, such as a family home.',
+    move: 'Move clothes',
+    edit: (name: string) => `Edit ${name}`,
+    editTitle: 'Edit wardrobe',
+    name: 'Name',
+    enterName: 'Enter a name',
+    count: (count: number) => countItems(count),
+    delete: 'Delete wardrobe',
+    deleteTitle: (name: string) => `Delete “${name}”?`,
+    deleteText: (count: number) =>
+      count === 1
+        ? 'Its item is not deleted. Choose where it goes.'
+        : `Its ${count} items are not deleted. Choose where they go.`,
+    deleted: (name: string) => `“${name}” is deleted`,
+  },
+  move: {
+    title: 'Move clothes',
+    text: (from: string) => `Tap what you want to take from ${from}.`,
+    none: 'Choose what to move',
+    choose: (count: number) => `Move ${countItems(count)}`,
+    where: 'Where to?',
+    moved: (count: number, to: string) =>
+      count === 1 ? `1 item is now in ${to}` : `${count} items are now in ${to}`,
+  },
   filters: {
     title: 'Filters',
     open: (count: number) => (count === 0 ? 'Filters' : `Filters, ${count} on`),
@@ -62,6 +91,7 @@ export const copy = {
     warmth: (warmth: string) => `${warmth} warmth`,
     formality: (level: number) => `Formality ${level}`,
     occasions: (names: readonly string[]) => `For ${joinWords(names).toLowerCase()}`,
+    wardrobe: (name: string) => `In ${name}`,
     bought: (day: string) => `Bought on ${day}`,
     deleted: (name: string) => `“${name}” is deleted`,
   },
@@ -108,6 +138,7 @@ export const copy = {
   },
   properties: {
     name: 'Name',
+    wardrobeId: 'Wardrobe',
     type: 'Type',
     primaryColor: 'Color',
     secondaryColor: 'Second color',
@@ -123,6 +154,7 @@ export const copy = {
   },
   /** Why the app asks for a property. */
   propertyTexts: {
+    wardrobeId: 'Where the item is. You can move it at any time.',
     type: 'It decides where the item sits in an outfit.',
     primaryColor: 'The color you notice first.',
     secondaryColor: 'Only when the item clearly has another one.',
@@ -218,19 +250,19 @@ export const copy = {
     none: 'No backup yet',
     last: (day: string) => `Last backup: ${day}`,
     unreadable:
-      'This file is not a whole Klozet backup. Nothing has changed, so you can choose another one.',
+      'This file is not a whole SuitUp backup. Nothing has changed, so you can choose another one.',
     restored: (count: number) => (count === 1 ? '1 item is back' : `${count} items are back`),
     replace: {
-      title: 'Replace your wardrobe?',
+      title: 'Replace all your clothes?',
       text: (current: number, day: string, restored: number) =>
-        `You have ${countItems(current)} now. The backup from ${day} has ${restored}. Your wardrobe becomes what is in the backup, and this cannot be undone.`,
+        `You have ${countItems(current)} now. The backup from ${day} has ${restored}. All wardrobes become what is in the backup, and this cannot be undone.`,
       confirm: 'Replace',
-      cancel: 'Keep my wardrobe',
+      cancel: 'Keep what I have',
     },
   },
   error: {
     title: 'This screen did not load',
-    text: 'Try again. If it keeps happening, close Klozet and open it once more.',
+    text: 'Try again. If it keeps happening, close SuitUp and open it once more.',
     action: 'Try again',
     notSaved: 'That was not saved. Check that the phone has free space, then try again.',
   },

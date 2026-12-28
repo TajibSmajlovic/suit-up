@@ -14,5 +14,5 @@ test('the production build has no mock clothes in it', () => {
   // The search finds the app's own text, so it cannot pass by looking in the wrong place.
   expect(isShipped('Your wardrobe is empty')).toBe(true)
   expect(MOCK_ITEMS.map(({ name }) => name).filter(isShipped)).toEqual([])
-  expect(isShipped('klozet-mock')).toBe(false)
+  expect(isShipped('suitup-mock')).toBe(false)
 })

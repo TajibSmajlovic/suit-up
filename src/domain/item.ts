@@ -49,10 +49,12 @@ const warmth = z.enum(WARMTHS)
 const waterproofing = z.enum(WATERPROOFINGS)
 
 export const itemIdSchema = z.uuid().brand('ItemId')
+export const wardrobeIdSchema = z.uuid().brand('WardrobeId')
 export const imageIdSchema = z.uuid().brand('ImageId')
 
 const sharedProperties = {
   id: itemIdSchema,
+  wardrobeId: wardrobeIdSchema,
   drawingId: imageIdSchema,
   photoId: imageIdSchema.optional(),
   name: z.string().trim().min(1),
@@ -89,6 +91,7 @@ export const itemSchema = z.discriminatedUnion('type', [
 
 export type Item = z.infer<typeof itemSchema>
 export type ItemId = z.infer<typeof itemIdSchema>
+export type WardrobeId = z.infer<typeof wardrobeIdSchema>
 export type ImageId = z.infer<typeof imageIdSchema>
 
 const everyProperty = z.object({

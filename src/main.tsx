@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { IS_MOCK } from './data/database.ts'
+import { endOpening } from './opening.ts'
 import { createAppRouter } from './router.tsx'
 
 if (IS_MOCK) {
@@ -20,8 +21,14 @@ document.addEventListener('contextmenu', (event) => {
   if (event.pointerType === 'touch' && isOnLink) event.preventDefault()
 })
 
+const router = createAppRouter()
+const stopWaiting = router.subscribe('onRendered', () => {
+  stopWaiting()
+  void endOpening()
+})
+
 createRoot(root).render(
   <StrictMode>
-    <RouterProvider router={createAppRouter()} />
+    <RouterProvider router={router} />
   </StrictMode>,
 )

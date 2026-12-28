@@ -1,23 +1,23 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { BackLink } from '@/components/back-link.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
-import { itemsQuery } from '@/data/wardrobe.ts'
 import { filterItems, wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { FilterChoices } from '@/features/wardrobe/filter-choices.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
+import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
+
 export const Route = createFileRoute('/wardrobe/filters')({
   validateSearch: wardrobeFiltersSchema,
-  loader: ({ context }) => context.queryClient.ensureQueryData(itemsQuery),
+  loader: loadWardrobe,
   head: () => ({ meta: [{ title: pageTitle(copy.filters.title) }] }),
   component: FiltersScreen,
 })
 
 /** The choices are in the address of this screen. Going back drops them, and the main link keeps them. */
 function FiltersScreen() {
-  const { data: items } = useSuspenseQuery(itemsQuery)
+  const { items } = useWardrobe()
   const filters = Route.useSearch()
   const navigate = Route.useNavigate()
 

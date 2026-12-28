@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { imageQuery, itemsQuery } from '@/data/wardrobe.ts'
+import { imageQuery, itemsQuery } from '@/data/items.ts'
+import { wardrobesQuery } from '@/data/wardrobes.ts'
 
 /** Finds the item for all of its screens. Its drawing is ready before they open, so it can grow into them. */
 export const Route = createFileRoute('/wardrobe/$itemId')({
@@ -9,7 +10,10 @@ export const Route = createFileRoute('/wardrobe/$itemId')({
     const item = items.find(({ id }) => id === params.itemId)
     if (!item) throw notFound()
 
-    await queryClient.ensureQueryData(imageQuery(item.drawingId))
+    await Promise.all([
+      queryClient.ensureQueryData(wardrobesQuery),
+      queryClient.ensureQueryData(imageQuery(item.drawingId)),
+    ])
 
     return { item }
   },

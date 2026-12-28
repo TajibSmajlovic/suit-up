@@ -1,6 +1,6 @@
-# Klozet agent guide
+# SuitUp agent guide
 
-Klozet is an installable web app for one phone. It stores one person's clothes and suggests an outfit
+SuitUp is an installable web app for one phone. It stores one person's clothes and suggests an outfit
 for the weather and the occasion. Everything runs in the browser: React, TanStack Router and Query,
 and IndexedDB. There is no server.
 
@@ -34,9 +34,9 @@ Lint enforces the direction of imports and names the fix.
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Need the whole picture                                  | [ARCHITECTURE.md](ARCHITECTURE.md)                                                      |
 | Decide what the app should do                           | [Product overview](docs/product/overview.md), which links every product rule            |
-| Build or change a feature                               | Skill `klozet-feature` in [.agents/skills](.agents/skills/klozet-feature/SKILL.md)      |
-| Touch anything visible                                  | Skill `klozet-design` in [.agents/skills](.agents/skills/klozet-design/SKILL.md)        |
-| Run, inspect or verify the app                          | Skill `klozet-verify` in [.agents/skills](.agents/skills/klozet-verify/SKILL.md)        |
+| Build or change a feature                               | Skill `suitup-feature` in [.agents/skills](.agents/skills/suitup-feature/SKILL.md)      |
+| Touch anything visible                                  | Skill `suitup-design` in [.agents/skills](.agents/skills/suitup-design/SKILL.md)        |
+| Run, inspect or verify the app                          | Skill `suitup-verify` in [.agents/skills](.agents/skills/suitup-verify/SKILL.md)        |
 | Change stored data, import, backup, location or updates | [Data safety](docs/engineering/data-safety.md)                                          |
 | Wonder why something is the way it is                   | [Decisions](docs/decisions.md)                                                          |
 | Look for the next piece of work                         | [Version 1 plan](docs/plans/active/v1.md) and [technical debt](docs/plans/tech-debt.md) |

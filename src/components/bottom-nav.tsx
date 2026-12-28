@@ -61,7 +61,10 @@ function SuitUpButton() {
       disabled
       className="group flex flex-col items-center justify-end gap-[10px] pb-[17px] text-nav font-bold"
     >
-      <span className="grid size-[66px] place-items-center rounded-full bg-brand text-brand-foreground group-disabled:bg-disabled group-disabled:text-disabled-foreground">
+      <span
+        data-bow-tie
+        className="grid size-[66px] place-items-center rounded-full bg-brand text-brand-foreground group-disabled:bg-disabled group-disabled:text-disabled-foreground"
+      >
         <BowTieIcon />
       </span>
       {copy.nav.suitUp}

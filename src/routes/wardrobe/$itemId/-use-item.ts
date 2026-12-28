@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
-import { itemsQuery } from '@/data/wardrobe.ts'
+import { itemsQuery } from '@/data/items.ts'
 import type { Item } from '@/domain/item.ts'
 
 const itemRoute = getRouteApi('/wardrobe/$itemId')

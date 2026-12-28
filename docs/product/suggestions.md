@@ -6,13 +6,13 @@ them together as named values in one file.
 
 ## Input
 
-The occasion, the locked items, the choice for each accessory, and the forecast for the hours outside:
+The clothes of the open [wardrobe](items.md#wardrobes), the occasion, the locked items, the choice for each accessory, and the forecast for the hours outside:
 the lowest and highest apparent temperature, rain, average cloud cover and whether it is day. The forecast
 and the random numbers are arguments, so the same input always gives the same outfit.
 
 ## Steps
 
-1. **Filter.** Keep clean items for this occasion. In rain, leave out outerwear and footwear with
+1. **Filter.** Keep clean items from the open wardrobe for this occasion. In rain, leave out outerwear and footwear with
    waterproofing `none`.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer. In
    rain the outer layer is required. A locked item is fixed in its slot.

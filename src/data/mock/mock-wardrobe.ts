@@ -1,20 +1,21 @@
 import { deleteDB } from 'idb'
 
 import { itemSchema } from '@/domain/item.ts'
+import { wardrobeSchema } from '@/domain/wardrobe.ts'
 
-import { MOCK_DATABASE_NAME, openDatabase, type KlozetDatabase } from '../database.ts'
-import { storeItem } from '../wardrobe.ts'
-import { MOCK_ITEMS, type MockItem } from './mock-items.ts'
+import { MOCK_DATABASE_NAME, openDatabase, type AppDatabase } from '../database.ts'
+import { storeItem } from '../items.ts'
+import { MOCK_ITEMS, MOCK_WARDROBE_NAMES, type MockItem } from './mock-items.ts'
 
 /** Open any screen with `?mock=<name>` to start from that wardrobe. */
 const MOCK_WARDROBES: ReadonlyMap<string, readonly MockItem[]> = new Map([
   ['full', MOCK_ITEMS],
   ['empty', []],
-  ['many', Array.from({ length: 6 }, () => MOCK_ITEMS).flat()],
+  ['many', Array.from({ length: 6 }, () => MOCK_ITEMS.map(putInFirstWardrobe)).flat()],
 ])
 
 /** Remembers for one browser tab which wardrobe it started from. */
-const STARTED_FROM = 'klozet-mock-wardrobe'
+const STARTED_FROM = 'suitup-mock-wardrobe'
 
 const DRAWINGS = import.meta.glob<string>('/src/assets/drawings/*.svg', {
   query: '?raw',
@@ -38,7 +39,6 @@ export async function startMockWardrobe(): Promise<void> {
     throw new Error(`There is no mock wardrobe named ${name}. Use one of: ${names}.`)
   }
 
-  localStorage.clear()
   await deleteDB(MOCK_DATABASE_NAME)
   const database = await openDatabase(MOCK_DATABASE_NAME)
   await storeMockItems(database, items)
@@ -47,18 +47,29 @@ export async function startMockWardrobe(): Promise<void> {
   sessionStorage.setItem(STARTED_FROM, name)
 }
 
+/** Fills a phone with these clothes. Without any, it stays as a new phone is. */
 export async function storeMockItems(
-  database: KlozetDatabase,
+  database: AppDatabase,
   items: readonly MockItem[],
 ): Promise<void> {
+  localStorage.clear()
+  if (items.length === 0) return
+
+  const wardrobes = MOCK_WARDROBE_NAMES.map((name, index) =>
+    wardrobeSchema.parse({ id: mockId('8', index), name }),
+  )
+  await database.clear('wardrobes')
+  await Promise.all(wardrobes.map((wardrobe) => database.put('wardrobes', wardrobe)))
+
   await Promise.all(
-    items.map(async ({ drawing, ...properties }, index) => {
+    items.map(async ({ drawing, wardrobe = 'City flat', ...properties }, index) => {
       const svg = DRAWINGS[`/src/assets/drawings/${drawing}.svg`]
       if (!svg) throw new Error(`There is no drawing named ${drawing}.`)
 
       const item = itemSchema.parse({
         ...properties,
         id: mockId('a', index),
+        wardrobeId: wardrobes.find(({ name }) => name === wardrobe)?.id,
         drawingId: mockId('b', index),
       })
 
@@ -68,7 +79,11 @@ export async function storeMockItems(
   )
 }
 
-/** The same item keeps its id in every tab, so a link to it keeps working. */
-function mockId(kind: 'a' | 'b', index: number): string {
+/** The same item or wardrobe keeps its id in every tab, so a link to it keeps working. */
+function mockId(kind: '8' | 'a' | 'b', index: number): string {
   return `00000000-0000-4000-${kind}000-${String(index).padStart(12, '0')}`
+}
+
+function putInFirstWardrobe(item: MockItem): MockItem {
+  return { ...item, wardrobe: MOCK_WARDROBE_NAMES[0] }
 }

@@ -1,6 +1,6 @@
 ---
-name: klozet-design
-description: Design, build or review anything visible in Klozet. Use for a screen, component, layout, color, text, icon, motion, empty or error state, and accessibility.
+name: suitup-design
+description: Design, build or review anything visible in SuitUp. Use for a screen, component, layout, color, text, icon, motion, empty or error state, and accessibility.
 ---
 
 # Design a screen
@@ -25,7 +25,7 @@ and broken.
 
 ## 3. Check it with your eyes
 
-Take screenshots at 384 × 832 as the skill `klozet-verify` describes, and compare them with the drawing.
+Take screenshots at 384 × 832 as the skill `suitup-verify` describes, and compare them with the drawing.
 
 - [ ] Every state from step 1, and the data states listed in the design system
 - [ ] Text at 130 %

@@ -1,11 +1,12 @@
 import { ITEM_TYPES, type ItemType } from './item-types.ts'
-import { itemSchema, type Item, type ItemId, type ItemProperties } from './item.ts'
+import { itemSchema, type Item, type ItemId, type ItemProperties, type WardrobeId } from './item.ts'
 
 /**
  * An item while it is being filled in. It can hold a property that its type does not have, so changing
  * the type and back loses nothing.
  */
-export type ItemDraft = Pick<ItemProperties, 'id' | 'status'> & Partial<ItemProperties>
+export type ItemDraft = Pick<ItemProperties, 'id' | 'wardrobeId' | 'status'> &
+  Partial<ItemProperties>
 
 /** What every item needs, in the order the form asks for it. */
 const REQUIRED = [
@@ -23,8 +24,8 @@ const REQUIRED = [
 export type RequiredProperty = (typeof REQUIRED)[number]
 
 /** Most clothes have one color all over, so a new item starts that way. */
-export function newItemDraft(id: ItemId): ItemDraft {
-  return { id, status: 'clean', pattern: 'solid' }
+export function newItemDraft(id: ItemId, wardrobeId: WardrobeId): ItemDraft {
+  return { id, wardrobeId, status: 'clean', pattern: 'solid' }
 }
 
 export function hasWarmth(type: ItemType): boolean {

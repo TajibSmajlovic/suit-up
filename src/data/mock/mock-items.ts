@@ -2,13 +2,20 @@ import type * as z from 'zod'
 
 import type { itemSchema } from '../../domain/item.ts'
 
-/** `drawing` names a file in `src/assets/drawings/`. */
-export type MockItem = DistributiveOmit<z.input<typeof itemSchema>, 'id' | 'drawingId'> & {
+export const MOCK_WARDROBE_NAMES = ['City flat', 'Family home'] as const
+type MockWardrobeName = (typeof MOCK_WARDROBE_NAMES)[number]
+
+/** `drawing` names a file in `src/assets/drawings/`. Without a wardrobe it is in the first one. */
+export type MockItem = DistributiveOmit<
+  z.input<typeof itemSchema>,
+  'id' | 'drawingId' | 'wardrobeId'
+> & {
   drawing: string
+  wardrobe?: MockWardrobeName
 }
 type DistributiveOmit<T, Key extends PropertyKey> = T extends unknown ? Omit<T, Key> : never
 
-/** Clothes that nobody owns, with all three statuses and one very long name. */
+/** Clothes that nobody owns, in two wardrobes, with all three statuses and one very long name. */
 export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'white-t-shirt',
@@ -61,6 +68,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'gray-sweatshirt',
     name: 'Gray sweatshirt',
+    wardrobe: 'Family home',
     type: 'sweatshirt',
     primaryColor: 'gray',
     pattern: 'solid',
@@ -123,6 +131,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'jeans',
     name: 'Blue jeans',
+    wardrobe: 'Family home',
     type: 'jeans',
     primaryColor: 'blue',
     pattern: 'solid',
@@ -148,6 +157,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'brown-boots',
     name: 'Brown boots',
+    wardrobe: 'Family home',
     type: 'boots',
     primaryColor: 'brown',
     pattern: 'solid',
@@ -173,6 +183,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'burgundy-scarf',
     name: 'Burgundy scarf',
+    wardrobe: 'Family home',
     type: 'scarf',
     primaryColor: 'burgundy',
     pattern: 'solid',
@@ -229,6 +240,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   {
     drawing: 'leather-bag',
     name: 'Leather bag',
+    wardrobe: 'Family home',
     type: 'bag',
     primaryColor: 'brown',
     pattern: 'solid',

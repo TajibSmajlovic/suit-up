@@ -1,4 +1,4 @@
-# Klozet
+# SuitUp
 
 A wardrobe on your phone that suggests what to wear today. It is an installable web app for one
 person: no account, no server and no AI inside. Clothes, pictures and history stay in the browser's

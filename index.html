@@ -7,9 +7,84 @@
     <meta name="description" content="Your wardrobe, and what to wear today." />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <title>Klozet</title>
+    <title>SuitUp</title>
+    <!--
+      The opening picture is drawn before any other file arrives. It starts as Android's own opening
+      picture ends: the bow tie of the icon on the background color. src/opening.ts takes it away.
+    -->
+    <style>
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        overflow: clip;
+        pointer-events: none;
+      }
+      #opening::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #dfe7ec;
+        transition: opacity 200ms ease-out;
+      }
+      #opening.is-leaving::before {
+        opacity: 0;
+      }
+      #opening svg {
+        position: relative;
+        width: 132px;
+        border-radius: 50%;
+        background: #cf3a12;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #opening path,
+        #opening rect {
+          transform-origin: 12px 12px;
+        }
+        #opening path {
+          animation: tie-wings 480ms 40ms;
+        }
+        #opening rect {
+          animation: tie-knot 480ms 40ms;
+        }
+      }
+      /* The wings are pulled through the knot and spring open. */
+      @keyframes tie-wings {
+        40% {
+          transform: scale(0.4, 0.7);
+          animation-timing-function: ease-out;
+        }
+        70% {
+          transform: scale(1.14, 1.08);
+        }
+      }
+      @keyframes tie-knot {
+        40% {
+          transform: scale(1.15);
+          animation-timing-function: ease-out;
+        }
+        70% {
+          transform: scale(0.9);
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="opening" aria-hidden="true">
+      <svg
+        viewBox="-5.2 -5.2 34.4 34.4"
+        fill="none"
+        stroke="#fff"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10 10.5 3.5 7v10l6.5-3.5zM14 10.5 20.5 7v10L14 13.5z" />
+        <rect x="10" y="9.8" width="4" height="4.4" rx="1" />
+      </svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
