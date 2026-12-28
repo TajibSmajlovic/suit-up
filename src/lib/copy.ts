@@ -10,13 +10,16 @@ export const copy = {
     today: 'Today',
     wardrobe: 'Wardrobe',
     suitUp: 'Suit up',
+    again: 'Again',
     add: 'Add',
     history: 'History',
   },
   today: {
     title: 'Today',
     emptyWardrobe: 'Your wardrobe is empty, so there is nothing to suggest yet.',
-    notReady: 'Outfit suggestions are not ready yet.',
+    beforeSuitUp: (occasion: string) => `Tap Suit up, and you get an outfit for ${occasion}.`,
+    missing: (parts: readonly string[], occasion: string) =>
+      `There is no clean ${joinWords(parts, 'or')} for ${occasion}.`,
     openSettings: 'Settings',
     noPlace: (wardrobe: string) =>
       `Say where “${wardrobe}” is, and the weather there shows up here.`,
@@ -33,8 +36,11 @@ export const copy = {
     wetFrom: (wet: string, hour: string) => `${wet} from ${hour}`,
     wetUntil: (wet: string, hour: string) => `${wet} until ${hour}`,
     range: (low: string, high: string) => `${low} to ${high}`,
-    details: ({ isTomorrow, from, to, place, temperatures }: WeatherDetails) =>
-      `${isTomorrow ? 'Tomorrow' : 'Today'} ${from} to ${to}, ${place}. Feels like ${temperatures}.`,
+    days: { today: 'Today', tonight: 'Tonight', tomorrow: 'Tomorrow' },
+    details: ({ day, from, to, place, temperatures }: WeatherDetails) =>
+      `${day} ${from} to ${to}, ${place}. Feels like ${temperatures}.`,
+    goOut: 'Going out tonight?',
+    getReady: 'Get ready for tomorrow',
     loading: 'Getting the forecast…',
     failed: 'There is no forecast. Check the connection, then try again.',
     outdated: (moment: string) => `This is from ${moment}. A newer forecast did not arrive.`,
@@ -42,6 +48,67 @@ export const copy = {
     source: 'Weather data by Open-Meteo.com',
     licence: 'CC BY 4.0',
     townsSource: 'Towns by GeoNames',
+  },
+  outfit: {
+    accessories: 'Accessories',
+    locked: 'Locked',
+    lock: 'Lock',
+    replace: 'Replace',
+    without: 'Without',
+    noOther: 'Nothing else goes with the rest.',
+    openItem: 'Open in the wardrobe',
+    unlockAll: 'Unlock all',
+    parts: { base: 'top', bottom: 'bottom', footwear: 'footwear' },
+    warmEnough: (temperature: string) => `Warm enough for ${temperature}.`,
+    lightEnough: (temperature: string) => `Light enough for ${temperature}.`,
+    ratherCold: (temperature: string) => `It may feel cold at ${temperature}.`,
+    ratherWarm: (temperature: string) => `It may feel warm at ${temperature}.`,
+    tooCold: (temperature: string) => `This is too cold for ${temperature}.`,
+    tooWarm: (temperature: string) => `This is too warm for ${temperature}.`,
+    clash: 'These do not go together well.',
+    notIdeal: 'Not ideal, but it works.',
+    noForecast: (temperature: string) =>
+      `Without a forecast, this is for a dry day at ${temperature}.`,
+    waterproof: 'Jacket and footwear are waterproof.',
+    notWaterproof: (names: readonly string[]) => `Not waterproof: ${joinWords(names)}.`,
+    partlyWaterproof: (names: readonly string[]) => `Only partly waterproof: ${joinWords(names)}.`,
+    /** Why there is no other outfit. */
+    onlyOne: 'Nothing else fits today.',
+    onlyOneWithLocked: 'Nothing else goes with what is locked.',
+    startsOver: 'You have seen all of them. This is the first round again.',
+    nothingFits: {
+      'too-cold': (temperature: string) => `Nothing clean is warm enough for ${temperature}.`,
+      'too-warm': (temperature: string) => `Everything clean is too warm for ${temperature}.`,
+      clash: () => 'The clean clothes do not go together.',
+    },
+  },
+  choices: {
+    open: (count: number) => (count === 0 ? 'What I wear' : `What I wear · ${count}`),
+    title: 'What do you wear?',
+    text: 'Suit up decides. Tap what you want to change, and tap again to take it back.',
+    layers: { middle: 'Middle layer', outer: 'Jacket or coat' },
+    wear: 'Wear',
+    without: 'Without',
+    done: 'Done',
+    yes: (reason: string) => `Yes, ${reason}`,
+    no: (reason: string) => `No, ${reason}`,
+    reasons: {
+      cold: 'it is cold',
+      mild: 'not cold enough',
+      sun: 'it is sunny',
+      'no-sun': 'there is no sun',
+      footwear: 'with the footwear',
+      shorts: 'not with shorts',
+      rain: 'it rains',
+      snow: 'it snows',
+      dry: 'there is no rain',
+      'waterproof-outer': 'you stay dry without',
+      locked: 'it is locked',
+      warmth: 'for warmth',
+      'warm-enough': 'you are warm enough',
+      'none-fits': 'no clean one fits',
+      occasion: (occasion: string) => `for ${occasion}`,
+    },
   },
   hoursOutside: {
     title: 'Hours outside',
@@ -273,6 +340,8 @@ export const copy = {
     5: { name: 'Formal', examples: 'Black oxford shoes, suit' },
   },
   occasions: { work: 'Work', date: 'Date', relax: 'Relax' },
+  /** After "for". */
+  occasionsInText: { work: 'work', date: 'a date', relax: 'relaxing' },
   statuses: { clean: 'Clean', laundry: 'In the laundry', stored: 'Stored' },
   add: {
     title: 'Add clothes',
@@ -417,15 +486,15 @@ export const copy = {
   notFound: { title: 'There is no such screen', action: 'Go to Today' },
 } as const
 
-type WeatherDetails = Readonly<
-  Record<'from' | 'to' | 'place' | 'temperatures', string> & { isTomorrow: boolean }
->
+type WeatherDetails = Readonly<Record<'day' | 'from' | 'to' | 'place' | 'temperatures', string>>
 
 export const pageTitle = (screen: string): string => `${screen} · ${copy.appName}`
 
 const countItems = (count: number) => (count === 1 ? '1 item' : `${count} items`)
 
 /** `Work, date and relax` */
-function joinWords(words: readonly string[]): string {
-  return new Intl.ListFormat('en', { type: 'conjunction' }).format(words)
+function joinWords(words: readonly string[], last: 'and' | 'or' = 'and'): string {
+  const type = last === 'and' ? 'conjunction' : 'disjunction'
+
+  return new Intl.ListFormat('en', { type }).format(words)
 }

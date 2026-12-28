@@ -11,10 +11,9 @@ import { AiSteps } from '@/features/import/ai-steps.tsx'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-use-wardrobe.ts'
 
 export const Route = createFileRoute('/add/ai')({
-  loader: loadWardrobe,
   head: () => ({ meta: [{ title: pageTitle(copy.ai.title) }] }),
   component: AiScreen,
 })

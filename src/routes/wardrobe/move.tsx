@@ -15,10 +15,9 @@ import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { leaveTo } from '@/lib/leave-to.ts'
 
-import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-use-wardrobe.ts'
 
 export const Route = createFileRoute('/wardrobe/move')({
-  loader: loadWardrobe,
   head: () => ({ meta: [{ title: pageTitle(copy.move.title) }] }),
   component: MoveScreen,
 })

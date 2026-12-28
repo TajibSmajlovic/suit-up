@@ -62,8 +62,8 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
 - The navigation stays still. What belongs to no screen goes beside it, into `above-screens` in
   `src/routes/__root.tsx`.
 - Everything that can be pressed gets `press`: it shrinks a little under the finger and springs back.
-- Motion inside a screen explains a change: with "Again" only the unlocked items move, and the locked ones
-  stay still. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
+- Motion inside a screen explains a change: with "Again" only new items come in, with `arrive`, and the others
+  stay still. A tap on Suit up pulls its bow tie tight, with `tighten`. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
   only.
 - With reduced motion, a fade replaces every movement.
 - A drawing grows when it has `data-grows` with the id of its item, and that id is in one of the two
@@ -89,7 +89,7 @@ up, in under a second. `index.html` draws it before anything else has loaded, an
 
 ## States to design and check
 
-One wardrobe, two wardrobes, a long name of a wardrobe, no items, 1 item, 20 items, 120 items, a long name such as "Dark blue cotton shirt with short sleeves", an
+One wardrobe, two wardrobes, a long name of a wardrobe, no items, 1 item, 25 items, 100 items, a long name such as "Dark blue cotton shirt with short sleeves", an
 item without a drawing (a dashed box with a camera), a white item, a black item, no place, no forecast, an old
 forecast, and no result.
 

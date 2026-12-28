@@ -11,7 +11,7 @@ import { MOCK_ITEMS, MOCK_WARDROBES, type MockItem } from './mock-items.ts'
 const MOCK_STARTS: ReadonlyMap<string, readonly MockItem[]> = new Map([
   ['full', MOCK_ITEMS],
   ['empty', []],
-  ['many', Array.from({ length: 6 }, () => MOCK_ITEMS.map(putInFirstWardrobe)).flat()],
+  ['many', [1, 2, 3, 4].flatMap((copy) => MOCK_ITEMS.map((item) => copyOf(item, copy)))],
 ])
 
 /** Remembers for one browser tab which wardrobe it started from. */
@@ -87,6 +87,7 @@ export function mockId(kind: '8' | '9' | 'a' | 'b', index: number): string {
   return `00000000-0000-4000-${kind}000-${String(index).padStart(12, '0')}`
 }
 
-function putInFirstWardrobe(item: MockItem): MockItem {
-  return { ...item, wardrobe: 'City flat' }
+/** All of them in the first wardrobe, with a name that tells them apart. */
+function copyOf(item: MockItem, copy: number): MockItem {
+  return { ...item, name: copy === 1 ? item.name : `${item.name} ${copy}`, wardrobe: 'City flat' }
 }

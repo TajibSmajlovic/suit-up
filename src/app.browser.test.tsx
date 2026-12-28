@@ -113,7 +113,7 @@ test('clothes move to a new wardrobe, and Undo brings them back', async () => {
   await expect.element(app.getByText('Your wardrobe is empty')).toBeVisible()
 
   await app.getByRole('button', { name: 'Lake house, choose another wardrobe' }).click()
-  await app.getByRole('button', { name: 'City flat 15 items' }).click()
+  await app.getByRole('button', { name: 'City flat 20 items' }).click()
   await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
   await app.getByRole('link', { name: 'Move clothes' }).click()
   await app.getByRole('button', { name: 'Rain jacket' }).click()

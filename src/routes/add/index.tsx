@@ -7,12 +7,11 @@ import { openPackageMutation, reviewQuery } from '@/data/package.ts'
 import { PackageCard } from '@/features/import/package-card.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-use-wardrobe.ts'
 import { useReview } from './-use-review.ts'
 
 export const Route = createFileRoute('/add/')({
-  loader: ({ context }) =>
-    Promise.all([loadWardrobe({ context }), context.queryClient.ensureQueryData(reviewQuery)]),
+  loader: ({ context }) => context.queryClient.ensureQueryData(reviewQuery),
   head: () => ({ meta: [{ title: pageTitle(copy.add.title) }] }),
   component: AddScreen,
 })

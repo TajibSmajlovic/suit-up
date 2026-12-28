@@ -27,14 +27,14 @@ test('a backup brings the same items and pictures to another phone', async () =>
 
   const items = await readItems(newPhone)
   expect(items.map(({ name }) => name)).toEqual(MOCK_ITEMS.map(({ name }) => name))
-  expect(items[3]).toMatchObject({ type: 'sweater', status: 'laundry', warmth: 'medium' })
-  expect(await newPhone.count('images')).toBe(20)
+  expect(items[5]).toMatchObject({ type: 'sweater', status: 'laundry', warmth: 'medium' })
+  expect(await newPhone.count('images')).toBe(25)
 
   const wardrobes = await readWardrobes(newPhone)
   const nameOfWardrobe = (index: number) =>
     wardrobes.find(({ id }) => id === items[index]?.wardrobeId)?.name
   expect(wardrobes.map(({ name }) => name)).toEqual(['City flat', 'Family home'])
-  expect([nameOfWardrobe(3), nameOfWardrobe(4)]).toEqual(['City flat', 'Family home'])
+  expect([nameOfWardrobe(5), nameOfWardrobe(6)]).toEqual(['City flat', 'Family home'])
 
   const [tShirt] = items
   if (!tShirt) throw new Error('The wardrobe is empty.')
@@ -52,7 +52,7 @@ test('a file that is not a whole backup is refused', async () => {
   const { [firstPicture]: _missing, ...withoutOnePicture } = whole
   const withContents = (text: string) => zip({ ...whole, 'backup.json': strToU8(text) })
 
-  expect(await readBackup(zip(whole))).toHaveProperty('items.length', 20)
+  expect(await readBackup(zip(whole))).toHaveProperty('items.length', 25)
 
   expect(await readBackup(new Blob(['not a zip']))).toBeUndefined()
   expect(await readBackup(zip(withoutOnePicture))).toBeUndefined()

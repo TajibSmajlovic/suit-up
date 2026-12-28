@@ -9,7 +9,11 @@ import { IS_MOCK } from '@/data/database.ts'
 import { copy } from '@/lib/copy.ts'
 import { saveFile } from '@/lib/save-file.ts'
 
+import { SuitUp } from './-suit-up.tsx'
+import { loadDay } from './-use-day.ts'
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: loadDay,
   component: AppShell,
   notFoundComponent: NotFound,
 })
@@ -25,7 +29,7 @@ function AppShell() {
       </div>
       <div className="above-screens">
         {IS_MOCK && <MockLabel />}
-        <BottomNav />
+        <BottomNav suitUp={<SuitUp />} />
         <Toaster />
       </div>
     </>

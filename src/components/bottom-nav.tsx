@@ -1,12 +1,13 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import type { MouseEvent, ReactNode } from 'react'
+import { useState, type MouseEvent, type ReactNode } from 'react'
 
 import { copy } from '@/lib/copy.ts'
 import type { TabPath } from '@/lib/navigation-type.ts'
 
 import { AddIcon, BowTieIcon, HistoryIcon, TodayIcon, WardrobeIcon } from './icons.tsx'
 
-export function BottomNav() {
+/** @param suitUp The middle button, a `SuitUpButton`. */
+export function BottomNav({ suitUp }: { suitUp: ReactNode }) {
   return (
     <nav
       aria-label={copy.nav.label}
@@ -17,7 +18,7 @@ export function BottomNav() {
       <div className="relative grid h-nav grid-cols-5">
         <Tab to="/" icon={<TodayIcon />} label={copy.nav.today} />
         <Tab to="/wardrobe" icon={<WardrobeIcon />} label={copy.nav.wardrobe} />
-        <SuitUpButton />
+        {suitUp}
         <Tab to="/add" icon={<AddIcon />} label={copy.nav.add} />
         <Tab to="/history" icon={<HistoryIcon />} label={copy.nav.history} />
       </div>
@@ -55,21 +56,29 @@ function Tab({ to, icon, label }: TabProps) {
   )
 }
 
-/** Disabled until the Suit up feature exists: docs/plans/active/v1.md. */
-function SuitUpButton() {
+type SuitUpButtonProps = { label: string; onPress: () => void }
+
+export function SuitUpButton({ label, onPress }: SuitUpButtonProps) {
+  const [taps, setTaps] = useState(0)
+
   return (
     <button
       type="button"
-      disabled
-      className="group flex flex-col items-center justify-end gap-[10px] pb-[17px] text-nav font-bold"
+      onClick={() => {
+        setTaps(taps + 1)
+        onPress()
+      }}
+      className="flex press flex-col items-center justify-end gap-[10px] pb-[17px] text-nav font-bold"
     >
       <span
+        // A new element starts the motion again, also in the middle of the last one.
+        key={taps}
         data-bow-tie
-        className="grid size-[66px] place-items-center rounded-full bg-brand text-brand-foreground group-disabled:bg-disabled group-disabled:text-disabled-foreground"
+        className={`grid size-[66px] place-items-center rounded-full bg-brand text-brand-foreground ${taps > 0 ? 'tighten' : ''}`}
       >
         <BowTieIcon />
       </span>
-      {copy.nav.suitUp}
+      {label}
     </button>
   )
 }

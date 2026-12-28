@@ -1,0 +1,69 @@
+import { expect, test } from 'vitest'
+
+import { dayFor } from './day.ts'
+import type { Forecast } from './forecast.ts'
+import { EMPTY_PLAN, withOccasion } from './plan.ts'
+
+const HOUR = 3_600_000
+const midnight = 20_552 * 24 * HOUR
+const at = (hour: number) => midnight + hour * HOUR
+
+/** 10° today and 20° tomorrow, dry, at a place on UTC. */
+const forecast: Forecast = {
+  utcOffset: 0,
+  hours: Array.from({ length: 48 }, (_, hour) => ({
+    startsAt: at(hour),
+    feelsLike: hour < 24 ? 10 : 20,
+    precipitation: 0,
+    isSnow: false,
+    cloudCover: 100,
+    isDay: true,
+  })),
+}
+
+const dayAt = (hour: number, saved = EMPTY_PLAN) =>
+  dayFor({
+    items: [],
+    saved,
+    forecast,
+    outside: { from: 8, to: 18 },
+    now: at(hour),
+    midnight: at(24),
+  })
+
+test('in the evening, the day is tomorrow, or tonight when the owner goes out', () => {
+  const evening = dayAt(20)
+  expect(evening.outlook).toMatchObject({ isTomorrow: true, coldest: 20 })
+
+  const goingOut = dayAt(20, evening.switched)
+  expect(goingOut.outlook).toMatchObject({ isTomorrow: false, from: 20, to: 24, coldest: 10 })
+  expect(goingOut.plan).toMatchObject({ dayEndsAt: at(24), isForTonight: true })
+
+  expect(dayAt(20, goingOut.switched).outlook).toMatchObject({ isTomorrow: true })
+})
+
+test('the plan for tonight is over in the morning', () => {
+  const tonight = dayAt(20).switched
+  const morning = dayAt(32, tonight)
+
+  expect(morning.plan).toMatchObject({ dayEndsAt: at(48), isForTonight: false })
+  expect(morning.switched).toBeUndefined()
+})
+
+test('without a forecast, the plan is for a dry day at 15°', () => {
+  const day = dayFor({
+    items: [],
+    saved: withOccasion(EMPTY_PLAN, 'date'),
+    forecast: undefined,
+    outside: { from: 8, to: 18 },
+    now: at(9),
+    midnight: at(24),
+  })
+
+  expect(day).toEqual({
+    plan: { dayEndsAt: at(24), isForTonight: false, occasion: 'date', suggestions: {} },
+    conditions: { items: [], weather: { coldest: 15, warmest: 15, sky: 'cloudy' } },
+    outlook: undefined,
+    switched: undefined,
+  })
+})

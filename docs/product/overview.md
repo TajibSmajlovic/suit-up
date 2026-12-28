@@ -23,16 +23,17 @@ point, and the owner may still change it.
 
 | Screen   | What it does                                                                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today    | Weather, occasion (work, date, relax), the suggested outfit on the figure, and "I wore this"                                                                  |
-| Suit up  | The middle button. It makes the suggestion, and "Again" makes the next one                                                                                    |
+| Today    | Weather, wardrobe, occasion (work, date, relax), the suggested outfit with the reason, and "I wore this"                                                      |
+| Suit up  | The middle button, on every screen. It leads to the suggestion, and "Again" makes the next one                                                                |
 | Wardrobe | The clothes of the open wardrobe, by section, with filters by color, occasion and status. Its title leads to the other wardrobes, and there clothes are moved |
 | Item     | Drawing, photo, properties, wardrobe and last worn. From here an item is edited, sent to the laundry, stored or deleted                                       |
 | Add      | Import a package, add one item with an AI prompt, or enter it by hand                                                                                         |
 | History  | What was worn and when                                                                                                                                        |
 | Settings | The hours usually spent outside, and backup                                                                                                                   |
 
-On Today, a tap on an item blurs the rest of the outfit and offers Lock, Replace and Without. This is a
-proposal, and it is drawn in the approved design.
+On Today, a tap on an item opens a sheet with Lock, Replace and Without. "What I wear" shows what was decided about
+layers and accessories, and why. Until there is a [figure](avatar.md), the outfit is a list of drawings. The approved
+design blurs the rest of the figure instead of opening a sheet, so decide about that with the figure.
 
 ## Not in the first version
 

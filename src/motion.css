@@ -94,6 +94,43 @@
   }
 }
 
+/* What is new on a screen comes from below, while everything else stays where it is. */
+@utility arrive {
+  transition:
+    translate 250ms ease-out,
+    opacity 200ms ease-out;
+
+  @starting-style {
+    translate: 0 0.75rem;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+/* A tap on Suit up pulls the bow tie tight: the wings go out and flatten, and the knot gets smaller. */
+@utility tighten {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wing],
+    [data-knot] {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    [data-wing='left'] {
+      transform-origin: right;
+      animation: pull-wing 280ms var(--ease-release);
+    }
+    [data-wing='right'] {
+      transform-origin: left;
+      animation: pull-wing 280ms var(--ease-release);
+    }
+    [data-knot] {
+      animation: pull-knot 280ms var(--ease-release);
+    }
+  }
+}
+
 @utility toast {
   transform: translate(var(--toast-swipe-movement-x), var(--toast-swipe-movement-y));
   transition:
@@ -232,6 +269,16 @@
   }
 }
 
+@keyframes pull-wing {
+  35% {
+    scale: 1.3 0.6;
+  }
+}
+@keyframes pull-knot {
+  35% {
+    scale: 0.55;
+  }
+}
 @keyframes fade-in {
   from {
     opacity: 0;

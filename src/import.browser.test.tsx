@@ -48,7 +48,7 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await expect.element(app.getByRole('link', { name: 'Navy baseball cap' })).not.toBeInTheDocument()
   // What was there before stays where it was, also when the package has changed it.
   await app.getByRole('button', { name: 'Family home, choose another wardrobe' }).click()
-  await app.getByRole('button', { name: 'City flat 15 items' }).click()
+  await app.getByRole('button', { name: 'City flat 20 items' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
   await expect.element(app.getByText(/^Medium warmth/)).toBeVisible()
 })

@@ -47,7 +47,7 @@ one: with `?mock=full` most of it is already there, and with `?mock=empty` all o
   `CLAUDE.local.md` here or in a folder above turns that off, so add neither. A start with `--debug-file` logs
   which file it loaded.
 - **Storybook.** With a handful of components, mock mode and the browser tests show every state. It pays off
-  when one component has many states of its own, which phase 5 may bring.
+  when one component has many states of its own.
 - **Continuous integration.** There is no remote repository. When there is one, it runs `pnpm verify`.
 - **Logs, metrics and traces of a server.** There is no server. The browser log is in `pnpm agent:logs`.
 - **Scheduled cleanup.** Run `pnpm agent:gc` when a piece of work ends.

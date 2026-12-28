@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { SlidersIcon, SmallCloseIcon } from '@/components/icons.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
+import { TAB, TAB_NAME } from '@/components/ui/tab.ts'
 import { OCCASIONS } from '@/domain/item.ts'
 import { toggle, type WardrobeFilters } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
@@ -43,9 +44,9 @@ export function OccasionTabs({ filters }: FiltersProps) {
           search={{ ...filters, occasion }}
           replace
           activeOptions={{ exact: true }}
-          className="flex h-12 min-w-12 press items-center text-muted-foreground aria-[current=page]:font-bold aria-[current=page]:text-foreground"
+          className={TAB}
         >
-          <span className="border-b-2 border-transparent py-1 in-aria-[current=page]:border-foreground">
+          <span className={TAB_NAME}>
             {occasion ? copy.occasions[occasion] : copy.filters.everyOccasion}
           </span>
         </Link>

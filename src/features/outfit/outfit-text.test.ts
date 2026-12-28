@@ -1,0 +1,84 @@
+import { describe, expect, test } from 'vitest'
+
+import { chooseAccessories } from '@/domain/accessories.ts'
+import type { Item } from '@/domain/item.ts'
+import type { Weather } from '@/domain/outfit-score.ts'
+import type { Outfit } from '@/domain/outfit.ts'
+import type { Look } from '@/domain/plan.ts'
+import type { Situation } from '@/domain/situation.ts'
+import {
+  beigeChinos,
+  blackRaincoat,
+  blackShoes,
+  brownBoots,
+  burgundySweater,
+  clothes,
+  idsOf,
+  lightBlueShirt,
+} from '@/domain/test-clothes.ts'
+
+import { decisionOn, noteOn } from './outfit-text.ts'
+
+const scarf = clothes('scarf', { type: 'scarf', warmth: 'medium' })
+const dirtyScarf: Item = { ...scarf, status: 'laundry' }
+
+const cold: Weather = { coldest: 4, warmest: 8, sky: 'cloudy' }
+const mild: Weather = { coldest: 14, warmest: 18, sky: 'cloudy' }
+const rainy: Weather = { ...cold, coldest: 7, warmest: 11, wet: { kind: 'rain', from: 8, to: 18 } }
+
+const warmOutfit: Outfit = {
+  base: lightBlueShirt,
+  middle: burgundySweater,
+  outer: blackRaincoat,
+  bottom: beigeChinos,
+  footwear: brownBoots,
+}
+
+function lookWith(changes: Partial<Situation>, outfit = warmOutfit): Look {
+  const situation: Situation = {
+    items: [scarf],
+    occasion: 'work',
+    weather: cold,
+    choices: {},
+    locked: [],
+    ...changes,
+  }
+
+  return { outfit, situation, accessories: chooseAccessories(outfit, situation, []) }
+}
+
+describe('the decision about a scarf', () => {
+  test.each<{ says: string; changes: Partial<Situation> }>([
+    { says: 'Yes, it is cold', changes: {} },
+    { says: 'No, not cold enough', changes: { weather: mild } },
+    { says: 'No, no clean one fits', changes: { items: [dirtyScarf] } },
+    { says: 'Yes, it is locked', changes: { weather: mild, locked: idsOf(scarf) } },
+    { says: 'Wear', changes: { weather: mild, choices: { scarf: 'wear' } } },
+    {
+      says: 'No, no clean one fits',
+      changes: { weather: mild, choices: { scarf: 'wear' }, items: [dirtyScarf] },
+    },
+    { says: 'Without', changes: { choices: { scarf: 'without' } } },
+  ])('is "$says"', ({ says, changes }) => {
+    expect(decisionOn('scarf', lookWith(changes))).toBe(says)
+  })
+})
+
+test('the note names what the rain gets through', () => {
+  expect(noteOn(lookWith({ weather: rainy }), true)).toBe(
+    'Warm enough for 7°. Jacket and footwear are waterproof.',
+  )
+  expect(noteOn(lookWith({ weather: rainy }, { ...warmOutfit, footwear: blackShoes }), true)).toBe(
+    'Warm enough for 7°. Only partly waterproof: “black shoes”.',
+  )
+})
+
+test('the note does not promise more than the clothes can', () => {
+  expect(noteOn(lookWith({ weather: { ...cold, coldest: 0 } }), true)).toBe(
+    'It may feel cold at 0°.',
+  )
+  expect(noteOn(lookWith({ weather: { ...cold, coldest: -20 } }), true)).toBe(
+    'This is too cold for −20°.',
+  )
+  expect(noteOn(lookWith({}), false)).toBe('Without a forecast, this is for a dry day at 4°.')
+})

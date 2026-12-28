@@ -16,3 +16,6 @@ function subscribe(onChange: () => void): () => void {
     document.removeEventListener('visibilitychange', onChange)
   }
 }
+
+/** The next midnight on the clock of this phone. */
+export const midnightAfter = (time: number): number => new Date(time).setHours(24, 0, 0, 0)

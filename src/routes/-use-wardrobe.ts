@@ -4,9 +4,9 @@ import { itemsQuery } from '@/data/items.ts'
 import { wardrobesQuery } from '@/data/wardrobes.ts'
 import { itemsIn } from '@/domain/wardrobe.ts'
 
-type LoaderContext = { context: { queryClient: QueryClient } }
+export type LoaderContext = { context: { queryClient: QueryClient } }
 
-/** The loader of every screen that calls `useWardrobe`. */
+/** The app starts with this, so every screen can call `useWardrobe`. */
 export async function loadWardrobe({ context: { queryClient } }: LoaderContext) {
   await Promise.all([
     queryClient.ensureQueryData(wardrobesQuery),

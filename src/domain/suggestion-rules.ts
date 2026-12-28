@@ -1,0 +1,124 @@
+import type { AccessorySlot, ItemType } from './item-types.ts'
+import type { Color, WARMTHS } from './item.ts'
+
+/*
+ * Every number that decides what Suit up suggests. All of them are proposals until the owner has used them on
+ * real clothes. What they mean together is in docs/product/suggestions.md.
+ */
+
+/** The most points that each part can bring. Together they are 100. */
+export const POINTS = { warmth: 35, colors: 25, formality: 25, freshness: 15 } as const
+
+/** Points that a whole outfit loses. */
+export const LOST_POINTS = {
+  /** It shows below the hem. */
+  blazerUnderJacket: 15,
+  /** It belongs over a shirt. */
+  halfZipOverTShirt: 5,
+  /** In rain, for the outer layer and for the footwear, unless it is fully waterproof. */
+  notWaterproof: 5,
+} as const
+
+/** An outfit is chosen at random among those that have at most this much less than the best one. */
+export const CLOSE_TO_BEST = 10
+/** So many points less make an outfit about three times less likely. */
+export const LESS_LIKELY_AFTER = 4
+/** Below this, the outfit comes with a word that it is not ideal. */
+export const GOOD_FROM = 60
+
+/** "Again" changes at least this many pieces, as long as more than two are free to change. */
+export const NEW_PIECES = 2
+
+/** Items that differ in formality by this much do not go together. One less costs half of the points. */
+export const FORMALITY_CLASH = 3
+
+type Clo = Record<(typeof WARMTHS)[number], number>
+
+/** Warmth in clo, the unit for insulation of clothing. */
+export const CLO = {
+  't-shirt': { light: 0.08, medium: 0.17, warm: 0.25 },
+  shirt: { light: 0.19, medium: 0.25, warm: 0.34 },
+  sweatshirt: { light: 0.28, medium: 0.34, warm: 0.45 },
+  sweater: { light: 0.25, medium: 0.36, warm: 0.45 },
+  'half-zip': { light: 0.25, medium: 0.36, warm: 0.45 },
+  blazer: { light: 0.36, medium: 0.42, warm: 0.48 },
+  trousers: { light: 0.15, medium: 0.24, warm: 0.35 },
+  jeans: { light: 0.2, medium: 0.24, warm: 0.35 },
+  shorts: { light: 0.06, medium: 0.08, warm: 0.11 },
+  jacket: { light: 0.3, medium: 0.55, warm: 0.9 },
+  coat: { light: 0.5, medium: 0.7, warm: 1 },
+  sneakers: { light: 0.02, medium: 0.04, warm: 0.06 },
+  shoes: { light: 0.02, medium: 0.04, warm: 0.06 },
+  boots: { light: 0.08, medium: 0.1, warm: 0.15 },
+} as const satisfies Partial<Record<ItemType, Clo>>
+
+export const UNDERWEAR_CLO = 0.06
+
+/** What a light walk needs at this apparent temperature. */
+export function neededClo(temperature: number): number {
+  return Math.min(2.2, Math.max(0.25, (33 - temperature) / 13.5 - 0.5))
+}
+
+/** How far from the needed clo the points start to go, and where none are left. */
+export const TOO_COLD = { from: 0.15, to: 0.6 } as const
+export const TOO_WARM = { from: 0.15, to: 0.95 } as const
+/** The same for the warmest hour, without the outer layer. More than `most` is out of the question. */
+export const TOO_WARM_WITHOUT_OUTER = { from: 0.3, to: 1.1, most: 0.7 } as const
+
+/** Bare legs need at least this in the coldest hour, however warm the rest is. */
+export const SHORTS_FROM = 18
+/** From this on, boots are too warm. */
+export const BOOTS_BELOW = 20
+
+type Look = {
+  /** From 0 for black to 100 for white. */
+  lightness: number
+  /** Neutral colors go with everything. One bright or two muted colors are enough for an outfit. */
+  strength: 'neutral' | 'muted' | 'bright'
+}
+
+export const LOOKS = {
+  black: { lightness: 10, strength: 'neutral' },
+  white: { lightness: 97, strength: 'neutral' },
+  gray: { lightness: 60, strength: 'neutral' },
+  'dark-gray': { lightness: 30, strength: 'neutral' },
+  navy: { lightness: 20, strength: 'neutral' },
+  blue: { lightness: 45, strength: 'bright' },
+  'light-blue': { lightness: 80, strength: 'muted' },
+  green: { lightness: 45, strength: 'bright' },
+  olive: { lightness: 45, strength: 'muted' },
+  brown: { lightness: 35, strength: 'neutral' },
+  beige: { lightness: 80, strength: 'neutral' },
+  burgundy: { lightness: 25, strength: 'muted' },
+  red: { lightness: 45, strength: 'bright' },
+  yellow: { lightness: 85, strength: 'bright' },
+} as const satisfies Record<Color, Look>
+
+/** Shares of the points for colors, each lost for one reason. */
+export const LOST_COLOR = {
+  secondBright: 0.5,
+  /** For the third color that is not neutral, and for each one after it. */
+  thirdColor: 0.25,
+  secondPattern: 0.3,
+  onlyNeutral: 0.1,
+  topLikeBottom: 0.3,
+  denimOnDenim: 0.3,
+} as const
+
+/** A top and bottom closer in lightness than this look like one piece. */
+export const SAME_LIGHTNESS = 12
+
+/** The apparent temperature in the coldest hour, below which an accessory is worn. */
+export const WORN_BELOW = { hat: 4, scarf: 8, gloves: 2 } as const satisfies Partial<
+  Record<AccessorySlot, number>
+>
+/** A hat with light warmth is a cap. It is for the sun, when the warmest hour has at least this. */
+export const CAP_FROM = 15
+
+/** What counts when several accessories of one kind would do. */
+export const ACCESSORY_SHARES = { formality: 0.5, color: 0.5, watchLikeBelt: 0.1 } as const
+/** How well the color of an accessory suits an outfit. One accent is welcome, and a third one is not. */
+export const ACCENT = { first: 1, second: 0.5, more: 0, none: 0.8 } as const
+
+/** What Suit up dresses for while there is no forecast: dry, and neither warm nor cold. */
+export const ASSUMED_TEMPERATURE = 15

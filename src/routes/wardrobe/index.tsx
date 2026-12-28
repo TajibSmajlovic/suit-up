@@ -11,11 +11,10 @@ import { WardrobeList } from '@/features/wardrobe/wardrobe-list.tsx'
 import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-use-wardrobe.ts'
 
 export const Route = createFileRoute('/wardrobe/')({
   validateSearch: wardrobeFiltersSchema,
-  loader: loadWardrobe,
   head: () => ({ meta: [{ title: pageTitle(copy.wardrobe.title) }] }),
   component: WardrobeScreen,
 })

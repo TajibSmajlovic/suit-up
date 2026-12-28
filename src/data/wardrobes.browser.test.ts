@@ -36,7 +36,7 @@ test('several items move at once, and the others stay', async () => {
     to: home.id,
   })
 
-  expect(await countItems()).toEqual({ 'City flat': 13, 'Family home': 7 })
+  expect(await countItems()).toEqual({ 'City flat': 18, 'Family home': 7 })
 })
 
 test('a deleted wardrobe leaves its items to another one, and saving it with them undoes it', async () => {
@@ -44,10 +44,10 @@ test('a deleted wardrobe leaves its items to another one, and saving it with the
   const [flat, home] = [await findWardrobe('City flat'), await findWardrobe('Family home')]
 
   const movedIds = await deleteWardrobe(database, { id: home.id, moveItemsTo: flat.id })
-  expect(await countItems()).toEqual({ 'City flat': 20 })
+  expect(await countItems()).toEqual({ 'City flat': 25 })
 
   await storeWardrobe(database, home, movedIds)
-  expect(await countItems()).toEqual({ 'City flat': 15, 'Family home': 5 })
+  expect(await countItems()).toEqual({ 'City flat': 20, 'Family home': 5 })
 })
 
 test('an item never ends up in a wardrobe that does not exist', async () => {
@@ -70,7 +70,7 @@ test('an item never ends up in a wardrobe that does not exist', async () => {
     'cannot take its own items',
   )
 
-  expect(await countItems()).toEqual({ 'City flat': 15, 'Family home': 5 })
+  expect(await countItems()).toEqual({ 'City flat': 20, 'Family home': 5 })
 })
 
 test('an item that was deleted meanwhile stays deleted', async () => {
@@ -80,7 +80,7 @@ test('an item that was deleted meanwhile stays deleted', async () => {
 
   await moveItems(database, { itemIds: [deletedId], to: home.id })
 
-  expect(await countItems()).toEqual({ 'City flat': 15, 'Family home': 5 })
+  expect(await countItems()).toEqual({ 'City flat': 20, 'Family home': 5 })
 })
 
 async function findWardrobe(name: string) {

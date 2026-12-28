@@ -9,7 +9,7 @@ test('mock clothes cover every type that has a drawing', () => {
   const missing = Object.keys(ITEM_TYPES).filter((type) => !mockTypes.has(type))
 
   // Nobody drew these yet. A new type belongs in MOCK_ITEMS, not in this list.
-  expect(missing).toEqual(['shorts', 'shoes'])
+  expect(missing).toEqual(['shorts'])
 })
 
 test('mock clothes cover every status', () => {

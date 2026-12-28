@@ -19,6 +19,8 @@ and the interface. The import package uses exactly these values.
 | stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored` |
 | zaključaj, zamijeni, bez ovoga       | lock, replace, without               |
 | automatski, nosim, bez               | automatic, wear, without             |
+| plan dana, izbor, zaključano         | plan, choice, locked                 |
+| večerašnji izlazak                   | going out tonight                    |
 | ponovo                               | again                                |
 | obukao sam ovo                       | I wore this                          |
 | paket, uvezi, pregled                | package, import, review              |

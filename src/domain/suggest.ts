@@ -1,0 +1,256 @@
+import { goesWithFootwear } from './accessories.ts'
+import type { MainSlot } from './item-types.ts'
+import type { Item } from './item.ts'
+import {
+  demandsOf,
+  isClash,
+  NO_LAYER,
+  rate,
+  rateOutfit,
+  traitsOf,
+  type Verdict,
+  type Weather,
+} from './outfit-score.ts'
+import { differences, withPiece, type Outfit, type PieceIds } from './outfit.ts'
+import { cleanIn, preferring, type Situation } from './situation.ts'
+import {
+  BOOTS_BELOW,
+  CLOSE_TO_BEST,
+  LESS_LIKELY_AFTER,
+  NEW_PIECES,
+  SHORTS_FROM,
+} from './suggestion-rules.ts'
+
+/** The parts that an outfit cannot do without. */
+export type NeededSlot = 'base' | 'bottom' | 'footwear'
+
+export type Answer =
+  | {
+      kind: 'outfit'
+      outfit: Outfit
+      /** Everything was shown already, so the round begins again. */
+      startsOver: boolean
+    }
+  /** The outfit shown last is the only one there is. */
+  | { kind: 'only-one' }
+  /** Nothing clean for these slots. */
+  | { kind: 'missing'; slots: readonly NeededSlot[] }
+  | { kind: 'nothing-fits'; because: 'clash' | 'too-cold' | 'too-warm' }
+
+/**
+ * Chooses clothes and footwear.
+ *
+ * @param shown What was suggested already, oldest first. The answer is always something else.
+ * @param random From 0 to 1. The same number gives the same answer.
+ */
+export function suggest(situation: Situation, shown: readonly PieceIds[], random: number): Answer {
+  const slots = missingSlots(situation)
+  if (slots.length > 0) return { kind: 'missing', slots }
+
+  const pools = poolsFor(situation)
+  const freeSlots = Object.values(pools).filter((pool) => pool.length > 1).length
+  const newPieces = freeSlots > NEW_PIECES ? NEW_PIECES : 1
+  const rounds = [
+    { shown, newPieces, startsOver: false },
+    { shown, newPieces: 1, startsOver: false },
+    { shown: shown.slice(-1), newPieces: 1, startsOver: true },
+  ]
+
+  for (const { startsOver, ...round } of rounds) {
+    const outfit = pickOne(findBest(pools, situation.weather, round), random)
+    if (outfit) return { kind: 'outfit', outfit, startsOver }
+  }
+
+  return whyNothing(pools, situation.weather)
+}
+
+/** Where there is nothing clean for this occasion and season. */
+export function missingSlots(situation: Situation): NeededSlot[] {
+  return (['base', 'bottom', 'footwear'] as const).filter(
+    (slot) => neededPool(slot, situation).length === 0,
+  )
+}
+
+type Pools = Readonly<
+  Record<NeededSlot, readonly Item[]> & Record<'middle' | 'outer', readonly (Item | undefined)[]>
+>
+
+function poolsFor(situation: Situation): Pools {
+  return {
+    base: neededPool('base', situation),
+    bottom: neededPool('bottom', situation),
+    footwear: neededPool('footwear', situation),
+    middle: layerPool('middle', situation),
+    outer: layerPool('outer', situation),
+  }
+}
+
+function neededPool(slot: NeededSlot, situation: Situation): readonly Item[] {
+  return lockedIn(slot, situation) ?? cleanFor(slot, situation)
+}
+
+/** A layer that is left out stands as `undefined` among the items. */
+function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (Item | undefined)[] {
+  const { choices, weather } = situation
+  const locked = lockedIn(slot, situation)
+  if (locked) return locked
+  if (choices[slot] === 'without') return [undefined]
+
+  const isWanted = choices[slot] === 'wear'
+  const forToday = cleanFor(slot, situation)
+  const pool = isWanted && forToday.length === 0 ? cleanIn(slot, situation) : forToday
+  const isNeeded = isWanted || (slot === 'outer' && weather.wet !== undefined)
+
+  return isNeeded && pool.length > 0 ? pool : [undefined, ...pool]
+}
+
+function lockedIn(slot: MainSlot, situation: Situation): [Item] | undefined {
+  const item = cleanIn(slot, situation).find(({ id }) => situation.locked.includes(id))
+
+  return item && [item]
+}
+
+function cleanFor(slot: MainSlot, situation: Situation): readonly Item[] {
+  const { items, occasion, weather, locked } = situation
+  const clean = cleanIn(slot, situation).filter(
+    (item) => item.occasions.includes(occasion) && isInSeason(item, weather),
+  )
+  const dry = weather.wet ? preferring(clean, keepsSomeRainOut) : clean
+  const belt = items.find(({ id, type }) => type === 'belt' && locked.includes(id))
+
+  return belt && slot === 'footwear'
+    ? preferring(dry, (footwear) => goesWithFootwear(belt, footwear))
+    : dry
+}
+
+function isInSeason({ type }: Item, { coldest }: Weather): boolean {
+  if (type === 'shorts') return coldest >= SHORTS_FROM
+
+  return type !== 'boots' || coldest < BOOTS_BELOW
+}
+
+const keepsSomeRainOut = (item: Item) => !('waterproofing' in item) || item.waterproofing !== 'none'
+
+/** The items that go with the rest of an outfit in this slot, best first. The present one is among them. */
+export function replacementsFor(slot: MainSlot, outfit: Outfit, situation: Situation): Item[] {
+  return rateIn(slot, outfit, situation).flatMap(({ item, points }) =>
+    item && (points !== undefined || item.id === outfit[slot]?.id) ? [item] : [],
+  )
+}
+
+/** The best layer for this outfit, or nothing when it is better without one or the owner wants none. */
+export function layerFor(
+  slot: 'middle' | 'outer',
+  outfit: Outfit,
+  situation: Situation,
+): Item | undefined {
+  return rateIn(slot, outfit, situation)[0]?.item
+}
+
+function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
+  const pool: Pools['outer'] = poolsFor(situation)[slot]
+
+  return pool
+    .map((item) => {
+      const verdict = rateOutfit(withPiece(outfit, slot, item), situation.weather)
+
+      return { item, points: typeof verdict === 'number' ? verdict : undefined }
+    })
+    .toSorted((one, other) => (other.points ?? -1) - (one.points ?? -1))
+}
+
+type Rated = Readonly<{ outfit: Outfit; points: number }>
+type Round = Readonly<{ shown: readonly PieceIds[]; newPieces: number }>
+
+/** Every outfit that is close to the best one, among those that are new enough. */
+function findBest(pools: Pools, weather: Weather, { shown, newPieces }: Round): Rated[] {
+  let best = 0
+  let found: Rated[] = []
+
+  forEachOutfit(pools, weather, (verdict, toOutfit) => {
+    if (typeof verdict !== 'number' || verdict < best - CLOSE_TO_BEST) return
+
+    const outfit = toOutfit()
+    if (shown.some((other) => differences(outfit, other) < newPieces)) return
+
+    if (verdict > best) {
+      best = verdict
+      found = found.filter(({ points }) => points >= best - CLOSE_TO_BEST)
+    }
+    found.push({ outfit, points: verdict })
+  })
+
+  return found
+}
+
+/** At random, where a better one has a better chance. */
+function pickOne(rated: readonly Rated[], random: number): Outfit | undefined {
+  const best = rated.reduce((most, { points }) => Math.max(most, points), 0)
+  const chances = rated.map(({ points }) => Math.exp((points - best) / LESS_LIKELY_AFTER))
+  let left = random * chances.reduce((sum, chance) => sum + chance, 0)
+  const index = chances.findIndex((chance) => {
+    left -= chance
+
+    return left <= 0
+  })
+
+  // Rounding can leave a little over after the last one, and then `at(-1)` is that last one.
+  return rated.at(index)?.outfit
+}
+
+function whyNothing(pools: Pools, weather: Weather): Answer {
+  const verdicts = new Set<Verdict | 'fits'>()
+  forEachOutfit(pools, weather, (verdict) =>
+    verdicts.add(typeof verdict === 'number' ? 'fits' : verdict),
+  )
+  if (verdicts.has('fits')) return { kind: 'only-one' }
+  const because = (['too-cold', 'too-warm'] as const).find((reason) => verdicts.has(reason))
+
+  return { kind: 'nothing-fits', because: because ?? 'clash' }
+}
+
+/** Goes through every combination, apart from those that clash before the layers. The outfit is put together only when somebody asks for it. */
+function forEachOutfit(
+  pools: Pools,
+  weather: Weather,
+  visit: (verdict: Verdict, toOutfit: () => Outfit) => void,
+): void {
+  const demands = demandsOf(weather)
+  const bottoms = pools.bottom.map(withTraits)
+  const pairs = pools.footwear.map(withTraits)
+  const middles = pools.middle.map(withTraits)
+  const outers = pools.outer.map(withTraits)
+
+  for (const base of pools.base.map(withTraits)) {
+    for (const bottom of bottoms) {
+      for (const footwear of pairs) {
+        const needed = {
+          base: base.traits,
+          bottom: bottom.traits,
+          footwear: footwear.traits,
+          middle: NO_LAYER,
+          outer: NO_LAYER,
+        }
+        if (isClash(needed)) continue
+
+        for (const middle of middles) {
+          for (const outer of outers) {
+            const verdict = rate({ ...needed, middle: middle.traits, outer: outer.traits }, demands)
+            visit(verdict, () => ({
+              base: base.item,
+              bottom: bottom.item,
+              footwear: footwear.item,
+              ...(middle.item && { middle: middle.item }),
+              ...(outer.item && { outer: outer.item }),
+            }))
+          }
+        }
+      }
+    }
+  }
+}
+
+const withTraits = <One extends Item | undefined>(item: One) => ({
+  item,
+  traits: item ? traitsOf(item) : NO_LAYER,
+})

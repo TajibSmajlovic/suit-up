@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { outlookFor, type Forecast } from './forecast.ts'
+import { outlookFor, tonight, type Forecast } from './forecast.ts'
 
 const HOUR = 3_600_000
 /** Midnight at a place that is two hours ahead of UTC. */
@@ -38,6 +38,7 @@ describe('the hours that count', () => {
   test('in the morning, all of them and nothing around them', () => {
     expect(outlookFor(forecast, outside, at(6))).toEqual({
       isTomorrow: false,
+      dayEndsAt: at(24),
       from: 8,
       to: 18,
       coldest: 3,
@@ -53,9 +54,24 @@ describe('the hours that count', () => {
   test('when they are over, those of tomorrow', () => {
     expect(outlookFor(forecast, outside, at(18))).toMatchObject({
       isTomorrow: true,
+      dayEndsAt: at(48),
       from: 8,
       coldest: 10,
       warmest: 10,
+    })
+  })
+
+  test('for going out tonight, from now to midnight', () => {
+    const evening = forecastWith({ 19: { feelsLike: 2 }, 23: { feelsLike: -4 }, 24: rain })
+
+    expect(tonight(evening, at(20, 30))).toEqual({
+      isTomorrow: false,
+      dayEndsAt: at(24),
+      from: 20,
+      to: 24,
+      coldest: -4,
+      warmest: 10,
+      sky: 'cloudy',
     })
   })
 

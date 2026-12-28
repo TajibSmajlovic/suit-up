@@ -113,9 +113,18 @@ export const StoredIcon = () => (
   </Icon>
 )
 
+export const LockIcon = () => (
+  <Icon size={16}>
+    <path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" />
+    <rect x="5" y="11" width="14" height="9.5" rx="2" />
+  </Icon>
+)
+
+/** Its parts move apart when it tightens: `tighten` in src/motion.css. */
 export const BowTieIcon = () => (
   <Icon size={30}>
-    <path d="M10 10.5 3.5 7v10l6.5-3.5zM14 10.5 20.5 7v10L14 13.5z" />
-    <rect x="10" y="9.8" width="4" height="4.4" rx="1" />
+    <path data-wing="left" d="M10 10.5 3.5 7v10l6.5-3.5z" />
+    <path data-wing="right" d="M14 10.5 20.5 7v10L14 13.5z" />
+    <rect data-knot x="10" y="9.8" width="4" height="4.4" rx="1" />
   </Icon>
 )

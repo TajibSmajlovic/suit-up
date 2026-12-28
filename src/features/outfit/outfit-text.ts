@@ -1,0 +1,123 @@
+import { needFor } from '@/domain/accessories.ts'
+import { isAccessorySlot, type AccessorySlot } from '@/domain/item-types.ts'
+import type { Item } from '@/domain/item.ts'
+import { feelOf, rateOutfit, type Verdict, type Weather } from '@/domain/outfit-score.ts'
+import { slotOf } from '@/domain/outfit.ts'
+import type { Look } from '@/domain/plan.ts'
+import type { OptionalSlot, Situation } from '@/domain/situation.ts'
+import type { Answer } from '@/domain/suggest.ts'
+import { GOOD_FROM, SHORTS_FROM } from '@/domain/suggestion-rules.ts'
+import { copy } from '@/lib/copy.ts'
+import { degrees } from '@/lib/degrees.ts'
+
+const { reasons } = copy.choices
+
+/** Why this outfit, or what to know before going out in it. */
+export function noteOn({ outfit, situation }: Look, hasForecast: boolean): string {
+  const { weather } = situation
+  const verdict = rateOutfit(outfit, weather)
+  const notes = hasForecast
+    ? [
+        verdict === 'clash' && copy.outfit.clash,
+        typeof verdict === 'number' && verdict < GOOD_FROM && copy.outfit.notIdeal,
+        warmthNote(verdict, feelOf(outfit, weather), weather),
+        weather.wet && rainNote([outfit.outer, outfit.footwear]),
+      ]
+    : [copy.outfit.noForecast(degrees(weather.coldest))]
+
+  return notes.filter(Boolean).join(' ')
+}
+
+function warmthNote(
+  verdict: Verdict,
+  feel: ReturnType<typeof feelOf>,
+  { coldest, warmest }: Weather,
+): string {
+  if (verdict === 'too-cold') return copy.outfit.tooCold(degrees(coldest))
+  if (verdict === 'too-warm') return copy.outfit.tooWarm(degrees(warmest))
+  if (feel === 'cold') return copy.outfit.ratherCold(degrees(coldest))
+  if (feel === 'warm') return copy.outfit.ratherWarm(degrees(warmest))
+
+  return coldest < SHORTS_FROM
+    ? copy.outfit.warmEnough(degrees(coldest))
+    : copy.outfit.lightEnough(degrees(warmest))
+}
+
+/** The outer layer and the footwear are the ones that get wet. */
+function rainNote(pieces: readonly (Item | undefined)[]): string | undefined {
+  const worn = pieces.filter((item) => item !== undefined)
+  const namesOf = (waterproofing: 'none' | 'partial') =>
+    worn
+      .filter((item) => 'waterproofing' in item && item.waterproofing === waterproofing)
+      .map(({ name }) => `“${name}”`)
+  const [wet, damp] = [namesOf('none'), namesOf('partial')]
+
+  if (wet.length > 0) return copy.outfit.notWaterproof(wet)
+  if (damp.length > 0) return copy.outfit.partlyWaterproof(damp)
+
+  return worn.length === pieces.length ? copy.outfit.waterproof : undefined
+}
+
+/** `Yes, it is cold`, for a layer or an accessory that Suit up decided about. */
+export function decisionOn(slot: OptionalSlot, look: Look): string {
+  const { locked, choices } = look.situation
+  const item = itemIn(slot, look)
+
+  if (item && locked.includes(item.id)) return copy.choices.yes(reasons.locked)
+  if (!item && (choices[slot] === 'wear' || isNeeded(slot, look))) {
+    return copy.choices.no(reasons['none-fits'])
+  }
+  if (choices[slot]) return copy.choices[choices[slot]]
+
+  const reason = isAccessorySlot(slot) ? accessoryReason(slot, look) : layerReason(slot, look)
+  return item ? copy.choices.yes(reason) : copy.choices.no(reason)
+}
+
+const isNeeded = (slot: OptionalSlot, { outfit, situation }: Look) =>
+  isAccessorySlot(slot) &&
+  situation.choices[slot] !== 'without' &&
+  needFor(slot, outfit, situation).isNeeded
+
+function layerReason(slot: 'middle' | 'outer', look: Look): string {
+  const { wet } = look.situation.weather
+  if (!itemIn(slot, look)) return reasons['warm-enough']
+  if (slot === 'middle' || !wet) return reasons.warmth
+
+  return wet.kind === 'snow' ? reasons.snow : reasons.rain
+}
+
+function accessoryReason(slot: AccessorySlot, { outfit, situation }: Look): string {
+  const { because } = needFor(slot, outfit, situation)
+
+  return because === 'occasion'
+    ? reasons.occasion(copy.occasionsInText[situation.occasion])
+    : reasons[because]
+}
+
+export function itemIn(slot: OptionalSlot, { outfit, accessories }: Look): Item | undefined {
+  return isAccessorySlot(slot) ? accessories.find((item) => slotOf(item) === slot) : outfit[slot]
+}
+
+/** What to say about an answer that the screen does not show by itself. */
+export function messageFor(
+  answer: Answer,
+  { locked, weather }: Pick<Situation, 'locked' | 'weather'>,
+): string | undefined {
+  switch (answer.kind) {
+    case 'outfit':
+      return answer.startsOver ? copy.outfit.startsOver : undefined
+    case 'only-one':
+      return locked.length > 0 ? copy.outfit.onlyOneWithLocked : copy.outfit.onlyOne
+    case 'nothing-fits': {
+      const { because } = answer
+      const temperature = because === 'too-warm' ? weather.warmest : weather.coldest
+
+      return copy.outfit.nothingFits[because](degrees(temperature))
+    }
+    // The screen lists what is missing.
+    case 'missing':
+      return undefined
+    default:
+      return answer satisfies never
+  }
+}

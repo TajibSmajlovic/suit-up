@@ -1,18 +1,25 @@
+/** What an outfit is made of. Base, bottom and footwear are always there. */
+export const MAIN_SLOTS = ['outer', 'middle', 'base', 'bottom', 'footwear'] as const
+
+/** What goes with an outfit when there is a reason for it. */
+export const ACCESSORY_SLOTS = [
+  'hat',
+  'scarf',
+  'gloves',
+  'belt',
+  'glasses',
+  'watch',
+  'bag',
+  'umbrella',
+] as const
+
+export type MainSlot = (typeof MAIN_SLOTS)[number]
+export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]
 /** Where an item sits in an outfit. An outfit holds at most one item per slot. */
-type Slot =
-  | 'base'
-  | 'middle'
-  | 'outer'
-  | 'bottom'
-  | 'footwear'
-  | 'hat'
-  | 'scarf'
-  | 'gloves'
-  | 'belt'
-  | 'glasses'
-  | 'watch'
-  | 'bag'
-  | 'umbrella'
+export type Slot = MainSlot | AccessorySlot
+
+export const isAccessorySlot = (slot: Slot): slot is AccessorySlot =>
+  ACCESSORY_SLOTS.some((accessory) => accessory === slot)
 
 export const SECTIONS = ['hats', 'outerwear', 'tops', 'bottoms', 'footwear', 'accessories'] as const
 

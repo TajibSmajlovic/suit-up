@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, skipToken } from '@tanstack/react-query'
 import * as z from 'zod'
 
 import { forecastSchema, type Forecast } from '@/domain/forecast.ts'
@@ -13,19 +13,23 @@ type Position = Pick<Place, 'latitude' | 'longitude'>
 
 /**
  * Starts from the last known forecast and asks for a new one when it is older than an hour. When that
- * fails, the query has both the error and the last known forecast.
+ * fails, the query has both the error and the last known forecast. Without a place there is none.
  */
-export function forecastQuery({ latitude, longitude }: Position) {
-  return queryOptions({
-    queryKey: ['forecast', latitude, longitude],
-    queryFn: async ({ signal }) => {
-      const forecast = await requestForecast({ latitude, longitude }, signal)
-      saveForecast({ latitude, longitude }, { forecast, receivedAt: Date.now() })
+export function forecastQuery(place: Position | undefined) {
+  const position = place && { latitude: place.latitude, longitude: place.longitude }
 
-      return forecast
-    },
-    initialData: () => findSaved({ latitude, longitude })?.forecast,
-    initialDataUpdatedAt: () => findSaved({ latitude, longitude })?.receivedAt,
+  return queryOptions({
+    queryKey: ['forecast', position],
+    queryFn: position
+      ? async ({ signal }): Promise<Forecast> => {
+          const forecast = await requestForecast(position, signal)
+          saveForecast(position, { forecast, receivedAt: Date.now() })
+
+          return forecast
+        }
+      : skipToken,
+    initialData: () => position && findSaved(position)?.forecast,
+    initialDataUpdatedAt: () => position && findSaved(position)?.receivedAt,
     staleTime: HOUR,
     refetchOnReconnect: true,
   })

@@ -17,8 +17,8 @@ import { loadReview, useReview } from '../-use-review.ts'
 import { useWardrobe } from '../../-use-wardrobe.ts'
 
 export const Route = createFileRoute('/add/review/$itemId')({
-  loader: async ({ context, params }) => {
-    const { items } = await loadReview({ context })
+  loader: ({ context, params }) => {
+    const { items } = loadReview({ context })
     if (!items.some(({ draft }) => draft.id === params.itemId)) {
       throw redirect({ to: '/add/review', replace: true })
     }

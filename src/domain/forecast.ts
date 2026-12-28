@@ -44,6 +44,8 @@ const PARTLY_CLOUDY_UP_TO = 80
 /** What the weather brings in the hours outside. */
 export type Outlook = HoursOutside & {
   isTomorrow: boolean
+  /** The midnight after them. */
+  dayEndsAt: number
   coldest: number
   warmest: number
   sky: 'sunny' | 'clear-night' | 'partly-cloudy' | 'cloudy'
@@ -62,7 +64,7 @@ export function outlookFor(
   now: number,
 ): Outlook | undefined {
   const dayOf = (time: number) => Math.floor((time + utcOffset) / DAY)
-  const clock = ({ startsAt }: ForecastHour) => Math.floor(((startsAt + utcOffset) % DAY) / HOUR)
+  const clock = ({ startsAt }: ForecastHour) => clockAt(startsAt, utcOffset)
 
   const ahead = hours.filter(
     (hour) => hour.startsAt + HOUR > now && clock(hour) >= outside.from && clock(hour) < outside.to,
@@ -78,6 +80,7 @@ export function outlookFor(
 
   return {
     isTomorrow: dayOf(first.startsAt) > dayOf(now),
+    dayEndsAt: (dayOf(first.startsAt) + 1) * DAY - utcOffset,
     from: clock(first),
     to: outside.to,
     coldest: Math.min(...temperatures),
@@ -89,6 +92,14 @@ export function outlookFor(
       }),
   }
 }
+
+/** From now to midnight, for going out when the hours outside are over. */
+export function tonight(forecast: Forecast, now: number): Outlook | undefined {
+  return outlookFor(forecast, { from: clockAt(now, forecast.utcOffset), to: 24 }, now)
+}
+
+/** The hour that a clock there shows. */
+const clockAt = (time: number, utcOffset: number) => Math.floor(((time + utcOffset) % DAY) / HOUR)
 
 function wetHours(hours: readonly ForecastHour[]): ForecastHour[] {
   return hours.filter(({ precipitation }) => precipitation >= WET_FROM)

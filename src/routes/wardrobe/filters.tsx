@@ -6,11 +6,10 @@ import { filterItems, wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { FilterChoices } from '@/features/wardrobe/filter-choices.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { loadWardrobe, useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-use-wardrobe.ts'
 
 export const Route = createFileRoute('/wardrobe/filters')({
   validateSearch: wardrobeFiltersSchema,
-  loader: loadWardrobe,
   head: () => ({ meta: [{ title: pageTitle(copy.filters.title) }] }),
   component: FiltersScreen,
 })

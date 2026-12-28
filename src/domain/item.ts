@@ -109,6 +109,7 @@ export const everyProperty = z.object({
 export type ItemProperties = z.infer<typeof everyProperty>
 
 export type Color = Item['primaryColor']
+export type Occasion = Item['occasions'][number]
 export type ItemStatus = Item['status']
 
 /** The pictures an item points to. They are stored, replaced and deleted together with it. */

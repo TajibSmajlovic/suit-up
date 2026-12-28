@@ -1,8 +1,16 @@
 # Suggestions
 
 Suit up chooses with rules and points, without AI. The approach and the item properties it needs are
-agreed. Every number on this page is a proposal until the owner has used it on real clothes, so keep all of
-them together as named values in one file.
+agreed. Every number on this page is a proposal until the owner has used it on real clothes. All of them are
+named values in `src/domain/suggestion-rules.ts`, so tuning them changes that file and this page.
+
+| Part                                     | Where                                        |
+| ---------------------------------------- | -------------------------------------------- |
+| The numbers                              | `src/domain/suggestion-rules.ts`             |
+| Points of one outfit                     | `src/domain/outfit-score.ts`                 |
+| Choosing an outfit, and other pieces     | `src/domain/suggest.ts`                      |
+| Accessories                              | `src/domain/accessories.ts`                  |
+| Again, lock, replace, without, one's day | `src/domain/plan.ts` and `src/domain/day.ts` |
 
 ## Input
 
@@ -12,8 +20,9 @@ and the random numbers are arguments, so the same input always gives the same ou
 
 ## Steps
 
-1. **Filter.** Keep clean items from the open wardrobe for this occasion. In rain, leave out outerwear and footwear with
-   waterproofing `none`.
+1. **Filter.** Keep clean items from the open wardrobe for this occasion. Shorts wait for a coldest hour of at least
+   18 °C, and boots for one under 20 °C. In rain or snow, leave out outerwear and footwear with waterproofing `none`,
+   unless there is nothing else: wet shoes are better than no shoes.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer. In
    rain the outer layer is required. A locked item is fixed in its slot.
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong
@@ -25,9 +34,11 @@ and the random numbers are arguments, so the same input always gives the same ou
 "Again" gives an outfit that differs in at least two items from every one already shown, or in one when
 almost everything is locked. A change of accessories alone does not count as a new outfit.
 
-When nothing passes, say what is missing, such as "No clean waterproof footwear". When the best score is
-low, say so instead of presenting the outfit as good. In rain without waterproof items, offer the best
-available with a note.
+When everything has been shown, the round starts over and says so.
+
+When there is no clean top, bottom or footwear, Today says which one, before anybody taps. When there are clothes but
+nothing passes, a message says why: too cold, too warm, or they do not go together. Under 60 points the outfit comes
+with "Not ideal, but it works." It also says when it may feel cold or warm, and which items let water in.
 
 ## Score
 
@@ -39,7 +50,9 @@ available with a note.
 | Freshness | 15     | Grows with days since the item was worn. Tops rest longer than outerwear and footwear                                                          |
 
 Then subtract 15 for a blazer under a jacket, because it shows below the hem, 5 for a half-zip over a
-t-shirt, because it belongs over a shirt, and 5 for each `partial` item in rain.
+t-shirt, because it belongs over a shirt, and in rain 5 for outerwear and 5 for footwear that is not fully waterproof.
+
+Until the app has a history, every item counts as fresh.
 
 Colors are judged on the middle layer too, because it shows when the outer layer comes off.
 
@@ -64,8 +77,16 @@ Warmth is added up in clo, the unit for insulation of clothing. The underwear co
 
 Needed for a light walk at apparent temperature `t`: `(33 - t) / 13.5 - 0.5`, kept between 0.25 and 2.2.
 A combination is too cold when it is more than 0.6 below that, and too warm when it is more than 0.7 above
-it in the warmest hour without the outer layer. People differ, so Settings gets "I get cold easily /
-normal / I get warm easily", which shifts `t`.
+it in the warmest hour without the outer layer. Closer than that, points go step by step:
+
+| Compared with what is needed                          | All points up to | None from |
+| ----------------------------------------------------- | ---------------- | --------- |
+| Less, in the coldest hour                             | 0.15             | 0.6       |
+| More, in the coldest hour                             | 0.15             | 0.95      |
+| More, in the warmest hour, when an outer layer is off | 0.3              | 1.1       |
+
+People differ. When the trial shows that the owner is often cold or warm, Settings gets "I get cold easily / normal / I get
+warm easily", which shifts `t`.
 
 ### Resting days
 
@@ -79,23 +100,49 @@ Freshness grows from 0.1 to 1 over: base 7 days, middle 4, bottom 3, outer 1, fo
 | Muted   | burgundy, olive, light-blue                       |
 | Bright  | green, red, yellow, blue                          |
 
+Blue denim counts as neutral. The 25 points shrink by a share for each of these:
+
+| Reason                                                     | Share |
+| ---------------------------------------------------------- | ----- |
+| Each bright color after the first                          | 50 %  |
+| Each color that is not neutral, after the second           | 25 %  |
+| Each item with a pattern after the first                   | 30 %  |
+| Only neutral colors                                        | 10 %  |
+| Top and bottom are less than 12 apart in lightness, of 100 | 30 %  |
+| Denim on denim                                             | 30 %  |
+
 ## Accessories
 
 Temperature is the apparent temperature in the coldest hour outside.
 
-| Accessory | Suggested when                                    | Chosen by                                            |
-| --------- | ------------------------------------------------- | ---------------------------------------------------- |
-| Hat       | below 4 °C. A cap: sun and at least 15 °C         | formality and color                                  |
-| Scarf     | below 8 °C                                        | may be the only accent color                         |
-| Gloves    | below 2 °C                                        | formality and color                                  |
-| Belt      | with trousers and jeans                           | the same color as shoes or boots. With sneakers, any |
-| Glasses   | by day, without rain, cloud cover under 40 %      | formality and color                                  |
-| Watch     | tagged for this occasion                          | a strap in the color of the belt first               |
-| Bag       | tagged for this occasion                          | formality and color                                  |
-| Umbrella  | rain, and the outer layer is not fully waterproof | formality and color                                  |
+| Accessory | Suggested when                                                | Chosen by                                            |
+| --------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| Hat       | below 4 °C. A cap: sun and at least 15 °C in the warmest hour | formality and color                                  |
+| Scarf     | below 8 °C                                                    | may be the only accent color                         |
+| Gloves    | below 2 °C                                                    | formality and color                                  |
+| Belt      | with trousers and jeans                                       | the same color as shoes or boots. With sneakers, any |
+| Glasses   | by day, without rain, cloud cover under 40 %                  | formality and color                                  |
+| Watch     | tagged for this occasion                                      | a strap in the color of the belt first               |
+| Bag       | tagged for this occasion                                      | formality and color                                  |
+| Umbrella  | rain, and the outer layer is not fully waterproof             | formality and color                                  |
 
-Each accessory has three modes: Automatic follows this table, Wear always adds one, and Without never does.
+A hat with `light` warmth is a cap. Accessories 3 or more away in formality stay at home, except for those against the
+cold. Two strong patterns never meet here either.
+
+Each accessory, the middle layer and the outer layer have three modes: Automatic follows the rules, Wear always adds
+one, and Without never does. Wear prefers an item for this occasion, and takes any clean one when there is none.
 A locked black belt means that leather footwear must be black.
+
+## One day
+
+Today keeps one plan, in `localStorage`. It holds an outfit for each occasion, what is locked, and the choices. The next
+day starts empty, with the same occasion.
+
+- **Lock** keeps an item through every "Again". **Replace** puts the next best item in its place and goes round, while
+  everything else stays. **Without** leaves out a layer or an accessory until the next day.
+- An accessory put in with Replace stays until "Again", unless it is locked.
+- An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
+- Suit up on another screen leads to the outfit that is there. Only on Today does it make the next one.
 
 ## Forecast
 
@@ -105,6 +152,8 @@ Without a place there is no forecast, and Today asks for it.
 **Hours outside** are 8:00 to 18:00 until the owner changes them in Settings. Only their weather counts:
 
 - During the day, what is left of them. When they are over, those of tomorrow.
+- In the evening, "Going out tonight?" changes to the hours from now to midnight, and "Get ready for tomorrow" back.
+- Without a forecast, Suit up dresses for a dry day at 15 °C and says so.
 - The title of Today shows the coldest of them, because that is what one dresses for: "3°, rain from 15:00".
 - Rain and snow count from 0.2 mm in an hour. "From" is the first such hour and "until" is the end of the last one.
 - Without rain or snow, the title says how the sky is: average cloud cover under 40 % is sunny, under 80 % partly
@@ -142,5 +191,9 @@ These come from a trial with 20 invented items, work, 4 to 8 °C and rain:
 
 At -6 °C for relax, the best outfit had 69 points, because the wardrobe had no real winter jacket.
 
-The trial checked 399,000 combinations of 100 items in 0.25 seconds on a server. It was not measured on a
-phone. If it is slow there, move it to a web worker.
+These examples are tests in `src/domain/outfit-score.test.ts`. On 184,409 invented outfits the app and the trial
+gave the same verdict, except for 12 that lie exactly on a limit.
+
+With 100 items and every combination allowed, a suggestion took about 0.1 seconds on the owner's Mac. In the browser with a
+processor slowed down 6 times, the outfit of 100 mock items was on the screen after about 0.2 seconds. It was not
+measured on a phone. If it is slow there, move it to a web worker.
