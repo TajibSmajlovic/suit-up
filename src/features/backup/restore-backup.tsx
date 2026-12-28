@@ -19,14 +19,17 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
   const { mutate } = useMutation(restoreBackupMutation)
   const isBusy = useIsMutating() > 0
   const fileInput = useRef<HTMLInputElement>(null)
-  const [isUnreadable, setIsUnreadable] = useState(false)
+  const [problem, setProblem] = useState<'newer' | 'unreadable'>()
   const [waiting, setWaiting] = useState<Backup>()
 
   async function open(file: File) {
     const backup = await readBackup(file)
-    setIsUnreadable(!backup)
-    if (!backup) return
+    if (!backup || backup === 'newer') {
+      setProblem(backup ?? 'unreadable')
+      return
+    }
 
+    setProblem(undefined)
     if (itemCount === 0) restore(backup)
     else setWaiting(backup)
   }
@@ -47,9 +50,9 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
         accept=".zip,application/zip"
         onPick={(file) => void open(file)}
       />
-      {isUnreadable && (
+      {problem && (
         <p role="alert" className="w-full text-pretty">
-          {copy.backup.unreadable}
+          {copy.backup[problem]}
         </p>
       )}
 

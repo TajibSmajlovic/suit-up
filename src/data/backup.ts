@@ -63,6 +63,11 @@ const contentsSchema = z.discriminatedUnion('version', [
 ])
 
 type Contents = z.infer<typeof version4Schema>
+const CURRENT_VERSION: Contents['version'] = 4
+
+/** All that this app can know about a backup from a newer one. */
+const newerSchema = z.looseObject({ version: z.int().gt(CURRENT_VERSION) })
+
 type PictureEntry = Contents['pictures'][number]
 
 /** The SHA-256 of every other file in the zip. A zip has sums of its own, but the reader ignores them. */
@@ -126,7 +131,7 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
   )
 
   const contents: Contents = {
-    version: 4,
+    version: CURRENT_VERSION,
     createdAt,
     wardrobes,
     items,
@@ -169,11 +174,15 @@ async function packPicture(id: ImageId, picture: Blob) {
 /**
  * Reads all of a backup before anything is written.
  *
- * @returns nothing when any part of it is missing, damaged or too large.
+ * @returns `newer` when only a newer version of the app can read it, and nothing when any part of it is
+ *   missing, damaged or too large.
  */
-export async function readBackup(file: Blob): Promise<Backup | undefined> {
+export async function readBackup(file: Blob): Promise<Backup | 'newer' | undefined> {
   const files = await readZip(file)
-  const contents = contentsSchema.safeParse(readJson(files, CONTENTS_FILE))
+  const json = readJson(files, CONTENTS_FILE)
+  if (newerSchema.safeParse(json).success) return 'newer'
+
+  const contents = contentsSchema.safeParse(json)
   if (!files || !contents.success) return undefined
 
   const { version, createdAt, wardrobes, items, pictures: entries } = contents.data

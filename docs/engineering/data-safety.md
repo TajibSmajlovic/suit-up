@@ -48,6 +48,9 @@ A backup has a version of its own. When a stored shape changes, a property gets 
 older version: the file may be the only copy left. `src/data/old-backups/` holds a backup of every version before the
 current one. Never edit them. When you raise the version, first add a backup made by the old code.
 
+An app that meets a backup with a version above its own says that the app has to be updated first, and changes nothing. It
+looks only at the version, because it cannot know the rest. Any other file that it cannot read is not a whole backup.
+
 When stored data cannot be read, no screen opens. The error screen therefore offers a restore too, and always asks first,
 because it cannot say what would be replaced.
 

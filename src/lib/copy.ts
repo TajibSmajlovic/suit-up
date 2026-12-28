@@ -502,6 +502,8 @@ export const copy = {
     last: (day: string) => `Last backup: ${day}`,
     unreadable:
       'This file is not a whole SuitUp backup. Nothing has changed, so you can choose another one.',
+    newer:
+      'A newer SuitUp made this backup, so update the app first: close it fully and open it again. Nothing has changed.',
     lostPicture: (name: string) =>
       `“${name}” has lost its picture, so there is no backup. Give it a new one, then try again.`,
     restored: (count: number) => (count === 1 ? '1 item is back' : `${count} items are back`),

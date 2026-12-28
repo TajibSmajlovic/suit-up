@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from 'fflate'
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { createBackup } from './data/backup.ts'
@@ -7,6 +8,8 @@ import { MOCK_ITEMS } from './data/mock/mock-items.ts'
 import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { shrinkPicture } from './data/picture-file.ts'
 import { openApp } from './open-app.tsx'
+
+const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 5 }') })], 'newer.zip')
 
 test('an empty wardrobe leads to adding clothes', async () => {
   const app = await openApp('/wardrobe')
@@ -204,6 +207,8 @@ test('a restore also brings back a picture that was lost', async () => {
 
   await app.getByRole('link', { name: 'Today' }).click()
   await app.getByRole('link', { name: 'Settings' }).click()
+  await app.getByLabelText('Restore').upload(newerBackup)
+  await expect.element(app.getByText(/^A newer SuitUp made this backup/)).toBeVisible()
   await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
   await app.getByRole('button', { name: 'Replace' }).click()
   await expect.element(app.getByText('30 items are back')).toBeVisible()
@@ -226,6 +231,8 @@ test('a backup brings everything back when no screen opens', async () => {
   await expect.element(app.getByText('This screen did not load')).toBeVisible()
   await app.getByLabelText('Restore').upload(new File(['not a backup'], 'other.zip'))
   await expect.element(app.getByText(/^This file is not a whole SuitUp backup/)).toBeVisible()
+  await app.getByLabelText('Restore').upload(newerBackup)
+  await expect.element(app.getByText(/^A newer SuitUp made this backup/)).toBeVisible()
   await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
   const question = app.getByRole('dialog', { name: 'Replace all your clothes?' })
   await expect

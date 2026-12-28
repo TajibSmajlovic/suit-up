@@ -23,7 +23,7 @@ test('a backup brings the same items and pictures to another phone', async () =>
   await storeWardrobe(newPhone, { ...flat, name: 'Old name' })
 
   const backup = await readBackup(file)
-  if (!backup) throw new Error('The backup could not be read.')
+  if (!backup || backup === 'newer') throw new Error('The backup could not be read.')
   await restoreBackup(newPhone, backup)
 
   const items = await readItems(newPhone)
@@ -68,7 +68,7 @@ test('what version 3 did not know comes back too, from a backup that it refuses'
 
   const newPhone = await openDatabase(NEW_PHONE)
   const backup = await readBackup(file)
-  if (!backup) throw new Error('The backup could not be read.')
+  if (!backup || backup === 'newer') throw new Error('The backup could not be read.')
   await restoreBackup(newPhone, backup)
 
   expect(await readItems(newPhone)).toMatchObject([
@@ -90,6 +90,14 @@ test('a file that is not a whole backup is refused', async () => {
   expect(await readBackup(new Blob(['not a zip']))).toBeUndefined()
   expect(await readBackup(zip(withoutOnePicture))).toBeUndefined()
   expect(await readBackup(zip(withoutChecksums))).toBeUndefined()
+})
+
+const fromVersion = (version: number) =>
+  readBackup(zip({ 'backup.json': strToU8(JSON.stringify({ version, shoes: [] })) }))
+
+test('a backup from a newer app is told apart, whatever else is in it', async () => {
+  expect(await fromVersion(5)).toBe('newer')
+  expect(await fromVersion(4)).toBeUndefined()
 })
 
 test('one damaged byte in any file of a backup is enough to refuse it', async () => {
@@ -134,7 +142,7 @@ test.for([
   const phone = await openDatabase(NEW_PHONE)
 
   const backup = await readBackup(await (await fetch(url)).blob())
-  if (!backup) throw new Error('The backup could not be read.')
+  if (!backup || backup === 'newer') throw new Error('The backup could not be read.')
   await restoreBackup(phone, backup)
 
   const items = await readItems(phone)
@@ -165,7 +173,7 @@ test.for([
   { reason: 'two items share a picture', change: ['b000-000000000001', 'b000-000000000000'] },
   { reason: 'an item is in no wardrobe', change: ['8000-000000000001', '8000-000000000009'] },
   { reason: 'a value is unknown', change: ['"cotton"', '"silk"'] },
-  { reason: 'it comes from a newer app', change: ['"version": 2', '"version": 5'] },
+  { reason: 'its version is not a whole number', change: ['"version": 2', '"version": 5.5'] },
   { reason: 'it is cut', change: [/\}\s*$/, ''] },
 ] as const)('an older backup is refused when $reason', async ({ change: [from, to] }) => {
   const files = unzipSync(await (await fetch(version2)).bytes())
