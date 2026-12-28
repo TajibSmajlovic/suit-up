@@ -31,6 +31,14 @@
   --border: #9fb0bc;
   --backdrop: rgb(18 38 58 / 0.45);
 
+  /* The weather. Like the clothes, it brings its own colors. */
+  --sun-light: #ffd76a;
+  --sun: #eea321;
+  --cloud: #ffffff;
+  --cloud-shade: #c3d0d9;
+  --rain: #3f7fc4;
+  --snow-edge: #8fb1d6;
+
   /* The figure that wears the outfit. */
   --mannequin-light: #cbd3d9;
   --mannequin: #a6b2ba;
@@ -69,6 +77,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-shade: var(--brand-shade);
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
   --color-input: var(--input);
@@ -84,6 +93,10 @@
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.02em;
   --text-title--font-weight: 700;
+  --text-temperature: 2.75rem;
+  --text-temperature--line-height: 1;
+  --text-temperature--letter-spacing: -0.03em;
+  --text-temperature--font-weight: 700;
   --text-heading: 1.375rem;
   --text-heading--line-height: 1.27;
   --text-heading--font-weight: 700;
@@ -96,6 +109,8 @@
   --text-nav: min(0.875rem, 17px);
   --text-nav--line-height: 18px;
 
+  /* Lifts a white control a little off the pale screen. */
+  --shadow-control: 0 1px 2px rgb(18 38 58 / 0.08), 0 4px 12px rgb(18 38 58 / 0.06);
   --drop-shadow-garment: 0 2px 3px rgb(18 38 58 / 0.16);
   --drop-shadow-nav: 0 -3px 8px rgb(18 38 58 / 0.08);
 }

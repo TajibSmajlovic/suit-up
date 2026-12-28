@@ -2,7 +2,7 @@ import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { PreviousIcon, SlidersIcon } from '@/components/icons.tsx'
+import { AdjustIcon, CheckMark, PreviousIcon, SlidersIcon } from '@/components/icons.tsx'
 import { BottomActions, Screen } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { lastBackupQuery } from '@/data/backup.ts'
@@ -12,28 +12,23 @@ import { deleteWornMutation, saveWornMutation, wornQuery } from '@/data/worn.ts'
 import { needsBackup } from '@/domain/backup-reminder.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
-import {
-  goBack,
-  lookFor,
-  situationFor,
-  unlockAll,
-  withOccasion,
-  type Look,
-  type Plan,
-} from '@/domain/plan.ts'
+import { goBack, lookFor, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
 import { missingSlots } from '@/domain/suggest.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { isWornOn, lastWornOn, wornOutfitOf, type WornOutfit } from '@/domain/worn.ts'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
+import { BareFigure } from '@/features/outfit/figure.tsx'
 import { OccasionChoice } from '@/features/outfit/occasion-choice.tsx'
 import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.tsx'
 import { noteOn } from '@/features/outfit/outfit-text.ts'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
+import { FIGURE_HEIGHT } from '@/features/outfit/stage.ts'
+import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { PlaceSheet } from '@/features/wardrobe/place-sheet.tsx'
 import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
-import { headline } from '@/features/weather/weather-text.ts'
-import { WeatherDetails } from '@/features/weather/weather.tsx'
+import { DaySwitch } from '@/features/weather/day-switch.tsx'
+import { WeatherDetails, WeatherTitle } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { dayOn, daysBetween, namePastDay } from '@/lib/days.ts'
 import { useNow } from '@/lib/use-now.ts'
@@ -52,40 +47,44 @@ function TodayScreen() {
   const { mutate: chooseWardrobe } = useMutation(chooseWardrobeMutation)
   const { mutate: savePlan } = useMutation(savePlanMutation)
   const { plan, conditions, outlook, switched } = day
+  const hasClothes = conditions.items.length > 0
 
   return (
-    <Screen title={outlook ? headline(outlook) : copy.today.title} action={<SettingsLink />}>
+    <Screen
+      title={outlook ? <WeatherTitle outlook={outlook} /> : copy.today.title}
+      lead={
+        switched && <DaySwitch isTonight={plan.isForTonight} onSwitch={() => savePlan(switched)} />
+      }
+      action={<SettingsLink />}
+    >
       {chosen.place ? (
         <WeatherDetails
           outlook={outlook}
-          isTonight={plan.isForTonight}
+          day={switched ? undefined : copy.weather.days[outlook?.isTomorrow ? 'tomorrow' : 'today']}
           place={chosen.place.name ?? chosen.name}
           request={request}
         />
       ) : (
         <ChoosePlace wardrobe={chosen} />
       )}
-      {switched && (
-        <Button variant="secondary" onClick={() => savePlan(switched)} className="mt-3">
-          {plan.isForTonight ? copy.weather.getReady : copy.weather.goOut}
-        </Button>
-      )}
       <BackupReminder itemCount={allItems.length} />
-      {wardrobes.length > 1 && (
-        <div className="mt-3 text-section">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6">
+        {hasClothes && (
+          <OccasionChoice
+            chosen={plan.occasion}
+            onChoose={(occasion) => savePlan(withOccasion(plan, occasion))}
+          />
+        )}
+        {wardrobes.length > 1 && (
           <WardrobeSwitch
             wardrobes={wardrobes}
             chosen={chosen}
             items={allItems}
             onChoose={chooseWardrobe}
           />
-        </div>
-      )}
-      {conditions.items.length === 0 ? (
-        <Missing text={copy.today.emptyWardrobe} />
-      ) : (
-        <Outfit day={day} onChange={savePlan} />
-      )}
+        )}
+      </div>
+      {hasClothes ? <Outfit day={day} onChange={savePlan} /> : <EmptyWardrobe />}
     </Screen>
   )
 }
@@ -119,54 +118,38 @@ const drawSmallItem: RenderDrawing = (item, className) => (
 const showPhoto = ({ photoId }: Item, className: string) =>
   photoId && <ItemPhoto photoId={photoId} className={className} />
 
+/** Most notes have one or two lines, and the figure below stays where it is, dressed or not. */
+const NOTE = 'mt-2 block min-h-12 text-pretty wrap-anywhere'
+
 type OutfitProps = { day: Day; onChange: (plan: Plan) => void }
 
 function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
   const [isChoosing, setIsChoosing] = useState(false)
   const look = lookFor(plan, conditions)
   const { spin } = useSpin(look)
-  const choices = look ? Object.keys(look.situation.choices).length : 0
+  if (!look)
+    return <BeforeSuitUp plan={plan} conditions={conditions} isRolling={spin !== undefined} />
 
   return (
     <>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3">
-        <OccasionChoice
-          chosen={plan.occasion}
-          onChoose={(occasion) => onChange(withOccasion(plan, occasion))}
-        />
-        {look && (
-          <Button variant="secondary" onClick={() => setIsChoosing(true)} className="px-4">
-            {copy.choices.open(choices)}
-          </Button>
-        )}
-      </div>
-      {look ? (
-        <>
-          <output
-            data-rolling={spin && ''}
-            // Most notes have one or two lines, and the outfit below stays where it is.
-            className="reveal mt-2 block min-h-12 text-pretty wrap-anywhere"
-          >
-            {noteOn(look, outlook !== undefined)}
-          </output>
-          <SuggestedOutfit
-            plan={plan}
-            look={look}
-            isForTomorrow={outlook?.isTomorrow === true}
-            onChange={onChange}
-          />
-          <ChoicesSheet
-            plan={plan}
-            look={look}
-            isOpen={isChoosing}
-            onOpenChange={setIsChoosing}
-            drawing={drawItem}
-            onChange={onChange}
-          />
-        </>
-      ) : (
-        <BeforeSuitUp plan={plan} conditions={conditions} />
-      )}
+      <output data-rolling={spin && ''} className={`reveal ${NOTE}`}>
+        {noteOn(look, outlook !== undefined)}
+      </output>
+      <SuggestedOutfit
+        plan={plan}
+        look={look}
+        isForTomorrow={outlook?.isTomorrow === true}
+        onAdjust={() => setIsChoosing(true)}
+        onChange={onChange}
+      />
+      <ChoicesSheet
+        plan={plan}
+        look={look}
+        isOpen={isChoosing}
+        onOpenChange={setIsChoosing}
+        drawing={drawItem}
+        onChange={onChange}
+      />
     </>
   )
 }
@@ -175,10 +158,12 @@ type SuggestedOutfitProps = {
   plan: Plan
   look: Look
   isForTomorrow: boolean
+  onAdjust: () => void
   onChange: (plan: Plan) => void
 }
 
-function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfitProps) {
+function SuggestedOutfit(props: SuggestedOutfitProps) {
+  const { plan, look, isForTomorrow, onAdjust, onChange } = props
   const [opened, setOpened] = useState<Item>()
   const [isOpen, setIsOpen] = useState(false)
   const { spin, stopSpin } = useSpin(look)
@@ -186,7 +171,8 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
   const today = dayOn(useNow())
   const shown = opened ?? look.outfit.base
   const lastWorn = lastWornOn(shown.id, worn)
-  const hasLocked = look.situation.locked.length > 0
+  const { locked, choices } = look.situation
+  const adjusted = locked.length + Object.keys(choices).length
   const previous = goBack(plan, look)
 
   return (
@@ -226,29 +212,39 @@ function SuggestedOutfit({ plan, look, isForTomorrow, onChange }: SuggestedOutfi
         onReplace={setOpened}
         onChange={onChange}
       />
-      {isForTomorrow && (
-        <p className="mt-6 text-pretty text-muted-foreground">{copy.outfit.wearTomorrow}</p>
-      )}
-      {(previous || hasLocked || !isForTomorrow) && (
-        <BottomActions>
-          {previous && (
-            <Button
-              variant="secondary"
-              size="icon"
-              aria-label={copy.outfit.previous}
-              onClick={() => onChange(previous)}
-            >
-              <PreviousIcon />
-            </Button>
+      <BottomActions>
+        {previous && (
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label={copy.outfit.previous}
+            onClick={() => onChange(previous)}
+          >
+            <PreviousIcon />
+          </Button>
+        )}
+        <Button
+          variant="secondary"
+          aria-label={copy.choices.open(adjusted)}
+          onClick={onAdjust}
+          className="relative px-4"
+        >
+          <AdjustIcon />
+          {copy.choices.adjust}
+          {adjusted > 0 && (
+            <span className="absolute -top-1 right-0 grid size-5 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              {adjusted}
+            </span>
           )}
-          {hasLocked && (
-            <Button variant="secondary" onClick={() => onChange(unlockAll(plan))} className="px-5">
-              {copy.outfit.unlockAll}
-            </Button>
-          )}
-          {!isForTomorrow && <WearButton look={look} today={today} worn={worn} />}
-        </BottomActions>
-      )}
+        </Button>
+        {isForTomorrow ? (
+          <p className="flex-1 self-center text-sm text-pretty text-muted-foreground">
+            {copy.outfit.wearTomorrow}
+          </p>
+        ) : (
+          <WearButton look={look} today={today} worn={worn} />
+        )}
+      </BottomActions>
     </>
   )
 }
@@ -263,40 +259,44 @@ function WearButton({ look, today, worn }: WearButtonProps) {
 
   return (
     <Button
-      variant={isWorn ? 'secondary' : 'primary'}
+      variant="secondary"
+      aria-label={isWorn ? copy.outfit.undoWear : undefined}
       disabled={saving.isPending || removing.isPending}
       onClick={() => (isWorn ? removing : saving).mutate(wornOutfitOf(look, today))}
-      className="px-5"
+      className="ml-auto pr-5 pl-3"
     >
-      {isWorn ? copy.outfit.undoWear : copy.outfit.wear}
+      <CheckMark isOn={isWorn} />
+      {isWorn ? copy.outfit.worn : copy.outfit.wear}
     </Button>
   )
 }
 
-function BeforeSuitUp({ plan, conditions }: Pick<Day, 'plan' | 'conditions'>) {
+type BeforeSuitUpProps = Pick<Day, 'plan' | 'conditions'> & { isRolling: boolean }
+
+/** The figure waits where the outfit will be, so nothing jumps when the clothes come. */
+function BeforeSuitUp({ plan, conditions, isRolling }: BeforeSuitUpProps) {
   const occasion = copy.occasionsInText[plan.occasion]
   const missing = missingSlots(situationFor(plan, conditions))
-  if (missing.length === 0) {
-    return <p className="mt-6 text-muted-foreground">{copy.today.beforeSuitUp(occasion)}</p>
-  }
+  const isReady = missing.length === 0
 
-  return (
-    <Missing
-      text={copy.today.missing(
-        missing.map((slot) => copy.outfit.parts[slot]),
-        occasion,
-      )}
-    />
-  )
-}
-
-function Missing({ text }: { text: string }) {
   return (
     <>
-      <p className="mt-6 text-pretty text-muted-foreground">{text}</p>
-      <Link to="/add" className={buttonVariants({ className: 'mt-4' })}>
-        {copy.wardrobe.empty.action}
-      </Link>
+      <p className={`${NOTE} text-muted-foreground`}>
+        {isReady
+          ? copy.today.beforeSuitUp(occasion)
+          : copy.today.missing(
+              missing.map((slot) => copy.outfit.parts[slot]),
+              occasion,
+            )}
+      </p>
+      {!isReady && (
+        <Link to="/add" className={buttonVariants({ className: 'mt-2 self-start' })}>
+          {copy.wardrobe.empty.action}
+        </Link>
+      )}
+      <div data-rolling={isRolling ? '' : undefined} className="mt-3">
+        <BareFigure height={FIGURE_HEIGHT} hasBowTie={isReady} />
+      </div>
     </>
   )
 }
@@ -314,7 +314,7 @@ function ChoosePlace({ wardrobe }: { wardrobe: Wardrobe }) {
         variant="secondary"
         disabled={isPending}
         onClick={() => setIsChoosing(true)}
-        className="mt-3"
+        className="mt-3 self-start"
       >
         {copy.today.choosePlace}
       </Button>

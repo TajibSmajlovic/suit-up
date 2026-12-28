@@ -280,6 +280,48 @@
   }
 }
 
+/* The circle fills from its middle, and then the check is drawn. */
+@utility check-mark {
+  width: 24px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--input);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  circle {
+    transition:
+      fill 150ms ease-out,
+      stroke 150ms ease-out;
+  }
+  path {
+    stroke: var(--primary-foreground);
+    stroke-width: 2.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  &[data-on] {
+    circle {
+      fill: var(--primary);
+      stroke: var(--primary);
+    }
+    path {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition: stroke-dashoffset 220ms 90ms ease-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-on] path {
+      transition: none;
+    }
+  }
+}
+
 @utility toast {
   transform: translate(var(--toast-swipe-movement-x), var(--toast-swipe-movement-y));
   transition:

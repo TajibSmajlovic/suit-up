@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { SlidersIcon, SmallCloseIcon } from '@/components/icons.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
-import { TAB, TAB_NAME } from '@/components/ui/tab.ts'
+import { TAB, TAB_NAME, TABS } from '@/components/ui/tab.ts'
 import { OCCASIONS } from '@/domain/item.ts'
 import { toggle, type WardrobeFilters } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
@@ -36,7 +36,7 @@ export function FiltersLink({ filters }: FiltersProps) {
 
 export function OccasionTabs({ filters }: FiltersProps) {
   return (
-    <nav aria-label={copy.filters.occasion} className="mt-1.5 -mb-3 flex gap-3">
+    <nav aria-label={copy.filters.occasion} className={`mt-1.5 -mb-3 ${TABS}`}>
       {[undefined, ...OCCASIONS].map((occasion) => (
         <Link
           key={occasion ?? 'every'}

@@ -7,7 +7,8 @@ English with words from the [glossary](../product/glossary.md).
 ## Character
 
 Clothes are drawings without a background, with a soft shadow, on a cool pale screen. The clothes bring the color, and
-the interface stays neutral around them. One light theme: the drawings and the
+the interface stays neutral around them. The weather is drawn in the same way, small and with its own colors:
+`src/features/weather/weather-art.tsx`. One light theme: the drawings and the
 background were chosen together.
 
 ## Color
@@ -96,8 +97,12 @@ to the last. `data-rolling` in `src/motion.css` drives all of it, so a tap in th
   invisible for the first third of the spin. They also stay unpacked in memory, or each new outfit starts with an empty
   frame.
 
-**The key.** Suit up is the only control with depth: a round face on a darker edge, `suit-up-key`. Everything else stays
-flat, so it is always clear what to press.
+**Before the first tap** for an occasion, the bare figure stands where the outfit will be, with the bow tie of the key on
+its neck. So a change of the occasion never leaves an empty screen, and nothing jumps when the clothes come.
+
+**The key.** Suit up is the only control with depth: a round face on a darker edge, `suit-up-key`. White buttons only have
+the soft shadow `shadow-control`, so it is always clear what to press. The key never saves anything: "Again" is tapped many
+times in a row, and one tap too many would write into the history. "I wore this" is a button of its own beside it.
 
 **The opening.** The key of Suit up stands large in the middle, and its bow tie is pulled tight and springs open, as after a
 tap. Then the key lands in the navigation, which rises to meet it, while the screen comes in. `index.html` draws it before

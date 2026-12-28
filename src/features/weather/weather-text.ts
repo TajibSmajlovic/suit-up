@@ -2,9 +2,13 @@ import type { Outlook } from '@/domain/forecast.ts'
 import { copy } from '@/lib/copy.ts'
 import { degrees } from '@/lib/degrees.ts'
 
-/** `3°, rain from 15:00`, by the coldest hour, because that is what one dresses for. */
-export function headline({ coldest, sky, wet, from, to }: Outlook): string {
-  return `${degrees(coldest)}, ${wet ? wetText(wet, { from, to }) : copy.weather.skies[sky]}`
+/** `3°, rain from 15:00` */
+export const headline = (outlook: Outlook): string =>
+  `${degrees(outlook.coldest)}, ${conditions(outlook)}`
+
+/** `rain from 15:00`, or how the sky is. */
+export function conditions({ sky, wet, from, to }: Outlook): string {
+  return wet ? wetText(wet, { from, to }) : copy.weather.skies[sky]
 }
 
 /** `3 to 7°` */

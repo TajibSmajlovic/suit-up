@@ -13,15 +13,13 @@ afterEach(() => vi.useRealTimers())
 
 test('after the place is chosen, Today shows the weather for the hours outside', async () => {
   const app = await openApp('/')
-  const title = app.getByRole('heading', { level: 1 })
 
   await app.getByRole('button', { name: 'Choose the place' }).click()
   await app.getByRole('searchbox', { name: 'Town' }).fill('sankt')
   await app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' }).click()
-  await expect.element(title).toHaveTextContent('3°, rain from 15:00')
-  await expect
-    .element(app.getByText('Today 8:00 to 18:00, Sankt Georgen. Feels like 3 to 7°.'))
-    .toBeVisible()
+  await expect.element(app.getByRole('heading', { name: '3°, rain from 15:00' })).toBeVisible()
+  await expect.element(app.getByText('Today 8:00 to 18:00, feels like 3 to 7°')).toBeVisible()
+  await expect.element(app.getByText(/^Sankt Georgen/)).toBeVisible()
 
   await app.getByRole('link', { name: 'Settings' }).click()
   await app.getByRole('combobox', { name: 'From' }).selectOptions('20:00')
@@ -48,7 +46,7 @@ test('every wardrobe has the weather of its own place', async () => {
   await app.getByRole('button', { name: 'Use my location' }).click()
   await app.getByRole('button', { name: 'Save' }).click()
   await app.getByRole('link', { name: 'Today' }).click()
-  await expect.element(app.getByText(/Family home\. Feels like/)).toBeVisible()
+  await expect.element(app.getByText(/^Family home · Weather data/)).toBeVisible()
 })
 
 test('without a connection and the location, choosing a place says what to do', async () => {
@@ -68,7 +66,7 @@ test('without a connection, Today shows the last known forecast', async () => {
 
   const withForecast = await openApp('/', { weather: 'outdated' })
   await expect
-    .element(withForecast.getByRole('heading', { level: 1 }))
-    .toHaveTextContent('2°, rain from 15:00')
+    .element(withForecast.getByRole('heading', { name: '2°, rain from 15:00' }))
+    .toBeVisible()
   await expect.element(withForecast.getByText(/This is from 9 April at 17:30/)).toBeVisible()
 })

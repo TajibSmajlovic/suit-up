@@ -28,13 +28,15 @@ test('an item gets an outfit around it, and Previous leads back', async () => {
 
   const sweater = app.getByRole('button', { name: 'Burgundy sweater Locked' })
   await expect.element(sweater).toBeVisible()
+  const around = outfitShown()
   await app.getByRole('button', { name: 'Again' }).click()
+  await expect.poll(outfitShown).not.toEqual(around)
   await expect.element(sweater).toBeVisible()
 
   await previous.click()
   await expect.element(sweater).toBeVisible()
   await previous.click()
-  await expect.element(app.getByRole('button', { name: 'Unlock all' })).not.toBeInTheDocument()
+  await expect.element(app.getByRole('button', { name: 'Adjust', exact: true })).toBeVisible()
   await expect.poll(outfitShown).toEqual(first)
 })
 

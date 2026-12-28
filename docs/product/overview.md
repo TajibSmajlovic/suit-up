@@ -31,7 +31,7 @@ point, and the owner may still change it.
 | History  | What was worn and when                                                                                                                                                                      |
 | Settings | The hours usually spent outside, and backup                                                                                                                                                 |
 
-On Today, a tap on an item opens a sheet with Lock, Replace and Without. "What I wear" shows what was decided about
+On Today, a tap on an item opens a sheet with Lock, Replace and Without. "Adjust" below the outfit shows what was decided about
 layers and accessories, and why. The outfit stands on the [figure](avatar.md) when every
 piece has a real drawing, and otherwise on [rails](../design/design-system.md#motion) from head to toe.
 

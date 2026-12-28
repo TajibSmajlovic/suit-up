@@ -56,15 +56,15 @@ test('a locked item stays, and the others are replaced or left out', async () =>
   await app.getByRole('button', { name: 'Without' }).click()
   await expect.element(app.getByRole('button', { name: 'Steel watch' })).not.toBeInTheDocument()
 
-  await app.getByRole('button', { name: 'What I wear · 1' }).click()
+  await app.getByRole('button', { name: 'Adjust, 2 set by you' }).click()
   await app.getByRole('button', { name: 'Watch Without' }).click()
   await app.getByRole('button', { name: /^Sunglasses No, there is no sun/ }).click()
   await expect.element(app.getByRole('button', { name: 'Watch Yes, for work' })).toBeVisible()
+  await app.getByRole('button', { name: 'Unlock all' }).click()
   await app.getByRole('button', { name: 'Done' }).click()
 
   await expect.element(app.getByRole('button', { name: 'Steel watch' })).toBeVisible()
   await expect.element(app.getByRole('button', { name: 'Black sunglasses' })).toBeVisible()
-  await app.getByRole('button', { name: 'Unlock all' }).click()
   await expect
     .element(app.getByRole('button', { name: 'Brown belt Locked' }))
     .not.toBeInTheDocument()
@@ -83,16 +83,18 @@ test('another wardrobe says what is missing in it', async () => {
 test('in the evening, Suit up is for tomorrow or for going out tonight', async () => {
   vi.setSystemTime(new Date(2026, 3, 10, 19, 30))
   const app = await openApp('/')
-  await expect.element(app.getByText(/^Tomorrow 8:00 to 18:00/)).toBeVisible()
+  const tomorrow = app.getByRole('button', { name: 'Tomorrow' })
+  await expect.element(tomorrow).toHaveAttribute('aria-pressed', 'true')
+  await expect.element(app.getByText(/^8:00 to 18:00/)).toBeVisible()
 
-  await app.getByRole('button', { name: 'Going out tonight?' }).click()
-  await expect.element(app.getByText(/^Tonight 19:00 to 24:00/)).toBeVisible()
+  await app.getByRole('button', { name: 'Tonight' }).click()
+  await expect.element(app.getByText(/^19:00 to 24:00/)).toBeVisible()
   await app.getByRole('button', { name: 'Date' }).click()
   await app.getByRole('button', { name: 'Suit up' }).click()
   await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
 
-  await app.getByRole('button', { name: 'Get ready for tomorrow' }).click()
-  await expect.element(app.getByText(/^Tomorrow 8:00 to 18:00/)).toBeVisible()
+  await tomorrow.click()
+  await expect.element(app.getByText(/^8:00 to 18:00/)).toBeVisible()
   await expect.element(app.getByRole('button', { name: 'Suit up' })).toBeVisible()
 })
 

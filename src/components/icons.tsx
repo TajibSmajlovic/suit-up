@@ -87,6 +87,26 @@ export const SmallCloseIcon = () => (
   </Icon>
 )
 
+/** A hanger. */
+export const AdjustIcon = () => (
+  <Icon size={20}>
+    <path d="M9.6 6.6A2.5 2.5 0 1 1 13 8.9c-.7.3-1 .8-1 1.5v.9M12 11.3l8.6 5.3a1.3 1.3 0 0 1-.7 2.4H4.100a1.3 1.3 0 0 1-.7-2.4z" />
+  </Icon>
+)
+
+/** A circle that fills and gets its check when it is on: `check-mark` in src/motion.css. */
+export const CheckMark = ({ isOn }: { isOn: boolean }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    data-on={isOn ? '' : undefined}
+    className="check-mark"
+  >
+    <circle cx="12" cy="12" r="9.1" />
+    <path pathLength="1" d="m7.9 12.4 2.8 2.8 5.4-5.9" />
+  </svg>
+)
+
 export const CheckIcon = () => (
   <Icon>
     <path d="m5 12.5 4.5 4.5L19 7.5" />

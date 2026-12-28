@@ -125,7 +125,7 @@ function PiecePictures({ item, drawing, photo, chosen, onChoose }: PiecePictures
         <span className={shown('drawing')}>{drawing(item, PICTURE)}</span>
         <span className={shown('photo')}>{photo(item, PICTURE)}</span>
       </button>
-      <fieldset aria-label={copy.outfit.pictures.label} className="mt-2 flex justify-center gap-6">
+      <fieldset aria-label={copy.outfit.pictures.label} className="mt-2 flex justify-center">
         {PICTURE_KINDS.map((kind) => (
           <button
             key={kind}

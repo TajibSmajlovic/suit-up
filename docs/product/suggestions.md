@@ -156,7 +156,7 @@ An outfit from today or the day before does not come again, unless nothing else 
 
 ## History
 
-"I wore this" saves the outfit with its accessories under today's date. A second tap takes it out again.
+"I wore this" saves the outfit with its accessories under today's date. The circle on the button fills with a check, and a second tap takes the outfit out again.
 
 - There is one outfit for each occasion of a day. Another one replaces it, because the owner put on something else.
 - The outfit counts as the same when its main pieces are the same. The accessories follow the weather, so they may change
@@ -237,6 +237,7 @@ day starts empty, with the same occasion.
 - **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
   does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Without** leaves out a layer or an accessory until the next day.
 - **Suit up with this**, on the page of an item, makes an [outfit around it](#an-outfit-around-one-item).
+- **Adjust**, below the outfit, holds the choices and "Unlock all". Its number counts what the owner has locked or chosen.
 - **Previous**, the arrow below the outfit, brings back [the one before](#the-previous-outfit).
 - An accessory put in with Replace stays until "Again", unless it is locked.
 - An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
@@ -281,9 +282,9 @@ Without a place there is no forecast, and Today asks for it.
 **Hours outside** are 8:00 to 18:00 until the owner changes them in Settings. Only their weather counts:
 
 - During the day, what is left of them. When they are over, those of tomorrow.
-- In the evening, "Going out tonight?" changes to the hours from now to midnight, and "Get ready for tomorrow" back.
+- In the evening, Today has a switch. "Tomorrow" is chosen, and "Tonight" changes to the hours from now to midnight.
 - Without a forecast, Suit up dresses for a dry day at 15 °C and says so.
-- The title of Today shows the coldest of them, because that is what one dresses for: "3°, rain from 15:00".
+- The large temperature on Today is the coldest of them, because that is what one dresses for: "3°, rain from 15:00".
 - Rain and snow count from 0.2 mm in an hour. "From" is the first such hour and "until" is the end of the last one.
 - Without rain or snow, the title says how the sky is: average cloud cover under 40 % is sunny, under 80 % partly
   cloudy.

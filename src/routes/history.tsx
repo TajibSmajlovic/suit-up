@@ -9,6 +9,7 @@ import { deleteWornMutation, saveWornMutation, wornQuery } from '@/data/worn.ts'
 import { pastDays, type PastOutfit } from '@/domain/worn.ts'
 import { HistoryList, type RenderItem } from '@/features/history/history-list.tsx'
 import { PastOutfitSheet } from '@/features/history/past-outfit-sheet.tsx'
+import { FadedClothes } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { dayOn } from '@/lib/days.ts'
@@ -32,6 +33,7 @@ function HistoryScreen() {
         <History days={days} />
       ) : (
         <EmptyState
+          art={<FadedClothes />}
           title={copy.history.empty.title}
           text={copy.history.empty.text}
           action={

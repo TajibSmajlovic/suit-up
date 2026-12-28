@@ -86,6 +86,12 @@ function NavBackground() {
     <div aria-hidden="true" className="absolute inset-0 flex drop-shadow-nav">
       <div className="mt-[24px] -mr-px flex-1 bg-card" />
       <svg width="160" height="112" viewBox="0 0 160 112" className="shrink-0 fill-card">
+        {/* What scrolls by fades out in the notch, before it reaches the name under the key. */}
+        <linearGradient id="notch" x2="0" y2="1">
+          <stop offset="0.2" stopColor="var(--background)" stopOpacity="0" />
+          <stop offset="0.85" stopColor="var(--background)" />
+        </linearGradient>
+        <path fill="url(#notch)" d="M0 24H160V84H0Z" />
         <path d="M0 24C26 24 31 38 40 54C49 70 63 79 80 79C97 79 111 70 120 54C129 38 134 24 160 24V112H0Z" />
       </svg>
       <div className="mt-[24px] -ml-px flex-1 bg-card" />

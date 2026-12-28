@@ -18,7 +18,6 @@ export const copy = {
   days: { today: 'today', yesterday: 'yesterday' },
   today: {
     title: 'Today',
-    emptyWardrobe: 'Your wardrobe is empty, so there is nothing to suggest yet.',
     beforeSuitUp: (occasion: string) => `Tap Suit up, and you get an outfit for ${occasion}.`,
     missing: (parts: readonly string[], occasion: string) =>
       `There is no clean ${joinWords(parts, 'or')} for ${occasion}.`,
@@ -39,10 +38,9 @@ export const copy = {
     wetUntil: (wet: string, hour: string) => `${wet} until ${hour}`,
     range: (low: string, high: string) => `${low} to ${high}`,
     days: { today: 'Today', tonight: 'Tonight', tomorrow: 'Tomorrow' },
-    details: ({ day, from, to, place, temperatures }: WeatherDetails) =>
-      `${day} ${from} to ${to}, ${place}. Feels like ${temperatures}.`,
-    goOut: 'Going out tonight?',
-    getReady: 'Get ready for tomorrow',
+    details: ({ day, from, to, temperatures }: WeatherDetails) =>
+      `${day ? `${day} ` : ''}${from} to ${to}, feels like ${temperatures}`,
+    dressFor: 'Dress for',
     loading: 'Getting the forecast…',
     failed: 'There is no forecast. Check the connection, then try again.',
     outdated: (moment: string) => `This is from ${moment}. A newer forecast did not arrive.`,
@@ -63,8 +61,10 @@ export const copy = {
     unlockAll: 'Unlock all',
     previous: 'Previous outfit',
     wear: 'I wore this',
+    worn: 'Worn today',
+    /** For a screen reader. To the eye, the filled check says that a tap takes it back. */
     undoWear: 'Worn today. Undo',
-    wearTomorrow: 'Tomorrow, tap “I wore this” here once you have it on.',
+    wearTomorrow: 'Tomorrow, tap “I wore this” here.',
     parts: { base: 'top', bottom: 'bottom', footwear: 'footwear' },
     warmEnough: (temperature: string) => `Warm enough for ${temperature}.`,
     lightEnough: (temperature: string) => `Light enough for ${temperature}.`,
@@ -104,8 +104,9 @@ export const copy = {
     },
   },
   choices: {
-    open: (count: number) => (count === 0 ? 'What I wear' : `What I wear · ${count}`),
-    title: 'What do you wear?',
+    adjust: 'Adjust',
+    open: (count: number) => (count === 0 ? 'Adjust' : `Adjust, ${count} set by you`),
+    title: 'Adjust the outfit',
     text: 'Suit up decides. Tap what you want to change, and tap again to take it back.',
     layers: { middle: 'Middle layer', outer: 'Jacket or coat' },
     wear: 'Wear',
@@ -557,7 +558,9 @@ export const copy = {
   notFound: { title: 'There is no such screen', action: 'Go to Today' },
 } as const
 
-type WeatherDetails = Readonly<Record<'day' | 'from' | 'to' | 'place' | 'temperatures', string>>
+type WeatherDetails = Readonly<
+  Record<'from' | 'to' | 'temperatures', string> & { day: string | undefined }
+>
 
 /** What is known about an item, on one line. */
 export const joinFacts = (facts: readonly (string | false | undefined)[]): string =>

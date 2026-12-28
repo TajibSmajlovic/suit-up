@@ -80,7 +80,7 @@ export function ItemDetails(props: ItemDetailsProps) {
         <Link
           to="/wardrobe/$itemId/edit"
           params={{ itemId: item.id }}
-          className={buttonVariants({ variant: 'secondary', className: 'px-5' })}
+          className={buttonVariants({ variant: 'secondary', className: 'grow px-5' })}
         >
           {copy.item.edit}
         </Link>
@@ -153,7 +153,7 @@ function StatusButtons({ status, onChange }: StatusButtonsProps) {
   return (['clean', 'laundry', 'stored'] as const)
     .filter((other) => other !== status)
     .map((other) => (
-      <Button key={other} variant="secondary" className="px-5" onClick={() => onChange(other)}>
+      <Button key={other} variant="secondary" className="grow px-5" onClick={() => onChange(other)}>
         {labels[other]}
       </Button>
     ))

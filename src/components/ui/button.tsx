@@ -3,12 +3,12 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 
 const variants = cva(
-  'press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap data-disabled:pointer-events-none data-disabled:bg-disabled data-disabled:text-disabled-foreground',
+  'press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap data-disabled:pointer-events-none data-disabled:bg-disabled data-disabled:shadow-none data-disabled:text-disabled-foreground',
   {
     variants: {
       variant: {
         primary: 'bg-primary text-primary-foreground',
-        secondary: 'bg-secondary text-secondary-foreground',
+        secondary: 'bg-secondary text-secondary-foreground shadow-control',
         ghost: 'text-foreground',
       },
       size: {

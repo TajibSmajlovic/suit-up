@@ -56,6 +56,27 @@ export function Figure({ layers, height, focus, isNew, onPress }: FigureProps) {
   )
 }
 
+/** Nobody is dressed yet. The bow tie is the one on the Suit up key, which is what dresses the figure. */
+export function BareFigure({ height, hasBowTie }: { height: number; hasBowTie: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${FIGURE.width} ${FIGURE.height}`}
+      className="mx-auto mannequin"
+      style={{ height }}
+    >
+      <Mannequin />
+      {hasBowTie && (
+        <g className="fill-brand drop-shadow-garment">
+          <path d="M116 95 98 85.5Q95.5 96 98 106.5L116 98Z" />
+          <path d="M124 95 142 85.5Q144.5 96 142 106.5L124 98Z" />
+          <rect x="114.5" y="90.5" width="11" height="11" rx="3" className="fill-brand-shade" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
 const isPair = (item: WornItem) => slotOf(item) === 'gloves'
 
 /** Everything, for a path that says what to leave out of it. */

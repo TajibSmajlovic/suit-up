@@ -34,12 +34,12 @@ test('the forecast can be reached from the production build, and stays without a
   await page.getByRole('button', { name: 'Choose the place' }).click()
   await page.getByRole('searchbox', { name: 'Town' }).fill('Vienna')
   await page.getByRole('button', { name: 'Vienna' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('7°, sunny')
+  await expect(page.getByRole('heading', { name: '7°, sunny' })).toBeVisible()
 
   await context.unrouteAll()
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('7°, sunny')
+  await expect(page.getByRole('heading', { name: '7°, sunny' })).toBeVisible()
 })
 
 /** Three days with the same weather in every hour. */

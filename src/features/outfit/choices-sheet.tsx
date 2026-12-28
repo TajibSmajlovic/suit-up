@@ -3,7 +3,7 @@ import { Sheet } from '@/components/ui/sheet.tsx'
 import { ACCESSORY_SLOTS, isAccessorySlot } from '@/domain/item-types.ts'
 import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
-import { choose, type Look, type Plan } from '@/domain/plan.ts'
+import { choose, unlockAll, type Look, type Plan } from '@/domain/plan.ts'
 import type { OptionalSlot } from '@/domain/situation.ts'
 import { copy } from '@/lib/copy.ts'
 
@@ -21,8 +21,8 @@ type ChoicesSheetProps = {
 
 /** What Suit up decided about layers and accessories, and why. A tap turns a decision around. */
 export function ChoicesSheet(props: ChoicesSheetProps) {
-  const { look, isOpen, onOpenChange } = props
-  const { items } = look.situation
+  const { plan, look, isOpen, onOpenChange, onChange } = props
+  const { items, locked } = look.situation
   const isOwned = (slot: OptionalSlot) => items.some((item) => slotOf(item) === slot)
 
   return (
@@ -42,9 +42,16 @@ export function ChoicesSheet(props: ChoicesSheetProps) {
           <ChoiceTile key={slot} slot={slot} {...props} />
         ))}
       </ul>
-      <Button className="mt-5 w-full" onClick={() => onOpenChange(false)}>
-        {copy.choices.done}
-      </Button>
+      <div className="mt-5 flex gap-2">
+        {locked.length > 0 && (
+          <Button variant="secondary" onClick={() => onChange(unlockAll(plan))}>
+            {copy.outfit.unlockAll}
+          </Button>
+        )}
+        <Button className="flex-1" onClick={() => onOpenChange(false)}>
+          {copy.choices.done}
+        </Button>
+      </div>
     </Sheet>
   )
 }
