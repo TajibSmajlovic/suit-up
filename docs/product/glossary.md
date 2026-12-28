@@ -30,15 +30,17 @@ and the interface. The import package uses exactly these values.
 
 ## Types
 
-| Bosnian                              | English                                       |
-| ------------------------------------ | --------------------------------------------- |
-| majica, košulja                      | `t-shirt`, `shirt`                            |
-| džemper, polu-zip, duks, sako        | `sweater`, `half-zip`, `sweatshirt`, `blazer` |
-| jakna, kaput                         | `jacket`, `coat`                              |
-| hlače, farmerke, šorts               | `trousers`, `jeans`, `shorts`                 |
-| patike, cipele, čizme                | `sneakers`, `shoes`, `boots`                  |
-| kapa (i kačket), šal, rukavice, kaiš | `hat`, `scarf`, `gloves`, `belt`              |
-| naočale, sat, torba, kišobran        | `glasses`, `watch`, `bag`, `umbrella`         |
+| Bosnian                              | English                               |
+| ------------------------------------ | ------------------------------------- |
+| majica, majica dugih rukava          | `t-shirt`, `long-sleeve`              |
+| polo, košulja, rolka                 | `polo`, `shirt`, `turtleneck`         |
+| džemper, polu-zip, sako              | `sweater`, `half-zip`, `blazer`       |
+| duks, dukserica na zip               | `sweatshirt`, `zip-sweatshirt`        |
+| prsluk, jakna, kaput                 | `vest`, `jacket`, `coat`              |
+| hlače, farmerke, šorts               | `trousers`, `jeans`, `shorts`         |
+| patike, cipele, čizme                | `sneakers`, `shoes`, `boots`          |
+| kapa (i kačket), šal, rukavice, kaiš | `hat`, `scarf`, `gloves`, `belt`      |
+| naočale, sat, torba, kišobran        | `glasses`, `watch`, `bag`, `umbrella` |
 
 ## Properties
 
@@ -46,7 +48,7 @@ and the interface. The import package uses exactly these values.
 | ------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | naziv, vrsta                    | name, type                     |                                                                                                                                                      |
 | glavna boja, druga boja         | primary color, secondary color | see below                                                                                                                                            |
-| uzorak                          | pattern                        | jednobojno `solid`, pruge `stripes`, karo `checks`, print `print`                                                                                    |
+| uzorak                          | pattern                        | jednobojno `solid`, sitni uzorak `fine`, pruge `stripes`, karo `checks`, print `print`                                                               |
 | materijal                       | material                       | pamuk `cotton`, lan `linen`, vuna `wool`, koža `leather`, antilop `suede`, teksas `denim`, sintetika `synthetic`, Gore-Tex `gore-tex`, drugo `other` |
 | toplina                         | warmth                         | lagano `light`, srednje `medium`, toplo `warm`                                                                                                       |
 | formalnost                      | formality                      | 1 to 5                                                                                                                                               |
@@ -58,4 +60,4 @@ and the interface. The import package uses exactly these values.
 
 crna `black`, bijela `white`, siva `gray`, tamnosiva `dark-gray`, teget `navy`, plava `blue`, svijetloplava
 `light-blue`, zelena `green`, maslinasta `olive`, smeđa `brown`, bež `beige`, bordo `burgundy`, crvena `red`,
-žuta `yellow`
+žuta `yellow`, petrol `teal`, svijetlozelena `light-green`, sivosmeđa `taupe`, roza `pink`

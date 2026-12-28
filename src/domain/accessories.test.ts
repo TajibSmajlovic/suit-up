@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { chooseAccessories } from './accessories.ts'
-import type { Item } from './item.ts'
+import type { Color, Item } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import type { Outfit } from './outfit.ts'
 import type { Situation } from './situation.ts'
@@ -136,18 +136,155 @@ describe('an accessory suits the outfit', () => {
     expect(accessoriesFor({ items: choice })).toEqual(['plain watch'])
   })
 
-  test('as its only accent, and not as one of many', () => {
+  test('as an accent, but not as one of many', () => {
     const oliveScarf = clothes('olive scarf', {
       type: 'scarf',
       primaryColor: 'olive',
       warmth: 'medium',
     })
     const choice = [scarf, oliveScarf]
-    const neutral: Outfit = { ...outfit, base: { ...lightBlueShirt, primaryColor: 'white' } }
     const colorful = { ...outfit, middle: burgundySweater }
 
-    expect(accessoriesFor({ items: choice, weather: cold }, neutral)).toEqual(['olive scarf'])
-    expect(accessoriesFor({ items: choice, weather: cold }, colorful)).toEqual(['scarf'])
+    expect(accessoriesFor({ items: [oliveScarf], weather: cold }, colorful)).toEqual([
+      'olive scarf',
+    ])
+    expect(scarvesOver(manyOutfits(colorful), choice)).toEqual(new Set(['scarf']))
+  })
+})
+
+/** The same clothes with 60 other pairs of trousers. */
+const manyOutfits = (worn: Outfit): Outfit[] =>
+  Array.from({ length: 60 }, (_, index) => ({
+    ...worn,
+    bottom: clothes(`chinos ${index}`, {
+      type: 'trousers',
+      primaryColor: 'beige',
+      warmth: 'light',
+    }),
+  }))
+
+const scarvesOver = (outfits: readonly Outfit[], scarves: readonly Item[]) =>
+  new Set(
+    outfits.flatMap((worn) =>
+      accessoriesFor({ items: scarves, weather: { ...cloudy, coldest: 7 } }, worn),
+    ),
+  )
+
+const scarfIn = (primaryColor: Color, formality = 3) =>
+  clothes(`${primaryColor} scarf`, { type: 'scarf', warmth: 'medium', primaryColor, formality })
+
+describe('accessories that are equally good take turns', () => {
+  const neutral: Outfit = { ...outfit, base: { ...lightBlueShirt, primaryColor: 'white' } }
+
+  test('another outfit can have another one, and every one gets its turn', () => {
+    const scarves = [scarfIn('black'), scarfIn('gray'), scarfIn('navy'), scarfIn('brown')]
+
+    expect(scarvesOver(manyOutfits(neutral), scarves)).toEqual(
+      new Set(['black scarf', 'gray scarf', 'navy scarf', 'brown scarf']),
+    )
+  })
+
+  test('the same outfit always has the same one, however the wardrobe is sorted', () => {
+    const scarves = [scarfIn('black'), scarfIn('gray'), scarfIn('navy'), scarfIn('brown')]
+    const timesChanged = manyOutfits(neutral).filter((worn) => {
+      const chosen = new Set([
+        ...scarvesOver([worn], scarves),
+        ...scarvesOver([worn], scarves),
+        ...scarvesOver([worn], scarves.toReversed()),
+      ])
+
+      return chosen.size !== 1
+    })
+
+    expect(timesChanged).toEqual([])
+  })
+
+  test('a little less good is still good enough, and much less is not', () => {
+    // The accent is ahead of black by exactly 0.1, and of the elegant one by more.
+    const scarves = [scarfIn('olive'), scarfIn('black'), scarfIn('gray', 5)]
+
+    expect(scarvesOver(manyOutfits(neutral), scarves)).toEqual(
+      new Set(['olive scarf', 'black scarf']),
+    )
+  })
+
+  test('but the watch follows the belt', () => {
+    const watches = manyOutfits(outfit).map((worn) =>
+      accessoriesFor({ items: [brownBelt, steelWatch, brownWatch] }, worn).at(-1),
+    )
+
+    expect(new Set(watches)).toEqual(new Set(['brown watch']))
+  })
+
+  test('unless the outfit has no color yet, and another watch brings one', () => {
+    const burgundyWatch = clothes('burgundy watch', { type: 'watch', primaryColor: 'burgundy' })
+    const watches = manyOutfits(neutral).map((worn) =>
+      accessoriesFor({ items: [brownBelt, steelWatch, brownWatch, burgundyWatch] }, worn).at(-1),
+    )
+
+    expect(new Set(watches)).toEqual(new Set(['brown watch', 'burgundy watch']))
+  })
+})
+
+const beltsFor = (belts: Item[], worn: Outfit) => accessoriesFor({ items: belts }, worn)
+
+describe('the belt', () => {
+  const navyBelt = clothes('navy belt', { type: 'belt', primaryColor: 'navy' })
+  const blueBelt = clothes('blue belt', { type: 'belt', primaryColor: 'blue' })
+  const sneakers = clothes('sneakers', {
+    type: 'sneakers',
+    primaryColor: 'white',
+    warmth: 'light',
+    waterproofing: 'none',
+  })
+  const over = (primaryColor: Color, footwear = sneakers): Outfit => ({
+    ...outfit,
+    bottom: { ...beigeChinos, primaryColor },
+    footwear,
+  })
+
+  test.each<{ belt: string; bottoms: Color[] }>([
+    { belt: 'navy belt', bottoms: ['blue', 'light-blue', 'navy', 'teal'] },
+    {
+      belt: 'brown belt',
+      bottoms: [
+        'brown',
+        'beige',
+        'taupe',
+        'olive',
+        'green',
+        'light-green',
+        'white',
+        'burgundy',
+        'yellow',
+        'pink',
+      ],
+    },
+    { belt: 'black belt', bottoms: ['black', 'gray', 'dark-gray', 'red'] },
+  ])('with sneakers, the $belt goes with $bottoms', ({ belt, bottoms }) => {
+    const belts = bottoms.map((color) => beltsFor([blackBelt, navyBelt, brownBelt], over(color)))
+
+    expect(new Set(belts.flat())).toEqual(new Set([belt]))
+    expect(belts).toHaveLength(bottoms.length)
+  })
+
+  test('a blue one goes with blue trousers too', () => {
+    expect(beltsFor([blackBelt, blueBelt, brownBelt], over('navy'))).toEqual(['blue belt'])
+  })
+
+  test('one that matches goes before one that is closer in formality', () => {
+    const elegant = clothes('elegant belt', { type: 'belt', primaryColor: 'brown', formality: 5 })
+
+    expect(beltsFor([blackBelt, elegant], over('beige'))).toEqual(['elegant belt'])
+  })
+
+  test('any one is better than none', () => {
+    expect(beltsFor([blackBelt], over('beige'))).toEqual(['black belt'])
+  })
+
+  test('with boots it has their color, whatever the trousers are', () => {
+    expect(beltsFor([navyBelt, brownBelt], over('navy', brownBoots))).toEqual(['brown belt'])
+    expect(beltsFor([navyBelt], over('navy', brownBoots))).toEqual([])
   })
 })
 

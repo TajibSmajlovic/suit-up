@@ -20,6 +20,10 @@ export const slotOf = ({ type }: Item): Slot => ITEM_TYPES[type].slot
 export const isWaterproof = (item: Item): boolean =>
   'waterproofing' in item && item.waterproofing === 'full'
 
+/** Tiny dots or lines look plain from a distance, so a fine pattern does not count as one. */
+export const hasVisiblePattern = ({ pattern }: Item): boolean =>
+  pattern !== 'solid' && pattern !== 'fine'
+
 /** Two of these in one outfit fight with each other. */
 export const isStrongPattern = ({ pattern }: Item): boolean =>
   pattern === 'checks' || pattern === 'print'

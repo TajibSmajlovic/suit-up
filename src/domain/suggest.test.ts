@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import type { Item } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { differences, pieceIdsOf, piecesOf, type Outfit, type PieceIds } from './outfit.ts'
 import type { Situation } from './situation.ts'
@@ -55,11 +56,14 @@ function outfitFor(changes?: Partial<Situation>, shown: PieceIds[] = [], random 
   return answer.outfit
 }
 
-/** Every piece of 50 outfits, for random numbers from one end to the other. */
-function suggestedNames(changes?: Partial<Situation>): string[] {
-  const numbers = Array.from({ length: 50 }, (_, index) => index / 49)
+/** 50 outfits, for random numbers from one end to the other. */
+function outfitsFor(changes?: Partial<Situation>): Outfit[] {
+  return Array.from({ length: 50 }, (_, index) => outfitFor(changes, [], index / 49))
+}
 
-  return numbers.flatMap((random) => namesOf(piecesOf(outfitFor(changes, [], random))))
+/** Every piece of those outfits. */
+function suggestedNames(changes?: Partial<Situation>): string[] {
+  return outfitsFor(changes).flatMap((outfit) => namesOf(piecesOf(outfit)))
 }
 
 test('only clean clothes for the occasion come out', () => {
@@ -72,6 +76,11 @@ test('only clean clothes for the occasion come out', () => {
   expect(suggestedNames({ items, occasion: 'date' })).toContain('party shirt')
 })
 
+const outersAt = (coldest: number) =>
+  new Set(
+    outfitsFor({ weather: { ...rainy, coldest, warmest: 20 } }).map(({ outer }) => outer?.name),
+  )
+
 describe('in the rain', () => {
   const suede = clothes('suede shoes', {
     type: 'shoes',
@@ -80,9 +89,9 @@ describe('in the rain', () => {
     waterproofing: 'none',
   })
 
-  test('something goes over the rest, also when it is warm', () => {
-    expect(outfitFor({ weather: warm }).outer).toBeUndefined()
-    expect(outfitFor({ weather: { ...warm, ...rain } }).outer).toBeDefined()
+  test('something goes over the rest, until an umbrella is enough from 18° on', () => {
+    expect(outersAt(17.9)).toEqual(new Set(['black raincoat', 'olive jacket']))
+    expect(outersAt(18)).toEqual(new Set(['olive jacket', undefined]))
   })
 
   test('footwear keeps some water out', () => {
@@ -108,6 +117,101 @@ test('shorts wait for warm weather, and boots for cold', () => {
   expect(suggestedNames({ items, weather: warm })).not.toContain('brown boots')
   expect(suggestedNames({ items })).not.toContain('shorts')
   expect(suggestedNames({ items })).toContain('brown boots')
+})
+
+const upTo19From = (coldest: number): Weather => ({ coldest, warmest: 19, sky: 'cloudy' })
+
+const basesAt = (weather: Weather, bases: Item[]) =>
+  new Set(
+    outfitsFor({ items: [...bases, beigeChinos, brownBoots], weather }).map(
+      ({ base }) => base.name,
+    ),
+  )
+
+const from15UpTo = (warmest: number): Weather => ({ coldest: 15, warmest, sky: 'cloudy' })
+
+describe('on a warm day', () => {
+  const lightSweater = clothes('light sweater', {
+    type: 'sweater',
+    primaryColor: 'burgundy',
+    warmth: 'light',
+  })
+  const thinJacket = clothes('thin jacket', {
+    type: 'jacket',
+    warmth: 'light',
+    waterproofing: 'none',
+  })
+  const items = [whiteTShirt, lightSweater, thinJacket, beigeChinos, brownBoots]
+
+  test('nothing goes over the base from 18° on', () => {
+    expect(suggestedNames({ items, weather: upTo19From(17.9) })).toEqual(
+      expect.arrayContaining(['light sweater', 'thin jacket']),
+    )
+    expect(new Set(suggestedNames({ items, weather: upTo19From(18) }))).toEqual(
+      new Set(['white t-shirt', 'beige chinos', 'brown boots']),
+    )
+  })
+
+  test('unless the owner wants it', () => {
+    const weather = upTo19From(18)
+
+    expect(outfitFor({ items, weather, choices: { middle: 'wear' } }).middle).toBe(lightSweater)
+    expect(outfitFor({ items, weather, choices: { outer: 'wear' } }).outer).toBe(thinJacket)
+    expect(outfitFor({ items, weather, locked: idsOf(lightSweater) }).middle).toBe(lightSweater)
+  })
+
+  const turtleneck = clothes('turtleneck', {
+    type: 'turtleneck',
+    primaryColor: 'burgundy',
+    warmth: 'light',
+  })
+  const longSleeve = clothes('long-sleeve top', {
+    type: 'long-sleeve',
+    primaryColor: 'burgundy',
+    warmth: 'light',
+  })
+  const flannelShirt = clothes('flannel shirt', {
+    type: 'shirt',
+    primaryColor: 'burgundy',
+    warmth: 'warm',
+  })
+
+  test('a turtleneck stays at home when it gets to 20°', () => {
+    const bases = [lightBlueShirt, turtleneck]
+
+    expect(basesAt(from15UpTo(19.9), bases)).toContain('turtleneck')
+    expect(basesAt(from15UpTo(20), bases)).toEqual(new Set(['light blue shirt']))
+    expect(basesAt(from15UpTo(20), [turtleneck])).toEqual(new Set(['turtleneck']))
+  })
+
+  test('so do long-sleeve tops and warm ones, from 18° on', () => {
+    const bases = [lightBlueShirt, longSleeve, flannelShirt]
+
+    expect(basesAt(upTo19From(17.9), bases)).toEqual(
+      new Set(['light blue shirt', 'long-sleeve top', 'flannel shirt']),
+    )
+    expect(basesAt(upTo19From(18), bases)).toEqual(new Set(['light blue shirt']))
+    expect(basesAt(upTo19From(18), [longSleeve, flannelShirt])).toEqual(
+      new Set(['long-sleeve top', 'flannel shirt']),
+    )
+  })
+})
+
+test('a top that is worn alone comes out as often as one that goes with many sweaters', () => {
+  const sweaters = Array.from({ length: 10 }, (_, index) =>
+    clothes(`sweater ${index}`, { type: 'sweater', primaryColor: 'burgundy', warmth: 'light' }),
+  )
+  const turtleneck = clothes('turtleneck', {
+    type: 'turtleneck',
+    primaryColor: 'burgundy',
+    warmth: 'warm',
+  })
+  const items = [lightBlueShirt, ...sweaters, turtleneck, beigeChinos, brownBoots]
+  const weather: Weather = { coldest: 14, warmest: 16, sky: 'cloudy' }
+
+  const names = suggestedNames({ items, weather })
+
+  expect(names.filter((name) => name === 'turtleneck')).toHaveLength(25)
 })
 
 describe('what the owner decided', () => {
@@ -142,17 +246,17 @@ describe('the better an outfit is', () => {
   const best = [lightBlueShirt, burgundySweater, beigeChinos, brownBoots, blackRaincoat]
 
   test('the more often it comes out', () => {
-    // As dark as the sweater, which costs a few points.
-    const darkChinos = clothes('dark chinos', {
+    // A third color, which costs a few points.
+    const oliveChinos = clothes('olive chinos', {
       type: 'trousers',
-      primaryColor: 'navy',
+      primaryColor: 'olive',
       warmth: 'light',
     })
-    const names = suggestedNames({ items: [darkChinos, ...best] })
+    const names = suggestedNames({ items: [oliveChinos, ...best] })
     const timesOf = (name: string) => names.filter((other) => other === name).length
 
-    expect(timesOf('dark chinos')).toBeGreaterThan(0)
-    expect(timesOf('beige chinos')).toBeGreaterThan(3 * timesOf('dark chinos'))
+    expect(timesOf('olive chinos')).toBeGreaterThan(0)
+    expect(timesOf('beige chinos')).toBeGreaterThan(3 * timesOf('olive chinos'))
   })
 
   test('and one that is much worse never does', () => {

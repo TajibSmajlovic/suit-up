@@ -21,9 +21,13 @@ export const COLORS = [
   'burgundy',
   'red',
   'yellow',
+  'teal',
+  'light-green',
+  'taupe',
+  'pink',
 ] as const
 
-export const PATTERNS = ['solid', 'stripes', 'checks', 'print'] as const
+export const PATTERNS = ['solid', 'fine', 'stripes', 'checks', 'print'] as const
 
 export const MATERIALS = [
   'cotton',

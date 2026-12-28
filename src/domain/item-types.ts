@@ -34,11 +34,16 @@ type ItemTypeTraits = Readonly<{ slot: Slot; section: Section; weather: WeatherP
 /** Everything the app knows about a type. Adding a type means adding one row here. */
 export const ITEM_TYPES = {
   't-shirt': { slot: 'base', section: 'tops', weather: 'warmth' },
+  'long-sleeve': { slot: 'base', section: 'tops', weather: 'warmth' },
+  polo: { slot: 'base', section: 'tops', weather: 'warmth' },
   shirt: { slot: 'base', section: 'tops', weather: 'warmth' },
+  turtleneck: { slot: 'base', section: 'tops', weather: 'warmth' },
   sweater: { slot: 'middle', section: 'tops', weather: 'warmth' },
   'half-zip': { slot: 'middle', section: 'tops', weather: 'warmth' },
   sweatshirt: { slot: 'middle', section: 'tops', weather: 'warmth' },
+  'zip-sweatshirt': { slot: 'middle', section: 'tops', weather: 'warmth' },
   blazer: { slot: 'middle', section: 'tops', weather: 'warmth' },
+  vest: { slot: 'outer', section: 'outerwear', weather: 'warmth-and-waterproofing' },
   jacket: { slot: 'outer', section: 'outerwear', weather: 'warmth-and-waterproofing' },
   coat: { slot: 'outer', section: 'outerwear', weather: 'warmth-and-waterproofing' },
   trousers: { slot: 'bottom', section: 'bottoms', weather: 'warmth' },

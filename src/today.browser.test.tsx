@@ -12,7 +12,9 @@ beforeEach(async () => {
 
 afterEach(() => vi.useRealTimers())
 
-const pieces = { name: /shirt|chinos|trousers|boots|shoes|half-zip|sweater|blazer|coat|jacket/i }
+const pieces = {
+  name: /shirt|chinos|trousers|boots|shoes|half-zip|sweater|polo|turtleneck|vest|blazer|coat|jacket/i,
+}
 
 test('Suit up leads to an outfit from any screen, and Again to another one', async () => {
   const app = await openApp('/wardrobe')

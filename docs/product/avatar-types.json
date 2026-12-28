@@ -1,6 +1,6 @@
 {
   "figure": [240, 600],
-  "note": "Units of the 240x600 figure. z: drawing order, low is behind. opening: polygon cut out so that the layer below shows. Under a middle or outer layer, clip the base layer to x 80-160, y 0-274. Base layer without a middle layer is tucked in: hidden below y 274 between x 66 and 174. shorts and shoes are derived, not drawn yet.",
+  "note": "Units of the 240x600 figure. z: drawing order, low is behind. opening: polygon cut out so that the layer below shows. Under a middle or outer layer, clip the base layer to x 80-160, y 0-274. Base layer without a middle layer is tucked in: hidden below y 274 between x 66 and 174. shorts and shoes are derived, not drawn yet. long-sleeve, polo, turtleneck, zip-sweatshirt and vest have no tested frame yet, so they are missing here.",
   "types": {
     "t-shirt": {
       "slot": "base",

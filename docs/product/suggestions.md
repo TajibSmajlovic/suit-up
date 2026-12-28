@@ -21,14 +21,19 @@ and the random numbers are arguments, so the same input always gives the same ou
 ## Steps
 
 1. **Filter.** Keep clean items from the open wardrobe for this occasion. Shorts wait for a coldest hour of at least
-   18 °C, and boots for one under 20 °C. In rain or snow, leave out outerwear and footwear with waterproofing `none`,
+   18 °C, and boots for one under 20 °C. When there is a choice, turtlenecks stay at home if the warmest hour has 20 °C
+   or more, and long-sleeve tops and every `warm` base if the coldest has 18 °C or more. In rain or snow, leave out outerwear and footwear with waterproofing `none`,
    unless there is nothing else: wet shoes are better than no shoes.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer. In
-   rain the outer layer is required. A locked item is fixed in its slot.
+   rain or snow the outer layer is required. From 18 °C in the coldest hour there is no middle and no outer layer, and in
+   rain the outer layer is only optional, because an umbrella covers it. A locked item is fixed in its slot, and a layer
+   that the owner locked or set to Wear is there on a warm day too.
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong
    patterns (`checks`, `print`), or has a formality difference of 3 or more.
 4. **Score** the rest from 0 to 100.
-5. **Choose** at random among those within 10 points of the best. Better ones have a better chance.
+5. **Choose** at random among those within 10 points of the best. Better ones have a better chance. The chance of each
+   outfit is divided by the number of found outfits with the same base. Otherwise a shirt that goes with 14 sweaters would
+   push out a turtleneck that is worn alone.
 6. **Add accessories.** They never cause an outfit to be rejected.
 
 "Again" gives an outfit that differs in at least two items from every one already shown, or in one when
@@ -49,8 +54,20 @@ with "Not ideal, but it works." It also says when it may feel cold or warm, and 
 | Formality | 25     | Full for a difference up to 1, half for 2                                                                                                      |
 | Freshness | 15     | Grows with days since the item was worn. Tops rest longer than outerwear and footwear                                                          |
 
-Then subtract 15 for a blazer under a jacket, because it shows below the hem, 5 for a half-zip over a
-t-shirt, because it belongs over a shirt, and in rain 5 for outerwear and 5 for footwear that is not fully waterproof.
+Then subtract for each of these:
+
+| Reason                                                                                                  | Points |
+| ------------------------------------------------------------------------------------------------------- | ------ |
+| A blazer under a vest                                                                                   | 15     |
+| A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it | 15     |
+| A half-zip over a t-shirt or a long-sleeve top, because it belongs over the collar of a shirt or a polo | 5      |
+| In rain or snow, an outer layer with waterproofing `partial`, and the same for footwear                 | 2.5    |
+| In rain or snow, an outer layer with waterproofing `none` or no outer layer, and the same for footwear  | 5      |
+
+A blazer makes a casual piece look more formal. The base under it and the outer layer over it count as one level more
+formal, as long as they are less formal than the blazer. So a t-shirt (2), a blazer (4), a jacket (2), chinos (3) and
+ankle boots (3) are only one level apart. The bottom and the footwear stay as they are. This counts for the points and for
+what is rejected in step 3, but not for accessories.
 
 An item that is not in the [history](#history) counts as fresh. The note under the occasion and "Not ideal, but it works"
 leave freshness out, because they are about how the clothes go together today.
@@ -61,20 +78,24 @@ Colors are judged on the middle layer too, because it shows when the outer layer
 
 Warmth is added up in clo, the unit for insulation of clothing. The underwear counts as 0.06.
 
-| Type              | light | medium | warm |
-| ----------------- | ----- | ------ | ---- |
-| t-shirt           | 0.08  | 0.17   | 0.25 |
-| shirt             | 0.19  | 0.25   | 0.34 |
-| sweatshirt        | 0.28  | 0.34   | 0.45 |
-| sweater, half-zip | 0.25  | 0.36   | 0.45 |
-| blazer            | 0.36  | 0.42   | 0.48 |
-| trousers          | 0.15  | 0.24   | 0.35 |
-| jeans             | 0.20  | 0.24   | 0.35 |
-| shorts            | 0.06  | 0.08   | 0.11 |
-| jacket            | 0.30  | 0.55   | 0.90 |
-| coat              | 0.50  | 0.70   | 1.00 |
-| sneakers, shoes   | 0.02  | 0.04   | 0.06 |
-| boots             | 0.08  | 0.10   | 0.15 |
+| Type                       | light | medium | warm |
+| -------------------------- | ----- | ------ | ---- |
+| t-shirt                    | 0.08  | 0.17   | 0.25 |
+| long-sleeve                | 0.13  | 0.20   | 0.28 |
+| polo                       | 0.10  | 0.18   | 0.27 |
+| shirt                      | 0.19  | 0.25   | 0.34 |
+| turtleneck                 | 0.25  | 0.34   | 0.45 |
+| sweatshirt, zip-sweatshirt | 0.28  | 0.34   | 0.45 |
+| sweater, half-zip          | 0.25  | 0.36   | 0.45 |
+| blazer                     | 0.25  | 0.33   | 0.40 |
+| trousers                   | 0.15  | 0.24   | 0.35 |
+| jeans                      | 0.20  | 0.24   | 0.35 |
+| shorts                     | 0.06  | 0.08   | 0.11 |
+| vest                       | 0.13  | 0.22   | 0.30 |
+| jacket                     | 0.30  | 0.55   | 0.90 |
+| coat                       | 0.50  | 0.70   | 1.00 |
+| sneakers, shoes            | 0.02  | 0.04   | 0.06 |
+| boots                      | 0.08  | 0.10   | 0.15 |
 
 Needed for a light walk at apparent temperature `t`: `(33 - t) / 13.5 - 0.5`, kept between 0.25 and 2.2.
 A combination is too cold when it is more than 0.6 below that, and too warm when it is more than 0.7 above
@@ -85,6 +106,9 @@ it in the warmest hour without the outer layer. Closer than that, points go step
 | Less, in the coldest hour                             | 0.15             | 0.6       |
 | More, in the coldest hour                             | 0.15             | 0.95      |
 | More, in the warmest hour, when an outer layer is off | 0.3              | 1.1       |
+
+Without an outer layer there is nothing to take off, so the warmest hour counts too, but only half as much: the points
+for warmth go down by at most half because of it.
 
 People differ. When the trial shows that the owner is often cold or warm, Settings gets "I get cold easily / normal / I get
 warm easily", which shifts `t`.
@@ -109,11 +133,11 @@ An outfit from today or the day before does not come again, unless nothing else 
 
 ### Colors
 
-| Kind    | Colors                                            |
-| ------- | ------------------------------------------------- |
-| Neutral | black, white, gray, dark-gray, navy, beige, brown |
-| Muted   | burgundy, olive, light-blue                       |
-| Bright  | green, red, yellow, blue                          |
+| Kind    | Colors                                                   |
+| ------- | -------------------------------------------------------- |
+| Neutral | black, white, gray, dark-gray, navy, beige, brown, taupe |
+| Muted   | burgundy, olive, light-blue, teal, light-green, pink     |
+| Bright  | green, red, yellow, blue                                 |
 
 Blue denim counts as neutral. The 25 points shrink by a share for each of these:
 
@@ -124,25 +148,46 @@ Blue denim counts as neutral. The 25 points shrink by a share for each of these:
 | Each item with a pattern after the first                   | 30 %  |
 | Only neutral colors                                        | 10 %  |
 | Top and bottom are less than 12 apart in lightness, of 100 | 30 %  |
+| The same, when both have a lightness up to 35              | 10 %  |
 | Denim on denim                                             | 30 %  |
+
+Black, navy, burgundy, dark gray and brown have a lightness up to 35, and dark on dark is worn on purpose. A `fine`
+pattern looks plain from a distance, so it does not count as a pattern.
 
 ## Accessories
 
 Temperature is the apparent temperature in the coldest hour outside.
 
-| Accessory | Suggested when                                                | Chosen by                                            |
-| --------- | ------------------------------------------------------------- | ---------------------------------------------------- |
-| Hat       | below 4 °C. A cap: sun and at least 15 °C in the warmest hour | formality and color                                  |
-| Scarf     | below 8 °C                                                    | may be the only accent color                         |
-| Gloves    | below 2 °C                                                    | formality and color                                  |
-| Belt      | with trousers and jeans                                       | the same color as shoes or boots. With sneakers, any |
-| Glasses   | by day, without rain, cloud cover under 40 %                  | formality and color                                  |
-| Watch     | tagged for this occasion                                      | a strap in the color of the belt first               |
-| Bag       | tagged for this occasion                                      | formality and color                                  |
-| Umbrella  | rain, and the outer layer is not fully waterproof             | formality and color                                  |
+| Accessory | Suggested when                                                | Chosen by                                                                         |
+| --------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Hat       | below 4 °C. A cap: sun and at least 15 °C in the warmest hour | formality and color                                                               |
+| Scarf     | below 8 °C                                                    | may be the only accent color                                                      |
+| Gloves    | below 2 °C                                                    | formality and color                                                               |
+| Belt      | with trousers and jeans                                       | the same color as shoes or boots. With sneakers, the trousers, [see below](#belt) |
+| Glasses   | by day, without rain, cloud cover under 40 %                  | formality and color                                                               |
+| Watch     | tagged for this occasion                                      | a strap in the color of the belt, formality and color                             |
+| Bag       | tagged for this occasion                                      | formality and color                                                               |
+| Umbrella  | rain, and the outer layer is not fully waterproof             | formality and color                                                               |
 
 A hat with `light` warmth is a cap. Accessories 3 or more away in formality stay at home, except for those against the
 cold. Two strong patterns never meet here either.
+
+**Taking turns.** Formality and color bring up to half a point each, and a watch in the color of the belt 0.2 more. All
+options that are at most 0.1 behind the best one are equally good, and each outfit has its own order of them. So the same
+outfit always comes with the same scarf, and another outfit may come with another one, also when Replace or Without has
+changed one of its main pieces. The rest follow by their points. A watch in a color that is not neutral is as good as one in the color of the
+belt, when the outfit has only neutral colors.
+
+### Belt
+
+With shoes or boots, a belt has their color or stays at home. With sneakers, the main color of the trousers decides. A belt that
+matches goes before one that does not, and without a match any belt is fine. A belt is never an accent.
+
+| Trousers                                                                      | Belt         |
+| ----------------------------------------------------------------------------- | ------------ |
+| blue, light-blue, navy, teal                                                  | blue or navy |
+| brown, beige, taupe, olive, green, light-green, white, burgundy, yellow, pink | brown        |
+| black, gray, dark-gray, red                                                   | black        |
 
 Each accessory, the middle layer and the outer layer have three modes: Automatic follows the rules, Wear always adds
 one, and Without never does. Wear prefers an item for this occasion, and takes any clean one when there is none.
@@ -154,8 +199,7 @@ Today keeps one plan, in `localStorage`. It holds an outfit for each occasion, w
 day starts empty, with the same occasion.
 
 - **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
-  does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while
-  everything else stays. **Without** leaves out a layer or an accessory until the next day.
+  does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Without** leaves out a layer or an accessory until the next day.
 - An accessory put in with Replace stays until "Again", unless it is locked.
 - An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
 - Suit up on another screen leads to the outfit that is there. Only on Today does it make the next one.
@@ -202,13 +246,17 @@ These come from a trial with 20 invented items, work, 4 to 8 °C and rain:
 | Outfit                                                                              | Result                          |
 | ----------------------------------------------------------------------------------- | ------------------------------- |
 | Light blue shirt, burgundy sweater, beige chinos, brown ankle boots, black raincoat | about 100                       |
-| The same without a middle layer, with gray trousers and black shoes                 | about 63, too cold              |
+| The same without a middle layer, with gray trousers and black shoes                 | about 66, rather cold           |
 | White t-shirt, navy sweater, dark jeans, black oxford shoes, Gore-Tex jacket        | rejected, formality 5 against 2 |
 
-At -6 °C for relax, the best outfit had 69 points, because the wardrobe had no real winter jacket.
+In the trial, the best outfit at -6 °C for relax had 69 points, because the wardrobe had no real winter jacket.
 
-These examples are tests in `src/domain/outfit-score.test.ts`. On 184,409 invented outfits the app and the trial
-gave the same verdict, except for 12 that lie exactly on a limit.
+These examples are tests in `src/domain/outfit-score.test.ts`. The second one had 63 points until partly waterproof shoes
+began to cost 2.5 instead of 5. With the numbers from before that change, the app and the trial gave the same verdict on
+184,409 invented outfits, except for 12 that lie exactly on a limit.
+
+The rules for the new types, warm days, the same base, equally good accessories and belts with sneakers were tuned on
+2026-12-28 on the properties of the owner's 122 real items, outside the app.
 
 How long one suggestion takes on the owner's Mac, for invented wardrobes:
 
@@ -220,4 +268,6 @@ How long one suggestion takes on the owner's Mac, for invented wardrobes:
 | 100, all clean, for the occasion and in colors that go with anything | 0.3 s   | 0.4 s   |
 
 In the browser with a processor slowed down 6 times, the outfit of 100 mock items was on the screen after about 0.2
-seconds. It was not measured on a phone. If it is slow there, move it to a web worker.
+seconds. After the changes of 2026-12-28, 150 clothes of the first kind took the same time as before. The unlikely case, 150
+that are all clean and go with anything, takes about 3 seconds in cool weather, a fifth more than before, and 1 second
+in rain, almost twice as much. It was not measured on a phone. If it is slow there, move it to a web worker.

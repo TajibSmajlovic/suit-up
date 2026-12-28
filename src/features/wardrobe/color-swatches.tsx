@@ -3,7 +3,15 @@ import type { Color } from '@/domain/item.ts'
 import { copy } from '@/lib/copy.ts'
 
 /** A white check mark would disappear on these. */
-const LIGHT_COLORS: ReadonlySet<Color> = new Set(['white', 'light-blue', 'beige', 'yellow', 'gray'])
+const LIGHT_COLORS: ReadonlySet<Color> = new Set([
+  'white',
+  'light-blue',
+  'beige',
+  'yellow',
+  'gray',
+  'light-green',
+  'pink',
+])
 
 type ColorSwatchesProps = {
   colors: readonly Color[]

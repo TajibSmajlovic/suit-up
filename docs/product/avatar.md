@@ -31,3 +31,6 @@ item and applied after the values of the type.
 
 Automatic placement covers placement by hand by 97.5 % (median). The cap reaches 82 % and everything else at
 least 94 %. The values for `shorts` and `shoes` are derived, because no sample was drawn.
+
+`long-sleeve`, `polo`, `turtleneck`, `zip-sweatshirt` and `vest` came later and have no tested frame yet, so they are not in
+`avatar-types.json`. The avatar needs one for each before it can show them.

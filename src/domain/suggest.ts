@@ -18,10 +18,13 @@ import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   BOOTS_BELOW,
   CLOSE_TO_BEST,
+  LAYERS_BELOW,
   LESS_LIKELY_AFTER,
   NEW_PIECES,
   NO_REPEAT_DAYS,
   SHORTS_FROM,
+  TURTLENECKS_BELOW,
+  WARM_BASES_BELOW,
 } from './suggestion-rules.ts'
 
 /** The parts that an outfit cannot do without. */
@@ -119,9 +122,13 @@ function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (It
   if (choices[slot] === 'without') return [undefined]
 
   const isWanted = choices[slot] === 'wear'
+  const isWarm = weather.coldest >= LAYERS_BELOW
+  // Over a base in warm rain, an umbrella does as well as an outer layer.
+  if (!isWanted && isWarm && (slot === 'middle' || !weather.wet)) return [undefined]
+
   const forToday = cleanFor(slot, situation)
   const pool = isWanted && forToday.length === 0 ? cleanIn(slot, situation) : forToday
-  const isNeeded = isWanted || (slot === 'outer' && weather.wet !== undefined)
+  const isNeeded = isWanted || (slot === 'outer' && weather.wet !== undefined && !isWarm)
 
   return isNeeded && pool.length > 0 ? pool : [undefined, ...pool]
 }
@@ -131,6 +138,8 @@ function cleanFor(slot: MainSlot, situation: Situation): readonly Item[] {
   const clean = cleanIn(slot, situation).filter(
     (item) => item.occasions.includes(occasion) && isInSeason(item, weather),
   )
+  if (slot === 'base') return coolEnough(clean, weather)
+
   const dry = weather.wet ? preferring(clean, keepsSomeRainOut) : clean
   const belt = items.find(({ id, type }) => type === 'belt' && locked.includes(id))
 
@@ -144,6 +153,18 @@ function isInSeason({ type }: Item, { coldest }: Weather): boolean {
 
   return type !== 'boots' || coldest < BOOTS_BELOW
 }
+
+/** Leaves out the tops that are too much for a warm day, as long as there are others. */
+function coolEnough(bases: readonly Item[], { coldest, warmest }: Weather): readonly Item[] {
+  const withoutTurtlenecks =
+    warmest < TURTLENECKS_BELOW ? bases : preferring(bases, ({ type }) => type !== 'turtleneck')
+
+  return coldest < WARM_BASES_BELOW
+    ? withoutTurtlenecks
+    : preferring(withoutTurtlenecks, (item) => item.type !== 'long-sleeve' && !isWarmest(item))
+}
+
+const isWarmest = (item: Item) => 'warmth' in item && item.warmth === 'warm'
 
 const keepsSomeRainOut = (item: Item) => !('waterproofing' in item) || item.waterproofing !== 'none'
 
@@ -209,10 +230,20 @@ function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Roun
   return found
 }
 
-/** At random, where a better one has a better chance. */
+/**
+ * At random, where a better one has a better chance. Outfits with the same base share theirs, or a top that
+ * goes with every sweater would push out one that is worn alone.
+ */
 function pickOne(rated: readonly Rated[], random: number): Outfit | undefined {
   const best = rated.reduce((most, { points }) => Math.max(most, points), 0)
-  const chances = rated.map(({ points }) => Math.exp((points - best) / LESS_LIKELY_AFTER))
+  const withBase = new Map<ItemId, number>()
+  for (const { outfit } of rated) {
+    withBase.set(outfit.base.id, (withBase.get(outfit.base.id) ?? 0) + 1)
+  }
+  const chances = rated.map(
+    ({ outfit, points }) =>
+      Math.exp((points - best) / LESS_LIKELY_AFTER) / (withBase.get(outfit.base.id) ?? 1),
+  )
   let left = random * chances.reduce((sum, chance) => sum + chance, 0)
   const index = chances.findIndex((chance) => {
     left -= chance

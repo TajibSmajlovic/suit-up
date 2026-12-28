@@ -31,7 +31,11 @@ const isPictureType = (type: string): type is PictureType => Object.hasOwn(EXTEN
 
 const pictureTypes = Object.keys(EXTENSIONS).filter(isPictureType)
 
-/** Never edit it: a file from then may be the only copy left. */
+/**
+ * A backup holds everything exactly as the database does. When a stored shape or the values in it change,
+ * this gets another version and still has to read the older ones. Never edit an older version: a file from
+ * then may be the only copy left.
+ */
 const version1Schema = z.strictObject({
   version: z.literal(1),
   createdAt: z.iso.datetime(),
@@ -45,19 +49,20 @@ const version2Schema = version1Schema.extend({
   worn: z.array(wornOutfitSchema),
 })
 
-/**
- * A backup holds everything exactly as the database does. When a stored shape changes, this gets another
- * version and still has to read the older ones. Since version 3 there are checksums beside it.
- */
+/** Since this version there are checksums beside it. */
 const version3Schema = version2Schema.extend({ version: z.literal(3) })
 
+/** Items can have types, colors and a pattern that version 3 does not know. */
+const version4Schema = version3Schema.extend({ version: z.literal(4) })
+
 const contentsSchema = z.discriminatedUnion('version', [
+  version4Schema,
   version3Schema,
   version2Schema,
   version1Schema,
 ])
 
-type Contents = z.infer<typeof version3Schema>
+type Contents = z.infer<typeof version4Schema>
 type PictureEntry = Contents['pictures'][number]
 
 /** The SHA-256 of every other file in the zip. A zip has sums of its own, but the reader ignores them. */
@@ -121,7 +126,7 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
   )
 
   const contents: Contents = {
-    version: 3,
+    version: 4,
     createdAt,
     wardrobes,
     items,

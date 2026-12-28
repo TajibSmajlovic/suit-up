@@ -10,16 +10,16 @@ const list = (values: readonly string[]) => values.join(', ')
 export const AI_PROMPT = `PART 1: PROPERTIES
 Image 1 is a photo of one piece of my clothing. First write one JSON object in a code block that describes it. Use these field names and only the values listed here, spelled exactly like this:
 - "name": a short name in Bosnian, for example "Plava košulja"
-- "type": ${list(itemTypes)}. A sweater with a short zip at the neck is a half-zip. A cap is a hat.
+- "type": ${list(itemTypes)}. A sweater with a short zip at the neck is a half-zip. A sweatshirt or fleece with a full zip is a zip-sweatshirt. A high rolled or mock neck is a turtleneck. A T-shirt with long sleeves is a long-sleeve. A knitted shirt with a collar and a few buttons is a polo, also with long sleeves. Outerwear without sleeves is a vest. A cap is a hat.
 - "primaryColor": ${list(COLORS)}
 - "secondaryColor": one of the same colours, or null
-- "pattern": ${list(PATTERNS)}
+- "pattern": ${list(PATTERNS)}. Tiny dots or lines that look plain from a distance are fine.
 - "material": ${list(MATERIALS)}
-- "warmth": ${list(WARMTHS)}. Compare it with other pieces of the same type. An ordinary shirt is medium for a shirt, a thin summer shirt is light, a flannel shirt is warm. A cap is light. Leave this field out for ${list(typesWithWeather('none'))}.
+- "warmth": ${list(WARMTHS)}. Compare it with other pieces of the same type. An ordinary shirt is medium for a shirt, a thin summer shirt is light, a flannel shirt is warm. A polo with long sleeves is warmer than one with short sleeves. A cap is light. Leave this field out for ${list(typesWithWeather('none'))}.
 - "formality": a number from 1 to 5
   1 = sport and home: sweatshirt, shorts, T-shirt with a print
-  2 = casual: plain T-shirt, jeans, sneakers
-  3 = smart casual: sweater, half-zip, chinos, ankle boots
+  2 = casual: plain T-shirt, long-sleeve, zip-sweatshirt, vest, jeans, sneakers
+  3 = smart casual: polo, turtleneck, sweater, half-zip, chinos, ankle boots
   4 = business: shirt, dress trousers, blazer, coat
   5 = formal: black oxford shoes, suit
 - "waterproofing": ${list(WATERPROOFINGS)}. Only for ${list(typesWithWeather('warmth-and-waterproofing'))}.
@@ -40,9 +40,9 @@ Only the drawing style: a thin outline in a darker shade of the garment's own co
 
 POSE
 Front view, upright and symmetrical, as if worn by an invisible person standing straight. No person, no mannequin, no hanger.
-- Shirts, sweaters, T-shirts: sleeves hang down, slightly away from the body, exactly as on the shirt in Image 2. Shirts are buttoned up.
+- T-shirts, long-sleeve tops, polos, shirts, turtlenecks, sweaters: sleeves hang down, slightly away from the body, exactly as on the shirt in Image 2. Shirts and polos are buttoned up. The collar of a turtleneck is folded as it is worn.
 - Half-zip sweaters: the zip is open down to its end, the collar is folded apart in a V, and the dark inside of the back is visible in the opening. No shirt underneath.
-- Jackets and coats: open at the front, with the dark inside of the back visible, as on the jacket in Image 2.
+- Zip sweatshirts, vests, jackets and coats: open at the front, with the dark inside of the back visible, as on the jacket in Image 2.
 - Blazers: closed with one button, with the dark inside visible in the opening above it.
 - Trousers: legs straight and parallel, with a narrow gap between them.
 - Shoes: both shoes from the front, side by side, as in Image 2.

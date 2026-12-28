@@ -14,7 +14,7 @@ afterAll(() => goTo(testAddress))
 test('mock clothes never reach the real wardrobe', async () => {
   await startMockWardrobe()
 
-  expect(await countMockItems()).toBe(25)
+  expect(await countMockItems()).toBe(30)
   expect(await readItems(await connect())).toEqual([])
 })
 
@@ -23,11 +23,11 @@ test('a reload keeps what changed, and a new tab starts fresh', async () => {
   await deleteOneMockItem()
 
   await startMockWardrobe()
-  expect(await countMockItems()).toBe(24)
+  expect(await countMockItems()).toBe(29)
 
   openTab()
   await startMockWardrobe()
-  expect(await countMockItems()).toBe(25)
+  expect(await countMockItems()).toBe(30)
 })
 
 test('the address chooses the wardrobe to start from', async () => {

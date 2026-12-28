@@ -6,6 +6,8 @@ import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   ACCENT,
   ACCESSORY_SHARES,
+  AS_GOOD_AS_BEST,
+  BELTS_FOR_BOTTOM,
   CAP_FROM,
   FORMALITY_CLASH,
   LOOKS,
@@ -21,6 +23,7 @@ export type Need = Readonly<{
     | 'sun'
     | 'no-sun'
     | 'footwear'
+    | 'bottom'
     | 'shorts'
     | 'occasion'
     | 'rain'
@@ -44,10 +47,10 @@ const NEEDS: Record<AccessorySlot, (weather: Weather, outfit: Outfit) => Need> =
 
     return { isNeeded, because: isNeeded ? 'sun' : 'no-sun' }
   },
-  belt: (_weather, { bottom }) => {
-    const isNeeded = bottom.type !== 'shorts'
+  belt: (_weather, { bottom, footwear }) => {
+    if (bottom.type === 'shorts') return { isNeeded: false, because: 'shorts' }
 
-    return { isNeeded, because: isNeeded ? 'footwear' : 'shorts' }
+    return { isNeeded: true, because: footwear.type === 'sneakers' ? 'bottom' : 'footwear' }
   },
   watch: () => ({ isNeeded: true, because: 'occasion' }),
   bag: () => ({ isNeeded: true, because: 'occasion' }),
@@ -125,18 +128,56 @@ export function accessoryOptions(
   const isForToday = (item: Item) => item.occasions.includes(situation.occasion)
   const options = isWanted ? preferring(suitable, isForToday) : suitable.filter(isForToday)
 
-  return options
-    .map((item) => ({ item, share: shareOf(item, outfit, worn) }))
+  return bestFirst(
+    options.map((item) => ({ item, share: shareOf(item, outfit, worn) })),
+    outfit,
+  )
+}
+
+type Rated = Readonly<{ item: Item; share: number }>
+
+/** Those that are as good as the best one take turns: each outfit has its own order of them. */
+function bestFirst(options: readonly Rated[], outfit: Outfit): Item[] {
+  const best = Math.max(...options.map(({ share }) => share))
+  const isAsGood = ({ share }: Rated) => best - share <= AS_GOOD_AS_BEST + ROUNDING_ERROR
+  const turns = options
+    .filter(isAsGood)
+    .map(({ item }) => ({ item, turn: turnOf(item, outfit) }))
+    .toSorted((one, other) => one.turn - other.turn)
+  const others = options
+    .filter((option) => !isAsGood(option))
     .toSorted((one, other) => other.share - one.share)
-    .map(({ item }) => item)
+
+  return [...turns, ...others].map(({ item }) => item)
+}
+
+/** Shares are sums of fractions, so two that differ by exactly 0.1 can come out a hair further apart. */
+const ROUNDING_ERROR = 1e-9
+
+/** Looks random and is always the same for the same clothes (FNV-1a), so nothing changes on its own. */
+function turnOf(item: Item, outfit: Outfit): number {
+  let hash = 0x81_1c_9d_c5
+  for (const character of [item, ...piecesOf(outfit)].map(({ id }) => id).join()) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), 0x01_00_01_93)
+  }
+
+  return hash >>> 0
 }
 
 function shareOf(item: Item, outfit: Outfit, worn: readonly Item[]): number {
+  const formality = ACCESSORY_SHARES.formality * (formalityApart(item, outfit) <= 1 ? 1 : 0.5)
+  if (item.type === 'belt') {
+    // Footwear other than sneakers has left only belts in its own color, so there this changes nothing.
+    return (
+      formality + Number(BELTS_FOR_BOTTOM[outfit.bottom.primaryColor].includes(item.primaryColor))
+    )
+  }
+
   const belt = worn.find(({ type }) => type === 'belt')
   const isLikeBelt = item.type === 'watch' && belt?.primaryColor === item.primaryColor
 
   return (
-    ACCESSORY_SHARES.formality * (formalityApart(item, outfit) <= 1 ? 1 : 0.5) +
+    formality +
     ACCESSORY_SHARES.color * accentShare(item, worn) +
     (isLikeBelt ? ACCESSORY_SHARES.watchLikeBelt : 0)
   )

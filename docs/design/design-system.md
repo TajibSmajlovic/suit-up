@@ -98,5 +98,5 @@ forecast, and no result.
 
 ## Decided when needed
 
-The icon of the app is a placeholder. The swatches for dark gray, blue, olive and yellow were not drawn, so
+The icon of the app is a placeholder. The swatches for dark gray, blue, olive, yellow, teal, light green, taupe and pink were not drawn, so
 their `--garment-*` values in `src/app.css` are our own.

@@ -42,6 +42,10 @@
   --garment-burgundy: #6d2433;
   --garment-red: #a8452f;
   --garment-yellow: #d9b13b;
+  --garment-teal: #117a80;
+  --garment-light-green: #b7cdb0;
+  --garment-taupe: #94786c;
+  --garment-pink: #eaa3b3;
 }
 
 @theme inline {

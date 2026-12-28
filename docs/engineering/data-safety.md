@@ -15,6 +15,11 @@ The phone holds the only copy of the wardrobe. There is no server to restore it 
 A new property on an item needs a new version too, because records are parsed strictly when read. A
 record that does not parse stops the screen with an error instead of showing wrong clothes.
 
+A new value of a property that is already there, such as another type or color, needs no new version of the database.
+Every stored record stays valid as it is, so there is nothing to convert. An old window that is still open cannot read an
+item with the new value and shows the error screen until it is opened again, and a new version would not help it either.
+A [backup](#backup) does get a new version, because an older app can meet that file at any time.
+
 When two windows are open, the old one closes its connection as soon as the new one needs to upgrade.
 
 ## Writes
@@ -39,7 +44,7 @@ When the picture of an item is missing, there is no backup, and the message name
 unnoticed. The app reads each new backup back before it hands it over, with the same code as a restore. A restore refuses
 a backup with a wrong checksum, with the same id twice, or with an item that points to something that is not in it.
 
-A backup has a version of its own. When a stored shape changes, or there is something new to keep, raise it, and keep reading every
+A backup has a version of its own. When a stored shape changes, a property gets a new value, or there is something new to keep, raise it, and keep reading every
 older version: the file may be the only copy left. `src/data/old-backups/` holds a backup of every version before the
 current one. Never edit them. When you raise the version, first add a backup made by the old code.
 

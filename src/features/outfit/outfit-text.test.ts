@@ -65,6 +65,16 @@ describe('the decision about a scarf', () => {
   })
 })
 
+test('a belt goes with the footwear, and with sneakers it goes with the trousers', () => {
+  const belt = clothes('belt', { type: 'belt', primaryColor: 'brown' })
+  const sneakers = clothes('sneakers', { type: 'sneakers', warmth: 'light', waterproofing: 'none' })
+
+  expect(decisionOn('belt', lookWith({ items: [belt] }))).toBe('Yes, with the footwear')
+  expect(
+    decisionOn('belt', lookWith({ items: [belt] }, { ...warmOutfit, footwear: sneakers })),
+  ).toBe('Yes, with the trousers')
+})
+
 test('the note names what the rain gets through', () => {
   expect(noteOn(lookWith({ weather: rainy }), true)).toBe(
     'Warm enough for 7°. Jacket and footwear are waterproof.',

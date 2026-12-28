@@ -41,7 +41,7 @@ test('an item sent to the laundry is found with a filter', async () => {
   await app.getByRole('link', { name: 'Wardrobe' }).first().click()
 
   await app.getByRole('link', { name: 'Filters' }).click()
-  await app.getByRole('button', { name: 'Green' }).click()
+  await app.getByRole('button', { name: 'Green', exact: true }).click()
   await app.getByRole('button', { name: 'In the laundry' }).click()
   await app.getByRole('link', { name: 'Show 1 item' }).click()
 
@@ -116,7 +116,7 @@ test('clothes move to a new wardrobe, and Undo brings them back', async () => {
   await expect.element(app.getByText('Your wardrobe is empty')).toBeVisible()
 
   await app.getByRole('button', { name: 'Lake house, choose another wardrobe' }).click()
-  await app.getByRole('button', { name: 'City flat 20 items' }).click()
+  await app.getByRole('button', { name: 'City flat 25 items' }).click()
   await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
   await app.getByRole('link', { name: 'Move clothes' }).click()
   await app.getByRole('button', { name: 'Rain jacket' }).click()
@@ -206,7 +206,7 @@ test('a restore also brings back a picture that was lost', async () => {
   await app.getByRole('link', { name: 'Settings' }).click()
   await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
   await app.getByRole('button', { name: 'Replace' }).click()
-  await expect.element(app.getByText('25 items are back')).toBeVisible()
+  await expect.element(app.getByText('30 items are back')).toBeVisible()
   await app.getByRole('link', { name: 'Wardrobe' }).click()
 
   await expect.element(row.getByRole('presentation')).toBeVisible()
@@ -229,7 +229,7 @@ test('a backup brings everything back when no screen opens', async () => {
   await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
   const question = app.getByRole('dialog', { name: 'Replace all your clothes?' })
   await expect
-    .element(question.getByText(/^The backup from 1 December 2026 has 25 items/))
+    .element(question.getByText(/^The backup from 1 December 2026 has 30 items/))
     .toBeVisible()
   await question.getByRole('button', { name: 'Replace' }).click()
 

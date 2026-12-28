@@ -20,6 +20,9 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | Several wardrobes, one of them open                              | Clothes can be in more than one place, and only those at hand can be worn     | 2026-12-28 |
 | The bow tie ties itself when the app opens                       | The owner asked for it. It takes under a second and nobody waits for it       | 2026-12-28 |
 | An import never moves, removes or changes anything unasked       | The owner can correct an item, and the next package must not undo it          | 2026-12-28 |
+| A turtleneck is a base, worn alone or under a blazer             | As a sweater it came over shirts, which the owner never wears                 | 2026-12-28 |
+| A blazer goes under a jacket too, also over a t-shirt            | The owner wears it so. Only a vest over it still costs points                 | 2026-12-28 |
+| Types and rules that fit the owner's real clothes                | The first rules gave sweaters in summer and never showed some scarves         | 2026-12-28 |
 | pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                       | 2026-12-27 |
 
 ## Technical choices
@@ -51,6 +54,9 @@ These are ours and can change without asking, as long as the product stays the s
 | The forecast in `localStorage`, not in the database                        | It is there before the first screen shows, and a lost forecast is no loss                         |
 | The plan of the day in `localStorage`                                      | It is worth one day, so it needs no backup and no version of the database                         |
 | Accessories are worked out again, not stored                               | They follow the weather, the footwear and the choices, so a stored list would get old             |
+| Equally good accessories take turns by a hash of the clothes               | At random, the scarf would change at every look at the screen. Stored, it would get old           |
+| Outfits with the same base share one chance                                | Otherwise a top that goes with many sweaters pushes out one that is worn alone                    |
+| A new type or color raises the version of the backup, not of the database  | Stored records stay valid, but an older app must not take the file for one of its own             |
 | The history is stored by day and occasion, without an id                   | A second tap can never save the same outfit twice                                                 |
 | The history holds the ids of items, not copies                             | A new name or drawing shows there too. The cost: a deleted item is only a number                  |
 | Every combination of clothes is tried                                      | 100 items take a fraction of a second, so nothing smarter is needed                               |

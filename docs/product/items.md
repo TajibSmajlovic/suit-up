@@ -22,12 +22,22 @@ going out, and a family home with fewer and more relaxed ones.
 
 Agreed on 2026-12-27. The upper body has three layers with at most one item in each:
 
-- **Base** is always there: a t-shirt or a shirt.
-- **Middle** comes when it is needed: a sweater, half-zip, sweatshirt or blazer.
-- **Outer** comes when it is needed: a jacket or a coat.
+- **Base** is always there: a t-shirt, long-sleeve top, polo, shirt or turtleneck.
+- **Middle** comes when it is needed: a sweater, half-zip, sweatshirt, zip sweatshirt or blazer.
+- **Outer** comes when it is needed: a vest, a jacket or a coat.
 
 A shirt under a half-zip has to work in the suggestion and on the figure from the start: the shirt collar
 stays visible, and a jacket or coat can go over both.
+
+Agreed on 2026-12-28, from the owner's real clothes:
+
+- A **turtleneck** is worn alone or under a blazer, never over a shirt. A mock neck is one too.
+- A **polo** has a collar. One with long sleeves is a polo with more warmth.
+- A **long-sleeve top** is a t-shirt with long sleeves, without a collar.
+- A **zip sweatshirt** opens all the way. A fleece with a full zip is one too: it is worn like a jacket in mild weather
+  and under a winter jacket in the cold, and the middle layer allows both.
+- A **blazer** goes over a t-shirt too, and under a jacket or a coat.
+- A **vest** is outerwear without sleeves, for dry days and not with a blazer.
 
 The half-zip is a type of its own so that a suggestion can prefer it over a shirt. This is a proposal.
 
@@ -40,18 +50,19 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 
 - **Warmth** compares an item with others of its type. A `warm` t-shirt is still cooler than a `light`
   coat. A belt, glasses, watch, bag and umbrella have none.
-- **Waterproofing** exists only on jackets, coats and footwear.
+- **Waterproofing** exists only on vests, jackets, coats and footwear.
 - **Formality** tells whether items belong together:
 
   | Level | Meaning        | Examples                                 |
   | ----- | -------------- | ---------------------------------------- |
   | 1     | Sport and home | sweatshirt, shorts, t-shirt with a print |
   | 2     | Casual         | plain t-shirt, jeans, sneakers           |
-  | 3     | Smart casual   | sweater, chinos, ankle boots             |
+  | 3     | Smart casual   | polo, sweater, chinos, ankle boots       |
   | 4     | Business       | shirt, gray trousers, coat               |
   | 5     | Formal         | black oxford shoes, suit                 |
 
 - **Occasions** are the owner's own choice for each item. Formality then checks the whole outfit.
+- **Pattern** `fine` is for tiny dots or lines that look plain from a distance. It goes with everything, as `solid` does.
 - **Material** is optional and only helps, for example against denim on denim.
 
 ## Pictures

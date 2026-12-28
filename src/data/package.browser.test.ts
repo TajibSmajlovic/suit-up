@@ -27,7 +27,7 @@ test('a package is compared with the clothes that are already there', async () =
 
   const review = await openMockPackage()
 
-  expect(review.skipped).toBe(23)
+  expect(review.skipped).toBe(28)
   expect(await describeSteps(review.items)).toEqual({
     'Camel coat': ['changed', ['warmth', 'occasions']],
     'Navy umbrella': ['changed', ['secondaryColor', 'material']],
@@ -50,12 +50,12 @@ test('what was saved from a package is skipped when it comes again', async () =>
 
     return step.kind === 'ready' ? [step.item] : []
   })
-  expect([first.skipped, first.items.length, ready.length]).toEqual([0, 34, 31])
+  expect([first.skipped, first.items.length, ready.length]).toEqual([0, 39, 36])
   await storeItems(database, ready, first.pictures)
 
   const again = await openMockPackage()
 
-  expect(again.skipped).toBe(31)
+  expect(again.skipped).toBe(36)
   expect(again.items.map(({ draft }) => draft.name)).toEqual([
     'Navy baseball cap',
     'Navy half-zip',

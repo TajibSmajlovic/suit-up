@@ -1,9 +1,11 @@
 import type { Outlook } from './forecast.ts'
 import { isAccessorySlot, type ItemType, type MainSlot } from './item-types.ts'
-import { COLORS, type Item, type ItemId } from './item.ts'
-import { isStrongPattern, isWaterproof, slotOf, type Outfit } from './outfit.ts'
+import { COLORS, type Item, type ItemId, type ItemProperties } from './item.ts'
+import { hasVisiblePattern, isStrongPattern, slotOf, type Outfit } from './outfit.ts'
 import {
+  BLAZER_LIFTS,
   CLO,
+  DARK_UP_TO,
   FORMALITY_CLASH,
   LEAST_FRESH,
   LOOKS,
@@ -17,6 +19,7 @@ import {
   TOO_WARM,
   TOO_WARM_WITHOUT_OUTER,
   UNDERWEAR_CLO,
+  WARMEST_HOUR_WITHOUT_OUTER,
 } from './suggestion-rules.ts'
 
 export type Weather = Pick<Outlook, 'coldest' | 'warmest' | 'sky' | 'wet'>
@@ -62,12 +65,20 @@ type SharedTraits = Readonly<{
 
 /** Worked out once for each item, because a wardrobe has millions of combinations. */
 export type Traits = SharedTraits &
-  Readonly<{ type: ItemType | 'none'; clo: number; lightness: number; isWaterproof: boolean }>
+  Readonly<{
+    type: ItemType | 'none'
+    clo: number
+    /** Compared with others of its type. */
+    isWarm: boolean
+    lightness: number
+    waterproofing: ItemProperties['waterproofing']
+  }>
 
 /** A layer that is left out changes nothing about the rest. */
 const NO_LAYER: Traits = {
   type: 'none',
   clo: 0,
+  isWarm: false,
   pieces: 0,
   freshness: 0,
   mostFormal: 0,
@@ -78,13 +89,13 @@ const NO_LAYER: Traits = {
   bright: 0,
   muted: 0,
   lightness: 0,
-  isWaterproof: false,
+  waterproofing: 'none',
 }
 
 export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
   if (!item) return NO_LAYER
 
-  const { type, formality, pattern, primaryColor: color } = item
+  const { type, formality, primaryColor: color } = item
   const isDenim = type === 'jeans' || item.material === 'denim'
   // Blue is the color that denim is expected to have, so it does not stand out.
   const isPlainDenim = isDenim && (color === 'blue' || color === 'light-blue')
@@ -94,17 +105,18 @@ export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
   return {
     type,
     clo: cloOf(item),
+    isWarm: 'warmth' in item && item.warmth === 'warm',
     pieces: 1,
     freshness: freshnessOf(item, lastWorn),
     mostFormal: formality,
     leastFormal: formality,
-    patterns: Number(pattern !== 'solid'),
+    patterns: Number(hasVisiblePattern(item)),
     strongPatterns: Number(isStrongPattern(item)),
     denim: Number(isDenim),
     bright: strength === 'bright' ? bit : 0,
     muted: strength === 'muted' ? bit : 0,
     lightness,
-    isWaterproof: isWaterproof(item),
+    waterproofing: 'waterproofing' in item ? item.waterproofing : 'none',
   }
 }
 
@@ -139,7 +151,8 @@ export type Inside = Readonly<{
   pieces: InsidePieces
   traits: SharedTraits
   clo: number
-  isTopLikeBottom: boolean
+  /** The share of the points for colors that is lost when the top and the bottom look like one piece. */
+  lostToLikeness: number
 }>
 
 export function insideOf(pieces: InsidePieces): Inside {
@@ -148,10 +161,29 @@ export function insideOf(pieces: InsidePieces): Inside {
 
   return {
     pieces,
-    traits: together(together(base, middle), together(bottom, footwear)),
+    traits: together(together(liftedBy(middle, base), middle), together(bottom, footwear)),
     clo: UNDERWEAR_CLO + base.clo + middle.clo + bottom.clo + footwear.clo,
-    isTopLikeBottom: Math.abs(top.lightness - bottom.lightness) < SAME_LIGHTNESS,
+    lostToLikeness: likenessOf(top, bottom),
   }
+}
+
+/** A t-shirt or a casual jacket looks more formal with a blazer. */
+function liftedBy(middle: Traits, piece: Traits): Traits {
+  if (middle.type !== 'blazer' || piece.type === 'none') return piece
+  if (piece.mostFormal >= middle.mostFormal) return piece
+
+  return {
+    ...piece,
+    mostFormal: piece.mostFormal + BLAZER_LIFTS,
+    leastFormal: piece.leastFormal + BLAZER_LIFTS,
+  }
+}
+
+function likenessOf(top: Traits, bottom: Traits): number {
+  if (Math.abs(top.lightness - bottom.lightness) >= SAME_LIGHTNESS) return 0
+  const areDark = top.lightness <= DARK_UP_TO && bottom.lightness <= DARK_UP_TO
+
+  return areDark ? LOST_COLOR.darkTopLikeBottom : LOST_COLOR.topLikeBottom
 }
 
 function together(one: SharedTraits, other: SharedTraits): SharedTraits {
@@ -169,7 +201,7 @@ function together(one: SharedTraits, other: SharedTraits): SharedTraits {
 }
 
 export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
-  const all = together(inside.traits, outer)
+  const all = together(inside.traits, liftedBy(inside.pieces.middle, outer))
   if (isClash(all)) return 'clash'
 
   const warmth = warmthShare(inside, outer, demands)
@@ -177,7 +209,7 @@ export function rate(inside: Inside, outer: Traits, demands: Demands): Verdict {
 
   return (
     POINTS.warmth * warmth +
-    POINTS.colors * colorShare(all, inside.isTopLikeBottom) +
+    POINTS.colors * colorShare(all, inside.lostToLikeness) +
     POINTS.formality * (formalityRange(all) < FORMALITY_CLASH - 1 ? 1 : 0.5) +
     POINTS.freshness * (all.freshness / all.pieces) -
     lostPoints(inside.pieces, outer, demands)
@@ -204,7 +236,11 @@ function warmthShare(
 
   const share = over < 0 ? shareLeft(-over, TOO_COLD) : shareLeft(over, TOO_WARM)
   // Whoever wears an outer layer can take it off in the warmest hour.
-  return outer.type === 'none' ? share : share * shareLeft(overWithoutOuter, TOO_WARM_WITHOUT_OUTER)
+  const warmestShare = shareLeft(overWithoutOuter, TOO_WARM_WITHOUT_OUTER)
+
+  return outer.type === 'none'
+    ? share * (1 - WARMEST_HOUR_WITHOUT_OUTER * (1 - warmestShare))
+    : share * warmestShare
 }
 
 /** How an outfit that is good enough will feel: a little cold, a little warm, or just right. */
@@ -224,7 +260,7 @@ function shareLeft(distance: number, { from, to }: { from: number; to: number })
 
 function colorShare(
   { bright, muted, patterns, denim }: SharedTraits,
-  isTopLikeBottom: boolean,
+  lostToLikeness: number,
 ): number {
   const brightColors = countBits(bright)
   const colors = brightColors + countBits(muted)
@@ -235,7 +271,7 @@ function colorShare(
     LOST_COLOR.thirdColor * Math.max(0, colors - 2) -
     LOST_COLOR.secondPattern * Math.max(0, patterns - 1) -
     (colors === 0 ? LOST_COLOR.onlyNeutral : 0) -
-    (isTopLikeBottom ? LOST_COLOR.topLikeBottom : 0) -
+    lostToLikeness -
     (denim > 1 ? LOST_COLOR.denimOnDenim : 0)
 
   return Math.max(0, share)
@@ -246,11 +282,17 @@ function lostPoints(
   outer: Traits,
   { isWet }: Demands,
 ): number {
+  const isBlazer = middle.type === 'blazer'
+  const coversTurtleneck =
+    base.type === 'turtleneck' && middle.type !== 'none' && (!isBlazer || base.isWarm)
+  const lacksCollar =
+    middle.type === 'half-zip' && (base.type === 't-shirt' || base.type === 'long-sleeve')
+
   return (
-    (middle.type === 'blazer' && outer.type === 'jacket' ? LOST_POINTS.blazerUnderJacket : 0) +
-    (middle.type === 'half-zip' && base.type !== 'shirt' ? LOST_POINTS.halfZipOverTShirt : 0) +
-    (isWet && !outer.isWaterproof ? LOST_POINTS.notWaterproof : 0) +
-    (isWet && !footwear.isWaterproof ? LOST_POINTS.notWaterproof : 0)
+    (isBlazer && outer.type === 'vest' ? LOST_POINTS.blazerUnderVest : 0) +
+    (coversTurtleneck ? LOST_POINTS.turtleneckUnderMiddle : 0) +
+    (lacksCollar ? LOST_POINTS.halfZipWithoutCollar : 0) +
+    (isWet ? LOST_POINTS.wet[outer.waterproofing] + LOST_POINTS.wet[footwear.waterproofing] : 0)
   )
 }
 
