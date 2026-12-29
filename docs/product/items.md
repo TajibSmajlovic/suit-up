@@ -71,6 +71,15 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 - **Fits over a blazer** applies to jackets and coats. Yes allows the pairing without a penalty, No rules it out.
   Not sure leaves the answer open. This is the starting value for existing items too. Only the wearer can judge
   the fit reliably, since the drawing on the figure can look longer or roomier than the real jacket.
+- **Thickness** describes how much space a turtleneck or middle layer needs. Automatic estimates thin, regular or bulky
+  from light, medium or warm respectively. A manual choice never changes warmth.
+- **Room for layers** describes a jacket or coat. Automatic assumes a slim fit if Fits over a blazer is No.
+  Choosing Regular or Roomy can make space for a thick knit, but cannot override No for a blazer.
+- **Neckline** applies to sweaters. Automatic recognizes a V-neck or button neck from the name, including
+  “V-izrez”, “Henley” and “dugmad”. Otherwise it treats the opening as a crew neck.
+- **Zip style** applies to full-zip sweatshirts. Automatic treats a graphic, visible pattern, formality level 1
+  or a name indicating fleece or a hood as sporty. Otherwise it assumes a plain zip. A half-zip has its own type.
+
 - **Pattern** `fine` is for tiny dots or lines that look plain from a distance. It goes with everything, as `solid` does.
 - **Text or picture on the front** exists only on tops. It means lettering, a logo larger than a small emblem, or a
   picture that people notice. Such an item stays at home for work when there is another one, and it loses points under a

@@ -53,9 +53,27 @@ export const WATERPROOFINGS = ['none', 'partial', 'full'] as const
 /** 1 is sport and home, 5 is black tie. */
 export const FORMALITIES = [1, 2, 3, 4, 5] as const
 
+export const BULKS = ['thin', 'regular', 'bulky'] as const
+export const NECKLINES = ['crew', 'v-neck', 'buttoned'] as const
+export const ZIP_STYLES = ['plain', 'sport'] as const
+export const LAYER_ROOMS = ['slim', 'regular', 'roomy'] as const
+
+const bulk = z.enum(BULKS).optional()
+const neckline = z.enum(NECKLINES).optional()
+const zipStyle = z.enum(ZIP_STYLES).optional()
+const layerRoom = z.enum(LAYER_ROOMS).optional()
 const warmth = z.enum(WARMTHS)
 const waterproofing = z.enum(WATERPROOFINGS)
 const fitsOverBlazer = z.boolean().optional()
+const warmTypes = z.enum(typesWithWeather('warmth'))
+const layeringTypes = [
+  'turtleneck',
+  'sweater',
+  'sweatshirt',
+  'zip-sweatshirt',
+  'half-zip',
+  'blazer',
+] as const
 const weatherproofTypes = z.enum(typesWithWeather('warmth-and-waterproofing'))
 const blazerOuterwear = ['jacket', 'coat'] as const
 
@@ -112,8 +130,28 @@ export const itemSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     ...sharedProperties,
-    type: z.enum(typesWithWeather('warmth')),
+    type: warmTypes.exclude(layeringTypes),
     warmth,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: warmTypes.extract(layeringTypes).exclude(['sweater', 'zip-sweatshirt']),
+    warmth,
+    bulk,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: z.literal('sweater'),
+    warmth,
+    bulk,
+    neckline,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: z.literal('zip-sweatshirt'),
+    warmth,
+    bulk,
+    zipStyle,
   }),
   z.strictObject({
     ...sharedProperties,
@@ -127,6 +165,7 @@ export const itemSchema = z.discriminatedUnion('type', [
     warmth,
     waterproofing,
     fitsOverBlazer,
+    layerRoom,
   }),
 ])
 
@@ -143,6 +182,10 @@ export const everyProperty = z.object({
   warmth,
   waterproofing,
   fitsOverBlazer,
+  bulk,
+  layerRoom,
+  neckline,
+  zipStyle,
   // An item without a graphic stores nothing. In a package, `false` takes it away from an item that has one.
   hasGraphic: z.boolean().optional(),
 })
@@ -152,6 +195,9 @@ export type ItemProperties = z.infer<typeof everyProperty>
 export type Color = Item['primaryColor']
 export type Occasion = Item['occasions'][number]
 export type ItemStatus = Item['status']
+
+export const canSetBulk = (type: Item['type'] | undefined): boolean =>
+  layeringTypes.some((layer) => layer === type)
 
 export const canFitBlazer = (type: Item['type'] | undefined): boolean =>
   blazerOuterwear.some((outer) => outer === type)

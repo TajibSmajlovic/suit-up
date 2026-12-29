@@ -101,3 +101,16 @@ test.for([
 ])('%s is not a package', ([, contents]) => {
   expect(parsePackage(contents)).toBeUndefined()
 })
+
+test('an import keeps layering details and flags a thickness it cannot read', () => {
+  const items = [
+    { type: 'sweater', neckline: 'v-neck', bulk: 'thin' },
+    { type: 'jacket', layerRoom: 'roomy' },
+    { type: 'zip-sweatshirt', zipStyle: 'sport', bulk: 'warm' },
+  ]
+  expect(parsePackage({ version: 1, items })).toMatchObject([
+    { properties: { neckline: 'v-neck', bulk: 'thin' }, unsure: [] },
+    { properties: { layerRoom: 'roomy' }, unsure: [] },
+    { properties: { zipStyle: 'sport' }, unsure: ['bulk'] },
+  ])
+})

@@ -43,6 +43,11 @@ The values are those of `src/domain/item.ts`. The file differs from a stored ite
 - `hasGraphic` is `true` or `false` and says whether a top has
   [text or a picture on the front](items.md#properties). `false` takes it away from an item that has it. Missing leaves it
   as it is.
+- Optional [layering properties](items.md#properties) keep their previous values when omitted.
+  - `bulk` for turtlenecks and middle layers accepts `thin`, `regular` or `bulky`.
+  - `neckline` for sweaters accepts `crew`, `v-neck` or `buttoned`.
+  - `zipStyle` for zip sweatshirts accepts `plain` or `sport`.
+  - `layerRoom` for jackets and coats accepts `slim`, `regular` or `roomy`. Use the wearer's judgment.
 - `fitsOverBlazer` is an optional boolean for jackets and coats. Only include an answer from the wearer.
   A missing answer keeps the existing one. A photo cannot establish how much room the jacket leaves over a blazer.
 - `needsReview` lists the properties that Claude was not sure of. The app shows them as questions.

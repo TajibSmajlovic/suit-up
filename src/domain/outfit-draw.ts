@@ -4,7 +4,7 @@ import type { Outfit, PieceIds } from './outfit.ts'
 import type { Situation } from './situation.ts'
 import {
   LESS_LIKELY_AFTER,
-  OUTER_BALANCE,
+  BALANCE,
   RECENT_WEIGHTS,
   REPEAT_COST,
   REPEATED_FOOTWEAR_COST,
@@ -46,28 +46,39 @@ export function pickOne({ rated, random, situation, shown, wear }: Draw): Outfit
   return rated.at(index)?.outfit
 }
 
-/** A base shares its chance across all its outfits. Give a coat with few excellent
- * combinations a lift only in those combinations, even if it needs different shoes. */
+const balancedSlots = ['outer', 'middle', 'footwear'] as const
+
+/** A base shares its chance across all its outfits. Only near the best can a piece
+ * with few good combinations gain weight, and the combined advantage is bounded. */
 function balanceIn(rated: readonly Rated[], best: number, warm: boolean) {
   const bases = new Map<ItemId, number>()
-  const outers = new Map<ItemId, number>()
-  const close = best - OUTER_BALANCE.within
-  let most = 0
-  for (const {
-    outfit: { base, outer },
-    points,
-  } of rated) {
-    bases.set(base.id, (bases.get(base.id) ?? 0) + 1)
-    if (!warm || !outer || points < close) continue
-    const count = (outers.get(outer.id) ?? 0) + 1
-    outers.set(outer.id, count)
-    most = Math.max(most, count)
+  const counts = new Map<ItemId, number>()
+  const most = { outer: 0, footwear: 0, middle: 0 }
+  const close = best - BALANCE.within
+  for (const { outfit, points } of rated) {
+    const id = outfit.base.id
+    bases.set(id, (bases.get(id) ?? 0) + 1)
+    if (!warm || points < close) continue
+    for (const slot of balancedSlots) {
+      const piece = outfit[slot]
+      if (!piece) continue
+      const count = (counts.get(piece.id) ?? 0) + 1
+      counts.set(piece.id, count)
+      most[slot] = Math.max(most[slot], count)
+    }
   }
 
-  return ({ base, outer }: Outfit, points: number) => {
-    const count = outer && points >= close && outers.get(outer.id)
-    const lift = count ? Math.min(OUTER_BALANCE.maxLift, Math.sqrt(most / count)) : 1
-    return lift / (bases.get(base.id) ?? 1)
+  return (outfit: Outfit, points: number) => {
+    let lift = 1
+    if (warm && points >= close) {
+      for (const slot of balancedSlots) {
+        const piece = outfit[slot]
+        if (!piece) continue
+        const count = counts.get(piece.id) ?? 1
+        lift *= Math.min(BALANCE[slot], Math.sqrt(most[slot] / count))
+      }
+    }
+    return Math.min(lift, BALANCE.total) / (bases.get(outfit.base.id) ?? 1)
   }
 }
 
@@ -123,7 +134,7 @@ function repeatsIn(shown: readonly PieceIds[], { items, locked }: Draw['situatio
         outer: outer && byId.get(outer),
         top: top && byId.get(top),
         bottom: bottom && byId.get(bottom),
-        footwear,
+        footwear: footwear && byId.get(footwear),
       }
     })
 
@@ -134,19 +145,21 @@ function repeatsIn(shown: readonly PieceIds[], { items, locked }: Draw['situatio
       if (item) cost += costs.get(item.id) ?? 0
     }
     const { outer, middle, base, bottom, footwear } = outfit
-    if (recent.some((look) => look.bottom?.id === bottom.id && look.footwear === footwear.id)) {
+    if (recent.some((look) => look.bottom?.id === bottom.id && look.footwear?.id === footwear.id)) {
       cost += REPEATED_LOOK.bottomAndShoes
     }
-    if (
-      recent.some(
-        (look) =>
-          looksLike(look.outer, outer) &&
-          looksLike(look.top, middle ?? base) &&
-          looksLike(look.bottom, bottom),
-      )
-    ) {
-      cost += REPEATED_LOOK.silhouette
+    // A coat can hide the whole top. Indoors, changing only the coat changes nothing.
+    let indoors = false
+    let outdoors = false
+    for (const look of recent) {
+      if (!looksLike(look.bottom, bottom)) continue
+      const sameOuter = looksLike(look.outer, outer)
+      const sameFootwear = looksLike(look.footwear, footwear)
+      if ((sameOuter || sameFootwear) && looksLike(look.top, middle ?? base)) indoors = true
+      if (outer && sameOuter && sameFootwear) outdoors = true
     }
+    if (indoors) cost += REPEATED_LOOK.indoors
+    if (outdoors) cost += REPEATED_LOOK.outdoors
     return cost
   }
 }

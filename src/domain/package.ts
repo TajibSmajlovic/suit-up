@@ -23,6 +23,10 @@ const descriptionSchema = z.object({
   material: rules.material,
   warmth: rules.warmth.exactOptional(),
   waterproofing: rules.waterproofing.exactOptional(),
+  bulk: rules.bulk,
+  neckline: rules.neckline,
+  zipStyle: rules.zipStyle,
+  layerRoom: rules.layerRoom,
   fitsOverBlazer: rules.fitsOverBlazer,
   formality: rules.formality.exactOptional(),
   occasions: rules.occasions

@@ -387,6 +387,36 @@ describe('a jacket too short for a blazer', () => {
   })
 })
 
+test('a plain short sleeve and a full zip make the shortlist under either winter layer', () => {
+  const zip = clothes('plain zip', {
+    type: 'zip-sweatshirt',
+    warmth: 'medium',
+    formality: 2,
+    primaryColor: 'navy',
+  })
+  const trousers = clothes('chinos', { type: 'trousers', warmth: 'medium', primaryColor: 'olive' })
+  const weather = { ...dry, coldest: -2, warmest: -1 }
+  for (const type of ['jacket', 'coat'] as const) {
+    const outer = clothes(type, {
+      type,
+      warmth: 'warm',
+      waterproofing: 'full',
+      formality: type === 'coat' ? 4 : 2,
+    })
+    const items = [whiteTShirt, lightBlueShirt, zip, burgundySweater, trousers, brownBoots, outer]
+    for (const occasion of ['work', 'date', 'relax'] as const) {
+      const picks = outfitsFor({ items, weather, occasion })
+      expect(picks).toContainEqual({
+        base: whiteTShirt,
+        middle: zip,
+        outer,
+        bottom: trousers,
+        footwear: brownBoots,
+      })
+    }
+  }
+})
+
 describe('the better an outfit is', () => {
   const best = [lightBlueShirt, burgundySweater, beigeChinos, brownBoots, blackRaincoat]
 

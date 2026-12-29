@@ -718,3 +718,98 @@ describe('in the frost, with clothes as real ones are', () => {
     expect(under(lightBlueShirt)).toBeGreaterThan(under(piece('polo', 'light-blue', 'medium', 3)))
   })
 })
+
+describe('layering in a winter wardrobe', () => {
+  const weather = { coldest: -2, warmest: -1, sky: 'cloudy' } as const
+  const casual = { weather, occasion: 'relax' } as const
+  const jacket = piece('jacket', 'navy', 'warm', 2)
+  const zip = piece('zip-sweatshirt', 'gray', 'medium', 2)
+  const tee = piece('t-shirt', 'white', 'light', 2)
+  const polo = piece('polo', 'white', 'light', 3)
+  const plain = { base: tee, middle: zip, outer: jacket, bottom: darkJeans }
+  const score = (base: Item, middle = zip) => pointsOf({ ...plain, base, middle }, casual)
+
+  test('a simple tee or long sleeve beats a second collar under a full zip', () => {
+    const graphic = { ...tee, hasGraphic: true } as const
+    expect(score(tee)).toBeGreaterThan(score(graphic))
+    expect(score(graphic)).toBeGreaterThan(score(polo))
+    expect(score(piece('long-sleeve', 'white', 'medium', 2))).toBeGreaterThan(score(lightBlueShirt))
+    expect(score(tee, zip)).toBeGreaterThan(score(polo, piece('half-zip', 'gray', 'medium', 2)))
+  })
+
+  test('a plain zip can dress up, while fleece and a hood stay casual', () => {
+    const fleece = { ...zip, zipStyle: 'sport' } as const
+    for (const occasion of ['work', 'date'] as const) {
+      const forToday = (middle: Item) => pointsOf({ ...plain, middle }, { weather, occasion })
+      expect(forToday(zip)).toBeGreaterThan(forToday(fleece))
+      expect(forToday(zip)).toBeGreaterThan(forToday({ ...zip, name: 'Fleece' }))
+    }
+  })
+
+  test('a neat zip and tee with tailored trousers and boots can carry a dressier coat', () => {
+    const coat = piece('coat', 'navy', 'warm', 4)
+    const tailored = {
+      ...plain,
+      bottom: piece('trousers', 'olive', 'medium', 3),
+      footwear: brownBoots,
+    }
+    for (const occasion of ['work', 'date'] as const) {
+      const today = { weather, occasion }
+      expect(pointsOf({ ...tailored, outer: coat }, today)).toBeGreaterThan(
+        pointsOf(tailored, today),
+      )
+      expect(verdictOn({ ...tailored, footwear: blackShoes }, today)).toBe('clash')
+    }
+  })
+
+  test('a V-neck frames a collar, while a button neck leaves room for a tee', () => {
+    const v = { ...navySweater, neckline: 'v-neck' } as const
+    const buttons = { ...navySweater, neckline: 'buttoned' } as const
+    expect(score(lightBlueShirt, v)).toBeGreaterThan(score(lightBlueShirt, buttons))
+    expect(score(tee, buttons)).toBeGreaterThan(score(tee, v))
+    expect(score(tee, buttons)).toBeGreaterThan(score(polo, buttons))
+  })
+
+  test('thickness and room matter independently of insulation', () => {
+    const chunky = { ...navySweater, bulk: 'bulky' } as const
+    const close = { ...jacket, layerRoom: 'slim' } as const
+    const room = { ...jacket, layerRoom: 'roomy' } as const
+    expect(pointsOf({ ...plain, middle: chunky, outer: room }, casual)).toBeGreaterThan(
+      pointsOf({ ...plain, middle: chunky, outer: close }, casual),
+    )
+    const underBlazer = (base: Item) =>
+      pointsOf({ base, middle: grayBlazer, outer: jacket }, { weather, occasion: 'date' })
+    expect(underBlazer(turtleneck('medium'))).toBeGreaterThan(
+      underBlazer(withFormality(turtleneck('medium'), 2)),
+    )
+  })
+
+  test('a thick jacket cannot make thin trousers and shoes as suitable in frost', () => {
+    const warm = { ...example, outer: jacket, bottom: chinos('gray'), middle: burgundySweater }
+    const trousers = { ...warm, bottom: piece('trousers', 'gray', 'medium', 3) }
+    expect(pointsOf(trousers, casual)).toBeGreaterThan(pointsOf(warm, casual))
+    expect(pointsOf(trousers, casual)).toBeGreaterThan(
+      pointsOf(
+        {
+          ...trousers,
+          footwear: clothes('thin shoes', {
+            type: 'shoes',
+            warmth: 'light',
+            waterproofing: 'full',
+            primaryColor: 'brown',
+          }),
+        },
+        casual,
+      ),
+    )
+  })
+
+  test('dark plain jeans dress up with a blazer and leather footwear, without relaxing clashes', () => {
+    const office = (bottom: Item) => pointsOf({ middle: grayBlazer, bottom })
+    expect(office(darkJeans)).toBeGreaterThan(office(inColor(darkJeans, 'blue')))
+    expect(office(darkJeans)).toBeGreaterThan(office(withPattern(darkJeans, 'print')))
+    expect(
+      verdictOn({ base: whiteTShirt, middle: grayBlazer, bottom: darkJeans, footwear: blackShoes }),
+    ).toBe('clash')
+  })
+})

@@ -1,6 +1,7 @@
 import { ITEM_TYPES, type ItemType } from './item-types.ts'
 import {
   canFitBlazer,
+  canSetBulk,
   itemSchema,
   type Item,
   type ItemId,
@@ -41,7 +42,10 @@ export function canHave(type: ItemType | undefined, property: keyof ItemProperti
 
   if (property === 'warmth') return weather !== 'none'
   if (property === 'waterproofing') return weather === 'warmth-and-waterproofing'
-  if (property === 'fitsOverBlazer') return canFitBlazer(type)
+  if (property === 'fitsOverBlazer' || property === 'layerRoom') return canFitBlazer(type)
+  if (property === 'bulk') return canSetBulk(type)
+  if (property === 'neckline') return type === 'sweater'
+  if (property === 'zipStyle') return type === 'zip-sweatshirt'
   if (property === 'hasGraphic') return type !== undefined && ITEM_TYPES[type].section === 'tops'
 
   return true
@@ -49,7 +53,20 @@ export function canHave(type: ItemType | undefined, property: keyof ItemProperti
 
 /** The finished item, or the first property that still has to be filled in. */
 export function finishItem(draft: ItemDraft): { item: Item } | { missing: RequiredProperty } {
-  const { type, warmth, waterproofing, brand, notes, hasGraphic, fitsOverBlazer, ...shared } = draft
+  const {
+    type,
+    warmth,
+    waterproofing,
+    brand,
+    notes,
+    hasGraphic,
+    fitsOverBlazer,
+    bulk,
+    neckline,
+    zipStyle,
+    layerRoom,
+    ...shared
+  } = draft
   const missing = REQUIRED.find(
     (property) => canHave(type, property) && !isFilledIn(draft[property]),
   )
@@ -64,6 +81,10 @@ export function finishItem(draft: ItemDraft): { item: Item } | { missing: Requir
       ...(canHave(type, 'warmth') && { warmth }),
       ...(canHave(type, 'waterproofing') && { waterproofing }),
       ...(canFitBlazer(type) && fitsOverBlazer !== undefined && { fitsOverBlazer }),
+      ...(canSetBulk(type) && bulk && { bulk }),
+      ...(type === 'sweater' && neckline && { neckline }),
+      ...(type === 'zip-sweatshirt' && zipStyle && { zipStyle }),
+      ...(canFitBlazer(type) && layerRoom && { layerRoom }),
       ...(canHave(type, 'hasGraphic') && hasGraphic && { hasGraphic }),
     }),
   }

@@ -9,6 +9,10 @@ type Values = {
   readonly secondaryColor?: keyof typeof copy.colors | undefined
   readonly pattern?: keyof typeof copy.patterns | undefined
   readonly material?: keyof typeof copy.materials | undefined
+  readonly bulk?: keyof typeof copy.bulk | undefined
+  readonly neckline?: keyof typeof copy.neckline | undefined
+  readonly zipStyle?: keyof typeof copy.zipStyle | undefined
+  readonly layerRoom?: keyof typeof copy.layerRoom | undefined
   readonly warmth?: keyof typeof copy.warmths | undefined
   readonly waterproofing?: keyof typeof copy.waterproofings | undefined
   readonly fitsOverBlazer?: boolean | undefined
@@ -31,6 +35,10 @@ const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefine
   secondaryColor: ({ secondaryColor }) => secondaryColor && copy.colors[secondaryColor],
   pattern: ({ pattern }) => pattern && copy.patterns[pattern],
   material: ({ material }) => material && copy.materials[material],
+  bulk: ({ bulk }) => bulk && copy.bulk[bulk],
+  neckline: ({ neckline }) => neckline && copy.neckline[neckline],
+  zipStyle: ({ zipStyle }) => zipStyle && copy.zipStyle[zipStyle],
+  layerRoom: ({ layerRoom }) => layerRoom && copy.layerRoom[layerRoom],
   warmth: ({ warmth }) => warmth && copy.warmths[warmth],
   waterproofing: ({ waterproofing }) => waterproofing && copy.waterproofings[waterproofing],
   fitsOverBlazer: ({ fitsOverBlazer }) =>

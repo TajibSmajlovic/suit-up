@@ -86,3 +86,16 @@ test('only a top can have a graphic, and one without it stores nothing', () => {
   expect(finishItem({ ...top, hasGraphic: false })).not.toHaveProperty('item.hasGraphic')
   expect(finishItem({ ...filledIn, hasGraphic: true })).not.toHaveProperty('item.hasGraphic')
 })
+
+test('switching a sweater to a jacket drops its neckline and thickness', () => {
+  const result = finishItem({
+    ...filledIn,
+    type: 'jacket',
+    bulk: 'thin',
+    neckline: 'v-neck',
+    layerRoom: 'roomy',
+  })
+  expect(result).toEqual({
+    item: { ...filledIn, type: 'jacket', name: 'Camel coat', layerRoom: 'roomy' },
+  })
+})

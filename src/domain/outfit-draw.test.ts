@@ -65,3 +65,27 @@ test('Again remembers the visible layers even when the shirt changed, and the bo
     expect(timesRepeated([...recent, {}, {}])).toEqual(timesRepeated([]))
   }
 })
+
+test('Again recognises the same indoor look under another jacket and the same outdoor look over another sweater', () => {
+  const recent = [pieceIdsOf(first), {}, {}, {}]
+  const indoor = { ...first, outer: oliveJacket }
+  const outdoor = { ...first, middle: navySweater }
+  const changed = { ...outdoor, outer: oliveJacket }
+  for (const repeat of [indoor, outdoor]) {
+    const picks = draw([repeat, changed], recent)
+    expect(picks.filter((outfit) => outfit === repeat).length).toBeLessThan(50)
+  }
+})
+
+test('a pair with fewer close outfits gets a chance without dominating the draw', () => {
+  const rare = { ...first, footwear: blackShoes }
+  const picks = draw([
+    first,
+    { ...first, bottom: grayTrousers },
+    { ...first, middle: navySweater },
+    rare,
+  ])
+  const times = picks.filter((outfit) => outfit === rare).length
+  expect(times).toBeGreaterThan(25)
+  expect(times).toBeLessThan(50)
+})

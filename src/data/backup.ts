@@ -64,7 +64,11 @@ const version6Schema = version5Schema.extend({ version: z.literal(6) })
 /** Jackets and coats can say whether they fit over a blazer. */
 const version7Schema = version6Schema.extend({ version: z.literal(7) })
 
+// Layering details are optional. Older backups keep their original items.
+const version8Schema = version7Schema.extend({ version: z.literal(8) })
+
 const contentsSchema = z.discriminatedUnion('version', [
+  version8Schema,
   version7Schema,
   version6Schema,
   version5Schema,
@@ -74,8 +78,8 @@ const contentsSchema = z.discriminatedUnion('version', [
   version1Schema,
 ])
 
-type Contents = z.infer<typeof version7Schema>
-const CURRENT_VERSION: Contents['version'] = 7
+type Contents = z.infer<typeof version8Schema>
+const CURRENT_VERSION: Contents['version'] = 8
 
 /** All that this app can know about a backup from a newer one. */
 const newerSchema = z.looseObject({ version: z.int().gt(CURRENT_VERSION) })

@@ -5,6 +5,10 @@ import { Button } from '@/components/ui/button.tsx'
 import type { Pictures } from '@/data/items.ts'
 import { canHave, finishItem, type ItemDraft, type RequiredProperty } from '@/domain/item-draft.ts'
 import {
+  BULKS,
+  NECKLINES,
+  ZIP_STYLES,
+  LAYER_ROOMS,
   COLORS,
   imageIdSchema,
   MATERIALS,
@@ -35,7 +39,11 @@ type SheetProperty =
   | 'photoId'
   | 'secondaryColor'
   | 'material'
+  | LayerProperty
   | 'fitsOverBlazer'
+
+type LayerProperty = 'bulk' | 'neckline' | 'zipStyle' | 'layerRoom'
+type LayerValue<Key extends LayerProperty> = Exclude<ItemDraft[Key], undefined>
 
 const PICTURE = 'max-h-full max-w-full rounded-xl'
 
@@ -105,6 +113,29 @@ export function ItemForm(props: ItemFormProps) {
     value: valueText(property, draft),
     isUnsure: isUnsure(property),
   })
+
+  function layerField<Key extends LayerProperty>(
+    property: Key,
+    options: readonly LayerValue<Key>[],
+    names: Readonly<Record<LayerValue<Key>, string>>,
+  ) {
+    if (!canHave(draft.type, property)) return null
+    const select = (value: LayerValue<Key> | undefined) => choose({ [property]: value })
+    return (
+      <PropertyField
+        {...described(property)}
+        value={valueText(property, draft) ?? copy.automaticLayer}
+      >
+        <ChoicePills
+          options={options}
+          names={names}
+          chosen={options.filter((option) => option === draft[property])}
+          onPress={select}
+        />
+        <ClearButton automatic onPress={() => select(undefined)} />
+      </PropertyField>
+    )
+  }
 
   return (
     <form onSubmit={submit} className="mt-4">
@@ -244,6 +275,10 @@ export function ItemForm(props: ItemFormProps) {
       </PropertyField>
 
       <h2 className="mt-6 mb-1 text-section">{copy.itemForm.optional}</h2>
+      {layerField('bulk', BULKS, copy.bulk)}
+      {layerField('neckline', NECKLINES, copy.neckline)}
+      {layerField('zipStyle', ZIP_STYLES, copy.zipStyle)}
+      {layerField('layerRoom', LAYER_ROOMS, copy.layerRoom)}
       <PropertyField {...described('secondaryColor')} isOptional>
         <ColorSwatches
           colors={COLORS.filter((color) => color !== draft.primaryColor)}
@@ -292,10 +327,10 @@ export function ItemForm(props: ItemFormProps) {
   )
 }
 
-function ClearButton({ onPress }: { onPress: () => void }) {
+function ClearButton({ onPress, automatic }: { onPress: () => void; automatic?: boolean }) {
   return (
     <Button variant="ghost" className="mt-4 w-full" onClick={onPress}>
-      {copy.itemForm.none}
+      {automatic ? copy.automaticLayer : copy.itemForm.none}
     </Button>
   )
 }

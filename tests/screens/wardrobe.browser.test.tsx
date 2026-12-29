@@ -189,3 +189,24 @@ async function storedGraphicOf(name: string) {
 
   return items.find((item) => item.name === name)?.hasGraphic
 }
+
+test('a sweater keeps its neckline and thickness after saving, and can go back to automatic', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+  const press = (name: string | RegExp) => app.getByRole('button', { name }).click()
+  const edit = app.getByRole('link', { name: 'Edit' })
+  await app.getByRole('link', { name: 'Burgundy sweater' }).click()
+  await edit.click()
+  await press(/Neckline/)
+  await press('Button neck')
+  await press(/Thickness/)
+  await press('Thin')
+  await press('Save')
+  await edit.click()
+  await expect.element(app.getByRole('button', { name: /Thickness.*Thin/ })).toBeVisible()
+  await press(/Neckline.*Button neck/)
+  await app.getByRole('dialog').getByRole('button', { name: 'Automatic' }).click()
+  await press('Save')
+  await edit.click()
+  await expect.element(app.getByRole('button', { name: /Neckline.*Automatic/ })).toBeVisible()
+})

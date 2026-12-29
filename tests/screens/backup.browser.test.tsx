@@ -10,7 +10,7 @@ import { shrinkPicture } from '@/data/picture-file.ts'
 
 import { openApp } from './open-app.tsx'
 
-const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 8 }') })], 'newer.zip')
+const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 9 }') })], 'newer.zip')
 
 test('an item that lost its picture stops the backup, until it gets a new one', async () => {
   const database = await connect()

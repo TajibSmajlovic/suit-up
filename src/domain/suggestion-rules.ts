@@ -16,12 +16,23 @@ export const LOST_POINTS = {
   /** Only while we don't know whether the jacket fits over a blazer. */
   blazerUnderJacket: 8,
   sportswearAtWork: 6,
+  plainZipAtWork: 1,
+  collarUnderSweatshirt: 10,
+  collarUnderButtonNeck: 11,
+  visibleGraphicUnderZip: 3,
+  poloUnderCrewNeck: 3,
+  teeUnderVNeck: 3,
+  lightPoloUnderHalfZip: 9,
+  bulkyUnderSlimOuter: 11,
+  casualRollNeckUnderBlazer: 12,
+  thinBottomInFrost: 12,
+  thinShoesInFrost: 8,
   poloUnderHalfZip: 4,
   lowContrastUnderBlazer: 5,
   lowContrastCollar: 3,
   /** Text or a picture on the front of the base. */
   graphicUnderBlazer: 20,
-  /** It is worn alone or under a blazer, and a warm one only alone. So much that it comes only when nothing else can. */
+  /** A bulky roll neck needs space, even under a blazer. */
   turtleneckUnderMiddle: 40,
   /** A half-zip for work or going out looks better over a shirt. */
   halfZipWithoutCollar: 5,
@@ -53,24 +64,25 @@ export const REPEAT_COST = {
   middle: 8,
   outer: 6,
   bottom: 5,
-  footwear: 4,
+  footwear: 6,
   base: 5,
 } as const satisfies Record<MainSlot, number>
 export const RECENT_WEIGHTS = [1, 0.5, 0.25] as const
 /** Extra cost in the draw when the same shoes came up twice in a row. */
-export const REPEATED_FOOTWEAR_COST = 6
+export const REPEATED_FOOTWEAR_COST = 8
 /** Recent looks with the same visible pieces matter even when a hidden layer changes. */
 export const REPEATED_LOOK = {
   window: 5,
   bottomAndShoes: 4,
-  silhouette: 5,
-  scarfAndOuter: 0.24,
+  indoors: 5,
+  outdoors: 5,
+  scarfAndOuter: 0.35,
 } as const
 
 /** Only the draw among good, warm outfits changes. */
 export const ROTATION = { days: 30, maxCost: 3, fullAfter: 10 } as const
-/** Soften the advantage of outerwear that goes with many more outfits. */
-export const OUTER_BALANCE = { within: 3, maxLift: 2 } as const
+// Only among close, warm choices. A piece with few good combinations still gets a turn.
+export const BALANCE = { within: 3, outer: 2.5, footwear: 2, middle: 1.5, total: 4 } as const
 
 /** For how many days an item rests after it was worn, until it counts as fresh again. */
 export const REST_DAYS = {
@@ -136,6 +148,10 @@ export const UNDERWEAR_CLO = 0.06
 export function neededClo(temperature: number): number {
   return Math.min(2.2, Math.max(0.25, (33 - temperature) / 13.5 - 0.5))
 }
+
+export const FROST_BELOW = 1
+/** Do not count extra insulation on the legs and feet toward an underdressed torso. */
+export const WINTER_LOWER_CLO = { bottom: CLO.trousers.medium, footwear: CLO.boots.medium } as const
 
 /** Below this in the coldest hour, thin sneakers are too cold. */
 export const COLD_FEET_BELOW = 5

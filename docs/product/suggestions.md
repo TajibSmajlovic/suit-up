@@ -53,9 +53,9 @@ sky. The forecast and the random number are arguments, so the same input always 
 6. **Choose** at random among those close to the best (`CLOSE_TO_BEST`). A better one has a better chance
    (`LESS_LIKELY_AFTER`), and outfits with the same base share theirs. Otherwise a shirt that goes with 14 sweaters would push out
    a turtleneck that is worn alone.
-   Among good, warm choices, outer layers with fewer combinations within three points of the best
-   get a lift in those combinations only (`OUTER_BALANCE`). This lets a coat compete even when it
-   needs a particular pair of boots. A manual Replace still changes just one main piece.
+   Among good, warm choices, count how often each middle layer, outer layer and pair of footwear appears
+   near the best score. A piece with few such combinations gets a better chance in those combinations only.
+   `BALANCE` limits the advantage per slot and for the whole outfit. A manual Replace still changes just one main piece.
 7. **Add accessories.** They never cause an outfit to be rejected.
 
 "Again" gives an outfit that differs in at least two items (`NEW_PIECES`) from every one already shown, or in one when almost
@@ -66,9 +66,10 @@ A piece from the last three suggestions for this occasion is less likely in the 
 footwear shown twice in a row even less (`REPEATED_FOOTWEAR_COST`). It changes only the chance, not the points. Locked pieces cost
 nothing.
 
-For the last five suggestions, the draw also looks at the bottom with the same footwear and at the
-visible outfit (`REPEATED_LOOK`). A different shirt under a sweater can still look the same. Compare
-the type, main color and pattern of the outer layer, the visible top indoors and the bottom.
+For the last five suggestions, the draw also discourages the same bottom with the same shoes
+and compares visible pieces by type, main color and pattern (`REPEATED_LOOK`). Indoors, the visible top
+and bottom still look alike if just the shoes or just the outer layer change. Outdoors, the same coat
+or jacket, bottom and shoes hide a change of top. Each resemblance counts at most once per draw.
 
 When there is no clean top, bottom or footwear, Today says which one, before anybody taps. When there are clothes but
 nothing passes, a message says why: too cold, too warm, or they do not go together. An outfit that is not good comes
@@ -92,10 +93,21 @@ Then the outfit loses points for each of these. The names are in `LOST_POINTS`:
 | A blazer under a vest                                                                                                                      | `blazerUnderVest`            |
 | A blazer under a jacket marked Not sure. A jacket marked Yes and a coat that allows a blazer lose nothing                                  | `blazerUnderJacket`          |
 | Text or a picture on the front of the base, under a blazer                                                                                 | `graphicUnderBlazer`         |
-| A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it                                    | `turtleneckUnderMiddle`      |
-| A half-zip over a polo, for work or going out                                                                                              | `poloUnderHalfZip`           |
-| A half-zip over a t-shirt or a long-sleeve top, for work or going out                                                                      | `halfZipWithoutCollar`       |
-| A sweatshirt or zip sweatshirt for work                                                                                                    | `sportswearAtWork`           |
+| A turtleneck under another middle layer, or a bulky one under a blazer                                                                     | `turtleneckUnderMiddle`      |
+| A casual turtleneck under a blazer unless it is thin                                                                                       | `casualRollNeckUnderBlazer`  |
+| A bulky middle layer or turtleneck inside a slim jacket or coat                                                                            | `bulkyUnderSlimOuter`        |
+| A half-zip over a light polo on any occasion                                                                                               | `lightPoloUnderHalfZip`      |
+| A half-zip over a heavier polo for work or going out                                                                                       | `poloUnderHalfZip`           |
+| A half-zip over a t-shirt or long-sleeve top for work or going out                                                                         | `halfZipWithoutCollar`       |
+| A sweatshirt or sporty zip sweatshirt for work                                                                                             | `sportswearAtWork`           |
+| A plain zip sweatshirt for work, a smaller cost                                                                                            | `plainZipAtWork`             |
+| A shirt or polo under either kind of sweatshirt                                                                                            | `collarUnderSweatshirt`      |
+| A graphic or visible pattern on a collarless base under a full zip                                                                         | `visibleGraphicUnderZip`     |
+| A shirt or polo under a button neck                                                                                                        | `collarUnderButtonNeck`      |
+| A collarless base under a V-neck                                                                                                           | `teeUnderVNeck`              |
+| A light polo under a crew neck                                                                                                             | `poloUnderCrewNeck`          |
+| Light bottoms in near-freezing weather                                                                                                     | `thinBottomInFrost`          |
+| Light shoes in near-freezing weather                                                                                                       | `thinShoesInFrost`           |
 | A dark base and dark blazer too close in lightness                                                                                         | `lowContrastUnderBlazer`     |
 | A lighter base matching the blazer or a light collar matching the knit over it                                                             | `lowContrastCollar`          |
 | A dark shirt or polo under a sweater, half-zip or sweatshirt that is not clearly darker: the collar does not stand out                     | `darkCollar`                 |
@@ -135,6 +147,12 @@ Work and Going out aim for smart casual to business. Casual aims for casual to s
   as long as they are less formal than the blazer. So a t-shirt (2), a blazer (4), a jacket (2), chinos (3) and ankle boots (3) are
   only one level apart. The bottom, the footwear and the accessories stay as they are.
 
+- **Smart casual combinations** can bring level 2 pieces up to level 3 for scoring at Work or Going out.
+  Plain navy or black jeans need a shirt or blazer and an upper half at level 3 or above after the blazer lift.
+  A plain full zip over a plain short- or long-sleeve tee needs trousers at level 3 or above.
+  Both looks need shoes or boots at level 3 or above. A casual jacket leaves this adjustment indoors only.
+  This never changes the clash check or the levels saved in the wardrobe.
+
 ### Colors
 
 `LOOKS` says for each color how light it is and whether it is neutral, muted or bright. Blue denim counts as neutral. The points
@@ -164,6 +182,9 @@ of its main pieces has such a main color, and that piece is the base, the middle
 Warmth is added up in clo, the unit for insulation of clothing. `CLO` has the value of each type and warmth, with the underwear in
 `UNDERWEAR_CLO`, and `neededClo` says what a light walk needs at an apparent temperature.
 
+- Below `FROST_BELOW`, the coldest hour counts at most the warmth of medium trousers and medium boots
+  (`WINTER_LOWER_CLO`) from the legs and feet. Extra insulation there cannot make up for a thin top.
+  The warmest hour still counts all insulation.
 - Far below what the coldest hour needs, a combination is too cold (`TOO_COLD`). Closer to it, points go step by step, and the note
   says that it may feel cold.
 - Above it, points go too (`TOO_WARM`).
