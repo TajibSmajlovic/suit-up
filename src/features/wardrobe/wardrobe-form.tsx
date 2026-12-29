@@ -10,7 +10,6 @@ import { TextField } from './property-field.tsx'
 type Draft = Pick<Wardrobe, 'name' | 'place'>
 
 type WardrobeFormProps = {
-  /** What to start with. */
   draft?: Draft
   isSaving: boolean
   onSave: (draft: Draft) => void

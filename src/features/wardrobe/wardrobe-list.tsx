@@ -21,7 +21,6 @@ const DRAWING_HEIGHT = {
 
 const TILE = 'relative flex w-full press flex-col items-center rounded-2xl text-center text-sm'
 
-/** Every item leads to its page. */
 export function WardrobeList({ items }: { items: readonly Item[] }) {
   return (
     <Sections items={items}>
@@ -40,7 +39,6 @@ type ChoosableListProps = {
   onPress: (id: ItemId) => void
 }
 
-/** The same list, where a tap marks an item. */
 export function ChoosableWardrobeList({ items, chosen, onPress }: ChoosableListProps) {
   return (
     <Sections items={items}>

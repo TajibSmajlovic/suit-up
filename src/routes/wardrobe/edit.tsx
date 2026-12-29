@@ -21,7 +21,6 @@ export const Route = createFileRoute('/wardrobe/edit')({
   component: EditWardrobeScreen,
 })
 
-/** Changes the open wardrobe. */
 function EditWardrobeScreen() {
   const { wardrobes, chosen, items, allItems } = useWardrobe()
   const [wardrobe] = useState(chosen)

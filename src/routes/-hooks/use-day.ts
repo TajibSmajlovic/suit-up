@@ -24,7 +24,6 @@ export async function loadDay({ context }: LoaderContext) {
   ])
 }
 
-/** The day that one gets dressed for, with the open wardrobe. */
 export function useDay() {
   const { chosen, items, allItems, wardrobes } = useWardrobe()
   const { data: outside } = useSuspenseQuery(hoursOutsideQuery)

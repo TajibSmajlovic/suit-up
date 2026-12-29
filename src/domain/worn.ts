@@ -50,7 +50,6 @@ export function lastWornOn(id: ItemId, worn: readonly WornOutfit[]): string | un
   return newestFirst(worn).find((outfit) => idsIn(outfit).includes(id))?.day
 }
 
-/** A worn outfit as the history shows it. */
 export type PastOutfit = Readonly<{
   worn: WornOutfit
   pieces: readonly Item[]

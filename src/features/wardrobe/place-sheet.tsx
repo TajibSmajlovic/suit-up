@@ -13,7 +13,6 @@ type PlaceSheetProps = {
   onChoose: (place: Place) => void
 }
 
-/** Asks where a wardrobe is. */
 export function PlaceSheet({ isOpen, onOpenChange, onChoose }: PlaceSheetProps) {
   function choose(place: Place) {
     onOpenChange(false)

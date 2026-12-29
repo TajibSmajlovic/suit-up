@@ -27,7 +27,6 @@ type Known = Readonly<{
   forecast: Forecast | undefined
   outside: HoursOutside
   now: number
-  /** The next midnight on this phone. */
   midnight: number
 }>
 

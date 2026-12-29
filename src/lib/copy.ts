@@ -79,7 +79,6 @@ export const copy = {
     waterproof: 'Jacket and footwear are waterproof.',
     notWaterproof: (names: readonly string[]) => `Not waterproof: ${joinWords(names)}.`,
     partlyWaterproof: (names: readonly string[]) => `Only partly waterproof: ${joinWords(names)}.`,
-    /** Why there is no other outfit. */
     onlyOne: 'Nothing else fits today.',
     onlyOneWithLocked: 'Nothing else goes with what is locked.',
     startsOver: 'You have seen all of them. This is the first round again.',

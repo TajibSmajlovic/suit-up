@@ -1,4 +1,3 @@
-/** Puts a file among the downloads of the phone. */
 export function saveFile(file: Blob, name: string): void {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)

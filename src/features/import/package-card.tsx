@@ -23,7 +23,6 @@ type PackageCardProps = {
   state: 'start' | 'reading' | 'unreadable' | 'nothing-new' | 'waiting'
   /** How many items of an earlier package still wait. */
   waitingCount: number
-  /** Leads back to them. */
   reviewLink: ReactNode
   onChoose: (file: File) => void
 }

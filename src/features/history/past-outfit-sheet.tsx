@@ -18,7 +18,6 @@ type PastOutfitSheetProps = {
   onRemove: () => void
 }
 
-/** Every item of a worn outfit leads to its page. */
 export function PastOutfitSheet(props: PastOutfitSheetProps) {
   const { outfit, today, isOpen, onOpenChange, drawing, onRemove } = props
   const { worn, pieces, accessories, deleted } = outfit

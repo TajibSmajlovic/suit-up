@@ -14,7 +14,6 @@ export async function loadWardrobe({ context: { queryClient } }: LoaderContext) 
   ])
 }
 
-/** The open wardrobe with its items, and everything there is. */
 export function useWardrobe() {
   const { wardrobes, chosen } = useSuspenseQuery(wardrobesQuery).data
   const { data: allItems } = useSuspenseQuery(itemsQuery)

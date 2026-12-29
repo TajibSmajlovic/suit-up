@@ -17,5 +17,4 @@ function subscribe(onChange: () => void): () => void {
   }
 }
 
-/** The next midnight on the clock of this phone. */
 export const midnightAfter = (time: number): number => new Date(time).setHours(24, 0, 0, 0)

@@ -17,7 +17,6 @@ type PropertyFieldProps = {
   isUnsure?: boolean
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
-  /** The choices, shown in a sheet. */
   children: ReactNode
 }
 
@@ -49,13 +48,11 @@ export function PropertyField(props: PropertyFieldProps) {
 type FieldButtonProps = {
   label: string
   value: string | undefined
-  /** Shown while there is no value. */
   placeholder: string
   isUnsure?: boolean | undefined
   onClick: () => void
 }
 
-/** A row that opens the choices for its value. */
 export function FieldButton({ label, value, placeholder, isUnsure, onClick }: FieldButtonProps) {
   return (
     <button type="button" onClick={onClick} className={`press ${isUnsure ? UNSURE_ROW : ROW}`}>
@@ -95,7 +92,6 @@ type SwitchFieldProps = {
   onChange: (isOn: boolean) => void
 }
 
-/** A row for a property that an item has or does not have. */
 export function SwitchField({ label, isOn, isUnsure, isDisabled, onChange }: SwitchFieldProps) {
   return (
     <label className={isUnsure ? UNSURE_ROW : ROW}>

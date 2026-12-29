@@ -90,7 +90,6 @@ export function toggle<Value>(values: readonly Value[] = [], value: Value): Valu
   return toggled.length > 0 ? toggled : undefined
 }
 
-/** The colors that at least one item has, in the usual order. */
 export function colorsInWardrobe(items: readonly Item[]): Color[] {
   const owned = new Set(items.flatMap(colorsOf))
 

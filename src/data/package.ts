@@ -104,7 +104,7 @@ async function mapInGroups<Value, Result>(
 ): Promise<Result[]> {
   const results: Result[] = []
   for (let start = 0; start < values.length; start += ITEMS_AT_ONCE) {
-    // eslint-disable-next-line no-await-in-loop -- one group after another is the point
+    // oxlint-disable-next-line no-await-in-loop -- One group after another keeps the memory free.
     results.push(...(await Promise.all(values.slice(start, start + ITEMS_AT_ONCE).map(read))))
   }
 

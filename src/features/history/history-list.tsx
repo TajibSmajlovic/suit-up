@@ -15,7 +15,6 @@ type HistoryListProps = {
   onPress: (outfit: PastOutfit) => void
 }
 
-/** What was worn, day by day. */
 export function HistoryList({ days, today, drawing, onPress }: HistoryListProps) {
   return days.map(({ day, outfits }) => (
     // The browser skips the days that are not on the screen, because a year has thousands of drawings.

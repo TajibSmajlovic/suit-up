@@ -21,7 +21,6 @@ type ReviewEntry = {
 type ReviewListProps = {
   entries: readonly ReviewEntry[]
   onConfirm: (id: ItemId) => void
-  /** Takes everything that is different in the package. */
   onTakeAll: () => void
 }
 

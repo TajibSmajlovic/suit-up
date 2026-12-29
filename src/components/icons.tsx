@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Icons drawn for design G1. They are decorative, so the control around them carries the label. */
+/** The icons are decorative, so the control around one carries the label. */
 function Icon({ children, size = 24 }: { children: ReactNode; size?: number }) {
   return (
     <svg
@@ -47,7 +47,6 @@ export const HistoryIcon = () => (
   </Icon>
 )
 
-/** Opens what can be adjusted: the settings, or the filters. */
 export const SlidersIcon = () => (
   <Icon>
     <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
@@ -56,7 +55,6 @@ export const SlidersIcon = () => (
   </Icon>
 )
 
-/** There is more to read about it. */
 export const InfoIcon = () => (
   <Icon size={18}>
     <circle cx="12" cy="12" r="8.5" />
@@ -70,7 +68,6 @@ export const BackIcon = () => (
   </Icon>
 )
 
-/** Leads to what was there before. */
 export const PreviousIcon = () => (
   <Icon>
     <path d="M8.5 5 4 9.5 8.5 14M4 9.5h10.5a5 5 0 0 1 0 10H9.5" />
@@ -95,7 +92,6 @@ export const SmallCloseIcon = () => (
   </Icon>
 )
 
-/** A hanger. */
 export const AdjustIcon = () => (
   <Icon size={20}>
     <path d="M9.6 6.6A2.5 2.5 0 1 1 13 8.9c-.7.3-1 .8-1 1.5v.9M12 11.3l8.6 5.3a1.3 1.3 0 0 1-.7 2.4H4.100a1.3 1.3 0 0 1-.7-2.4z" />

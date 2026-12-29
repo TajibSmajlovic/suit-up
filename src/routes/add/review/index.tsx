@@ -133,7 +133,6 @@ function OpenItems({ review }: { review: OpenReview }) {
   )
 }
 
-/** What is in the package, one sentence for each thing worth knowing. */
 function Summary({ steps, skipped }: { steps: readonly ReviewStep[]; skipped: number }) {
   const questions = steps.filter(({ kind }) => kind === 'alike' || kind === 'changed').length
   const incomplete = steps.filter(({ kind }) => kind === 'incomplete').length

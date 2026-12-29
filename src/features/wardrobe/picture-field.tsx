@@ -11,7 +11,6 @@ import { NoPicture } from './item-picture.tsx'
 type PictureFieldProps = {
   title: string
   text: string
-  /** The picture chosen so far. */
   children: ReactNode
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void

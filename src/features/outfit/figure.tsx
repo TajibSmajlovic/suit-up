@@ -58,7 +58,6 @@ export function Figure({ layers, height, focus, isNew, onPress }: FigureProps) {
   )
 }
 
-/** Nobody is dressed yet. */
 export function BareFigure({ height, hasBowTie }: { height: number; hasBowTie: boolean }) {
   return (
     <svg

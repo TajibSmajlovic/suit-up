@@ -6,7 +6,6 @@ import { shrinkPicture } from '../picture-file.ts'
 import { MOCK_ITEMS } from './mock-items.ts'
 import { mockDrawing, mockFigure, mockId } from './mock-wardrobe.ts'
 
-/** `drawing` names a file in `src/assets/drawings/`. */
 type MockPackagedItem = Readonly<{
   drawing?: string
   name: string

@@ -40,7 +40,6 @@ import {
   WARM_BASES_BELOW,
 } from './suggestion-rules.ts'
 
-/** The parts that an outfit cannot do without. */
 export type NeededSlot = 'base' | 'bottom' | 'footwear'
 
 export type Answer =

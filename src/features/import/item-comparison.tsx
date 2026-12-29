@@ -18,7 +18,6 @@ type ItemComparisonProps = {
   onAccept: () => void
 }
 
-/** The item from the package beside the one it may be. */
 export function ItemComparison(props: ItemComparisonProps) {
   const { step, packaged, place, pictures, onKeep, onAccept } = props
   const { current, differences } = step

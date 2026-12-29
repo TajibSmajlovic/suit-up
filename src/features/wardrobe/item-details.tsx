@@ -146,7 +146,6 @@ function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place
 
 type StatusButtonsProps = { status: ItemStatus; onChange: (status: ItemStatus) => void }
 
-/** Offers the two statuses the item does not have now. */
 function StatusButtons({ status, onChange }: StatusButtonsProps) {
   const labels = {
     clean: status === 'laundry' ? copy.item.isClean : copy.item.takeOut,

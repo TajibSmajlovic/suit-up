@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto'
 import type { Plugin } from 'vite'
 
 /**
- * What the browser may load and run, in the production build. A picture, a package or an answer of an AI
- * can hold anything, and none of it can run here. See docs/engineering/data-safety.md.
+ * What the browser may load and run, in the production build. A picture or a package can hold
+ * anything, and none of it can run here. See docs/engineering/data-safety.md.
  */
 export function contentSecurityPolicy(): Plugin {
   return {

@@ -81,7 +81,6 @@ export async function storeMockItems(
   )
 }
 
-/** Eight weeks of outfits, up to the day before this time. */
 export async function storeMockHistory(database: AppDatabase, now: number): Promise<void> {
   const items = await readItems(database)
 

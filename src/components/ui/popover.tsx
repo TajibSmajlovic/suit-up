@@ -2,7 +2,6 @@ import { Popover as Primitive } from '@base-ui/react/popover'
 import type { ReactNode } from 'react'
 
 type PopoverProps = {
-  /** What the button says. */
   trigger: ReactNode
   triggerClassName: string
   title: string

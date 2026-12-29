@@ -138,7 +138,7 @@ async function waitUntil(
   while (Date.now() < deadline) {
     // oxlint-disable-next-line no-await-in-loop -- Polling waits for one attempt before the next.
     if (await isDone()) return true
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- The pause between two attempts.
     await wait(POLL_MS)
   }
 

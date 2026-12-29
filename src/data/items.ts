@@ -138,7 +138,6 @@ export async function storeItems(
 
 type WardrobeStore = { getKey: (id: WardrobeId) => Promise<string | undefined> }
 
-/** The picture of this item is gone from the database. */
 export class LostPictureError extends Error {
   readonly itemName: string
 

@@ -29,7 +29,6 @@ type PieceSheetProps = {
   onChange: (plan: Plan) => void
 }
 
-/** One item of the outfit, and what can be done about it. */
 export function PieceSheet(props: PieceSheetProps) {
   const { plan, look, item, lastWorn, isOpen, onOpenChange, drawing, photo, link } = props
   const { onReplace, onChange } = props

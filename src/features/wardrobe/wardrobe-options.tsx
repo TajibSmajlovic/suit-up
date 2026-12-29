@@ -10,7 +10,6 @@ type WardrobeOptionsProps = {
   onPress: (wardrobe: Wardrobe) => void
 }
 
-/** Every wardrobe with the number of its items. */
 export function WardrobeOptions({ wardrobes, items, chosenId, onPress }: WardrobeOptionsProps) {
   return (
     <ul className="flex flex-col gap-2.5">

@@ -37,7 +37,7 @@ const suggestionSchema = z.strictObject({
   choices: choicesSchema,
   /** They stay when the next outfit comes. */
   locked: z.array(itemIdSchema),
-  /** Accessories that he put in place of the chosen ones. The next outfit gets its own. */
+  /** Accessories that the owner put in place of the chosen ones. The next outfit gets its own. */
   picked: z.array(itemIdSchema),
 })
 
@@ -77,7 +77,6 @@ export type Conditions = Readonly<{
   worn: readonly Wear[]
 }>
 
-/** An outfit as it is worn, from the outside in. */
 export type Look = Readonly<{
   outfit: Outfit
   accessories: readonly Item[]

@@ -73,14 +73,12 @@ type SharedTraits = Readonly<{
   mostFormal: number
   leastFormal: number
   totalFormality: number
-  /** How many pieces have one. */
   patterns: number
   strongPatterns: number
   denim: number
   /** One bit for each color that is not neutral, so that a repeated color counts once. */
   bright: number
   muted: number
-  /** How many pieces are brown, beige, olive or taupe. */
   warmColors: number
 }>
 
@@ -327,7 +325,7 @@ export function feelOf(outfit: Outfit, weather: Weather): 'cold' | 'right' | 'wa
   const inside = insideOfOutfit(outfit)
 
   if (feelsCold(inside, traitsOf(outfit.outer), demands)) return 'cold'
-  // Whoever wears an outer layer can take it off in the warmest hour.
+
   return inside.clo - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
 }
 

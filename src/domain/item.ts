@@ -105,7 +105,6 @@ const sharedProperties = {
   status: z.enum(ITEM_STATUSES),
 }
 
-/** One piece of clothing, footwear or accessory, as the wardrobe stores it. */
 export const itemSchema = z.discriminatedUnion('type', [
   z.strictObject({
     ...sharedProperties,
