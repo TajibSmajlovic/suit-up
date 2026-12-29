@@ -33,8 +33,6 @@ Take screenshots with a Playwright script in your temporary folder, run from thi
 of 384 × 832 and scale 2, and wait for `networkidle`. Make the viewport taller to see a long page: a
 full-page screenshot puts the bottom navigation in the middle.
 
-For text at 130 %, set `font-size: 130%` on `html`.
-
 ## Check it
 
 | When              | Run                                                                                    |

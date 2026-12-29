@@ -25,7 +25,7 @@ export function ScreenError() {
           {copy.error.restore.title}
         </h2>
         <p className="-mt-2 text-pretty text-muted-foreground">{copy.error.restore.text}</p>
-        <RestoreBackup itemCount={undefined} onRestored={tryAgain} />
+        <RestoreBackup variant="secondary" itemCount={undefined} onRestored={tryAgain} />
       </section>
     </>
   )

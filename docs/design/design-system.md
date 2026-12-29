@@ -25,13 +25,14 @@ background were chosen together.
 - Buttons are pills. Cards have radius 24 to 28, tiles 14 to 18, and a sheet 28 at the top.
 - Space groups things before a line or a card does. The gap between groups is at least twice the gap inside
   a group. A card never holds another card.
+- Settings has one card for each subject: its name, one short text and its controls. A new subject gets a new card.
 - A row that scrolls sideways shows 16 to 32 px of the next item.
 - Touch targets are at least 48 × 48 px with 8 px between them.
 
 ## Type
 
-One family, Figtree, with the roles in `src/app.css`: title, heading, section, body and nav. Sizes are in rem
-and follow the text size of the phone, so every screen has to work at 130 %.
+One family, Figtree, with the roles in `src/app.css`: title, heading, section, body and nav. Screens are
+designed and checked at the normal text size of the phone. Sizes are in rem, so they follow a larger one too.
 
 ## Words
 

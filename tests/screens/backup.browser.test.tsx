@@ -128,14 +128,14 @@ test('Settings warns while the phone does not promise to keep the clothes', asyn
   onTestFinished(() => asking.mockRestore())
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/settings')
-  const warning = app.getByText(/may delete them when it runs out of space/)
+  const warning = app.getByText(/may delete them when it is full/)
   await expect.element(warning).toBeVisible()
 
   asking.mockResolvedValue(true)
   await app.getByRole('link', { name: 'Today' }).first().click()
   await app.getByRole('link', { name: 'Settings' }).click()
 
-  await expect.element(app.getByRole('heading', { name: 'Your data' })).toBeVisible()
+  await expect.element(app.getByRole('heading', { name: 'Backup' })).toBeVisible()
   await expect.element(warning).not.toBeInTheDocument()
 })
 

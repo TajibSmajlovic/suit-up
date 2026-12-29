@@ -35,6 +35,12 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   await expect
     .element(app.getByRole('link', { name: 'Weather data by Open-Meteo.com' }))
     .toHaveAttribute('href', 'https://open-meteo.com/')
+  await expect
+    .element(app.getByRole('link', { name: 'CC BY 4.0' }))
+    .toHaveAttribute('href', 'https://open-meteo.com/en/licence')
+  await expect
+    .element(app.getByRole('link', { name: 'Towns by GeoNames' }))
+    .toHaveAttribute('href', 'https://www.geonames.org/')
   await userEvent.keyboard('{Escape}')
 
   await app.getByRole('link', { name: 'Settings' }).click()

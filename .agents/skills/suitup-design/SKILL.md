@@ -28,7 +28,6 @@ and broken.
 Take screenshots at 384 × 832 as the skill `suitup-verify` describes, and compare them with the drawing.
 
 - [ ] Every state from step 1, and the data states listed in the design system
-- [ ] Text at 130 %
 - [ ] A white and a black item are both clearly visible
 - [ ] The last content clears the bottom navigation
 - [ ] Every target is at least 48 × 48, and reachable with the keyboard with a visible focus

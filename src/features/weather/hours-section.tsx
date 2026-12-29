@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 
-import { ExternalLink } from '@/components/external-link.tsx'
+import { OpenBelowIcon } from '@/components/icons.tsx'
 import { hoursOutsideQuery, saveHoursOutsideMutation } from '@/data/hours-outside.ts'
 import { copy } from '@/lib/copy.ts'
 
@@ -13,12 +13,12 @@ export function HoursSection() {
   const { mutate } = useMutation(saveHoursOutsideMutation)
 
   return (
-    <section aria-labelledby="hours">
-      <h2 id="hours" className="mt-6 text-section">
+    <section aria-labelledby="hours" className="-mx-2 mt-5 rounded-[28px] bg-card p-5">
+      <h2 id="hours" className="text-section">
         {copy.hoursOutside.title}
       </h2>
       <p className="mt-1 text-pretty text-muted-foreground">{copy.hoursOutside.text}</p>
-      <div className="mt-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <HourField
           label={copy.hoursOutside.from}
           value={hours.from}
@@ -32,11 +32,6 @@ export function HoursSection() {
           onChange={(to) => mutate({ ...hours, to })}
         />
       </div>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-        <ExternalLink to="https://open-meteo.com/">{copy.weather.source}</ExternalLink>
-        <ExternalLink to="https://open-meteo.com/en/licence">{copy.weather.licence}</ExternalLink>
-        <ExternalLink to="https://www.geonames.org/">{copy.weather.townsSource}</ExternalLink>
-      </p>
     </section>
   )
 }
@@ -48,15 +43,21 @@ type HourFieldProps = {
   onChange: (hour: number) => void
 }
 
-/** The phone shows its own list of hours, which is easier to scroll than any of ours. */
+/**
+ * The phone shows its own list of hours, which is easier to scroll than any of ours. The list lies over the label and the
+ * arrow, so a tap anywhere on the field opens it.
+ */
 function HourField({ label, value, hours, onChange }: HourFieldProps) {
   return (
-    <label className="flex min-h-12.5 items-center justify-between gap-6 text-muted-foreground">
-      {label}
+    <label className="grid min-h-16 rounded-2xl bg-background *:[grid-area:1/1]">
+      <span className="px-4 pt-2 text-sm text-muted-foreground">{label}</span>
+      <span className="self-center justify-self-end pr-3">
+        <OpenBelowIcon />
+      </span>
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-12 flex-1 appearance-none rounded-lg text-right font-semibold text-foreground [text-align-last:right]"
+        className="appearance-none rounded-2xl px-4 pt-7 pb-2 font-semibold"
       >
         {hours.map((hour) => (
           <option key={hour} value={hour}>

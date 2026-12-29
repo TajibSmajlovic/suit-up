@@ -61,8 +61,12 @@ export function WeatherDetails({ outlook, day, place, request }: WeatherDetailsP
           // The large weather above belongs to the button too, but not the settings beside it.
           triggerClassName="relative flex items-center gap-1.5 pl-15 text-left text-sm text-pretty text-muted-foreground after:absolute after:-top-12 after:right-12 after:-bottom-2 after:left-0"
         >
-          <p className="py-2 text-sm">
+          <p className="flex flex-wrap gap-x-4 gap-y-1.5 py-2 text-sm">
             <ExternalLink to="https://open-meteo.com/">{copy.weather.source}</ExternalLink>
+            <ExternalLink to="https://open-meteo.com/en/licence">
+              {copy.weather.licence}
+            </ExternalLink>
+            <ExternalLink to="https://www.geonames.org/">{copy.weather.townsSource}</ExternalLink>
           </p>
         </Popover>
       ) : (

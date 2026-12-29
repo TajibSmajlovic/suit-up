@@ -134,7 +134,7 @@ export const copy = {
   },
   hoursOutside: {
     title: 'Hours outside',
-    text: 'Only the weather in these hours counts. When they are over, Today shows tomorrow.',
+    text: 'Suit up dresses you for these hours.',
     from: 'From',
     to: 'To',
   },
@@ -502,10 +502,11 @@ export const copy = {
   },
   settings: { title: 'Settings' },
   backup: {
-    title: 'Your data',
-    text: 'Your clothes, pictures and history are only on this phone. Save a backup and keep it on Drive or a computer, so you do not lose them with the phone.',
-    notKept:
-      'The phone may delete them when it runs out of space. That is less likely when SuitUp is installed on the home screen.',
+    title: 'Backup',
+    text: 'Your clothes are only on this phone. Keep a copy on Drive or a computer.',
+    /** Instead of `text`, while the phone does not promise to keep the clothes. */
+    textNotKept:
+      'Your clothes are only on this phone, and it may delete them when it is full. Keep a copy on Drive or a computer.',
     remind: (days: number | undefined) =>
       days === undefined ? 'You have no backup yet' : `The last backup is ${days} days old`,
     create: 'Save a backup',

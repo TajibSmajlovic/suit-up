@@ -9,6 +9,7 @@ import { copy } from '@/lib/copy.ts'
 import { formatDay } from '@/lib/format-day.ts'
 
 type RestoreBackupProps = {
+  variant: 'secondary' | 'ghost'
   /** What a restore would replace. Nothing when the clothes on the phone cannot be read. */
   itemCount: number | undefined
   onRestored: (itemCount: number) => void
@@ -19,7 +20,7 @@ const scrollIntoSight = (message: HTMLElement | null) =>
   message?.scrollIntoView({ block: 'nearest' })
 
 /** The button and everything after it. It asks first, unless there is surely nothing to lose. */
-export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
+export function RestoreBackup({ variant, itemCount, onRestored }: RestoreBackupProps) {
   const { mutate } = useMutation(restoreBackupMutation)
   const isBusy = useIsMutating() > 0
   const fileInput = useRef<HTMLInputElement>(null)
@@ -46,7 +47,7 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
 
   return (
     <>
-      <Button variant="secondary" disabled={isBusy} onClick={() => fileInput.current?.click()}>
+      <Button variant={variant} disabled={isBusy} onClick={() => fileInput.current?.click()}>
         {copy.backup.restore}
       </Button>
       <FileInput
