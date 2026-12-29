@@ -12,7 +12,7 @@ the map, the checks, the running app and the plans. Read this when you change on
 | Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                                      |
 | Pull requests  | `.github/workflows/ci.yml`, the same checks in three parts at once                          | `CI passed` on the pull request                                                                                   |
 | Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                                                |
-| Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type and status, never in the real wardrobe, never in a production build                    |
+| Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type, never in the real wardrobe, never in a production build                               |
 | Procedures     | `.agents/skills/`. `.claude/skills` is one link to that folder, so nothing is written twice | `pnpm docs:check` reads them too                                                                                  |
 | Plans and debt | `docs/plans/`                                                                               | `pnpm agent:gc` reports old plans and a server left running, and changes nothing. `pnpm unused` finds unused code |
 
@@ -25,6 +25,20 @@ the map, the checks, the running app and the plans. Read this when you change on
 - Prove a new check by planting the mistake it is for, and watch it fail.
 - The runner has no exceptions list. Fix the finding, or change the rule for everyone.
 - Keep `pnpm check` under 15 seconds. A slow check gets skipped.
+- A check that is turned off for one line has its reason after `--` on that line.
+
+## How to write the documents
+
+The reader is an agent who has never seen the project and has one task.
+
+- **Each fact has one place.** The others link to it. A number that the code has as a named value stays in the code, and the
+  document names it.
+- **Write what holds now.** How it came to be, what was tried and who has not seen it yet belong in the report to the owner. When a
+  choice needs its reason, it is a [decision](../decisions.md).
+- **Say what to do**, and then what to avoid when that is not clear from it. Each instruction has something to check it by.
+- **Name the file that shows it.** An example in the code stays true, and `pnpm docs:check` finds one that has moved.
+- **Remove a sentence that changes nothing** for the reader. A new one needs a mistake that it prevents.
+- Private details, such as towns, brands and what somebody wears on a day, stay out: the repository is public.
 
 ## Pull requests
 

@@ -4,20 +4,21 @@ In the morning the owner opens the phone in front of the wardrobe and decides wh
 minute. SuitUp knows the clothes, the weather for the hours outside and the occasion, and shows one
 outfit with the reason for it.
 
-The first version is for one person. It has no account and no AI inside.
+The app is for one person. It has no account and no AI inside.
 
 **Agreed** in these documents means that the owner said yes. **Proposal** means that it is our starting
-point, and the owner may still change it.
+point, and the owner may still change it. Build a proposal so that it is one value to change.
 
 ## Rules of the product
 
-| Topic                                      | Document                      | Status                                  |
-| ------------------------------------------ | ----------------------------- | --------------------------------------- |
-| Clothes, wardrobes, layers and accessories | [Items](items.md)             | Agreed                                  |
-| How an outfit is chosen                    | [Suggestions](suggestions.md) | Approach agreed, numbers are a proposal |
-| Bringing clothes in from one file          | [Import](import.md)           | Agreed, the file after a trial          |
-| Drawings on the figure                     | [Avatar](avatar.md)           | Figure approved, details are a proposal |
-| The words we use, in English and Bosnian   | [Glossary](glossary.md)       | Working list                            |
+| Topic                                      | Document                                        | Status                                  |
+| ------------------------------------------ | ----------------------------------------------- | --------------------------------------- |
+| Clothes, wardrobes, layers and accessories | [Items](items.md)                               | Agreed                                  |
+| How an outfit is chosen                    | [Suggestions](suggestions.md)                   | Approach agreed, numbers are a proposal |
+| Bringing clothes in from one file          | [Import](import.md)                             | Agreed                                  |
+| Turning photos into that file              | [Preparing a wardrobe](preparing-a-wardrobe.md) | Agreed                                  |
+| Drawings on the figure                     | [Avatar](avatar.md)                             | Figure approved, details are a proposal |
+| The words we use, in English and Bosnian   | [Glossary](glossary.md)                         | Working list                            |
 
 ## Screens
 

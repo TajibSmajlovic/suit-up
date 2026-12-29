@@ -14,33 +14,35 @@ everywhere. Item names are the owner's own content and stay as written.
 
 ## Where code goes
 
-| Folder               | Owns                                                            |
-| -------------------- | --------------------------------------------------------------- |
-| `src/routes/`        | One file per screen: loads data and puts features together      |
-| `src/features/`      | One folder per capability. Features do not know each other      |
-| `src/components/`    | Shared interface without product rules. `ui/` comes from shadcn |
-| `src/data/`          | IndexedDB, the network and every query                          |
-| `src/domain/`        | Product rules as pure functions, types and schemas              |
-| `src/lib/`           | Small helpers, and every interface text in `copy.ts`            |
-| `src/assets/`        | Drawings                                                        |
-| `scripts/`, `tools/` | Checks and tools for working on the app                         |
+| Folder               | Owns                                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/routes/`        | One file per screen: loads data and puts features together. `-hooks/` and `-components/` hold what screens share |
+| `src/features/`      | One folder per capability. Features do not know each other                                                       |
+| `src/components/`    | Shared interface without product rules. `ui/` comes from shadcn                                                  |
+| `src/data/`          | IndexedDB, the network and every query                                                                           |
+| `src/domain/`        | Product rules as pure functions, types and schemas                                                               |
+| `src/lib/`           | Small helpers, and every interface text in `copy.ts`                                                             |
+| `src/assets/`        | Drawings                                                                                                         |
+| `tests/`             | Tests of whole screens, of the production build and of the checks. Other tests sit beside the code               |
+| `scripts/`, `tools/` | Checks and tools for working on the app                                                                          |
 
-Lint enforces the direction of imports and names the fix.
+Lint enforces the places and the direction of imports, and names the fix.
 [Boundaries](docs/engineering/boundaries.md) explains each rule.
 
 ## What to read
 
-| When you                                                | Read                                                                                    |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Need the whole picture                                  | [ARCHITECTURE.md](ARCHITECTURE.md)                                                      |
-| Decide what the app should do                           | [Product overview](docs/product/overview.md), which links every product rule            |
-| Build or change a feature                               | Skill `suitup-feature` in [.agents/skills](.agents/skills/suitup-feature/SKILL.md)      |
-| Touch anything visible                                  | Skill `suitup-design` in [.agents/skills](.agents/skills/suitup-design/SKILL.md)        |
-| Run, inspect or verify the app                          | Skill `suitup-verify` in [.agents/skills](.agents/skills/suitup-verify/SKILL.md)        |
-| Change stored data, import, backup, location or updates | [Data safety](docs/engineering/data-safety.md)                                          |
-| Wonder why something is the way it is                   | [Decisions](docs/decisions.md)                                                          |
-| Look for the next piece of work                         | [Version 1 plan](docs/plans/active/v1.md) and [technical debt](docs/plans/tech-debt.md) |
-| Change the checks, tools or these documents             | [The harness](docs/engineering/harness.md)                                              |
+| When you                                                    | Read                                                                                    |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Need the whole picture                                      | [ARCHITECTURE.md](ARCHITECTURE.md)                                                      |
+| Decide what the app should do                               | [Product overview](docs/product/overview.md), which links every product rule            |
+| Build or change a feature                                   | Skill `suitup-feature` in [.agents/skills](.agents/skills/suitup-feature/SKILL.md)      |
+| Touch anything visible                                      | Skill `suitup-design` in [.agents/skills](.agents/skills/suitup-design/SKILL.md)        |
+| Run, inspect or verify the app                              | Skill `suitup-verify` in [.agents/skills](.agents/skills/suitup-verify/SKILL.md)        |
+| Change stored data, import, backup, location or updates     | [Data safety](docs/engineering/data-safety.md)                                          |
+| Prepare clothes for the app from photos                     | [Preparing a wardrobe](docs/product/preparing-a-wardrobe.md)                            |
+| Wonder why something is the way it is, or want to change it | [Decisions](docs/decisions.md)                                                          |
+| Look for the next piece of work                             | [Version 1 plan](docs/plans/active/v1.md) and [technical debt](docs/plans/tech-debt.md) |
+| Change the checks, tools or these documents                 | [The harness](docs/engineering/harness.md)                                              |
 
 ## Commands
 
@@ -51,7 +53,7 @@ pnpm install       # once per checkout
 pnpm agent:start   # one server with mock clothes for this checkout, prints its address
 pnpm agent:logs    # server and browser errors together
 pnpm agent:stop
-pnpm check         # every fast check at once, a few seconds
+pnpm check         # every fast check at once, under half a minute
 pnpm verify        # check, production build and its tests
 ```
 
@@ -60,6 +62,8 @@ Share the exact address after each start, so the owner can follow along.
 ## Rules
 
 - [Principles](docs/engineering/principles.md) hold for every change.
+- http://localhost:5180 holds the owner's real clothes. Work with `pnpm agent:start`, and leave that address and its server alone.
+- Photos, backups and packages of real clothes stay out of the repository, in tests too.
 - Finish with `pnpm verify`, and look at the changed screen at 384 × 832.
 - A product rule that is marked as a proposal is not decided. Build it so that it is one value to
   change, and say in your report that it is still a proposal.

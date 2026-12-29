@@ -1,7 +1,7 @@
 # Avatar
 
-The outfit of the day stands on a figure, dressed from head to toe. The owner approved the figure on 2026-12-28. What happens
-when a drawing is missing, and the order of the layers, are proposals.
+The outfit of the day stands on a figure, dressed from head to toe. The figure is agreed. What happens when a drawing is
+missing, and the order of the layers, are proposals.
 
 `src/domain/figure.ts` decides what the figure wears, in which order, and what is hidden.
 `src/features/outfit/figure.tsx` draws it.
@@ -23,7 +23,7 @@ The figure is 240 × 600 units. An item with a real drawing has `figure`, the pl
   same place on the other side.
 - The place belongs to one drawing. Another picture, from a package or from the phone, takes it away.
 
-We draw the pieces ourselves and send them in a [package](import.md#the-file). A sharp picture has 4 points for each unit.
+[Preparing a wardrobe](preparing-a-wardrobe.md) says how a piece is drawn. A sharp picture has 4 points for each unit.
 
 ## Layers
 
@@ -61,5 +61,5 @@ drawing.
 
 ## Later
 
-The design also has a screen "Adjust on the figure", for moving one piece by hand. The owner has not decided about it. The
-history still shows drawings in a row.
+The design also has a screen "Adjust on the figure", for moving one piece by hand. Build it only when the owner asks for it. The
+history shows drawings in a row.

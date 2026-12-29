@@ -1,82 +1,123 @@
 # Decisions
 
-Each one has its reason, so that it can be questioned when the reason no longer holds. Add a row when a
-choice would surprise the next reader. Replace a row when the decision changes; git keeps the history.
+Why the app is the way it is. What it does is in the [product documents](product/overview.md), and this page holds only the
+choices that would surprise you there or in the code.
 
-## Agreed with the owner
+Before you change something that a decision covers:
 
-| Decision                                                         | Reason                                                                                                        | Date       |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------- |
-| Installable web app, no server, no account, data in IndexedDB    | One person, works offline, nothing to run or pay for                                                          | 2026-12-27 |
-| Everything official is in English, talk is in Bosnian            | One language in code, documents and interface                                                                 | 2026-12-27 |
-| TanStack Router and Query instead of React Router                | Typed routes and search, one ecosystem for screens and data                                                   | 2026-12-27 |
-| Three layers and automatic accessories in the first version      | The owner wears a shirt under a half-zip and wants accessories from the start                                 | 2026-12-27 |
-| Separate commands for real and mock data in development          | The owner knows it from another project: it is always clear what is real                                      | 2026-12-27 |
-| It moves as an Android app from the start                        | The owner wants a web app that looks and behaves as a native one                                              | 2026-12-27 |
-| The whole harness from the start                                 | Later features should take only a few prompts                                                                 | 2026-12-27 |
-| Clothes come in one file, prepared outside the app               | No AI inside the app, and no key to protect                                                                   | 2026-12-27 |
-| Design G1, one light theme                                       | Chosen among drawn directions                                                                                 | 2026-12-27 |
-| The name SuitUp, before that Klozet                              | It says better what the app does                                                                              | 2026-12-28 |
-| Several wardrobes, one of them open                              | Clothes can be in more than one place, and only those at hand can be worn                                     | 2026-12-28 |
-| The bow tie ties itself when the app opens                       | The owner asked for it. It takes under a second and nobody waits for it                                       | 2026-12-28 |
-| An import never moves, removes or changes anything unasked       | The owner can correct an item, and the next package must not undo it                                          | 2026-12-28 |
-| A turtleneck is a base, worn alone or under a blazer             | As a sweater it came over shirts, which the owner never wears                                                 | 2026-12-28 |
-| A blazer goes under a jacket too, also over a t-shirt            | The owner wears it so. Only a vest over it still costs points                                                 | 2026-12-28 |
-| Types and rules that fit the owner's real clothes                | The first rules gave sweaters in summer and never showed some scarves                                         | 2026-12-28 |
-| Text or a picture on the front is a property of tops             | A printed t-shirt came to work under a blazer. Formality alone does not say it                                | 2026-12-28 |
-| All changes of a package can be taken at once                    | Small updates and the drawings change many items                                                              | 2026-12-28 |
-| Suit up is one motion, from the key to the dressed figure        | The owner saw separate steps that jumped. Now the same clothes go through all                                 | 2026-12-28 |
-| The Suit up button looks like a real key                         | The owner asked for depth and an answer to the tap                                                            | 2026-12-28 |
-| The photo of a piece is one tap away in its sheet                | The owner wants to see at once how it really looks                                                            | 2026-12-28 |
-| Suit up spins the clothes like a slot machine                    | It was in design G1, and the owner asked where it went                                                        | 2026-12-28 |
-| The figure wears the outfit, and we draw the clothes ourselves   | The owner asked for the figure, and does not want to make drawings with an AI                                 | 2026-12-28 |
-| An outfit around one item, and a way back to the previous one    | The owner often knows one piece in the morning, and a quick Again lost good outfits                           | 2026-12-28 |
-| The place and the source of the weather are one tap away         | The owner wants the room for the outfit, and the figure grows into it                                         | 2026-12-29 |
-| Ten rules of React Doctor inside oxlint, not its own command     | Each catches a mistake that no other check saw. The whole tool mostly gave advice that was not worth a change | 2026-12-29 |
-| pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                                                       | 2026-12-27 |
+1. Read its reason. While the reason holds, keep the decision.
+2. When it no longer holds, or what stands after "Reopen when" has happened, say so in your report.
+3. **With a date, it is the owner's.** Propose the change and wait for the answer. **Without one, it is technical.** Change it
+   together with the code, as long as the product stays the same.
 
-## Technical choices
+Add a decision when no other document explains the choice, with the reason and what was turned down. Replace it when it
+changes.
 
-These are ours and can change without asking, as long as the product stays the same.
+## Product
 
-| Decision                                                                                     | Reason                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No server framework (TanStack Start)                                                         | Nothing to render or run on a server. The routes would move over if that changes                                                                           |
-| Query over a hand-written store                                                              | It already does caching, loading and invalidation for IndexedDB reads                                                                                      |
-| oxlint and oxfmt instead of ESLint and Prettier                                              | One fast tool that also runs type-aware rules, the TanStack rules and our own                                                                              |
-| Our own lint rule for boundaries                                                             | Built-in rules cannot say "one feature must not import another" with a message that names the fix                                                          |
-| shadcn components on Base UI, copied in when first used                                      | We own the code, and unused components do not pile up                                                                                                      |
-| React Compiler                                                                               | Memoization by hand is not needed, so do not add `useMemo` or `useCallback` for speed. It silently skips a component it cannot read, so lint reports those |
-| An app update waits until the app is closed                                                  | Code never changes under an open screen. The cost: an update arrives one start later                                                                       |
-| Item types in one table, the schema built from it                                            | A new type is one row, and wrong combinations of properties cannot be stored                                                                               |
-| Our own screen change instead of the router's                                                | The router turns both screens into pictures, which lose taps for as long as they move                                                                      |
-| A drawing brings its own place on the figure                                                 | We draw it, so we know where it goes. Fitting it by type would be guesswork, with a table to keep                                                          |
-| Pictures in their own store                                                                  | A list reads the items without loading every picture                                                                                                       |
-| Mock clothes in a database of their own, on another port                                     | They can never mix with real ones, and both can run at once                                                                                                |
-| fflate for the backup file                                                                   | A zip opens on any computer, and the import package will be one too                                                                                        |
-| A backup is read back before it is handed over, with checksums of our own                    | The library for zips does not check the sums of a zip, and a broken backup is noticed too late                                                             |
-| A restore replaces the wardrobe instead of merging                                           | The result is always exactly what is in the file. It asks first when there is something to lose                                                            |
-| The last backup, the open wardrobe and the hours outside in `localStorage`                   | They describe this phone, not the clothes, so they must not travel with a backup                                                                           |
-| Wardrobes are in version 1 of the database                                                   | The name of the database changed with the app, before there were real clothes to convert                                                                   |
-| Deleting a wardrobe asks where its clothes go                                                | No item can be left without a place, and the last wardrobe can never be deleted                                                                            |
-| The opening picture is written into `index.html`                                             | It has to show before the code of the app arrives                                                                                                          |
-| The main button of the form is never disabled                                                | A gray button does not say what is missing. This one says it and opens it                                                                                  |
-| Two picture inputs, camera and gallery                                                       | The picture picker of Android offers no camera                                                                                                             |
-| The forecast in `localStorage`, not in the database                                          | It is there before the first screen shows, and a lost forecast is no loss                                                                                  |
-| The plan of the day in `localStorage`                                                        | It is worth one day, so it needs no backup and no version of the database                                                                                  |
-| Previous goes round instead of having a way forward                                          | One button is enough to reach every outfit shown, and none is lost                                                                                         |
-| Accessories are worked out again, not stored                                                 | They follow the weather, the footwear and the choices, so a stored list would get old. Previous only prefers those it had                                  |
-| Equally good accessories take turns by a hash of the clothes                                 | At random, the scarf would change at every look at the screen. Stored, it would get old                                                                    |
-| Outfits with the same base share one chance                                                  | Otherwise a top that goes with many sweaters pushes out one that is worn alone                                                                             |
-| A new type, color or optional property raises the version of the backup, not of the database | Stored records stay valid, but an older app must not take the file for one of its own                                                                      |
-| Small copies of the pictures are made after each start, not stored                           | A new version of the database only for speed is not worth the risk to real clothes                                                                         |
-| The history is stored by day and occasion, without an id                                     | A second tap can never save the same outfit twice                                                                                                          |
-| The history holds the ids of items, not copies                                               | A new name or drawing shows there too. The cost: a deleted item is only a number                                                                           |
-| Every combination of clothes is tried                                                        | 100 items take a fraction of a second, so nothing smarter is needed                                                                                        |
-| Suit up is in the root route, not in a feature                                               | It needs the wardrobe, the forecast and the plan together                                                                                                  |
-| Mock weather answers instead of the network                                                  | The reading of the answer, the errors and the offline case are the same code as for real                                                                   |
-| A review of a package lives only in memory                                                   | The file is still on the phone. A stored review could get old and would need versions of its own                                                           |
-| The policy of the page is a `<meta>` in the build                                            | It works at any address, also where the headers of the host cannot be set                                                                                  |
-| The red key does not become "I wore this" after an outfit                                    | A quick second "Again" would write into the history, and tomorrow's outfit cannot be worn yet                                                              |
-| The rails start from the clothes that pass behind the bare figure                            | They are one thing, faded and then awake. Measured on the screen at the tap, because an animation in CSS has no state                                      |
-| No analytics or error reporting                                                              | One user, private data. Errors show on the screen and in `pnpm agent:logs`                                                                                 |
+- **An installable web app, without a server and without an account** (2026-12-27). One person uses it, it works offline,
+  and there is nothing to run or pay for. Reopen when somebody else should see the same clothes, or two devices should.
+- **No AI in the app** (2026-12-27). There is no key to protect, and no clothes leave the phone. Clothes come in one file
+  that Claude prepares outside.
+- **No prompt in the app either** (2026-12-29). A screen gave a prompt to take to any AI, for one item. Nobody used it with
+  real clothes, and its drawing could not stand on the figure. One new item now comes as a package with one item, or is
+  entered by hand.
+- **Claude draws the clothes** (2026-12-28). The owner does not want to make drawings with ChatGPT. A drawing of our own also
+  brings its place on the figure, and all of them have one style and one light.
+- **Three layers and automatic accessories from the first version** (2026-12-27). The owner wears a shirt under a half-zip, and
+  wants accessories from the start.
+- **Several wardrobes, one of them open** (2026-12-28). Clothes can be in more than one place, and only those at hand can be worn.
+- **"Again" asks for no reason** (2026-12-25). The owner turned down a "Not this" that asks why. The same goes for preferences
+  that the app would learn from such answers.
+- **An import changes nothing unasked** (2026-12-28). The owner corrects an item in the app, and the next package must not undo
+  it.
+- **Text or a picture on the front is a property of its own** (2026-12-28). A printed t-shirt came to work under a blazer,
+  because formality alone does not say it.
+- **No permanent address yet** (2026-12-28). The clothes are tied to the address of the app, so it is chosen once, and only
+  after the owner's explicit yes. Reopen when the owner asks for it.
+- **No analytics and no error reporting.** There is one user, and the data is private. Errors show on the screen and in
+  `pnpm agent:logs`.
+
+## Look and motion
+
+- **Design G1, one light theme** (2026-12-27). Chosen among drawn directions. The drawings and the background were chosen
+  together, so a dark theme would need other drawings.
+- **It moves as an Android app** (2026-12-27). The owner wants a web app that looks and behaves as a native one.
+- **Suit up is one motion, from the key to the dressed figure** (2026-12-28). Separate steps looked like jumps. Refine it,
+  do not replace it: the owner likes it, wants something unusual, and does not want too much of it.
+- **The rails spin like a slot machine** (2026-12-28). It was in design G1, and the owner asked where it went.
+- **The Suit up button looks like a real key** (2026-12-28). The owner asked for depth and an answer to the tap.
+- **The red key never becomes "I wore this".** A quick second "Again" would write into the history, and the outfit for
+  tomorrow cannot be worn yet.
+- **The bow tie ties itself when the app opens** (2026-12-28). It takes under a second, and nobody waits for it.
+- **The photo of a piece is one tap away in its sheet** (2026-12-28). Very important to the owner: how the piece really looks.
+- **Only the short weather on Today, its place and source behind a tap** (2026-12-29). The owner wants the room for the outfit,
+  and the figure grows into it. A row for each hour was turned down.
+- **Previous goes round, without a way forward.** One button reaches every outfit shown, and none is lost.
+- **The main button of the form is never disabled.** A gray button does not say what is missing. This one says it and opens
+  it.
+- **The screen change is our own, not the router's.** The router turns both screens into pictures, which lose taps for as
+  long as they move.
+- **The rails start from the clothes behind the bare figure, measured at the tap.** They are one thing, faded and then awake,
+  and an animation in CSS has no state to read.
+- **The opening picture is written into `index.html`.** It has to show before the code of the app arrives.
+
+## Suggestions
+
+- **Every combination is tried.** 100 clothes take a fraction of a second. Reopen when it is slow on the phone: see
+  [technical debt](plans/tech-debt.md).
+- **Outfits with the same base share one chance.** Otherwise a top that goes with many sweaters pushes out one that is worn
+  alone.
+- **Equally good accessories take turns by a hash of the clothes.** At random, the scarf would change at every look at the
+  screen. Stored, it would get old.
+- **Accessories are worked out again, not stored.** They follow the weather, the footwear and the choices. Previous only
+  prefers the ones it had.
+
+## Data
+
+- **Pictures have a store of their own.** A list reads the items without loading every picture.
+- **A drawing brings its own place on the figure.** We draw it, so we know where it goes. Fitting it by type would be
+  guesswork, with a table to keep.
+- **A restore replaces everything instead of merging.** The result is exactly what is in the file.
+- **A backup is a zip, made with fflate.** It opens on any computer.
+- **The history holds the ids of items, not copies.** A new name or drawing shows there too. The cost: a deleted item is only
+  a number.
+- **The history is stored by day and occasion.** A second tap can never save the same outfit twice.
+- **In `localStorage`:** the last backup, the open wardrobe and the hours outside, because they describe the phone and must
+  not travel with a backup. The forecast, because it is there before the first screen shows. The plan, because it is worth one
+  day.
+- **Small copies of the pictures are made after each start, not stored.** A new version of the database only for speed is not
+  worth the risk to real clothes.
+- **The review of a package lives in memory.** The file is still on the phone, and a stored review would need versions of its
+  own.
+- **Two inputs for a picture, camera and gallery.** The picture picker of Android offers no camera.
+
+## Code and tools
+
+- **Everything written is in English, talk is in Bosnian** (2026-12-27). One language in code, documents and interface.
+- **The name is SuitUp** (2026-12-28). It says what the app does. The folder still has the old name, klozet.
+- **The whole harness from the start** (2026-12-27). A later feature should take only a few prompts.
+- **Separate commands for real and mock clothes** (2026-12-27). It is always clear what is real.
+- **TanStack Router and Query, not React Router** (2026-12-27). Typed routes and search, and one ecosystem for screens and
+  data. Query also replaces a store of our own: it caches, loads and invalidates.
+- **No TanStack Start.** There is nothing to render or run on a server, and the routes would move over.
+- **pnpm, TypeScript 7 and the newest stable versions** (2026-12-27). Speed.
+- **oxlint and oxfmt, not ESLint and Prettier.** One fast tool that also runs type-aware rules, the TanStack rules and our own.
+- **Our own lint rule for boundaries.** Built-in rules cannot say "one feature must not import another" with a message that
+  names the fix.
+- **Ten rules of React Doctor inside oxlint, not its own command** (2026-12-29). Each catches a mistake that no other check
+  saw. The whole tool gave 34 reports, and 31 were not worth a change.
+- **React Compiler, so no `useMemo` or `useCallback` for speed.** It silently skips a component it cannot read, and lint
+  reports those.
+- **shadcn components on Base UI, copied in when first used.** We own the code, and unused components do not pile up.
+- **Item types are one table, and the schema is built from it.** A new type is one row, and a wrong combination of properties
+  cannot be stored.
+- **What screens share sits in `-hooks/` and `-components/`, without exceptions** (2026-12-29). Loose files with a dash hid the
+  screens among them. One rule for every level is easier to follow and to check.
+- **Tests of whole screens are in `tests/screens/`, the others beside the code** (2026-12-29). A screen has no single file to
+  stand beside. Moving all tests was turned down: a rule and its test change together.
+- **Scoring tests compare outfits, not exact points** (2026-12-29). With exact points, one point more on a main weight failed
+  45 tests, and none of them told whether the suggestions got worse.
+- **Suit up is in the root route, not in a feature.** It needs the wardrobe, the forecast and the plan together.
+- **The security policy is a `<meta>` in the build.** It works at any address, also where the headers of the host cannot be
+  set.

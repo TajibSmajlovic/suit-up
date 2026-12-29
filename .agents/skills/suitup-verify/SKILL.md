@@ -14,8 +14,9 @@ pnpm agent:start
 It prints the address of this checkout's server and is safe to repeat. Each checkout has its own port, so
 several can run at once. Tell the owner the exact address.
 
-- It shows mock clothes, marked "Mock data". The owner's own clothes appear only under `pnpm dev`, so leave that
-  server to the owner.
+- It shows mock clothes, marked "Mock data".
+- http://localhost:5180 (`pnpm dev`) holds the owner's real clothes, and no other copy exists except a backup. Leave that
+  server and that address to the owner: open nothing there, and start nothing on that port.
 - A new browser tab or Playwright context starts with all 30 mock items. A reload keeps what you changed.
 - `/wardrobe?mock=empty` starts with an empty wardrobe, `?mock=many` with 120 items, and `?mock=photos` with
   pictures that the figure cannot wear. Add another start to `MOCK_STARTS` in

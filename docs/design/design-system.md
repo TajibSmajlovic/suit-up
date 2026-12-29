@@ -87,29 +87,28 @@ to the last. `data-rolling` in `src/motion.css` drives all of it, so a tap in th
 | The names and the note appear, and the accessories come down to their places as the last touch           | The last 400 ms |
 
 - A piece comes a little closer than the body and is then pressed on it, `--ease-put-on`. The figure wears it as soon as it
-  has landed, one piece after another. When all of them changed at once, the lower ones showed through the coat.
+  has landed, one piece after another. If all of them changed at once, the lower ones would show through the coat.
 - Every slot of the outfit has a rail with its clothes from the open wardrobe, three to five of them. At rest, only the
-  chosen pieces are on the screen: blurred clothes behind the names were hard to read.
+  chosen pieces are on the screen, because names are hard to read on blurred clothes.
 - When the figure cannot wear the outfit, the chosen pieces stay in the middle of the rails, with their names.
 - While the forecast is still on its way, the clothes wait on the rails, and the bow tie keeps tugging.
 - The button says "Stop" meanwhile. A tap shows the outfit at once, so nobody has to wait.
 - The rail of a locked piece stands still. Accessories have no rails: up to eight more would not fit on the phone.
 - Only Suit up and "Suit up with this" spin the rails. Replace, Previous, another occasion, and opening the app show the outfit at once.
 - With reduced motion nothing spins. The outfit is simply there.
-- The rails show small copies of the pictures, made ahead while the app is open. In their full size, the clothes were
-  invisible for the first third of the spin. They also stay unpacked in memory, or each new outfit starts with an empty
-  frame.
+- The rails show small copies of the pictures, made ahead while the app is open and kept unpacked in memory. A phone takes too
+  long to unpack them in full size: the clothes would be invisible for the first third of the spin.
 
 **Before the first tap** for an occasion, the bare figure stands where the outfit will be, with the bow tie of the key on
 its neck. So a change of the occasion never leaves an empty screen, and nothing jumps when the clothes come.
 
-Behind it, the clothes of the wardrobe pass slowly from left to right, faded. This is a proposal from 2026-12-29. They are
+Behind it, the clothes of the wardrobe pass slowly from left to right, faded. This is a proposal. They are
 on the rails of Suit up, so the screen shows what the key does: a tap wakes them up, and they get their color and roll on
 from where they are. `src/features/outfit/passing-clothes.tsx` draws them, and `--passing` in `src/app.css` says how faded.
 
 - Each rail has its own speed, so new neighbors keep meeting. Each time the screen opens, it starts with other clothes.
 - After about a minute they rest, so a phone that is left lying does not work forever.
-- They come once all their small pictures are ready. Loading them all at once held up the opening of the app.
+- They come once all their small pictures are ready, one after another, so that they never hold up the opening of the app.
 - With reduced motion they stand still.
 
 **The dressed figure stands still.** Its names and the note have to be read, so nothing moves around them for longer than

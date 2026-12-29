@@ -1,6 +1,16 @@
 # Data safety
 
-The phone holds the only copy of the wardrobe. There is no server to restore it from.
+The browser holds the only copy of the wardrobe. There is no server to restore it from, only the backups that the owner saves.
+
+## Where the real clothes are
+
+The owner's clothes are at http://localhost:5180, in the browser on the owner's computer: 125 items with photos and drawings. That
+address is `pnpm dev`, and it runs the code of this folder as it is at that moment.
+
+- Never open, clear, import into or test on that address, and never start another server on that port. Everything that needs
+  clothes works with the mock ones, on another port: `pnpm agent:start`.
+- A change of [the database version](#database-versions) upgrades those clothes as soon as the page reloads, and there is no
+  way back. Ask the owner for a backup first, before you save the file.
 
 ## Database versions
 
@@ -64,7 +74,7 @@ opened after being fully closed. Code never changes under an open screen.
 
 ## Data from outside
 
-An import package, a backup and a pasted item are untrusted, also when the owner made them:
+An import package and a backup are untrusted, also when the owner made them:
 
 - Parse all of it before writing anything. A file that cannot be read changes nothing in the wardrobe.
 - Limit the number of files, the size of each file and the total size after unpacking.
@@ -86,12 +96,12 @@ feature needs another host, add exactly that host to `connect-src`.
 - Open-Meteo gets that position, and what is typed into the search for a town. Nothing else leaves the phone.
 - Errors and logs hold ids, never names, notes or coordinates.
 
-## Before real clothes go in
+## Moving to another address
 
-Three things must exist, because the data is tied to the address of the app and to one browser:
+The clothes belong to one address in one browser, so the app at another address starts empty. The move goes through a backup:
+save it at the old address, restore it at the new one, and compare the number of items before the old one is left.
 
-- [ ] A permanent address. Moving the app to another address starts with an empty wardrobe.
-- [x] Export to a backup file, and a restore that was tried on another browser.
-- [x] A request for persistent storage (`navigator.storage.persist()`), so the browser does not clear it. It
-      is made with every saved item, after a restore and when Settings opens, because Chrome grants it only to an app
-      that is used or installed. Until then Settings warns that the phone may delete the clothes.
+- The permanent address is not chosen. It waits for the owner's explicit yes, see [Decisions](../decisions.md#product).
+- The browser may clear the data of a page when the phone runs out of space. The app asks it not to, with
+  `navigator.storage.persist()`: with every saved item, after a restore and when Settings opens, because Chrome says yes only to
+  an app that is used or installed. Until then, Settings warns about it.
