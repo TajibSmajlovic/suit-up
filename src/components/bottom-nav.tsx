@@ -59,18 +59,18 @@ function Tab({ to, icon, label }: TabProps) {
 type SuitUpButtonProps = {
   label: string
   /** While it looks for an outfit, and while the rails bring it. */
-  isBusy: boolean
+  busy: 'waiting' | 'rolling' | undefined
   onPress: () => void
 }
 
-export function SuitUpButton({ label, isBusy, onPress }: SuitUpButtonProps) {
+export function SuitUpButton({ label, busy, onPress }: SuitUpButtonProps) {
   return (
     <button
       type="button"
       onClick={onPress}
       className="flex flex-col items-center justify-end gap-[10px] pb-[17px] text-nav font-bold"
     >
-      <span data-bow-tie data-busy={isBusy ? '' : undefined} className="suit-up-key size-[66px]">
+      <span data-bow-tie data-busy={busy} className="suit-up-key size-[62px]">
         <span className="suit-up-face text-brand-foreground">
           <BowTieIcon />
         </span>

@@ -97,14 +97,14 @@ Two motions are outside these rules: Suit up and the opening of the app. They sh
 **Suit up.** It is one motion, and each step hands over to the next. The clothes are the same objects from the first step
 to the last. `data-rolling` in `src/motion.css` drives all of it, so a tap in the middle turns it back from where it is.
 
-| Step                                                                                                     | Time            |
-| -------------------------------------------------------------------------------------------------------- | --------------- |
-| The key sinks and its bow tie is pulled tight. Both stay so while the app looks for an outfit            | At once         |
-| The clothes leave the figure for their rails. The rest of the figure, the names and the note fade        | 180 ms          |
-| The rails roll to the right like a slot machine, and stop one by one from the top with a small overroll  | 0.8 to 1.3 s    |
-| Where a rail has stopped, the clothes beside the chosen piece fade, so the outfit appears piece by piece | 200 ms          |
-| The key springs up, and the chosen clothes go to the [figure](../product/avatar.md), from the inside out | 540 ms          |
-| The names and the note appear, and the accessories come down to their places as the last touch           | The last 400 ms |
+| Step                                                                                                                                      | Time            |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| The key sinks and its bow tie is pulled tight. Both stay so while the app looks for an outfit                                             | At once         |
+| The clothes leave the figure for their rails. The rest of the figure, the names and the note fade                                         | 180 ms          |
+| The rails roll to the right like a slot machine, and stop one by one from the top with a small overroll. The bow tie gives a tug for each | 0.8 to 1.3 s    |
+| Where a rail has stopped, the clothes beside the chosen piece fade, so the outfit appears piece by piece                                  | 200 ms          |
+| The key springs up, and the chosen clothes go to the [figure](../product/avatar.md), from the inside out                                  | 540 ms          |
+| The names and the note appear, and the accessories come down to their places as the last touch                                            | The last 400 ms |
 
 - A piece comes a little closer than the body and is then pressed on it, `--ease-put-on`. The figure wears it as soon as it
   has landed, one piece after another. If all of them changed at once, the lower ones would show through the coat.
@@ -134,19 +134,33 @@ from where they are. `src/features/outfit/passing-clothes.tsx` draws them, and `
 **The dressed figure stands still.** Its names and the note have to be read, so nothing moves around them for longer than
 the last touch.
 
-**The key.** Suit up is the only control with depth: a round face on a darker edge, `suit-up-key`. White buttons only have
-the soft shadow `shadow-control`, so it is always clear what to press. The key never saves anything: "Again" is tapped many
-times in a row, and one tap too many would write into the history. "Wore it" is a button of its own beside it.
+**The key.** Suit up is the only control with depth: a round face high above a well in the navigation, `suit-up-key`. Under
+the finger it sinks almost all the way, and the shadow of the well falls on it. White buttons only have the soft shadow
+`shadow-control`, so it is always clear what to press. The key never saves anything: "Again" is tapped many times in a row,
+and one tap too many would write into the history. "Wore it" is a button of its own beside it.
 
-**The opening.** The key of Suit up stands large in the middle, and its bow tie is pulled tight and springs open, as after a
-tap. Then the key lands in the navigation, which rises to meet it, while the screen comes in. `index.html` draws it before
-anything else has loaded, and `src/opening.ts` ends it.
+- It is down for as long as the app works, so its height says whether the outfit is there.
+- The bow tie moves only when something has happened: one tug for each rail that stops. While the app waits for more than
+  half a second, as for the forecast, it keeps tugging.
 
+**The opening.** The clothes are ready in about a tenth of a second, so the opening takes 0.6 seconds in all, and each step
+causes the next one. `index.html` draws the key before anything else has loaded, and `src/opening.ts` does the rest.
+
+| Step                                                                                             | Time             |
+| ------------------------------------------------------------------------------------------------ | ---------------- |
+| The navigation rises with the empty well, and the key falls into it from the middle of the phone | 310 ms           |
+| The landing presses the key, pulls its bow tie tight, and pushes the navigation down a little    | At the landing   |
+| The figure and its names come in                                                                 | The next 240 ms  |
+| What stands in the corners comes last: `opens-last`, the weather and Settings                    | 90 ms after them |
+
+- **Nothing of the screen shows before the landing.** `index.html` hides all of `main` until then, so a new part of a screen
+  needs nothing for it, whatever its `z-index`. Something that lies in a corner of Today gets `opens-last`.
+- The screen takes taps from the start, also while it is hidden.
 - There is only one key on the screen: the one of the navigation is hidden until the large one has taken its place.
+- The bow tie ties itself only when the app is still loading after 0.4 seconds, and finishes the knot it has started.
+- With reduced motion, the app fades in.
 - Android shows a still picture first, made from the icon and `background_color`. The motion starts from the same
   bow tie on the same color, so change them together.
-- The bow tie finishes the knot it has started, half a second at most, and repeats it while the app still loads. The first
-  screen takes taps through the picture as soon as it is there.
 
 ## Asking and answering
 

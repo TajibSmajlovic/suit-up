@@ -43,7 +43,7 @@ function Frame({ navigation, children }: { navigation?: ReactNode; children: Rea
     <>
       <HeadContent />
       <div className="mx-auto max-w-md overflow-x-clip">
-        <main className="flex screen flex-col px-6 pt-8.5 pb-[calc(var(--spacing-nav)+1.5rem)]">
+        <main className="flex screen flex-col px-6 pt-8.5 pb-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+1.5rem)]">
           {children}
         </main>
       </div>

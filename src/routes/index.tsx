@@ -297,7 +297,7 @@ function SettingsLink() {
       className={buttonVariants({
         variant: 'ghost',
         size: 'icon',
-        className: 'absolute top-0 -right-3 z-2',
+        className: 'opens-last absolute top-0 -right-3 z-2',
       })}
     >
       <SettingsIcon />

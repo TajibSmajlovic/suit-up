@@ -29,6 +29,11 @@ export function SuitUp() {
   useEffect(() => void prepareSmallImages(client, items), [client, items])
   const look = lookFor(day.plan, day.conditions)
   const { spin, stopSpin } = useSpin(look)
+  useEffect(() => {
+    document.addEventListener('animationend', tugWithRail)
+
+    return () => document.removeEventListener('animationend', tugWithRail)
+  }, [])
 
   function press() {
     if (!isOnToday) void navigate({ to: '/' })
@@ -46,13 +51,26 @@ export function SuitUp() {
     })
   }
 
+  const busy = spin === 'starting' ? 'waiting' : spin && 'rolling'
   const nextLabel = spin && spin !== 'starting' ? copy.nav.stop : copy.nav.again
 
   return (
     <SuitUpButton
       label={look && isOnToday ? nextLabel : copy.nav.suitUp}
-      isBusy={spin !== undefined}
+      busy={busy}
       onPress={press}
     />
   )
+}
+
+/** The bow tie answers each piece that has found its place. A rail that was stopped early does not end, so it is silent. */
+function tugWithRail({ animationName }: AnimationEvent) {
+  if (animationName !== 'spin-rail') return
+
+  for (const wing of document.querySelectorAll('[data-bow-tie] [data-wing]')) {
+    wing.animate([{}, { scale: '1.36 0.4', offset: 0.35 }, {}], {
+      duration: 120,
+      easing: 'ease-out',
+    })
+  }
 }

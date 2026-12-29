@@ -42,6 +42,7 @@ Take screenshots at 384 × 832 as the skill `suitup-verify` describes, and compa
 - [ ] A white and a black item are both clearly visible
 - [ ] The last content clears the bottom navigation
 - [ ] Every target is at least 48 × 48, and reachable with the keyboard with a visible focus
+- [ ] On Today, also at 384 × 744 with 48 px for the buttons of Android: `Emulation.setSafeAreaInsetsOverride`
 - [ ] New motion was seen in pictures of the middle of it, also with reduced motion
 - [ ] A name, a value and a message in their longest form still have a gap to the edge and to what stands beside them
 

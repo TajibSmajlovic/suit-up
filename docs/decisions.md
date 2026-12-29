@@ -49,10 +49,12 @@ changes.
 - **Suit up is one motion, from the key to the dressed figure** (2026-12-28). Separate steps looked like jumps. Refine it,
   do not replace it: the owner likes it, wants something unusual, and does not want too much of it.
 - **The rails spin like a slot machine** (2026-12-28). It was in design G1, and the owner asked where it went.
-- **The Suit up button looks like a real key** (2026-12-28). The owner asked for depth and an answer to the tap.
+- **The Suit up button looks like a real key** (2026-12-28). The owner asked for depth and an answer to the tap, and then chose the
+  deep one in a well (2026-12-29). One that tilts to the finger and a coat button that turns were turned down.
 - **The red key never becomes "Wore it".** A quick second "Again" would write into the history, and the outfit for
   tomorrow cannot be worn yet.
-- **The bow tie ties itself when the app opens** (2026-12-28). It takes under a second, and nobody waits for it.
+- **The landing of the key opens the app** (2026-12-29). The owner chose it. Before, the bow tie tied itself while the finished app
+  waited, and the weather showed too early. Going straight in and the doors of a wardrobe were turned down.
 - **The photo of a piece is one tap away in its sheet** (2026-12-28). Very important to the owner: how the piece really looks.
 - **Only the short weather on Today, its place and source behind a tap** (2026-12-29). The owner wants the room for the outfit,
   and the figure grows into it. A row for each hour was turned down.

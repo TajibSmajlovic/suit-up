@@ -39,7 +39,7 @@ export function WeatherCorner(props: WeatherCornerProps) {
       title={place}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      triggerClassName="absolute top-0 -left-2 z-2 flex w-28 flex-col items-start gap-0.5 text-left text-sm leading-tight out-of-the-way"
+      triggerClassName="opens-last absolute top-0 -left-2 z-2 flex w-28 flex-col items-start gap-0.5 text-left text-sm leading-tight out-of-the-way"
       trigger={
         <>
           {outlook && (
