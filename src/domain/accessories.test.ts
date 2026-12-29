@@ -357,3 +357,28 @@ describe('a locked accessory stays', () => {
     expect(accessoriesFor({ ...changes, locked: idsOf(locked) }, casual)).toContain(locked.name)
   })
 })
+
+test('a fourth suggestion still remembers the scarf paired with this coat, unless chosen by hand', () => {
+  const other = clothes('other scarf', { type: 'scarf', warmth: 'medium' })
+  const coat = { ...outfit, outer: blackRaincoat }
+  const situation: Situation = {
+    items: [scarf, other],
+    weather: { ...cloudy, coldest: 4 },
+    occasion: 'work',
+    choices: {},
+    locked: [],
+    worn: [],
+  }
+  const [first] = chooseAccessories(coat, situation, [])
+  if (!first) throw new Error('No scarf on a cold day.')
+  const gap = { pieces: {}, accessories: [] }
+  const earlier = [
+    { pieces: { outer: blackRaincoat.id }, accessories: idsOf(first) },
+    gap,
+    gap,
+    gap,
+  ]
+  const history = { earlier, recentScarves: [null, null, null] }
+  expect(chooseAccessories(coat, situation, [], history)).toEqual([first === scarf ? other : scarf])
+  expect(chooseAccessories(coat, situation, idsOf(first), history)).toEqual([first])
+})

@@ -1,6 +1,6 @@
 import type { LinkProps, RegisteredRouter } from '@tanstack/react-router'
 
-export type ScreenAddress = Pick<LinkProps, 'to' | 'params'>
+export type ScreenAddress = Pick<LinkProps, 'to' | 'params' | 'search'>
 
 /**
  * Leaves a screen for one that it lies on. When that one is already in the history, this goes back to it:

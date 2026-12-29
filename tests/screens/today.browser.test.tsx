@@ -90,7 +90,7 @@ test('in the evening, Suit up is for tomorrow or for going out tonight', async (
 
   await app.getByRole('button', { name: 'Tonight' }).click()
   await expect.element(app.getByText(/^19:00 to 24:00/)).toBeVisible()
-  await app.getByRole('button', { name: 'Date' }).click()
+  await app.getByRole('button', { name: 'Going out' }).click()
   await app.getByRole('button', { name: 'Suit up' }).click()
   await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
 
@@ -102,14 +102,14 @@ test('in the evening, Suit up is for tomorrow or for going out tonight', async (
 test('what changes while Suit up waits for the forecast is not lost', async () => {
   const { promise: forecastAfter, resolve: letForecastCome } = Promise.withResolvers<void>()
   const app = await openApp('/', { forecastAfter })
-  const date = app.getByRole('button', { name: 'Date', exact: true })
+  const goingOut = app.getByRole('button', { name: 'Going out', exact: true })
 
   await app.getByRole('button', { name: 'Suit up' }).click()
-  await date.click()
+  await goingOut.click()
   letForecastCome()
 
   await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
-  await expect.element(date).toHaveAttribute('aria-pressed', 'true')
+  await expect.element(goingOut).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('without a forecast it still suggests, and says for what', async () => {

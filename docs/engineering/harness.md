@@ -73,6 +73,17 @@ The mock clothes come with eight weeks of history, up to yesterday: `src/data/mo
 A tap on the "Mock data" label saves a package with every case that an import can meet. Import it on Add as a real
 one: with `?mock=full` most of it is already there, and with `?mock=empty` all of it is new.
 
+## Reviewing outfits
+
+The rotation test in `src/domain/suggest.test.ts` simulates 30 mornings. The separate visual review
+uses `pnpm review:outfits /path/to/backup.zip`. It builds the app, restores that file into a fresh
+browser on a temporary local port and fixes the forecast for Work, 20:00 to 24:00, cloudy, −2 to −1 °C.
+Use a backup with a place, drawings on the figure and enough winter outfits. For direct comparisons
+use the same backup, including its history. The command saves 50 consecutive Again screenshots and
+`outfits.json` in a new private temporary folder. It prints that path and leaves the backup untouched.
+Append `--all` to review Work, Going out and Casual with the same wardrobe and weather. Each has its
+own 50 screenshots and list of items in a separate folder.
+
 ## Left out on purpose
 
 - **`CLAUDE.md`.** Claude Code reads `AGENTS.md` by itself, from version 2.1.277. A `CLAUDE.md` or

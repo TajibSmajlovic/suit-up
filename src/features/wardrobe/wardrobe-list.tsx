@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { CheckIcon } from '@/components/icons.tsx'
 import type { Section } from '@/domain/item-types.ts'
 import type { Item, ItemId } from '@/domain/item.ts'
-import { groupBySection } from '@/domain/wardrobe.ts'
+import { groupBySection, type WearOrder } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
 
 import { ItemDrawing } from './item-picture.tsx'
@@ -21,12 +21,23 @@ const DRAWING_HEIGHT = {
 
 const TILE = 'relative flex w-full press flex-col items-center rounded-2xl text-center text-sm'
 
-export function WardrobeList({ items }: { items: readonly Item[] }) {
+export function WardrobeList({
+  items,
+  sort,
+}: {
+  items: readonly Item[]
+  sort: WearOrder | undefined
+}) {
   return (
-    <Sections items={items}>
+    <Sections items={items} sort={sort}>
       {(item, section) => (
-        <Link to="/wardrobe/$itemId" params={{ itemId: item.id }} className={TILE}>
+        <Link to="/wardrobe/$itemId" search params={{ itemId: item.id }} className={TILE}>
           <Tile item={item} section={section} />
+          {sort && (
+            <span className="text-muted-foreground">
+              {copy.filters.wearDays(sort.stats.get(item.id)?.recent ?? 0)}
+            </span>
+          )}
         </Link>
       )}
     </Sections>
@@ -61,11 +72,12 @@ export function ChoosableWardrobeList({ items, chosen, onPress }: ChoosableListP
 
 type SectionsProps = {
   items: readonly Item[]
+  sort?: WearOrder | undefined
   children: (item: Item, section: Section) => ReactNode
 }
 
-function Sections({ items, children }: SectionsProps) {
-  return groupBySection(items).map(({ section, items: sectionItems }) => (
+function Sections({ items, children, sort }: SectionsProps) {
+  return groupBySection(items, sort).map(({ section, items: sectionItems }) => (
     <section key={section} aria-labelledby={section}>
       <h2 id={section} className="pt-6 pb-2.5 text-section">
         {copy.wardrobe.sections[section]}

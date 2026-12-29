@@ -19,9 +19,12 @@ import {
   FORMALITY_CLASH,
   LOOKS,
   RECENT_WEIGHTS,
+  REPEATED_LOOK,
+  ROTATION,
   WARM_COLORS,
   WORN_BELOW,
 } from './suggestion-rules.ts'
+import { wearByItem, type WearByItem } from './worn.ts'
 
 /** Why an accessory belongs to the day or not, apart from whether there is a clean one. */
 export type Need = Readonly<{
@@ -85,6 +88,11 @@ export function goesWithFootwear(belt: Item, footwear: Item): boolean {
   return footwear.type === 'sneakers' || belt.primaryColor === footwear.primaryColor
 }
 
+type ScarfHistory = Readonly<{
+  recentScarves: readonly (ItemId | null)[]
+  earlier: readonly { pieces: { outer?: ItemId | undefined }; accessories: readonly ItemId[] }[]
+}>
+
 /**
  * Chooses what goes with an outfit, from head to toe. Each one sees the colors of those before it.
  *
@@ -94,9 +102,13 @@ export function chooseAccessories(
   outfit: Outfit,
   situation: Situation,
   picked: readonly ItemId[],
-  recentScarves: readonly (ItemId | null)[] = [],
+  history?: ScarfHistory,
 ): Item[] {
   const chosen: Item[] = []
+  // Recording today's outfit must leave the accessories on the figure unchanged.
+  const wear = wearByItem(
+    situation.worn.filter(({ daysAgo }) => daysAgo > 0 && daysAgo < ROTATION.days),
+  )
 
   for (const slot of ACCESSORY_SLOTS) {
     const choice = situation.choices[slot]
@@ -104,7 +116,7 @@ export function chooseAccessories(
     const isWorn = locked || choice === 'wear' || needFor(slot, outfit, situation).isNeeded
     if (choice === 'without' || !isWorn) continue
 
-    const options = accessoryOptions(slot, outfit, situation, chosen, recentScarves)
+    const options = accessoryOptions(slot, outfit, situation, chosen, history, wear)
     const plainScarf =
       slot === 'scarf' && outfit.outer && hasVisiblePattern(outfit.outer)
         ? options.find((item) => !hasVisiblePattern(item))
@@ -126,7 +138,8 @@ export function accessoryOptions(
   outfit: Outfit,
   situation: Situation,
   chosen: readonly Item[],
-  recentScarves: readonly (ItemId | null)[] = [],
+  history?: ScarfHistory,
+  wear?: WearByItem,
 ): Item[] {
   const { because } = needFor(slot, outfit, situation)
   const isWanted = situation.choices[slot] === 'wear'
@@ -145,24 +158,37 @@ export function accessoryOptions(
 
   return bestFirst(
     options.map((item) => {
-      const last = recentScarves.indexOf(item.id)
-      const cost =
-        slot === 'scarf' ? (RECENT_WEIGHTS[last] ?? 0) * ACCESSORY_SHARES.repeatedScarf : 0
+      const cost = slot === 'scarf' && history ? scarfCost(item, outfit, history) : 0
       return { item, share: shareOf(item, outfit, worn) - cost }
     }),
     outfit,
+    wear,
   )
+}
+
+function scarfCost(item: Item, { outer }: Outfit, { recentScarves, earlier }: ScarfHistory) {
+  const weight = RECENT_WEIGHTS[recentScarves.indexOf(item.id)] ?? 0
+  const samePair =
+    outer &&
+    earlier
+      .slice(-REPEATED_LOOK.window)
+      .some(({ pieces, accessories }) => pieces.outer === outer.id && accessories.includes(item.id))
+  return weight * ACCESSORY_SHARES.repeatedScarf + (samePair ? REPEATED_LOOK.scarfAndOuter : 0)
 }
 
 type Rated = Readonly<{ item: Item; share: number }>
 
 /** Those that are as good as the best one take turns: each outfit has its own order of them. */
-function bestFirst(options: readonly Rated[], outfit: Outfit): Item[] {
+function bestFirst(options: readonly Rated[], outfit: Outfit, wear?: WearByItem): Item[] {
   const best = Math.max(...options.map(({ share }) => share))
   const isAsGood = ({ share }: Rated) => best - share <= AS_GOOD_AS_BEST + ROUNDING_ERROR
   const turns = options
     .filter(isAsGood)
-    .map(({ item }) => ({ item, turn: turnOf(item, outfit) }))
+    .map(({ item }) => {
+      const days = wear?.get(item.id)?.recent ?? 0
+      const delay = 1 + Math.min(1, days / ROTATION.fullAfter)
+      return { item, turn: turnOf(item, outfit) * delay }
+    })
     .toSorted((one, other) => one.turn - other.turn)
   const others = options
     .filter((option) => !isAsGood(option))

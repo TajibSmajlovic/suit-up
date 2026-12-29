@@ -12,6 +12,7 @@ import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
 import { useWardrobe } from '../-hooks/use-wardrobe.ts'
+import { useWear } from '../-hooks/use-wear.ts'
 
 export const Route = createFileRoute('/wardrobe/')({
   validateSearch: wardrobeFiltersSchema,
@@ -23,6 +24,8 @@ function WardrobeScreen() {
   const { wardrobes, chosen, items, allItems } = useWardrobe()
   const { mutate: choose } = useMutation(chooseWardrobeMutation)
   const filters = Route.useSearch()
+  const { stats } = useWear()
+  const sort = filters.sort && { order: filters.sort, stats }
   const shownItems = filterItems(items, filters)
   const title = (
     <WardrobeSwitch wardrobes={wardrobes} chosen={chosen} items={allItems} onChoose={choose} />
@@ -40,7 +43,7 @@ function WardrobeScreen() {
     <Screen title={title} action={<FiltersLink filters={filters} />}>
       <OccasionTabs filters={filters} />
       <ActiveFilters filters={filters} />
-      {shownItems.length > 0 ? <WardrobeList items={shownItems} /> : <NoMatch />}
+      {shownItems.length > 0 ? <WardrobeList items={shownItems} sort={sort} /> : <NoMatch />}
     </Screen>
   )
 }

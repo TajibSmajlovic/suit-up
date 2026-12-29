@@ -55,10 +55,13 @@ export function OccasionTabs({ filters }: FiltersProps) {
   )
 }
 
-/** The colors and statuses that are on. A tap on one takes it away. */
+/** A tap on an active choice takes it away. */
 export function ActiveFilters({ filters }: FiltersProps) {
   const { colors = [], statuses = [] } = filters
   const active = [
+    ...(filters.sort
+      ? [{ name: copy.filters.wearOrder[filters.sort], without: { ...filters, sort: undefined } }]
+      : []),
     ...colors.map((color) => ({
       name: copy.colors[color],
       without: { ...filters, colors: toggle(colors, color) },

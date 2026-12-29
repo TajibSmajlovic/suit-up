@@ -409,6 +409,25 @@ describe('when an outfit may feel cold', () => {
     )
   })
 
+  test('Again changes just the shirt when a second change would leave the outfit cold', () => {
+    const shirt = clothes('spare shirt', {
+      type: 'shirt',
+      primaryColor: 'white',
+      warmth: 'medium',
+      formality: 4,
+    })
+    const frost = { ...weather, coldest: -2, warmest: -1 }
+    const first = {
+      base: lightBlueShirt,
+      bottom: beigeChinos,
+      footwear: brownBoots,
+      middle: burgundySweater,
+      outer: coat,
+    }
+    const next = outfitFor({ items: [...items, shirt], weather: frost }, [pieceIdsOf(first)])
+    expect(next).toEqual({ ...first, base: shirt })
+  })
+
   test('a warm outfit that is far from ideal does not come first', () => {
     const casualTurtleneck = clothes('casual turtleneck', {
       type: 'turtleneck',
@@ -540,7 +559,9 @@ describe('Again', () => {
   })
 })
 
-const lately = (outfit: Outfit, daysAgo: number) => [{ pieces: pieceIdsOf(outfit), daysAgo }]
+const lately = (outfit: Outfit, daysAgo: number) => [
+  { pieces: pieceIdsOf(outfit), accessories: [], daysAgo },
+]
 
 describe('an outfit from yesterday', () => {
   test('does not come again, and rested clothes come first', () => {
@@ -590,5 +611,53 @@ describe('without an outfit it says why', () => {
     { because: 'clash', changes: { items: [whiteTShirt, grayTrousers, blackShoes] } },
   ])('it is $because', ({ because, changes }) => {
     expect(suggest(at(changes), [], 0)).toEqual({ kind: 'nothing-fits', because })
+  })
+})
+
+const used = (pair: Item, daysAgo: number) => ({
+  pieces: { footwear: pair.id },
+  accessories: [],
+  daysAgo,
+})
+
+describe('rotation over a month', () => {
+  const spare = clothes('spare boots', {
+    type: 'boots',
+    primaryColor: 'brown',
+    warmth: 'medium',
+    waterproofing: 'full',
+  })
+  const items = [lightBlueShirt, beigeChinos, brownBoots, spare]
+  const weather = { ...dry, coldest: 16, warmest: 18 }
+
+  test('boots with the same last wear get different chances after a busy month', () => {
+    const month = Array.from({ length: 30 }, (_, index) => used(brownBoots, index + 1))
+    const worn = [...month, used(spare, 1)]
+    const firstPair = outfitsFor({ items, weather, worn }).filter(
+      (outfit) => outfit.footwear === brownBoots,
+    )
+    expect(firstPair.length).toBeGreaterThan(0)
+    expect(firstPair.length).toBeLessThan(25)
+    expect(outfitFor({ items, weather, worn, locked: idsOf(brownBoots) }, [], 1).footwear).toBe(
+      brownBoots,
+    )
+    const old = month.map(({ daysAgo }) => used(brownBoots, daysAgo + 30))
+    expect(
+      outfitsFor({ items, weather, worn: old }).filter((outfit) => outfit.footwear === brownBoots),
+    ).toHaveLength(25)
+  })
+
+  test('30 mornings of confirmed wear let both pairs rest even with the same draw', () => {
+    const mornings: Outfit[] = []
+    for (let day = 0; day < 30; day++) {
+      const worn = mornings.map((outfit, index) => ({
+        pieces: pieceIdsOf(outfit),
+        accessories: [],
+        daysAgo: day - index,
+      }))
+      mornings.push(outfitFor({ items, weather, worn }, [], 0.4))
+    }
+    expect(mornings.filter((outfit) => outfit.footwear === brownBoots)).toHaveLength(15)
+    expect(mornings.filter((outfit) => outfit.footwear === spare)).toHaveLength(15)
   })
 })

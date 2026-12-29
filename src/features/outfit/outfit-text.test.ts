@@ -134,7 +134,7 @@ describe('about an outfit around one item', () => {
     expect(
       messageAround(scarf, 'relax', { ...next, answer: outfit, hasUnlocked: true }, cold),
     ).toBe(
-      '“scarf” is not for relaxing, so this is for work. It does not go with what was locked, so that is unlocked.',
+      '“scarf” is not for casual wear, so this is for work. It does not go with what was locked, so that is unlocked.',
     )
   })
 })

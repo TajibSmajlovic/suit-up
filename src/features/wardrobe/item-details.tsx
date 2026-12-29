@@ -17,8 +17,7 @@ type ItemDetailsProps = {
   item: Item
   /** Its wardrobe, when there are several. */
   place: Readonly<{ name: string; isOpen: boolean }> | undefined
-  /** The day it was last worn, in words. */
-  lastWorn: string | undefined
+  wear: ReactNode
   /** Nothing for an item that cannot be worn now. */
   onSuitUp: (() => void) | undefined
   onStatusChange: (status: ItemStatus) => void
@@ -26,7 +25,7 @@ type ItemDetailsProps = {
 }
 
 export function ItemDetails(props: ItemDetailsProps) {
-  const { item, place, lastWorn, onSuitUp, onStatusChange, onGraphicChange } = props
+  const { item, place, wear, onSuitUp, onStatusChange, onGraphicChange } = props
   const [showsPhoto, setShowsPhoto] = useState(false)
   const { drawingId, photoId } = item
   const hasSwitch = canHave(item.type, 'hasGraphic')
@@ -57,7 +56,7 @@ export function ItemDetails(props: ItemDetailsProps) {
         <div className="min-w-0 flex-1">
           <h1 className="text-heading wrap-anywhere">{item.name}</h1>
           <ItemStatusLabel status={item.status} />
-          <Facts item={item} place={place} lastWorn={lastWorn} />
+          <Facts item={item} place={place} wear={wear} />
         </div>
       </div>
 
@@ -106,7 +105,7 @@ function SmallPicture({ label, onPress, children }: SmallPictureProps) {
   )
 }
 
-function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place' | 'lastWorn'>) {
+function Facts({ item, place, wear }: Pick<ItemDetailsProps, 'item' | 'place' | 'wear'>) {
   const { formality, occasions, brand, material, purchaseDate, notes, status } = item
   const kind = [copy.types[item.type], material && copy.materials[material], brand]
   const weather = [
@@ -124,7 +123,7 @@ function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place
       )}
       <p>{joinFacts(level)}</p>
       <p className="text-muted-foreground">
-        {copy.item.occasions(occasions.map((occasion) => copy.occasions[occasion]))}
+        {copy.item.occasions(occasions.map((occasion) => copy.occasionsInText[occasion]))}
       </p>
       {place && (
         <p className="text-pretty text-muted-foreground">
@@ -133,9 +132,7 @@ function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place
             : copy.item.closedWardrobe(place.name)}
         </p>
       )}
-      <p className="text-muted-foreground">
-        {lastWorn ? copy.item.lastWorn(lastWorn) : copy.item.neverWorn}
-      </p>
+      <p className="text-muted-foreground">{wear}</p>
       {purchaseDate && (
         <p className="text-muted-foreground">{copy.item.bought(formatDay(purchaseDate))}</p>
       )}

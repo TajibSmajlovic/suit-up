@@ -24,7 +24,7 @@ const forecast: Forecast = {
 const dayAt = (hour: number, saved = EMPTY_PLAN) =>
   dayFor({
     items: [],
-    worn: [{ pieces: {}, daysAgo: 0 }],
+    worn: [{ pieces: {}, accessories: [], daysAgo: 0 }],
     saved,
     forecast,
     outside: { from: 8, to: 18 },
@@ -46,9 +46,11 @@ test('in the evening, the day is tomorrow, or tonight when the owner goes out', 
 test('for tomorrow, what was worn today is a day old', () => {
   const evening = dayAt(20)
 
-  expect(dayAt(9).conditions.worn).toEqual([{ pieces: {}, daysAgo: 0 }])
-  expect(evening.conditions.worn).toEqual([{ pieces: {}, daysAgo: 1 }])
-  expect(dayAt(20, evening.switched).conditions.worn).toEqual([{ pieces: {}, daysAgo: 0 }])
+  expect(dayAt(9).conditions.worn).toEqual([{ pieces: {}, accessories: [], daysAgo: 0 }])
+  expect(evening.conditions.worn).toEqual([{ pieces: {}, accessories: [], daysAgo: 1 }])
+  expect(dayAt(20, evening.switched).conditions.worn).toEqual([
+    { pieces: {}, accessories: [], daysAgo: 0 },
+  ])
 })
 
 test('the plan for tonight is over in the morning', () => {

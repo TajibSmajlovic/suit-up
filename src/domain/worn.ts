@@ -4,6 +4,7 @@ import { MAIN_SLOTS } from './item-types.ts'
 import { itemIdSchema, OCCASIONS, type Item, type ItemId } from './item.ts'
 import { differences, pieceIdsOf, pieceIdsSchema, type Outfit, type PieceIds } from './outfit.ts'
 import type { Look } from './plan.ts'
+import { ROTATION } from './suggestion-rules.ts'
 
 /** What the owner wore. There is one for each occasion of a day, so saving another one replaces it. */
 export const wornOutfitSchema = z.strictObject({
@@ -17,7 +18,36 @@ export const wornOutfitSchema = z.strictObject({
 export type WornOutfit = z.infer<typeof wornOutfitSchema>
 
 /** The clothes of one worn outfit, and how many days before the day of the plan that was. */
-export type Wear = Readonly<{ pieces: PieceIds; daysAgo: number }>
+export type Wear = Readonly<{ pieces: PieceIds; accessories: readonly ItemId[]; daysAgo: number }>
+
+export type WearStats = Readonly<{ lastDaysAgo: number; recent: number; total: number }>
+export type WearByItem = ReadonlyMap<ItemId, WearStats>
+
+/** The same item worn for two occasions on one day counts once. */
+export function wearByItem(worn: readonly Wear[]): WearByItem {
+  const days = new Map<ItemId, Set<number>>()
+  for (const entry of worn) {
+    const { daysAgo } = entry
+    if (daysAgo < 0) continue
+    for (const id of idsIn(entry)) {
+      const previous = days.get(id)
+      if (previous) previous.add(daysAgo)
+      else days.set(id, new Set([daysAgo]))
+    }
+  }
+
+  const stats = new Map<ItemId, WearStats>()
+  for (const [id, dates] of days) {
+    let lastDaysAgo = Infinity
+    let recent = 0
+    for (const daysAgo of dates) {
+      lastDaysAgo = Math.min(lastDaysAgo, daysAgo)
+      if (daysAgo < ROTATION.days) recent++
+    }
+    stats.set(id, { lastDaysAgo, recent, total: dates.size })
+  }
+  return stats
+}
 
 export function wornOutfitOf({ outfit, accessories, situation }: Look, day: string): WornOutfit {
   return {
@@ -43,11 +73,6 @@ function newestFirst(worn: readonly WornOutfit[]): WornOutfit[] {
       other.day.localeCompare(one.day) ||
       OCCASIONS.indexOf(one.occasion) - OCCASIONS.indexOf(other.occasion),
   )
-}
-
-/** @returns nothing when the item was never worn. */
-export function lastWornOn(id: ItemId, worn: readonly WornOutfit[]): string | undefined {
-  return newestFirst(worn).find((outfit) => idsIn(outfit).includes(id))?.day
 }
 
 export type PastOutfit = Readonly<{
@@ -80,8 +105,11 @@ export function pastDays(worn: readonly WornOutfit[], items: readonly Item[]): P
   )
 }
 
-const idsIn = (outfit: WornOutfit): ItemId[] => [...piecesIn(outfit), ...outfit.accessories]
+const idsIn = (outfit: Pick<Wear, 'pieces' | 'accessories'>): ItemId[] => [
+  ...piecesIn(outfit),
+  ...outfit.accessories,
+]
 
 /** From the outside in, as an outfit is always shown. */
-const piecesIn = ({ pieces }: WornOutfit): ItemId[] =>
+const piecesIn = ({ pieces }: Pick<Wear, 'pieces'>): ItemId[] =>
   MAIN_SLOTS.flatMap((slot) => pieces[slot] ?? [])

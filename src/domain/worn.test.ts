@@ -13,7 +13,7 @@ import {
   lightBlueShirt,
   namesOf,
 } from './test-clothes.ts'
-import { isWornOn, lastWornOn, pastDays, wornOutfitOf, type WornOutfit } from './worn.ts'
+import { isWornOn, pastDays, wearByItem, wornOutfitOf, type WornOutfit } from './worn.ts'
 
 const scarf = clothes('scarf', { type: 'scarf', warmth: 'medium' })
 
@@ -57,16 +57,19 @@ test('a deleted item is counted, and an outfit without any item is left out', ()
   expect(historyWith([])).toEqual([])
 })
 
-test('the last day of an item is the newest one, also for an accessory', () => {
+test('counts days across occasions, including accessories and the edges of the month', () => {
+  const wear = { pieces: pieceIdsOf(outfit), accessories: idsOf(scarf) }
   const worn = [
-    wornOn('2026-12-20', { accessories: idsOf(scarf) }),
-    wornOn('2026-12-27'),
-    wornOn('2026-12-21'),
+    { ...wear, daysAgo: 29 },
+    { ...wear, daysAgo: 0, accessories: [] },
+    { ...wear, daysAgo: 1 },
+    { ...wear, daysAgo: 1 },
+    { ...wear, daysAgo: 30 },
   ]
-
-  expect(lastWornOn(lightBlueShirt.id, worn)).toBe('2026-12-27')
-  expect(lastWornOn(scarf.id, worn)).toBe('2026-12-20')
-  expect(lastWornOn(grayTrousers.id, worn)).toBeUndefined()
+  const stats = wearByItem(worn)
+  expect(stats.get(lightBlueShirt.id)).toEqual({ lastDaysAgo: 0, recent: 3, total: 4 })
+  expect(stats.get(scarf.id)).toEqual({ lastDaysAgo: 1, recent: 2, total: 3 })
+  expect(stats.get(grayTrousers.id)).toBeUndefined()
 })
 
 test('an outfit stays worn when the weather changes its accessories, and not with other clothes', () => {

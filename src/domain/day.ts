@@ -56,7 +56,7 @@ export function dayFor({ items, saved, worn, forecast, outside, now, midnight }:
   }
 }
 
-const oneDayEarlier = ({ pieces, daysAgo }: Wear): Wear => ({ pieces, daysAgo: daysAgo + 1 })
+const oneDayEarlier = (wear: Wear): Wear => ({ ...wear, daysAgo: wear.daysAgo + 1 })
 
 const ASSUMED_WEATHER: Weather = {
   coldest: ASSUMED_TEMPERATURE,

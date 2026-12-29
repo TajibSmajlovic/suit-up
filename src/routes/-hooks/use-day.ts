@@ -8,11 +8,10 @@ import { wardrobesQuery } from '@/data/wardrobes.ts'
 import { wornQuery } from '@/data/worn.ts'
 import { dayFor, type Day } from '@/domain/day.ts'
 import { itemsIn } from '@/domain/wardrobe.ts'
-import type { Wear, WornOutfit } from '@/domain/worn.ts'
-import { dayOn, daysBetween } from '@/lib/days.ts'
 import { midnightAfter, useNow } from '@/lib/use-now.ts'
 
 import { loadWardrobe, useWardrobe, type LoaderContext } from './use-wardrobe.ts'
+import { wearUntil } from './use-wear.ts'
 
 /** Suit up is on every screen, so this is loaded with the first one. No screen waits for the forecast. */
 export async function loadDay({ context }: LoaderContext) {
@@ -81,10 +80,4 @@ async function readDay(client: QueryClient): Promise<Day> {
     now,
     midnight: midnightAfter(now),
   })
-}
-
-function wearUntil(now: number, worn: readonly WornOutfit[]): Wear[] {
-  const today = dayOn(now)
-
-  return worn.map(({ day, pieces }) => ({ pieces, daysAgo: daysBetween(day, today) }))
 }

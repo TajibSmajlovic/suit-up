@@ -18,6 +18,12 @@ going out, and a family home with fewer and more relaxed ones.
 - The app always has at least one wardrobe. The first one is named "My wardrobe" and can be renamed.
 - Deleting a wardrobe never deletes clothes: the owner chooses where they go, and Undo puts everything back.
 
+### Wear in the wardrobe
+
+Filters offers Least worn first and Most worn first. Each section keeps its place and orders its items by
+[days worn](suggestions.md#history) in the last 30 days, then by total days, then by type and name.
+The tiles show the recent count while either order is on. Clear the choice to go back to type and name.
+
 ## Layers
 
 Agreed on 2026-12-27. The upper body has three layers with at most one item in each:
@@ -39,7 +45,7 @@ Agreed on 2026-12-28, from the owner's real clothes:
 - A **blazer** goes over a t-shirt too. The jacket or coat above it needs room at the shoulders and enough length to cover it.
 - A **vest** is outerwear without sleeves, for dry days and not with a blazer.
 
-For work and date, a **half-zip** goes best over a shirt. A polo or a t-shirt can still work, especially for relax.
+For work and going out, a **half-zip** goes best over a shirt. A polo or a t-shirt can still work, especially for casual wear.
 
 ## Accessories
 
@@ -61,7 +67,7 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
   | 4     | Business       | shirt, gray trousers, coat               |
   | 5     | Formal         | black oxford shoes, suit                 |
 
-- **Occasions** are the owner's own choice for each item. Formality then checks the whole outfit.
+- **Occasions** are the owner's own choice for each item. Work, Going out and Casual use the stored values `work`, `date` and `relax` in packages, backups and history. [Style and formality](suggestions.md#style-for-the-occasion) then guide the choice of a whole outfit.
 - **Fits over a blazer** applies to jackets and coats. Yes allows the pairing without a penalty, No rules it out.
   Not sure leaves the answer open. This is the starting value for existing items too. Only the wearer can judge
   the fit reliably, since the drawing on the figure can look longer or roomier than the real jacket.

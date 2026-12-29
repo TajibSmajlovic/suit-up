@@ -93,7 +93,7 @@ export function lookFor(plan: Plan, conditions: Conditions): Look | undefined {
 
   return {
     outfit,
-    accessories: chooseAccessories(outfit, situation, suggestion.picked, suggestion.recentScarves),
+    accessories: chooseAccessories(outfit, situation, suggestion.picked, suggestion),
     situation,
   }
 }

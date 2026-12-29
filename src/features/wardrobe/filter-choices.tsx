@@ -1,5 +1,6 @@
 import { ITEM_STATUSES, type Item } from '@/domain/item.ts'
-import { colorsInWardrobe, toggle, type WardrobeFilters } from '@/domain/wardrobe.ts'
+import { ROTATION } from '@/domain/suggestion-rules.ts'
+import { colorsInWardrobe, toggle, WEAR_ORDERS, type WardrobeFilters } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
 
 import { ChoicePills } from './choice-pills.tsx'
@@ -35,6 +36,19 @@ export function FilterChoices({ items, filters, onChange }: FilterChoicesProps) 
           names={copy.statuses}
           chosen={statuses ?? []}
           onPress={(status) => onChange({ ...filters, statuses: toggle(statuses, status) })}
+        />
+      </section>
+      <section aria-labelledby="wear-order">
+        <h2 id="wear-order" className="pt-8 pb-3 text-section">
+          {copy.filters.wearPeriod(ROTATION.days)}
+        </h2>
+        <ChoicePills
+          options={WEAR_ORDERS}
+          names={copy.filters.wearOrder}
+          chosen={filters.sort ? [filters.sort] : []}
+          onPress={(sort) =>
+            onChange({ ...filters, sort: filters.sort === sort ? undefined : sort })
+          }
         />
       </section>
     </>

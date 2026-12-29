@@ -1,6 +1,7 @@
 import { goesWithFootwear } from './accessories.ts'
-import { MAIN_SLOTS, type MainSlot } from './item-types.ts'
-import type { Item, ItemId } from './item.ts'
+import type { MainSlot } from './item-types.ts'
+import type { Item } from './item.ts'
+import { pickOne, type Rated } from './outfit-draw.ts'
 import {
   demandsOf,
   feelOf,
@@ -11,7 +12,6 @@ import {
   rateOutfit,
   traitsOf,
   type Inside,
-  type LastWorn,
   type Verdict,
   type Weather,
 } from './outfit-score.ts'
@@ -29,16 +29,13 @@ import {
   CLOSE_TO_BEST,
   GOOD_FROM,
   LAYERS_BELOW,
-  LESS_LIKELY_AFTER,
   NEW_PIECES,
   NO_REPEAT_DAYS,
-  RECENT_WEIGHTS,
-  REPEAT_COST,
   SHORTS_FROM,
-  REPEATED_FOOTWEAR_COST,
   TURTLENECKS_BELOW,
   WARM_BASES_BELOW,
 } from './suggestion-rules.ts'
+import { wearByItem, type WearByItem } from './worn.ts'
 
 export type NeededSlot = 'base' | 'bottom' | 'footwear'
 
@@ -71,52 +68,31 @@ export function suggest(situation: Situation, shown: readonly PieceIds[], random
   const lately = situation.worn
     .filter(({ daysAgo }) => daysAgo <= NO_REPEAT_DAYS)
     .map(({ pieces }) => pieces)
+  const unseen = [...shown, ...lately]
   const rounds = [
-    { shown: [...shown, ...lately], newPieces, startsOver: false },
-    { shown: [...shown, ...lately], newPieces: 1, startsOver: false },
-    { shown, newPieces: 1, startsOver: false },
+    { shown: unseen, newPieces, startsOver: false },
+    ...(lately.length ? [{ shown, newPieces: 1, startsOver: false }] : []),
     { shown: shown.slice(-1), newPieces: 1, startsOver: true },
   ]
 
-  const repeats = repeatCosts(shown, situation.locked)
+  const wear = wearByItem(situation.worn)
   for (const { startsOver, ...round } of rounds) {
-    const outfit = pickOne(findBest(pools, situation, round), random, repeats)
+    let shortlist = findBest(pools, situation, round, wear)
+    if (round.newPieces > 1 && !shortlist.hasWarmChoice) {
+      const relaxed = findBest(pools, situation, { shown: round.shown, newPieces: 1 }, wear)
+      if (relaxed.hasWarmChoice || !shortlist.found.length) shortlist = relaxed
+    }
+    const outfit = pickOne({
+      rated: shortlist.found,
+      random,
+      situation,
+      shown,
+      wear: shortlist.hasWarmChoice ? wear : undefined,
+    })
     if (outfit) return { kind: 'outfit', outfit, startsOver }
   }
 
   return whyNothing(pools, situation)
-}
-
-function repeatCosts(shown: readonly PieceIds[], locked: readonly ItemId[]) {
-  const costs = new Map<ItemId, number>()
-  const pair = shown.at(-1)?.footwear
-  if (pair && pair === shown.at(-2)?.footwear && !locked.includes(pair)) {
-    costs.set(pair, REPEATED_FOOTWEAR_COST)
-  }
-
-  for (const [index, weight] of RECENT_WEIGHTS.entries()) {
-    const previous = shown.at(-1 - index)
-    if (!previous) break
-    for (const slot of MAIN_SLOTS) {
-      const id = previous[slot]
-      if (!id || locked.includes(id)) continue
-      costs.set(id, (costs.get(id) ?? 0) + weight * REPEAT_COST[slot])
-    }
-  }
-  return costs
-}
-
-/** By item, because an item can be part of many outfits. */
-function lastWornIn({ worn }: Situation): LastWorn {
-  const lastWorn = new Map<ItemId, number>()
-  for (const { pieces, daysAgo } of worn) {
-    for (const slot of MAIN_SLOTS) {
-      const id = pieces[slot]
-      if (id) lastWorn.set(id, Math.min(daysAgo, lastWorn.get(id) ?? Infinity))
-    }
-  }
-
-  return lastWorn
 }
 
 /** Where there is nothing clean for this occasion and season. */
@@ -226,14 +202,14 @@ export function layerFor(
 
 function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
   const pool: Pools['outer'] = poolsFor(situation)[slot]
-  const lastWorn = lastWornIn(situation)
+  const wear = wearByItem(situation.worn)
 
   return pool
     .flatMap((item) => {
       const candidate = withPiece(outfit, slot, item)
       // Even the last layer left in Wear mode must fit.
       if (!layersFit(candidate.middle, candidate.outer)) return []
-      const verdict = rateOutfit(candidate, situation, lastWorn)
+      const verdict = rateOutfit(candidate, situation, wear)
       const points = typeof verdict === 'number' ? verdict : undefined
       const preferred =
         points !== undefined &&
@@ -249,19 +225,22 @@ function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
     )
 }
 
-type Rated = Readonly<{ outfit: Outfit; points: number }>
 type Round = Readonly<{ shown: readonly PieceIds[]; newPieces: number }>
 
 /** Keep the best alternatives until a good, warm outfit passes the same novelty check. */
-function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Round): Rated[] {
+function findBest(
+  pools: Pools,
+  situation: Situation,
+  { shown, newPieces }: Round,
+  wear: WearByItem,
+) {
   const demands = demandsOf(situation.weather)
-  const lastWorn = lastWornIn(situation)
-  const outers = pools.outer.map((item) => withTraits(item, lastWorn))
+  const outers = pools.outer.map((item) => withTraits(item, wear))
   let best = 0
   let found: Rated[] = []
   let hasWarmChoice = false
 
-  forEachInside(pools, lastWorn, (inside, pieces) => {
+  forEachInside(pools, wear, (inside, pieces) => {
     // Only a few get as far as being compared, and with a full wardrobe comparing all of them takes long.
     let alike: readonly PieceIds[] | undefined
 
@@ -290,42 +269,7 @@ function findBest(pools: Pools, situation: Situation, { shown, newPieces }: Roun
     }
   })
 
-  return found
-}
-
-/**
- * At random, where a better one has a better chance. Outfits with the same base share theirs, or a top that
- * goes with every sweater would push out one that is worn alone.
- */
-function pickOne(
-  rated: readonly Rated[],
-  random: number,
-  repeats: ReadonlyMap<ItemId, number>,
-): Outfit | undefined {
-  const best = rated.reduce((most, { points }) => Math.max(most, points), 0)
-  const withBase = new Map<ItemId, number>()
-  for (const { outfit } of rated) {
-    withBase.set(outfit.base.id, (withBase.get(outfit.base.id) ?? 0) + 1)
-  }
-  const chances = rated.map(({ outfit, points }) => {
-    let cost = 0
-    for (const slot of MAIN_SLOTS) {
-      const item = outfit[slot]
-      if (item) cost += repeats.get(item.id) ?? 0
-    }
-    return (
-      Math.exp((points - best - cost) / LESS_LIKELY_AFTER) / (withBase.get(outfit.base.id) ?? 1)
-    )
-  })
-  let left = random * chances.reduce((sum, chance) => sum + chance, 0)
-  const index = chances.findIndex((chance) => {
-    left -= chance
-
-    return left <= 0
-  })
-
-  // Rounding can leave a little over after the last one, and then `at(-1)` is that last one.
-  return rated.at(index)?.outfit
+  return { found, hasWarmChoice }
 }
 
 function whyNothing(pools: Pools, { weather, occasion }: Situation): Answer {
@@ -348,11 +292,11 @@ function whyNothing(pools: Pools, { weather, occasion }: Situation): Answer {
 /** Goes through all the clothes that can be under an outer layer, apart from those that clash. */
 function forEachInside(
   pools: Pools,
-  lastWorn: LastWorn,
+  wear: WearByItem,
   visit: (inside: Inside, pieces: Omit<Outfit, 'outer'>) => void,
 ): void {
   const prepare = <Piece extends Item | undefined>(pool: readonly Piece[]) =>
-    pool.map((item) => withTraits(item, lastWorn))
+    pool.map((item) => withTraits(item, wear))
   const bottoms = prepare(pools.bottom)
   const pairs = prepare(pools.footwear)
   const middles = prepare(pools.middle)
@@ -381,7 +325,7 @@ function forEachInside(
   }
 }
 
-const withTraits = <Piece extends Item | undefined>(item: Piece, lastWorn: LastWorn) => ({
+const withTraits = <Piece extends Item | undefined>(item: Piece, wear: WearByItem) => ({
   item,
-  traits: traitsOf(item, lastWorn),
+  traits: traitsOf(item, wear),
 })

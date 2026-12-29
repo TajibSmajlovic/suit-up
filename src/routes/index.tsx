@@ -1,4 +1,4 @@
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -8,13 +8,12 @@ import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { lastBackupQuery } from '@/data/backup.ts'
 import { savePlanMutation } from '@/data/plan.ts'
 import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
-import { wornQuery } from '@/data/worn.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import { goBack, lookFor, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
 import { missingSlots } from '@/domain/suggest.ts'
-import { lastWornOn } from '@/domain/worn.ts'
 import { BackupReminder } from '@/features/backup/backup-reminder.tsx'
+import { WearSummary } from '@/features/history/wear-summary.tsx'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
 import { FigureRoom } from '@/features/outfit/figure-room.tsx'
 import { BareFigure } from '@/features/outfit/figure.tsx'
@@ -31,11 +30,10 @@ import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { DaySwitch } from '@/features/weather/day-switch.tsx'
 import { WeatherDetails, WeatherTitle } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
-import { dayOn, namePastDay } from '@/lib/days.ts'
-import { useNow } from '@/lib/use-now.ts'
 
 import { useDay } from './-hooks/use-day.ts'
 import { useSpin } from './-hooks/use-spin.ts'
+import { useWear } from './-hooks/use-wear.ts'
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(lastBackupQuery),
@@ -149,10 +147,8 @@ function SuggestedOutfit(props: SuggestedOutfitProps) {
   const [opened, setOpened] = useState<Item>()
   const [isOpen, setIsOpen] = useState(false)
   const { spin, stopSpin } = useSpin(look)
-  const { data: worn } = useSuspenseQuery(wornQuery)
-  const today = dayOn(useNow())
+  const { worn, today, stats } = useWear()
   const shown = opened ?? look.outfit.base
-  const lastWorn = lastWornOn(shown.id, worn)
   const { locked, choices } = look.situation
   const adjusted = locked.length + Object.keys(choices).length
   const previous = goBack(plan, look)
@@ -177,7 +173,7 @@ function SuggestedOutfit(props: SuggestedOutfitProps) {
         look={look}
         // It is there before the first tap, because a sheet that starts open does not slide in.
         item={shown}
-        lastWorn={lastWorn && namePastDay(lastWorn, today)}
+        wear={<WearSummary stats={stats.get(shown.id)} today={today} />}
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         drawing={drawItem}

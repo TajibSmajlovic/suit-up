@@ -10,6 +10,7 @@ import {
   type Item,
 } from './item.ts'
 import { placeSchema } from './place.ts'
+import type { WearByItem } from './worn.ts'
 
 /** The clothes at one place, such as a flat. Every item is in exactly one. */
 export const wardrobeSchema = z.strictObject({
@@ -36,13 +37,13 @@ export function itemsIn(wardrobe: Wardrobe, items: readonly Item[]): Item[] {
 
 export type WardrobeSection = Readonly<{ section: Section; items: readonly Item[] }>
 
-/**
- * Lists items under their sections, head to toe. The same types stand together, by name. Sections
- * without items are left out.
- */
-export function groupBySection(items: readonly Item[]): WardrobeSection[] {
+export const WEAR_ORDERS = ['least', 'most'] as const
+export type WearOrder = Readonly<{ order: (typeof WEAR_ORDERS)[number]; stats: WearByItem }>
+
+/** Sections stay in head-to-toe order, even when the items in them change order. */
+export function groupBySection(items: readonly Item[], sort?: WearOrder): WardrobeSection[] {
   const itemsBySection = Map.groupBy(
-    items.toSorted(byTypeAndName),
+    items.toSorted(sort ? byWear(sort) : byTypeAndName),
     (item) => ITEM_TYPES[item.type].section,
   )
 
@@ -51,6 +52,18 @@ export function groupBySection(items: readonly Item[]): WardrobeSection[] {
 
     return sectionItems ? [{ section, items: sectionItems }] : []
   })
+}
+
+function byWear({ order, stats }: WearOrder) {
+  const direction = order === 'least' ? 1 : -1
+  return (one: Item, other: Item) => {
+    const a = stats.get(one.id)
+    const b = stats.get(other.id)
+    const recent = (a?.recent ?? 0) - (b?.recent ?? 0)
+    const total = (a?.total ?? 0) - (b?.total ?? 0)
+
+    return direction * (recent || total) || byTypeAndName(one, other)
+  }
 }
 
 function byTypeAndName(one: Item, other: Item): number {
@@ -62,6 +75,7 @@ function byTypeAndName(one: Item, other: Item): number {
 
 /** Filters come from the address, so a part that cannot be read is dropped instead of failing. */
 export const wardrobeFiltersSchema = z.object({
+  sort: z.enum(WEAR_ORDERS).optional().catch(undefined),
   occasion: z.enum(OCCASIONS).optional().catch(undefined),
   colors: z.array(z.enum(COLORS)).optional().catch(undefined),
   statuses: z.array(z.enum(ITEM_STATUSES)).optional().catch(undefined),

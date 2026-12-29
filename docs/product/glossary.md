@@ -5,31 +5,31 @@ and the interface. The import package uses exactly these values.
 
 ## Product
 
-| Bosnian                              | English                              |
-| ------------------------------------ | ------------------------------------ |
-| komad                                | item                                 |
-| ormar                                | wardrobe                             |
-| otvoreni ormar, premjesti            | open wardrobe, move                  |
-| mjesto ormara, prognoza              | place, forecast                      |
-| sati vani                            | hours outside                        |
-| outfit, prijedlog                    | outfit, suggestion                   |
-| sloj: osnovni, srednji, vanjski      | layer: base, middle, outer           |
-| dodatak                              | accessory                            |
-| prilika: posao, date, relax          | occasion: `work`, `date`, `relax`    |
-| stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored` |
-| zaključaj, zamijeni, bez ovoga       | lock, replace, without               |
-| automatski, nosim, bez               | automatic, wear, without             |
-| plan dana, izbor, zaključano         | plan, choice, locked                 |
-| večerašnji izlazak                   | going out tonight                    |
-| ponovo                               | again                                |
-| prethodni prijedlog                  | previous outfit                      |
-| outfit oko komada                    | suit up with this                    |
-| obukao sam ovo                       | I wore this                          |
-| paket, uvezi, pregled                | package, import, review              |
-| uzmi sve iz paketa, zadrži moje      | use all from the package, keep mine  |
-| rezervna kopija, vrati               | backup, restore                      |
-| crtež, fotografija                   | drawing, photo                       |
-| namjesti na avataru                  | adjust on the figure                 |
+| Bosnian                              | English                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| komad                                | item                                                          |
+| ormar                                | wardrobe                                                      |
+| otvoreni ormar, premjesti            | open wardrobe, move                                           |
+| mjesto ormara, prognoza              | place, forecast                                               |
+| sati vani                            | hours outside                                                 |
+| outfit, prijedlog                    | outfit, suggestion                                            |
+| sloj: osnovni, srednji, vanjski      | layer: base, middle, outer                                    |
+| dodatak                              | accessory                                                     |
+| prilika: posao, izlazak, svakodnevno | occasion: Work (`work`), Going out (`date`), Casual (`relax`) |
+| stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored`                          |
+| zaključaj, zamijeni, bez ovoga       | lock, replace, without                                        |
+| automatski, nosim, bez               | automatic, wear, without                                      |
+| plan dana, izbor, zaključano         | plan, choice, locked                                          |
+| večerašnji izlazak                   | going out tonight                                             |
+| ponovo                               | again                                                         |
+| prethodni prijedlog                  | previous outfit                                               |
+| outfit oko komada                    | suit up with this                                             |
+| obukao sam ovo                       | I wore this                                                   |
+| paket, uvezi, pregled                | package, import, review                                       |
+| uzmi sve iz paketa, zadrži moje      | use all from the package, keep mine                           |
+| rezervna kopija, vrati               | backup, restore                                               |
+| crtež, fotografija                   | drawing, photo                                                |
+| namjesti na avataru                  | adjust on the figure                                          |
 
 ## Types
 

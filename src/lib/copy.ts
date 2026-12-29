@@ -206,6 +206,9 @@ export const copy = {
     open: (count: number) => (count === 0 ? 'Filters' : `Filters, ${count} on`),
     occasion: 'Occasion',
     everyOccasion: 'All',
+    wearPeriod: (days: number) => `Wear in the last ${days} days`,
+    wearOrder: { least: 'Least worn first', most: 'Most worn first' },
+    wearDays: (days: number) => (days === 1 ? '1 day' : `${days} days`),
     color: 'Color',
     status: 'Status',
     remove: (name: string) => `Remove the filter ${name}`,
@@ -224,10 +227,12 @@ export const copy = {
     warmth: (warmth: string) => `Warmth: ${warmth.toLowerCase()}`,
     formality: (level: number) => `Formality ${level}`,
     overBlazer: (answer: string) => `Fits over a blazer: ${answer.toLowerCase()}`,
-    occasions: (names: readonly string[]) => `For ${joinWords(names).toLowerCase()}`,
+    occasions: (names: readonly string[]) => `For ${joinWords(names)}`,
     wardrobe: (name: string) => `In ${name}`,
     closedWardrobe: (name: string) => `In ${name}. Open that wardrobe to suit up with this.`,
     lastWorn: (day: string) => `Last worn: ${day}`,
+    wearCount: (recent: number, days: number, total: number) =>
+      `${recent} of the last ${days} days · ${total} ${total === 1 ? 'day' : 'days'} total`,
     neverWorn: 'Not worn yet',
     bought: (day: string) => `Bought on ${day}`,
     deleted: (name: string) => `“${name}” is deleted`,
@@ -390,9 +395,9 @@ export const copy = {
     4: { name: 'Business', examples: 'Shirt, gray trousers, coat' },
     5: { name: 'Formal', examples: 'Black oxford shoes, suit' },
   },
-  occasions: { work: 'Work', date: 'Date', relax: 'Relax' },
+  occasions: { work: 'Work', date: 'Going out', relax: 'Casual' },
   /** After "for". */
-  occasionsInText: { work: 'work', date: 'a date', relax: 'relaxing' },
+  occasionsInText: { work: 'work', date: 'going out', relax: 'casual wear' },
   statuses: { clean: 'Clean', laundry: 'In the laundry', stored: 'Stored' },
   add: {
     title: 'Add clothes',
@@ -552,7 +557,7 @@ export const pageTitle = (screen: string): string => `${screen} · ${copy.appNam
 
 const countItems = (count: number) => (count === 1 ? '1 item' : `${count} items`)
 
-/** `Work, date and relax` */
+/** `Work, going out and casual wear` */
 function joinWords(words: readonly string[], last: 'and' | 'or' = 'and'): string {
   const type = last === 'and' ? 'conjunction' : 'disjunction'
 

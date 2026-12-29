@@ -9,6 +9,7 @@ and names it, so tuning changes only that file.
 | The numbers                                                         | `src/domain/suggestion-rules.ts`             |
 | Points of one outfit                                                | `src/domain/outfit-score.ts`                 |
 | Choosing an outfit, and other pieces                                | `src/domain/suggest.ts`                      |
+| Drawing from complete outfits                                       | `src/domain/outfit-draw.ts`                  |
 | Accessories                                                         | `src/domain/accessories.ts`                  |
 | Again, previous, around one item, lock, replace, without, one's day | `src/domain/plan.ts` and `src/domain/day.ts` |
 
@@ -50,15 +51,22 @@ sky. The forecast and the random number are arguments, so the same input always 
 6. **Choose** at random among those close to the best (`CLOSE_TO_BEST`). A better one has a better chance
    (`LESS_LIKELY_AFTER`), and outfits with the same base share theirs. Otherwise a shirt that goes with 14 sweaters would push out
    a turtleneck that is worn alone.
+   Among good, warm choices, outer layers with fewer combinations within three points of the best
+   get a lift in those combinations only (`OUTER_BALANCE`). This lets a coat compete even when it
+   needs a particular pair of boots. A manual Replace still changes just one main piece.
 7. **Add accessories.** They never cause an outfit to be rejected.
 
 "Again" gives an outfit that differs in at least two items (`NEW_PIECES`) from every one already shown, or in one when almost
-everything is locked or no outfit with two is left. A change of accessories alone does not count as a new outfit. When everything
+everything is locked or no outfit with two is left. A single change also wins when only that keeps a new outfit good and warm. A change of accessories alone does not count as a new outfit. When everything
 has been shown, the round starts over and says so.
 
 A piece from the last three suggestions for this occasion is less likely in the next draw (`REPEAT_COST`, `RECENT_WEIGHTS`), and
 footwear shown twice in a row even less (`REPEATED_FOOTWEAR_COST`). It changes only the chance, not the points. Locked pieces cost
 nothing.
+
+For the last five suggestions, the draw also looks at the bottom with the same footwear and at the
+visible outfit (`REPEATED_LOOK`). A different shirt under a sweater can still look the same. Compare
+the type, main color and pattern of the outer layer, the visible top indoors and the bottom.
 
 When there is no clean top, bottom or footwear, Today says which one, before anybody taps. When there are clothes but
 nothing passes, a message says why: too cold, too warm, or they do not go together. An outfit that is not good comes
@@ -83,10 +91,11 @@ Then the outfit loses points for each of these. The names are in `LOST_POINTS`:
 | A blazer under a jacket marked Not sure. A jacket marked Yes and a coat that allows a blazer lose nothing                                  | `blazerUnderJacket`          |
 | Text or a picture on the front of the base, under a blazer                                                                                 | `graphicUnderBlazer`         |
 | A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it                                    | `turtleneckUnderMiddle`      |
-| A half-zip over a polo, for work or a date                                                                                                 | `poloUnderHalfZip`           |
-| A half-zip over a t-shirt or a long-sleeve top, for work or a date                                                                         | `halfZipWithoutCollar`       |
+| A half-zip over a polo, for work or going out                                                                                              | `poloUnderHalfZip`           |
+| A half-zip over a t-shirt or a long-sleeve top, for work or going out                                                                      | `halfZipWithoutCollar`       |
 | A sweatshirt or zip sweatshirt for work                                                                                                    | `sportswearAtWork`           |
-| A shirt, polo or turtleneck in the same dark main color as the blazer over it                                                              | `sameColorUnderBlazer`       |
+| A dark base and dark blazer too close in lightness                                                                                         | `lowContrastUnderBlazer`     |
+| A lighter base matching the blazer or a light collar matching the knit over it                                                             | `lowContrastCollar`          |
 | A dark shirt or polo under a sweater, half-zip or sweatshirt that is not clearly darker: the collar does not stand out                     | `darkCollar`                 |
 | One [warm color](#warm-colors) alone                                                                                                       | `loneWarmColor`              |
 | Brown footwear with a black bottom                                                                                                         | `brownFootwearWithBlack`     |
@@ -100,13 +109,25 @@ nothing else is left for the cold.
 An item that is not in the [history](#history) counts as fresh. The note under the occasion leaves freshness out, because it is
 about how the clothes go together today.
 
+### Style for the occasion
+
+Among otherwise close outfits, `STYLE_COST` favors a different look for each occasion. These
+preferences only cost points. They never reject an outfit, require a layer or change an item's tags.
+
+- **Work** favors shirts, especially under a blazer or coat. Jeans can work as well as trousers with
+  shoes or boots. Sneakers with jeans lean more casual than either piece alone.
+- **Going out** favors a roll neck or polo, a blazer or an accent on the visible top, and boots.
+  A shirt or half-zip leans towards the office. A coat cannot supply the detail missing indoors.
+- **Casual** favors jeans or shorts, sneakers and jackets. A blazer, a shirt worn as the top layer,
+  trousers, dressier footwear and a coat make the look less relaxed.
+
 ### Formality
 
-For work and a date the average should be from smart casual to business, and to relax from casual to smart casual
+Work and Going out aim for smart casual to business. Casual aims for casual to smart casual
 (`FORMALITY_TARGET`). The average counts the main pieces, and every level outside that range costs points
 (`POINTS_PER_FORMALITY_LEVEL`).
 
-- **At work, what stays on indoors counts most** (`WORK_INDOOR_SHARE`). The rest comes from the whole outfit with its outer layer.
+- **What stays on indoors** matters most for Work, a little less for Going out (`INDOOR_SHARE`). The rest comes from the whole outfit with its outer layer. Casual uses the whole outfit alone.
   The limit for a rejection always looks at the whole outfit.
 - **A blazer lifts casual pieces** (`BLAZER_LIFTS`). The base under it and the outer layer over it count as one level more formal,
   as long as they are less formal than the blazer. So a t-shirt (2), a blazer (4), a jacket (2), chinos (3) and ankle boots (3) are
@@ -125,6 +146,8 @@ for colors shrink by a share (`LOST_COLOR`) for each of these:
 - denim on denim
 
 The top is the middle layer when there is one, because it shows when the outer layer comes off.
+The neckline is judged indoors too. Two dark colors closer than `SAME_LIGHTNESS` under a blazer
+can blend together even when their names differ. A contrasting coat does not change this.
 
 ### Warm colors
 
@@ -156,10 +179,20 @@ tomorrow.
 
 An outfit from today or the day before (`NO_REPEAT_DAYS`) does not come again, unless nothing else passes.
 
+### Rotation
+
+In the draw among good, warm outfits, compare each main piece with the least worn alternative for
+its slot on the shortlist. Add up the extra days in the last 30 days across the outfit. Ten extra
+days reach the limit of three points in the draw (`ROTATION`). A lock or an only choice has no
+alternative and adds nothing. Rotation leaves the outfit score, warnings and shortlist unchanged.
+
 ## History
 
 "I wore this" saves the outfit with its accessories under today's date. The circle on the button fills with a check, and a second tap takes the outfit out again.
 
+- Each item, including an accessory, counts once per calendar day across all occasions. Its page and
+  the sheet on Today show the last day, days in the last 30 including today and days overall. All counts
+  come from confirmed outfits, so removing or restoring one changes the counts too. Again never records wear.
 - There is one outfit for each occasion of a day. Another one replaces it, because the owner put on something else.
 - The outfit counts as the same when its main pieces are the same. The accessories follow the weather, so they may change
   after the tap.
@@ -190,7 +223,11 @@ against the cold. Two strong patterns never meet here either.
 **Taking turns.** `ACCESSORY_SHARES` holds what each reason brings. Options that are almost as good as the best one
 (`AS_GOOD_AS_BEST`) are equally good, and each outfit has its own stable order of them. The rest follow by their points.
 
-**Scarves.** An automatic scarf that was there in one of the last three suggestions waits. The plan of the day remembers those
+Among close accessory choices, pieces worn on more recent days take fewer turns. Only days before
+the plan count here so tapping "I wore this" leaves the current accessories in place.
+
+**Scarves.** A scarf paired with the same outer layer in the last five outfits of the round also waits.
+An automatic scarf that was there in one of the last three suggestions waits. The plan of the day remembers those
 three for each occasion, including gaps. Over a patterned outer layer, a solid or fine scarf goes first. A lock or a manual choice
 still wins.
 

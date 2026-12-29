@@ -23,7 +23,7 @@ test('an item entered by hand comes back from a backup in another browser', asyn
 
   await otherPage.getByRole('link', { name: 'Wardrobe' }).click()
   await otherPage.getByRole('link', { name: 'Crvena kapa' }).click()
-  await expect(otherPage.getByText('For work and relax')).toBeVisible()
+  await expect(otherPage.getByText('For work and casual wear')).toBeVisible()
   expect(await widthOfPicture(otherPage)).toBe(width)
 })
 
@@ -48,7 +48,7 @@ async function enterHat(page: Page) {
   await page.getByRole('dialog').getByRole('button', { name: 'Smart casual' }).tap()
   await mainButton('Choose the occasions').tap()
   await choose('Work')
-  await choose('Relax')
+  await choose('Casual')
   await choose('Done')
   await mainButton('Save').tap()
 

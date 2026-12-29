@@ -22,6 +22,21 @@ test('the wardrobe lists stored items by section, with their drawing and status'
   await expect.poll(() => widthOf(drawing.element())).toBeGreaterThan(100)
 })
 
+test('Going out and Casual keep the occasions saved on existing clothes', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS)
+  const app = await openApp('/wardrobe')
+  const shirt = app.getByRole('link', { name: 'Light blue shirt' })
+  const jacket = app.getByRole('link', { name: 'Rain jacket' })
+
+  await app.getByRole('link', { name: 'Casual', exact: true }).click()
+  await expect.element(shirt).not.toBeInTheDocument()
+  await expect.element(jacket).toBeVisible()
+  await app.getByRole('link', { name: 'Going out', exact: true }).click()
+  await expect.element(jacket).not.toBeInTheDocument()
+  await shirt.click()
+  await expect.element(app.getByText('For work and going out')).toBeVisible()
+})
+
 test('an item sent to the laundry is found with a filter', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/wardrobe')

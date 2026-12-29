@@ -17,12 +17,13 @@ export const LOST_POINTS = {
   blazerUnderJacket: 8,
   sportswearAtWork: 6,
   poloUnderHalfZip: 4,
-  sameColorUnderBlazer: 5,
+  lowContrastUnderBlazer: 5,
+  lowContrastCollar: 3,
   /** Text or a picture on the front of the base. */
   graphicUnderBlazer: 20,
   /** It is worn alone or under a blazer, and a warm one only alone. So much that it comes only when nothing else can. */
   turtleneckUnderMiddle: 40,
-  /** A half-zip for work or a date looks better over a shirt. */
+  /** A half-zip for work or going out looks better over a shirt. */
   halfZipWithoutCollar: 5,
   /** The collar of a dark shirt or polo does not stand out from the sweater over it. */
   darkCollar: 7,
@@ -58,6 +59,18 @@ export const REPEAT_COST = {
 export const RECENT_WEIGHTS = [1, 0.5, 0.25] as const
 /** Extra cost in the draw when the same shoes came up twice in a row. */
 export const REPEATED_FOOTWEAR_COST = 6
+/** Recent looks with the same visible pieces matter even when a hidden layer changes. */
+export const REPEATED_LOOK = {
+  window: 5,
+  bottomAndShoes: 4,
+  silhouette: 5,
+  scarfAndOuter: 0.24,
+} as const
+
+/** Only the draw among good, warm outfits changes. */
+export const ROTATION = { days: 30, maxCost: 3, fullAfter: 10 } as const
+/** Soften the advantage of outerwear that goes with many more outfits. */
+export const OUTER_BALANCE = { within: 3, maxLift: 2 } as const
 
 /** For how many days an item rests after it was worn, until it counts as fresh again. */
 export const REST_DAYS = {
@@ -80,8 +93,15 @@ export const FORMALITY_TARGET = {
   relax: { min: 2, max: 3 },
 } as const satisfies Record<Occasion, { min: number; max: number }>
 export const POINTS_PER_FORMALITY_LEVEL = 12
-/** At work this share of the formality points comes from what stays on indoors. */
-export const WORK_INDOOR_SHARE = 0.8
+/** How much of formality comes from what stays on after taking off the coat. */
+export const INDOOR_SHARE = { work: 0.8, date: 0.6, relax: 0 } satisfies Record<Occasion, number>
+
+/** Style only separates close outfits. Each occasion can cost at most five points. */
+export const STYLE_COST = {
+  work: { tee: 3, poloOrRollNeck: 1, casualBottom: 1, sneakers: 1 },
+  date: { sportswear: 3, officeTop: 2, plainTop: 1, noAccent: 1, otherFootwear: 1 },
+  relax: { blazer: 2, shirt: 1, trousers: 1, otherFootwear: 1, coat: 1 },
+} as const
 /** A blazer makes the less formal base under it and outer layer over it count as this much more formal. */
 export const BLAZER_LIFTS = 1
 

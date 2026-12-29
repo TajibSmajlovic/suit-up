@@ -1,13 +1,6 @@
 import type { Outlook } from './forecast.ts'
 import { isAccessorySlot, type ItemType, type MainSlot } from './item-types.ts'
-import {
-  COLORS,
-  type Color,
-  type Item,
-  type ItemId,
-  type ItemProperties,
-  type Occasion,
-} from './item.ts'
+import { COLORS, type Color, type Item, type ItemProperties, type Occasion } from './item.ts'
 import { hasVisiblePattern, isStrongPattern, layersFit, slotOf, type Outfit } from './outfit.ts'
 import {
   BLAZER_LIFTS,
@@ -17,6 +10,7 @@ import {
   DARK_UP_TO,
   FORMALITY_CLASH,
   FORMALITY_TARGET,
+  INDOOR_SHARE,
   LEAST_FRESH,
   LOOKS,
   LOST_COLOR,
@@ -26,43 +20,41 @@ import {
   POINTS_PER_FORMALITY_LEVEL,
   REST_DAYS,
   SAME_LIGHTNESS,
+  STYLE_COST,
   TOO_COLD,
   TOO_WARM,
   TOO_WARM_WITHOUT_OUTER,
   UNDERWEAR_CLO,
   WARM_COLORS,
   WARMEST_HOUR_WITHOUT_OUTER,
-  WORK_INDOOR_SHARE,
 } from './suggestion-rules.ts'
+import type { WearByItem } from './worn.ts'
 
 export type Weather = Pick<Outlook, 'coldest' | 'warmest' | 'sky' | 'wet'>
 
 /** Points from 0 to 100, or why the outfit is out of the question. */
 export type Verdict = number | 'clash' | 'too-cold' | 'too-warm'
 
-/** How many days ago each item was worn. An item that is not here counts as fresh. */
-export type LastWorn = ReadonlyMap<ItemId, number>
-
-/** @param lastWorn Leave it out to judge how the clothes go together, whenever they were worn. */
+/** @param wear Leave it out to judge how the clothes go together, whenever they were worn. */
 export function rateOutfit(
   outfit: Outfit,
   { weather, occasion }: { weather: Weather; occasion: Occasion },
-  lastWorn?: LastWorn,
+  wear?: WearByItem,
 ): Verdict {
   return rate(
-    insideOfOutfit(outfit, lastWorn),
-    traitsOf(outfit.outer, lastWorn),
+    insideOfOutfit(outfit, wear),
+    traitsOf(outfit.outer, wear),
     demandsOf(weather),
     occasion,
   )
 }
 
-const insideOfOutfit = ({ base, middle, bottom, footwear }: Outfit, lastWorn?: LastWorn): Inside =>
+const insideOfOutfit = ({ base, middle, bottom, footwear }: Outfit, wear?: WearByItem): Inside =>
   insideOf({
-    base: traitsOf(base, lastWorn),
-    middle: traitsOf(middle, lastWorn),
-    bottom: traitsOf(bottom, lastWorn),
-    footwear: traitsOf(footwear, lastWorn),
+    base: traitsOf(base, wear),
+    middle: traitsOf(middle, wear),
+    bottom: traitsOf(bottom, wear),
+    footwear: traitsOf(footwear, wear),
   })
 
 /** What counts about one piece, or about several of them together. */
@@ -119,7 +111,7 @@ const NO_LAYER: Traits = {
   waterproofing: 'none',
 }
 
-export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
+export function traitsOf(item: Item | undefined, wear?: WearByItem): Traits {
   if (!item) return NO_LAYER
 
   const { type, formality, primaryColor: color } = item
@@ -137,7 +129,7 @@ export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
     hasGraphic: item.hasGraphic === true,
     fitsOverBlazer: 'fitsOverBlazer' in item ? item.fitsOverBlazer : undefined,
     pieces: 1,
-    freshness: freshnessOf(item, lastWorn),
+    freshness: freshnessOf(item, wear),
     mostFormal: formality,
     leastFormal: formality,
     totalFormality: formality,
@@ -153,8 +145,8 @@ export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
 }
 
 /** Grows evenly while the item rests. */
-function freshnessOf(item: Item, lastWorn: LastWorn | undefined): number {
-  const daysAgo = lastWorn?.get(item.id)
+function freshnessOf(item: Item, wear: WearByItem | undefined): number {
+  const daysAgo = wear?.get(item.id)?.lastDaysAgo
   const slot = slotOf(item)
   if (daysAgo === undefined || isAccessorySlot(slot)) return 1
   const rested = Math.min(1, Math.max(0, daysAgo / REST_DAYS[slot]))
@@ -266,6 +258,7 @@ export function rate(inside: Inside, outer: Traits, demands: Demands, occasion: 
     POINTS.freshness * (all.freshness / all.pieces) -
     inside.lostPoints -
     lostForOccasion(inside.pieces, occasion) -
+    styleCost[occasion](inside.pieces, outer) -
     lostWithOuter(inside, outer, demands)
 
   // Clothes that the owner locked can lose more than they have, and still are an answer.
@@ -281,9 +274,10 @@ const formalityRange = ({ mostFormal, leastFormal }: SharedTraits) => mostFormal
 
 function formalityPoints(indoors: SharedTraits, all: SharedTraits, occasion: Occasion): number {
   const whole = formalityMatch(all, occasion)
-  if (occasion !== 'work' || indoors.pieces === all.pieces) return whole
+  const share = INDOOR_SHARE[occasion]
+  if (share === 0 || indoors.pieces === all.pieces) return whole
 
-  return whole + WORK_INDOOR_SHARE * (formalityMatch(indoors, occasion) - whole)
+  return whole + share * (formalityMatch(indoors, occasion) - whole)
 }
 
 function formalityMatch(all: SharedTraits, occasion: Occasion): number {
@@ -353,6 +347,55 @@ function colorShare(
   return Math.max(0, share)
 }
 
+const styleCost = {
+  work({ base, middle, bottom, footwear }, outer) {
+    const cost = STYLE_COST.work
+    const sneakers = footwear.type === 'sneakers'
+    const tee = base.type === 't-shirt' || base.type === 'long-sleeve'
+    const tailored = middle.type === 'blazer' || outer.type === 'coat'
+    const preferShirt = base.type === 'polo' || (base.type === 'turtleneck' && tailored)
+    const casualBottom = bottom.type === 'shorts' || (bottom.type === 'jeans' && sneakers)
+    return (
+      (tee ? cost.tee : preferShirt ? cost.poloOrRollNeck : 0) +
+      (casualBottom ? cost.casualBottom : 0) +
+      (sneakers ? cost.sneakers : 0)
+    )
+  },
+  date({ base, middle, footwear }) {
+    const cost = STYLE_COST.date
+    const top = middle.type === 'none' ? base : middle
+    const hasDetail =
+      top.patterns > 0 ||
+      top.muted !== 0 ||
+      top.bright !== 0 ||
+      top.type === 'blazer' ||
+      base.type === 'turtleneck'
+    return (
+      goingOutTopCost(base, middle) +
+      (hasDetail ? 0 : cost.noAccent) +
+      (footwear.type === 'boots' ? 0 : cost.otherFootwear)
+    )
+  },
+  relax({ base, middle, bottom, footwear }, outer) {
+    const cost = STYLE_COST.relax
+    const visibleShirt = middle.type === 'none' && base.type === 'shirt'
+    return (
+      (middle.type === 'blazer' ? cost.blazer : visibleShirt ? cost.shirt : 0) +
+      (bottom.type === 'trousers' ? cost.trousers : 0) +
+      (footwear.type === 'sneakers' ? 0 : cost.otherFootwear) +
+      (outer.type === 'coat' ? cost.coat : 0)
+    )
+  },
+} satisfies Record<Occasion, (pieces: InsidePieces, outer: Traits) => number>
+
+function goingOutTopCost(base: Traits, middle: Traits): number {
+  const cost = STYLE_COST.date
+  if (middle.type === 'sweatshirt' || middle.type === 'zip-sweatshirt') return cost.sportswear
+  if (middle.type === 'half-zip' || base.type === 'shirt') return cost.officeTop
+  if (base.type === 'turtleneck' || base.type === 'polo') return 0
+  return cost.plainTop
+}
+
 function lostForOccasion({ base, middle }: InsidePieces, occasion: Occasion): number {
   if (occasion === 'relax') return 0
   if (middle.type === 'half-zip') {
@@ -372,16 +415,6 @@ function lostInside({ base, middle, bottom, footwear }: InsidePieces): number {
   const isSweater = middle.type !== 'none' && !isBlazer
   const coversTurtleneck =
     base.type === 'turtleneck' && (isSweater || (isBlazer && base.warmth === 'warm'))
-  const blendsIntoBlazer =
-    isBlazer &&
-    base.color === middle.color &&
-    base.lightness <= DARK_UP_TO &&
-    (base.type === 'turtleneck' || base.type === 'shirt' || base.type === 'polo')
-  const hidesCollar =
-    isSweater &&
-    (base.type === 'shirt' || base.type === 'polo') &&
-    base.lightness < DARK_COLLAR_BELOW &&
-    base.lightness < middle.lightness + SAME_LIGHTNESS
   const isBrownWithBlack = footwear.color === 'brown' && bottom.color === 'black'
   const isBlackWithWarmColor =
     footwear.color === 'black' && footwear.type !== 'sneakers' && bottom.warmColors > 0
@@ -389,11 +422,28 @@ function lostInside({ base, middle, bottom, footwear }: InsidePieces): number {
   return (
     (isBlazer && base.hasGraphic ? LOST_POINTS.graphicUnderBlazer : 0) +
     (coversTurtleneck ? LOST_POINTS.turtleneckUnderMiddle : 0) +
-    (blendsIntoBlazer ? LOST_POINTS.sameColorUnderBlazer : 0) +
-    (hidesCollar ? LOST_POINTS.darkCollar : 0) +
+    necklineCost(base, middle) +
     (isBrownWithBlack ? LOST_POINTS.brownFootwearWithBlack : 0) +
     (isBlackWithWarmColor ? LOST_POINTS.blackFootwearWithWarmColor : 0)
   )
+}
+
+/** Check the visible neckline indoors, even if a contrasting coat goes over it. */
+function necklineCost(base: Traits, middle: Traits): number {
+  if (middle.type === 'none') return 0
+  const collar = base.type === 'shirt' || base.type === 'polo'
+  const close = Math.abs(base.lightness - middle.lightness) < SAME_LIGHTNESS
+  const dark = base.lightness <= DARK_UP_TO && middle.lightness <= DARK_UP_TO
+
+  if (middle.type === 'blazer') {
+    if (!close || (!dark && base.color !== middle.color)) return 0
+    return dark ? LOST_POINTS.lowContrastUnderBlazer : LOST_POINTS.lowContrastCollar
+  }
+  if (!collar) return 0
+  if (base.lightness < DARK_COLLAR_BELOW && base.lightness < middle.lightness + SAME_LIGHTNESS) {
+    return LOST_POINTS.darkCollar
+  }
+  return close && base.color === middle.color ? LOST_POINTS.lowContrastCollar : 0
 }
 
 /** Blue jeans go with warm colors, and so do sneakers with a single layer. */

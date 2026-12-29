@@ -17,8 +17,7 @@ type PieceSheetProps = {
   look: Look
   /** It stays while the sheet closes, so that the sheet does not empty before it is gone. */
   item: Item
-  /** The day it was last worn, in words. */
-  lastWorn: string | undefined
+  wear: ReactNode
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   drawing: RenderDrawing
@@ -30,7 +29,7 @@ type PieceSheetProps = {
 }
 
 export function PieceSheet(props: PieceSheetProps) {
-  const { plan, look, item, lastWorn, isOpen, onOpenChange, drawing, photo, link } = props
+  const { plan, look, item, wear, isOpen, onOpenChange, drawing, photo, link } = props
   const { onReplace, onChange } = props
   const [withoutOther, setWithoutOther] = useState<Item>()
   // The sheet forgets what is inside it when it closes, and the choice also holds for the next piece.
@@ -60,9 +59,7 @@ export function PieceSheet(props: PieceSheetProps) {
         onChoose={setPictureKind}
       />
       <p className="mt-2 text-center text-muted-foreground">{factsOf(item)}</p>
-      <p className="text-center text-muted-foreground">
-        {lastWorn ? copy.item.lastWorn(lastWorn) : copy.item.neverWorn}
-      </p>
+      <p className="text-center text-muted-foreground">{wear}</p>
       <output className="block text-center text-muted-foreground">
         {withoutOther === item && copy.outfit.noOther}
       </output>

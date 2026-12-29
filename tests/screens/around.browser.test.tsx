@@ -47,10 +47,10 @@ test('an item for another occasion changes the occasion, and says so', async () 
   await app.getByRole('button', { name: 'Suit up with this' }).click()
 
   await expect
-    .element(app.getByText('“White sneakers” is not for work, so this is for a date.'))
+    .element(app.getByText('“White sneakers” is not for work, so this is for going out.'))
     .toBeVisible()
   await expect
-    .element(app.getByRole('button', { name: 'Date', exact: true }))
+    .element(app.getByRole('button', { name: 'Going out', exact: true }))
     .toHaveAttribute('aria-pressed', 'true')
   await expect.element(app.getByRole('button', { name: 'White sneakers Locked' })).toBeVisible()
 })
@@ -62,7 +62,7 @@ test('when nothing goes with an item, its page stays open and says why', async (
   await app.getByRole('link', { name: 'White sneakers' }).click()
   await app.getByRole('button', { name: 'Suit up with this' }).click()
 
-  await expect.element(app.getByText('There is no clean bottom for a date.')).toBeVisible()
+  await expect.element(app.getByText('There is no clean bottom for going out.')).toBeVisible()
   await expect.element(app.getByRole('heading', { name: 'White sneakers' })).toBeVisible()
 })
 

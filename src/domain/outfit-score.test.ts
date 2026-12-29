@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
 import type { Color, Item } from './item.ts'
-import { feelOf, rateOutfit, type LastWorn, type Weather } from './outfit-score.ts'
-import type { Outfit } from './outfit.ts'
+import { feelOf, rateOutfit, type Weather } from './outfit-score.ts'
+import { pieceIdsOf, slotOf, type Outfit } from './outfit.ts'
 import {
   beigeChinos,
   blackRaincoat,
@@ -17,6 +17,7 @@ import {
   oliveJacket,
   whiteTShirt,
 } from './test-clothes.ts'
+import { wearByItem, type WearByItem } from './worn.ts'
 
 const dry: Weather = { coldest: 4, warmest: 8, sky: 'cloudy' }
 const rainy: Weather = { ...dry, wet: { kind: 'rain', from: 8, to: 18 } }
@@ -35,14 +36,14 @@ type Changes = Partial<Outfit>
 type Circumstances = {
   weather?: Weather
   occasion?: Item['occasions'][number]
-  lastWorn?: LastWorn
+  wear?: WearByItem
 }
 
 /** The example with other pieces. */
 const verdictOn = (
   changes: Changes,
-  { weather = dry, occasion = 'work', lastWorn }: Circumstances = {},
-) => rateOutfit({ ...example, ...changes }, { weather, occasion }, lastWorn)
+  { weather = dry, occasion = 'work', wear }: Circumstances = {},
+) => rateOutfit({ ...example, ...changes }, { weather, occasion }, wear)
 
 /**
  * For comparing two outfits. How many points a rule takes is a proposal, so no test expects a number of points, except
@@ -196,6 +197,24 @@ test.each<Comparison>([
     what: 'text under a blazer',
     good: { base: denimShirt, middle: grayBlazer },
     other: { base: { ...denimShirt, hasGraphic: true }, middle: grayBlazer },
+  },
+  {
+    what: 'a navy shirt that disappears under a black blazer despite a light coat',
+    good: {
+      base: shirt('white'),
+      middle: inColor(grayBlazer, 'black'),
+      outer: inColor(blackRaincoat, 'gray'),
+    },
+    other: {
+      base: shirt('navy'),
+      middle: inColor(grayBlazer, 'black'),
+      outer: inColor(blackRaincoat, 'gray'),
+    },
+  },
+  {
+    what: 'a white collar blending into a white sweater',
+    good: { base: shirt('gray'), middle: sweater('white') },
+    other: { base: shirt('white'), middle: sweater('white') },
   },
   {
     what: 'a dark roll neck under a blazer of the same color',
@@ -373,8 +392,10 @@ describe('the weather', () => {
   })
 })
 
-const wornDaysAgo = (days: number, ...pieces: Item[]) =>
-  pointsOf({}, { lastWorn: new Map(pieces.map(({ id }) => [id, days])) })
+function wornDaysAgo(daysAgo: number, ...items: Item[]) {
+  const pieces = Object.fromEntries(items.map((item) => [slotOf(item), item.id]))
+  return pointsOf({}, { wear: wearByItem([{ pieces, accessories: [], daysAgo }]) })
+}
 
 describe('clothes that were worn lately', () => {
   test('cost points until they have rested', () => {
@@ -408,7 +429,27 @@ describe('the occasion', () => {
     outer: oliveJacket,
   }
 
-  test('decides about a sweatshirt: best to relax, then for a date, last at work', () => {
+  test('prefers a shirt at work and a roll neck for going out under the same blazer', () => {
+    const buttonUp = { base: withFormality(shirt('white'), 3), middle: grayBlazer }
+    const rollNeck = { base: inColor(turtleneck('light'), 'white'), middle: grayBlazer }
+
+    expect(pointsOf(buttonUp)).toBeGreaterThan(pointsOf(rollNeck))
+    expect(pointsOf(rollNeck, { occasion: 'date' })).toBeGreaterThan(
+      pointsOf(buttonUp, { occasion: 'date' }),
+    )
+  })
+
+  test('prefers jeans on a casual day even at the same formality and warmth', () => {
+    const jeans = withFormality(darkJeans, 3)
+    const trousers = withFormality(inColor(grayTrousers, 'navy'), 3)
+    const casual = { occasion: 'relax' } as const
+
+    expect(pointsOf({ bottom: jeans }, casual)).toBeGreaterThan(
+      pointsOf({ bottom: trousers }, casual),
+    )
+  })
+
+  test('a sweatshirt works best for casual wear, then going out, last at work', () => {
     expect(pointsOf(relaxed, { occasion: 'relax' })).toBeGreaterThan(
       pointsOf(relaxed, { occasion: 'date' }),
     )
@@ -417,7 +458,7 @@ describe('the occasion', () => {
     )
   })
 
-  test('decides about dressy clothes: better at work than to relax', () => {
+  test('prefers dressy clothes at work over casual days', () => {
     const dressy = {
       middle: undefined,
       outer: undefined,
@@ -431,7 +472,13 @@ describe('the occasion', () => {
     )
   })
 
-  test('minds a casual jacket less at work, where it comes off', () => {
+  test('a casual jacket matters less than casual trousers for going out, and even less at work', () => {
+    const evening = { occasion: 'date' } as const
+    const casualBottom = { bottom: withFormality(beigeChinos, 2) }
+    expect(lostToCasualJacket('date')).toBeGreaterThan(0)
+    expect(lostToCasualJacket('date')).toBeLessThan(
+      pointsOf({}, evening) - pointsOf(casualBottom, evening),
+    )
     expect(lostToCasualJacket('work')).toBeLessThan(lostToCasualJacket('date'))
   })
 })
@@ -455,7 +502,7 @@ describe('a half-zip', () => {
     },
   )
 
-  test('goes over any of them to relax', () => {
+  test('goes over any of them for casual wear', () => {
     expect(halfZipOver('polo', 'relax')).toBeCloseTo(halfZipOver('shirt', 'relax'))
     expect(halfZipOver('t-shirt', 'relax')).toBeCloseTo(halfZipOver('shirt', 'relax'))
   })
@@ -539,9 +586,9 @@ test('an outfit never has less than no points, however bad it is', () => {
     bottom: grayTrousers,
     footwear: clothes('suede shoes', { type: 'shoes', warmth: 'light', waterproofing: 'none' }),
   }
-  const lastWorn = new Map(Object.values(outfit).map(({ id }) => [id, 0]))
+  const wear = wearByItem([{ pieces: pieceIdsOf(outfit), accessories: [], daysAgo: 0 }])
 
-  expect(pointsOf(outfit, { weather: { ...rainy, coldest: -4 }, lastWorn })).toBe(0)
+  expect(pointsOf(outfit, { weather: { ...rainy, coldest: -4 }, wear })).toBe(0)
 })
 
 const piece = (

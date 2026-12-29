@@ -1,0 +1,67 @@
+import { expect, test } from 'vitest'
+
+import { pickOne } from './outfit-draw.ts'
+import { pieceIdsOf, type Outfit, type PieceIds } from './outfit.ts'
+import {
+  beigeChinos,
+  blackRaincoat,
+  blackShoes,
+  brownBoots,
+  burgundySweater,
+  grayTrousers,
+  lightBlueShirt,
+  navySweater,
+  oliveJacket,
+  whiteTShirt,
+} from './test-clothes.ts'
+
+const first = {
+  base: lightBlueShirt,
+  bottom: beigeChinos,
+  footwear: brownBoots,
+  outer: blackRaincoat,
+  middle: burgundySweater,
+}
+const situation = {
+  items: [...Object.values(first), navySweater, oliveJacket, grayTrousers, blackShoes, whiteTShirt],
+  locked: [],
+}
+
+function draw(outfits: Outfit[], shown: PieceIds[] = []) {
+  const rated = outfits.map((outfit) => ({ outfit, points: 95 }))
+  return Array.from({ length: 100 }, (_, index) =>
+    pickOne({ rated, situation, shown, random: (index + 0.5) / 100, wear: new Map() }),
+  )
+}
+
+test('a coat with only one matching pair of shoes gets a chance alongside a versatile coat', () => {
+  const alternative = { ...first, footwear: blackShoes, outer: oliveJacket }
+  const picks = draw([
+    first,
+    { ...first, footwear: blackShoes },
+    { ...first, bottom: grayTrousers },
+    alternative,
+  ])
+  const withJacket = picks.filter((outfit) => outfit?.outer === oliveJacket)
+  expect(withJacket.length).toBeGreaterThan(25)
+  expect(withJacket.length).toBeLessThan(50)
+  expect(withJacket.every((outfit) => outfit?.footwear === blackShoes)).toBe(true)
+})
+
+test('Again remembers the visible layers even when the shirt changed, and the bottom with its shoes', () => {
+  const recent = [pieceIdsOf(first), {}, {}, {}]
+  const sameTop = { ...first, base: whiteTShirt, footwear: blackShoes }
+  const differentTop = { ...sameTop, middle: navySweater }
+  const samePair = { ...first, middle: navySweater }
+  const differentPair = { ...samePair, footwear: blackShoes }
+
+  for (const [repeat, other] of [
+    [sameTop, differentTop],
+    [samePair, differentPair],
+  ] as const) {
+    const timesRepeated = (shown: PieceIds[]) =>
+      draw([repeat, other], shown).filter((outfit) => outfit === repeat).length
+    expect(timesRepeated(recent)).toBeLessThan(timesRepeated([]))
+    expect(timesRepeated([...recent, {}, {}])).toEqual(timesRepeated([]))
+  }
+})

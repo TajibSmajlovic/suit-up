@@ -10,6 +10,9 @@ export const dayOn = (time: number): string => new Date(time).toLocaleDateString
 export const daysBetween = (day: string, later: string): number =>
   (Date.parse(later) - Date.parse(day)) / DAY
 
+export const nameDaysAgo = (daysAgo: number, today: string): string =>
+  namePastDay(new Date(Date.parse(today) - daysAgo * DAY).toISOString().slice(0, 10), today)
+
 /** `today`, `yesterday`, `Friday 25 December`, or `26 December 2025` from another year. */
 export function namePastDay(day: string, today: string): string {
   const daysAgo = daysBetween(day, today)
