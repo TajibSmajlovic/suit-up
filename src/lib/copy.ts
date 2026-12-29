@@ -18,7 +18,6 @@ export const copy = {
   days: { today: 'today', yesterday: 'yesterday' },
   today: {
     title: 'Today',
-    beforeSuitUp: (occasion: string) => `Tap Suit up, and you get an outfit for ${occasion}.`,
     missing: (parts: readonly string[], occasion: string) =>
       `There is no clean ${joinWords(parts, 'or')} for ${occasion}.`,
     openSettings: 'Settings',
@@ -42,7 +41,9 @@ export const copy = {
       `${day ? `${day} ` : ''}${from} to ${to}, feels like ${temperatures}`,
     dressFor: 'Dress for',
     loading: 'Getting the forecast…',
+    unknown: 'No forecast',
     failed: 'There is no forecast. Check the connection, then try again.',
+    old: 'Old forecast',
     outdated: (moment: string) => `This is from ${moment}. A newer forecast did not arrive.`,
     /** Open-Meteo asks for exactly this link beside its data. */
     source: 'Weather data by Open-Meteo.com',
@@ -60,11 +61,10 @@ export const copy = {
     openItem: 'Open in the wardrobe',
     unlockAll: 'Unlock all',
     previous: 'Previous outfit',
-    wear: 'I wore this',
-    worn: 'Worn today',
+    wear: 'Wore it',
+    worn: 'Worn',
     /** For a screen reader. To the eye, the filled check says that a tap takes it back. */
     undoWear: 'Worn today. Undo',
-    wearTomorrow: 'Tomorrow, tap “I wore this” here.',
     parts: { base: 'top', bottom: 'bottom', footwear: 'footwear' },
     warmEnough: (temperature: string) => `Warm enough for ${temperature}.`,
     lightEnough: (temperature: string) => `Light enough for ${temperature}.`,
@@ -79,6 +79,20 @@ export const copy = {
     waterproof: 'Jacket and footwear are waterproof.',
     notWaterproof: (names: readonly string[]) => `Not waterproof: ${joinWords(names)}.`,
     partlyWaterproof: (names: readonly string[]) => `Only partly waterproof: ${joinWords(names)}.`,
+    /** Under the figure. The whole sentence is in the card behind the weather. */
+    short: {
+      clash: 'Does not go together',
+      'too-cold': 'Too cold',
+      'too-warm': 'Too warm',
+      cold: 'A little cold',
+      warm: 'A little warm',
+      notWaterproof: 'Not waterproof',
+      partlyWaterproof: 'Partly waterproof',
+      notIdeal: 'Not ideal',
+      noForecast: (temperature: string) => `For a dry day at ${temperature}`,
+      warmEnough: 'Warm enough',
+      lightEnough: 'Light enough',
+    },
     onlyOne: 'Nothing else fits today.',
     onlyOneWithLocked: 'Nothing else goes with what is locked.',
     startsOver: 'You have seen all of them. This is the first round again.',
@@ -490,7 +504,7 @@ export const copy = {
     title: 'History',
     empty: {
       title: 'No outfits yet',
-      text: 'When you put on a suggestion, tap “I wore this” and it shows up here.',
+      text: 'When you put on a suggestion, tap “Wore it” and it shows up here.',
       action: 'Go to Today',
     },
     open: (occasion: string, items: readonly string[]) => `${occasion}: ${joinWords(items)}`,
@@ -507,8 +521,6 @@ export const copy = {
     /** Instead of `text`, while the phone does not promise to keep the clothes. */
     textNotKept:
       'Your clothes are only on this phone, and it may delete them when it is full. Keep a copy on Drive or a computer.',
-    remind: (days: number | undefined) =>
-      days === undefined ? 'You have no backup yet' : `The last backup is ${days} days old`,
     create: 'Save a backup',
     created: 'The backup is whole. Now move it from the downloads to Drive or a computer.',
     broken: 'The backup did not come out whole, so it was not saved. Try again.',

@@ -14,6 +14,8 @@ const variants = cva(
       size: {
         default: 'px-7',
         icon: 'w-12',
+        /** An icon with its name below it. */
+        stacked: 'h-13 w-14 flex-col gap-0.5 text-sm font-medium [&_svg]:size-5.5',
       },
     },
     defaultVariants: { variant: 'primary', size: 'default' },

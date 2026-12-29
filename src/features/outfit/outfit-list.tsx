@@ -76,7 +76,7 @@ export function OutfitList(props: OutfitListProps) {
           )}
         </FigureRoom>
       ) : (
-        <div className="isolate -mx-6 mt-3">{rails()}</div>
+        <div className="isolate -mx-6 mt-12">{rails()}</div>
       )}
       {besideFigure.length > 0 && (
         <section

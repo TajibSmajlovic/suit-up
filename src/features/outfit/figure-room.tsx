@@ -22,7 +22,7 @@ export function FigureRoom({ children }: { children: (figureHeight: number) => R
   return (
     <div
       ref={follow}
-      className="isolate -mx-6 mt-3 grid grow content-center contain-size"
+      className="isolate -mx-6 grid grow content-center contain-size"
       style={{ minHeight: SMALLEST_FIGURE }}
     >
       {figureHeight !== undefined && children(figureHeight)}

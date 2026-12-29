@@ -1,5 +1,5 @@
 import { LockIcon } from '@/components/icons.tsx'
-import type { FigureLayer, WornItem } from '@/domain/figure.ts'
+import { FIGURE, type FigureLayer, type WornItem } from '@/domain/figure.ts'
 import type { Slot } from '@/domain/item-types.ts'
 import type { Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
@@ -28,6 +28,9 @@ const NAMES: Record<Slot, { side: Side; at: number }> = {
 /** Below the last name on the left. */
 const FEET = 580
 
+/** In px. The weather and Settings stand beside the head, so the names begin below them. */
+const HEADROOM: Record<Side, number> = { left: 146, right: 46 }
+
 type OutfitFigureProps = {
   layers: readonly FigureLayer[]
   /** In px. */
@@ -47,6 +50,7 @@ export function OutfitFigure(props: OutfitFigureProps) {
   const names = (side: Side) => (
     <Names
       side={side}
+      figureHeight={height}
       items={items.filter((item) => NAMES[slotOf(item)].side === side)}
       locked={locked}
       onPress={onPress}
@@ -64,21 +68,24 @@ export function OutfitFigure(props: OutfitFigureProps) {
 
 type NamesProps = Pick<OutfitFigureProps, 'locked' | 'onPress'> & {
   side: Side
+  /** In px. */
+  figureHeight: number
   items: readonly WornItem[]
 }
 
 /** The free room is shared so that each name is near its piece, and two names never cover each other. */
-function Names({ side, items, locked, onPress }: NamesProps) {
+function Names({ side, figureHeight, items, locked, onPress }: NamesProps) {
   const isLocked = ({ id }: Item) => locked.includes(id)
-  const heights = items.map((item) => NAMES[slotOf(item)].at)
+  const top = (HEADROOM[side] / figureHeight) * FIGURE.height
+  const heights = items.map((item) => Math.max(top, NAMES[slotOf(item)].at))
 
   return (
-    <ul className="reveal flex min-w-0 flex-col">
+    <ul className="reveal flex min-w-0 flex-col" style={{ paddingTop: HEADROOM[side] }}>
       {items.map((item, index) => (
         <li
           key={item.id}
           className="flex shrink-0 flex-col justify-end"
-          style={{ flexGrow: (heights[index] ?? 0) - (heights[index - 1] ?? 0) }}
+          style={{ flexGrow: (heights[index] ?? 0) - (heights[index - 1] ?? top) }}
         >
           <button
             type="button"
@@ -97,7 +104,7 @@ function Names({ side, items, locked, onPress }: NamesProps) {
           </button>
         </li>
       ))}
-      <li aria-hidden="true" style={{ flexGrow: FEET - (heights.at(-1) ?? 0) }} />
+      <li aria-hidden="true" style={{ flexGrow: FEET - (heights.at(-1) ?? top) }} />
     </ul>
   )
 }

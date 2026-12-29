@@ -1,24 +1,15 @@
 import type { ReactNode } from 'react'
 
-type ScreenProps = {
-  title: ReactNode
-  /** Takes the place beside the action, and the title goes below it. */
-  lead?: ReactNode
-  action?: ReactNode
-  children: ReactNode
-}
+type ScreenProps = { title: ReactNode; action?: ReactNode; children: ReactNode }
 
-/** The frame every tab shares: a title, one optional action beside it, and the content. */
-export function Screen({ title, lead, action, children }: ScreenProps) {
-  const heading = <h1 className="min-w-0 text-title">{title}</h1>
-
+/** The frame that most tabs share: a title, one optional action beside it, and the content. */
+export function Screen({ title, action, children }: ScreenProps) {
   return (
     <>
       <header className="flex items-start justify-between">
-        {lead ?? heading}
+        <h1 className="min-w-0 text-title">{title}</h1>
         {action}
       </header>
-      {lead && <div className="mt-3">{heading}</div>}
       {children}
     </>
   )

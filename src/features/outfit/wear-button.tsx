@@ -17,11 +17,11 @@ export function WearButton({ look, today, worn }: WearButtonProps) {
 
   return (
     <Button
-      variant="secondary"
+      variant="ghost"
+      size="stacked"
       aria-label={isWorn ? copy.outfit.undoWear : undefined}
       disabled={saving.isPending || removing.isPending}
       onClick={() => (isWorn ? removing : saving).mutate(wornOutfitOf(look, today))}
-      className="ml-auto pr-5 pl-3"
     >
       <CheckMark isOn={isWorn} />
       {isWorn ? copy.outfit.worn : copy.outfit.wear}

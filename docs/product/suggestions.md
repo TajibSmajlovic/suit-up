@@ -188,7 +188,7 @@ alternative and adds nothing. Rotation leaves the outfit score, warnings and sho
 
 ## History
 
-"I wore this" saves the outfit with its accessories under today's date. The circle on the button fills with a check, and a second tap takes the outfit out again.
+"Wore it" saves the outfit with its accessories under today's date. The circle on the button fills with a check, and a second tap takes the outfit out again.
 
 - Each item, including an accessory, counts once per calendar day across all occasions. Its page and
   the sheet on Today show the last day, days in the last 30 including today and days overall. All counts
@@ -224,7 +224,7 @@ against the cold. Two strong patterns never meet here either.
 (`AS_GOOD_AS_BEST`) are equally good, and each outfit has its own stable order of them. The rest follow by their points.
 
 Among close accessory choices, pieces worn on more recent days take fewer turns. Only days before
-the plan count here so tapping "I wore this" leaves the current accessories in place.
+the plan count here so tapping "Wore it" leaves the current accessories in place.
 
 **Scarves.** A scarf paired with the same outer layer in the last five outfits of the round also waits.
 An automatic scarf that was there in one of the last three suggestions waits. The plan of the day remembers those
@@ -251,8 +251,12 @@ day starts empty, with the same occasion.
 - **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
   does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Without** leaves out a layer or an accessory until the next day.
 - **Suit up with this**, on the page of an item, makes an [outfit around it](#an-outfit-around-one-item).
-- **Adjust**, below the outfit, holds the choices and "Unlock all". Its number counts what the owner has locked or chosen.
-- **Previous**, the arrow below the outfit, brings back [the one before](#the-previous-outfit).
+- **The occasion** is a slider below the outfit. A tap or a drag on it changes the occasion, and so does a swipe to the side
+  over the figure.
+- **The note** below the figure names in two or three words what matters most, such as "Partly waterproof". The whole
+  sentence is in the card behind the weather. A warning is bold.
+- **Adjust**, beside the slider, holds the choices and "Unlock all". Its number counts what the owner has locked or chosen.
+- **Previous**, the arrow above Adjust, brings back [the one before](#the-previous-outfit).
 - An accessory put in with Replace stays until "Again", unless it is locked.
 - An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
 - Suit up on another screen leads to the outfit that is there. Only on Today does it make the next one.
@@ -298,7 +302,7 @@ Without a place there is no forecast, and Today asks for it.
 **Hours outside** are 8:00 to 18:00 until the owner changes them in Settings. Only their weather counts:
 
 - During the day, what is left of them. When they are over, those of tomorrow.
-- In the evening, Today has a switch. "Tomorrow" is chosen, and "Tonight" changes to the hours from now to midnight.
+- In the evening, the card behind the weather has a switch. "Tomorrow" is chosen, and "Tonight" changes to the hours from now to midnight.
 - Without a forecast, Suit up dresses for a dry day that is neither warm nor cold (`ASSUMED_TEMPERATURE`) and says so.
 - The large temperature on Today is the coldest of them, because that is what one dresses for: "3°, rain from 15:00".
 - Rain and snow count when they are enough to wet somebody (`WET_FROM`). "From" is the first such hour and "until" is the end of the last one.
@@ -307,7 +311,7 @@ Without a place there is no forecast, and Today asks for it.
 These numbers are proposals too. They are in `src/domain/forecast.ts`, with `outlookFor`, which holds the rules.
 
 The last known forecast stays on the phone. A new one is asked for when it is older than an hour. When that fails, Today
-shows the old one and says from when it is. It covers three days.
+says "Old forecast", and the card behind the weather says from when it is and offers to try again. It covers three days.
 
 ### Open-Meteo
 
@@ -318,8 +322,8 @@ shows the old one and says from when it is. It covers three days.
   `src/data/forecast.ts` moves it to the hour in which it falls.
 - Next to the weather there must be a link "Weather data by Open-Meteo.com" to `https://open-meteo.com/`,
   and somewhere a link to its [CC BY 4.0 licence](https://open-meteo.com/en/licence). The names of towns come from
-  [GeoNames](https://www.geonames.org/). On Today, a tap on the weather opens a small card with the place and all
-  three links. The licence asks for the first link next
+  [GeoNames](https://www.geonames.org/). On Today, a tap on the weather opens a small card with the place, the
+  hours, the choice of the wardrobe and all three links. The licence asks for the first link next
   to the data, so look at this again before anybody else uses the app.
 - It is free for non-commercial use, up to 10,000 calls a day.
 - Its server logs may hold coordinates for 90 days, so send them rounded to two decimals (about 1 km).

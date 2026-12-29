@@ -18,7 +18,7 @@ afterEach(() => vi.useRealTimers())
 test('an outfit that was worn is in the history, until that is undone', async () => {
   const app = await openApp('/')
   await app.getByRole('button', { name: 'Suit up' }).click()
-  await app.getByRole('button', { name: 'I wore this' }).click()
+  await app.getByRole('button', { name: 'Wore it' }).click()
   await expect.element(app.getByRole('button', { name: 'Worn today. Undo' })).toBeVisible()
 
   await app.getByRole('button', { name: 'Brown shoes' }).click()
@@ -32,7 +32,7 @@ test('an outfit that was worn is in the history, until that is undone', async ()
 
   await app.getByRole('link', { name: 'Today' }).click()
   await app.getByRole('button', { name: 'Worn today. Undo' }).click()
-  await expect.element(app.getByRole('button', { name: 'I wore this' })).toBeVisible()
+  await expect.element(app.getByRole('button', { name: 'Wore it' })).toBeVisible()
 
   await app.getByRole('link', { name: 'History' }).click()
   await expect.element(app.getByRole('heading', { name: 'No outfits yet' })).toBeVisible()
@@ -81,11 +81,11 @@ test('the outfit for tomorrow cannot be worn yet', async () => {
   const app = await openApp('/')
   await app.getByRole('button', { name: 'Suit up' }).click()
 
-  await expect.element(app.getByText(/^Tomorrow, tap “I wore this”/)).toBeVisible()
-  await expect.element(app.getByRole('button', { name: 'I wore this' })).not.toBeInTheDocument()
+  await expect.element(app.getByRole('button', { name: 'Adjust' })).toBeVisible()
+  await expect.element(app.getByRole('button', { name: 'Wore it' })).not.toBeInTheDocument()
 
   vi.setSystemTime(new Date(2026, 3, 11, 7, 30))
   await app.unmount()
   const morning = await openApp('/')
-  await expect.element(morning.getByRole('button', { name: 'I wore this' })).toBeVisible()
+  await expect.element(morning.getByRole('button', { name: 'Wore it' })).toBeVisible()
 })

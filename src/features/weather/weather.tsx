@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+
 import { ExternalLink } from '@/components/external-link.tsx'
-import { InfoIcon } from '@/components/icons.tsx'
+import { OpenBelowIcon } from '@/components/icons.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { Popover } from '@/components/ui/popover.tsx'
 import type { Outlook } from '@/domain/forecast.ts'
@@ -8,89 +10,87 @@ import { degrees } from '@/lib/degrees.ts'
 import { formatMoment } from '@/lib/format-day.ts'
 
 import { WeatherArt } from './weather-art.tsx'
-import { clock, conditions, headline, temperatures } from './weather-text.ts'
+import { clock, conditions, temperatures } from './weather-text.ts'
 
-/** The coldest hour is the large one, because that is what one dresses for. */
-export function WeatherTitle({ outlook }: { outlook: Outlook }) {
-  return (
-    <>
-      <span className="sr-only">{headline(outlook)}</span>
-      <span aria-hidden="true" className="-ml-1 flex items-center gap-2">
-        <WeatherArt {...outlook} />
-        <span className="flex min-w-0 items-baseline gap-2.5">
-          <span className="text-temperature">{degrees(outlook.coldest)}</span>
-          <span className="text-section tracking-normal text-pretty first-letter:uppercase">
-            {conditions(outlook)}
-          </span>
-        </span>
-      </span>
-    </>
-  )
-}
-
-type WeatherDetailsProps = {
+type WeatherCornerProps = {
   /** Nothing while it is not known. */
   outlook: Outlook | undefined
-  /** Only when nothing else on the screen says it. */
+  /** Below the weather, such as the open wardrobe. */
+  caption: string
+  /** Only when nothing else in the card says it. */
   day: string | undefined
   place: string
   /** How the last request went. */
   request: { receivedAt: number; isFetching: boolean; hasFailed: boolean; retry: () => void }
+  isOpen: boolean
+  onOpenChange: (isOpen: boolean) => void
+  /** What else belongs to the place and the time, for the card. */
+  children: ReactNode
 }
 
-export function WeatherDetails({ outlook, day, place, request }: WeatherDetailsProps) {
+/** The weather in the free corner beside the figure. A tap opens a card with everything about where and when. */
+export function WeatherCorner(props: WeatherCornerProps) {
+  const { outlook, caption, day, place, request, isOpen, onOpenChange, children } = props
   const { receivedAt, isFetching, hasFailed, retry } = request
-  if (!outlook && isFetching) return <Note>{copy.weather.loading}</Note>
+  const isWaiting = !outlook && isFetching
 
   return (
-    <>
-      {outlook ? (
-        <Popover
-          title={place}
-          trigger={
+    <Popover
+      title={place}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      triggerClassName="absolute top-0 -left-2 z-2 flex w-28 flex-col items-start gap-0.5 text-left text-sm leading-tight out-of-the-way"
+      trigger={
+        <>
+          {outlook && (
+            // The coldest hour is the large one, because that is what one dresses for.
             <>
-              {copy.weather.details({
-                day,
-                from: clock(outlook.from),
-                to: clock(outlook.to),
-                temperatures: temperatures(outlook),
-              })}
-              <InfoIcon />
+              <WeatherArt {...outlook} />
+              <span className="text-temperature">{degrees(outlook.coldest)}</span>
             </>
-          }
-          // The large weather above belongs to the button too, but not the settings beside it.
-          triggerClassName="relative flex items-center gap-1.5 pl-15 text-left text-sm text-pretty text-muted-foreground after:absolute after:-top-12 after:right-12 after:-bottom-2 after:left-0"
-        >
-          <p className="flex flex-wrap gap-x-4 gap-y-1.5 py-2 text-sm">
-            <ExternalLink to="https://open-meteo.com/">{copy.weather.source}</ExternalLink>
-            <ExternalLink to="https://open-meteo.com/en/licence">
-              {copy.weather.licence}
-            </ExternalLink>
-            <ExternalLink to="https://www.geonames.org/">{copy.weather.townsSource}</ExternalLink>
-          </p>
-        </Popover>
-      ) : (
-        <Note>{copy.weather.failed}</Note>
+          )}
+          <span className="font-semibold first-letter:uppercase">
+            {outlook && conditions(outlook)}
+            {!outlook && (isWaiting ? copy.weather.loading : copy.weather.unknown)}
+          </span>
+          <span className="text-muted-foreground [&_svg]:inline">
+            {outlook && hasFailed ? copy.weather.old : caption}
+            <OpenBelowIcon />
+          </span>
+        </>
+      }
+    >
+      {outlook && (
+        <Note>
+          {copy.weather.details({
+            day,
+            from: clock(outlook.from),
+            to: clock(outlook.to),
+            temperatures: temperatures(outlook),
+          })}
+        </Note>
       )}
-      {outlook && hasFailed && (
-        <div className="mt-2.5">
-          <Note>{copy.weather.outdated(formatMoment(receivedAt))}</Note>
-        </div>
+      {isWaiting && <Note>{copy.weather.loading}</Note>}
+      {hasFailed && (
+        <>
+          <Note>
+            {outlook ? copy.weather.outdated(formatMoment(receivedAt)) : copy.weather.failed}
+          </Note>
+          <Button variant="secondary" disabled={isFetching} onClick={retry} className="mt-3">
+            {copy.error.action}
+          </Button>
+        </>
       )}
-      {(!outlook || hasFailed) && (
-        <Button
-          variant="secondary"
-          disabled={isFetching}
-          onClick={retry}
-          className="mt-3 self-start"
-        >
-          {copy.error.action}
-        </Button>
-      )}
-    </>
+      {children}
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 py-2 text-sm">
+        <ExternalLink to="https://open-meteo.com/">{copy.weather.source}</ExternalLink>
+        <ExternalLink to="https://open-meteo.com/en/licence">{copy.weather.licence}</ExternalLink>
+        <ExternalLink to="https://www.geonames.org/">{copy.weather.townsSource}</ExternalLink>
+      </p>
+    </Popover>
   )
 }
 
 function Note({ children }: { children: string }) {
-  return <p className="mt-0.5 text-pretty wrap-anywhere text-muted-foreground">{children}</p>
+  return <p className="mt-1 text-pretty wrap-anywhere text-muted-foreground">{children}</p>
 }

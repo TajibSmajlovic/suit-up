@@ -22,22 +22,22 @@ point, and the owner may still change it. Build a proposal so that it is one val
 
 ## Screens
 
-| Screen   | What it does                                                                                                                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today    | Weather, wardrobe, occasion (Work, Going out, Casual), the suggested outfit with the reason, the way back to the previous one, and "I wore this". It reminds of a backup when the last one is old |
-| Suit up  | The middle button, on every screen. It leads to the suggestion, "Again" makes the next one, and "Stop" ends the spin of the clothes                                                               |
-| Wardrobe | The clothes of the open wardrobe, by section, with filters and sorting by wear. Its title leads to the other wardrobes, and there clothes are moved                                               |
-| Item     | Drawing, photo, properties, wardrobe, last worn and wear counts. From here an outfit is made around the item, or it is edited, sent to the laundry, stored or deleted                             |
-| Add      | Import a package, or enter one item by hand                                                                                                                                                       |
-| History  | What was worn and when                                                                                                                                                                            |
-| Settings | The hours usually spent outside, and backup                                                                                                                                                       |
+| Screen   | What it does                                                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Today    | Weather, wardrobe, occasion (Work, Going out, Casual), the suggested outfit with the reason, the way back to the previous one, and "Wore it". Everything fits on one screen |
+| Suit up  | The middle button, on every screen. It leads to the suggestion, "Again" makes the next one, and "Stop" ends the spin of the clothes                                         |
+| Wardrobe | The clothes of the open wardrobe, by section, with filters and sorting by wear. Its title leads to the other wardrobes, and there clothes are moved                         |
+| Item     | Drawing, photo, properties, wardrobe, last worn and wear counts. From here an outfit is made around the item, or it is edited, sent to the laundry, stored or deleted       |
+| Add      | Import a package, or enter one item by hand                                                                                                                                 |
+| History  | What was worn and when                                                                                                                                                      |
+| Settings | The hours usually spent outside, and backup                                                                                                                                 |
 
 On Today, a tap on an item opens a sheet with Lock, Replace and Without. "Adjust" below the outfit shows what was decided about
 layers and accessories, and why. The outfit stands on the [figure](avatar.md) when every
 piece has a real drawing, and otherwise on [rails](../design/design-system.md#motion) from head to toe.
 
-The reminder comes with 10 items and no backup, or 30 days after the last one, and stays until there is a new one. These
-numbers are a proposal.
+The [weather and the occasion](suggestions.md#one-day) stand around the figure, and Settings is always in the top right
+corner.
 
 ## Not in the first version
 

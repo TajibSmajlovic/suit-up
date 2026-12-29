@@ -117,7 +117,7 @@ the last touch.
 
 **The key.** Suit up is the only control with depth: a round face on a darker edge, `suit-up-key`. White buttons only have
 the soft shadow `shadow-control`, so it is always clear what to press. The key never saves anything: "Again" is tapped many
-times in a row, and one tap too many would write into the history. "I wore this" is a button of its own beside it.
+times in a row, and one tap too many would write into the history. "Wore it" is a button of its own beside it.
 
 **The opening.** The key of Suit up stands large in the middle, and its bow tie is pulled tight and springs open, as after a
 tap. Then the key lands in the navigation, which rises to meet it, while the screen comes in. `index.html` draws it before
@@ -134,12 +134,12 @@ anything else has loaded, and `src/opening.ts` ends it.
 - **A choice** opens a sheet from the bottom: `src/components/ui/sheet.tsx`. One value closes it at once, and
   several values have "Done". A swipe down, Back, Escape and a tap beside it close it.
 - **A detail that is seldom needed**, such as the source of the weather, opens in a small card at the place of the tap:
-  `src/components/ui/popover.tsx`. A small "i" shows that it is there.
+  `src/components/ui/popover.tsx`. A small arrow shows that it is there.
 - **The result of an action** that is not visible by itself is a toast: `showToast`. It holds at most one
   button, stays for 7 seconds, and a new one replaces the old one. It never covers the main action.
-- **A reminder** that is worth an interruption is one row on Today, with what is wrong and the way to fix it. It goes
-  away when that is done.
 - **A screen that fails** shows `src/routes/-components/screen-error.tsx`: "Try again", and below it a restore of a backup.
+- **One of a few values that change often**, such as the occasion, is a slider with a stop for each. Every stop also takes a
+  tap.
 - **The main action of a long screen** stays above the navigation: `BottomActions`.
 - **A way back** is a `BackLink`. It goes back in the history when it can, so the list keeps its filters and
   its place.

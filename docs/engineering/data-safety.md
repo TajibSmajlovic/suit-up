@@ -64,8 +64,7 @@ looks only at the version, because it cannot know the rest. Any other file that 
 When stored data cannot be read, no screen opens. The error screen therefore offers a restore too, and always asks first,
 because it cannot say what would be replaced.
 
-Today reminds of a backup when there are clothes worth one and the last one is old. The numbers are a proposal, in
-`src/domain/backup-reminder.ts`. After a restore, the last backup is the one that was restored.
+Settings shows the day of the last backup, and nothing else reminds of one. After a restore, the last backup is the one that was restored.
 
 ## App updates
 

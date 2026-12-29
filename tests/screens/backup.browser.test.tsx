@@ -109,20 +109,6 @@ test('a backup brings everything back when no screen opens', async () => {
   await expect.element(app.getByRole('button', { name: 'Suit up' })).toBeVisible()
 })
 
-test('Today reminds of a backup until there is one', async () => {
-  await storeMockItems(await connect(), MOCK_ITEMS)
-  const app = await openApp('/')
-  const reminder = app.getByRole('link', { name: /^You have no backup yet/ })
-
-  await reminder.click()
-  await app.getByRole('button', { name: 'Save a backup' }).click()
-  await expect.element(app.getByText(/^The backup is whole/)).toBeVisible()
-  await app.getByRole('link', { name: 'Today' }).first().click()
-
-  await expect.element(app.getByRole('link', { name: 'Settings' })).toBeVisible()
-  await expect.element(reminder).not.toBeInTheDocument()
-})
-
 test('Settings warns while the phone does not promise to keep the clothes', async () => {
   const asking = vi.spyOn(navigator.storage, 'persist').mockResolvedValue(false)
   onTestFinished(() => asking.mockRestore())

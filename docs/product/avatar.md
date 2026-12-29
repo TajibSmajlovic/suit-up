@@ -41,13 +41,15 @@ From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat,
 ## When a drawing is missing
 
 - A piece without a real drawing keeps the whole outfit on the [rails](../design/design-system.md#motion). A half-dressed
-  figure would look like a wrong suggestion.
+  figure would look like a wrong suggestion. The rails and the accessories below them may scroll, and
+  the occasion stays in view.
 - An accessory without one stays below the figure, and the figure wears the rest.
 
 ## Its size
 
-The figure takes the free height of the screen, from 488 px up to where the names beside it would get less than 100 px.
-On a phone the page scrolls to the shoes. `figureHeightIn` in `src/features/outfit/stage.ts` holds this.
+The figure takes the free height of the screen, from 460 px up to where the names beside it would get less than 88 px.
+Today then fits on a phone from 384 × 712 without scrolling, and only a smaller one scrolls. The names begin below the
+weather on the left and below Settings on the right. `figureHeightIn` in `src/features/outfit/stage.ts` holds this.
 
 ## A tap on a piece
 

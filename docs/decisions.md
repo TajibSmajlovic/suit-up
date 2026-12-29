@@ -47,12 +47,17 @@ changes.
   do not replace it: the owner likes it, wants something unusual, and does not want too much of it.
 - **The rails spin like a slot machine** (2026-12-28). It was in design G1, and the owner asked where it went.
 - **The Suit up button looks like a real key** (2026-12-28). The owner asked for depth and an answer to the tap.
-- **The red key never becomes "I wore this".** A quick second "Again" would write into the history, and the outfit for
+- **The red key never becomes "Wore it".** A quick second "Again" would write into the history, and the outfit for
   tomorrow cannot be worn yet.
 - **The bow tie ties itself when the app opens** (2026-12-28). It takes under a second, and nobody waits for it.
 - **The photo of a piece is one tap away in its sheet** (2026-12-28). Very important to the owner: how the piece really looks.
 - **Only the short weather on Today, its place and source behind a tap** (2026-12-29). The owner wants the room for the outfit,
   and the figure grows into it. A row for each hour was turned down.
+- **Today is one screen, with everything around the figure** (2026-12-29). The owner asked for no scrolling. The weather and
+  Settings use the corners beside the head, which the figure leaves empty. Two rows above a smaller figure, and one
+  sentence with menus in it, were turned down.
+- **No reminder of a backup on Today** (2026-12-29). There is one user, and the row took room from the outfit. Settings has
+  the day of the last one. Reopen when the owner asks for it.
 - **Previous goes round, without a way forward.** One button reaches every outfit shown, and none is lost.
 - **The main button of the form is never disabled.** A gray button does not say what is missing. This one says it and opens
   it.

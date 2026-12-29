@@ -139,6 +139,15 @@
   }
 }
 
+/* The white part of a slider goes to the stop that was chosen. */
+@utility slider-thumb {
+  transition: translate 250ms var(--ease-sheet);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 /* A small card grows out of the place that was tapped. */
 @utility popover {
   transform-origin: var(--transform-origin);
@@ -313,6 +322,15 @@
       visibility 0s 120ms;
   }
 }
+/* The weather beside the head. The rails roll through its corner, and it cannot be read over them. */
+@utility out-of-the-way {
+  transition: opacity 200ms ease-out;
+
+  main:has([data-rolling]) & {
+    opacity: 0;
+  }
+}
+
 /* The hat, the scarf and the rest are the last touch: each one comes down to its place on the dressed figure. */
 @utility last-touch {
   transition:

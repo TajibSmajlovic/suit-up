@@ -16,7 +16,7 @@ afterEach(() => vi.useRealTimers())
 
 /** The card behind the weather, which names its place. */
 async function placeOf(app: RenderResult, name: string) {
-  await app.getByRole('button', { name: /feels like/ }).click()
+  await app.getByRole('button', { name: /^-?\d+°/ }).click()
 
   return app.getByRole('dialog', { name })
 }
@@ -28,9 +28,9 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   await app.getByRole('searchbox', { name: 'Town' }).fill('sankt')
   await app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' }).click()
   await expect.element(app.getByRole('heading', { name: '3°, rain from 15:00' })).toBeVisible()
-  await expect.element(app.getByText('Today 8:00 to 18:00, feels like 3 to 7°')).toBeVisible()
 
-  await app.getByRole('button', { name: /feels like 3 to 7°/ }).click()
+  await app.getByRole('button', { name: /^3°/ }).click()
+  await expect.element(app.getByText('Today 8:00 to 18:00, feels like 3 to 7°')).toBeVisible()
   await expect.element(app.getByRole('dialog', { name: /^Sankt Georgen/ })).toBeVisible()
   await expect
     .element(app.getByRole('link', { name: 'Weather data by Open-Meteo.com' }))
@@ -83,6 +83,7 @@ test('without a connection and the location, choosing a place says what to do', 
 test('without a connection, Today shows the last known forecast', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const withPlace = await openApp('/', { weather: 'failed' })
+  await withPlace.getByRole('button', { name: /^No forecast/ }).click()
   await expect.element(withPlace.getByText(/There is no forecast/)).toBeVisible()
   await withPlace.unmount()
 
@@ -90,5 +91,6 @@ test('without a connection, Today shows the last known forecast', async () => {
   await expect
     .element(withForecast.getByRole('heading', { name: '2°, rain from 15:00' }))
     .toBeVisible()
+  await withForecast.getByRole('button', { name: /Old forecast/ }).click()
   await expect.element(withForecast.getByText(/This is from 9 April at 17:30/)).toBeVisible()
 })

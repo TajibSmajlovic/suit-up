@@ -9,10 +9,10 @@ import { itemIdSchema, type FigurePlace } from '@/domain/item.ts'
  */
 
 /** As tall as five rails. On a smaller screen the page scrolls. */
-export const SMALLEST_FIGURE = 488
+export const SMALLEST_FIGURE = 460
 
 /** What the names need on each side of the figure. */
-const NAMES_WIDTH = 100
+const NAMES_WIDTH = 88
 
 /** The figure fills the room, for as long as the names still fit beside it. */
 export function figureHeightIn(width: number, height: number): number {

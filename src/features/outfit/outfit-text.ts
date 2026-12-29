@@ -28,6 +28,33 @@ export function noteOn({ outfit, situation }: Look, hasForecast: boolean): strin
   return notes.filter(Boolean).join(' ')
 }
 
+/** The most important part of the note in a few words. */
+export function shortNoteOn(
+  { outfit, situation }: Look,
+  hasForecast: boolean,
+): { text: string; isWarning: boolean } {
+  const { short } = copy.outfit
+  const { weather } = situation
+  if (!hasForecast) return { text: short.noForecast(degrees(weather.coldest)), isWarning: false }
+
+  const verdict = rateOutfit(outfit, situation)
+  const feel = feelOf(outfit, weather)
+  const wettest = weather.wet && wettestOf([outfit.outer, outfit.footwear])
+  const warning =
+    (typeof verdict === 'string' && short[verdict]) ||
+    (feel === 'cold' && short.cold) ||
+    (feel === 'warm' && short.warm) ||
+    (wettest === 'none' && short.notWaterproof) ||
+    (wettest === 'partial' && short.partlyWaterproof) ||
+    (typeof verdict === 'number' && verdict < GOOD_FROM && short.notIdeal)
+  if (warning) return { text: warning, isWarning: true }
+
+  return {
+    text: weather.coldest < SHORTS_FROM ? short.warmEnough : short.lightEnough,
+    isWarning: false,
+  }
+}
+
 function warmthNote(
   verdict: Verdict,
   feel: ReturnType<typeof feelOf>,
@@ -47,9 +74,7 @@ function warmthNote(
 function rainNote(pieces: readonly (Item | undefined)[]): string | undefined {
   const worn = pieces.filter((item) => item !== undefined)
   const namesOf = (waterproofing: 'none' | 'partial') =>
-    worn
-      .filter((item) => 'waterproofing' in item && item.waterproofing === waterproofing)
-      .map(({ name }) => `“${name}”`)
+    worn.filter((item) => protects(item, waterproofing)).map(({ name }) => `“${name}”`)
   const [wet, damp] = [namesOf('none'), namesOf('partial')]
 
   if (wet.length > 0) return copy.outfit.notWaterproof(wet)
@@ -57,6 +82,13 @@ function rainNote(pieces: readonly (Item | undefined)[]): string | undefined {
 
   return worn.length === pieces.length ? copy.outfit.waterproof : undefined
 }
+
+const protects = (item: Item | undefined, waterproofing: 'none' | 'partial') =>
+  item !== undefined && 'waterproofing' in item && item.waterproofing === waterproofing
+
+/** How the worst of these pieces keeps out the rain, when it does not do so fully. */
+const wettestOf = (pieces: readonly (Item | undefined)[]) =>
+  (['none', 'partial'] as const).find((level) => pieces.some((item) => protects(item, level)))
 
 /** `Yes, it is cold`, for a layer or an accessory that Suit up decided about. */
 export function decisionOn(slot: OptionalSlot, look: Look): string {

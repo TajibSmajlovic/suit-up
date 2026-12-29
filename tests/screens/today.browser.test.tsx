@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
@@ -22,7 +23,7 @@ test('Suit up leads to an outfit from any screen, and Again to another one', asy
   await app.getByRole('button', { name: 'Suit up' }).click()
 
   await expect.element(app.getByRole('heading', { name: '2°, rain from 15:00' })).toBeVisible()
-  await expect.element(app.getByText(/Only partly waterproof/)).toBeVisible()
+  await expect.element(app.getByText('Partly waterproof', { exact: true })).toBeVisible()
   await expect.element(app.getByRole('button', { name: 'Brown belt' })).toBeVisible()
   const first = namesOf(app.getByRole('button', pieces))
   expect(first.length).toBeGreaterThan(3)
@@ -74,26 +75,69 @@ test('a locked item stays, and the others are replaced or left out', async () =>
 test('another wardrobe says what is missing in it', async () => {
   const app = await openApp('/')
 
-  await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
+  await app.getByRole('button', { name: /City flat/ }).click()
   await app.getByRole('button', { name: 'Family home 5 items' }).click()
 
   await expect.element(app.getByText('There is no clean top or bottom for work.')).toBeVisible()
   await expect.element(app.getByRole('link', { name: 'Add clothes' })).toBeVisible()
 })
 
+test('a swipe over the figure and a drag on the slider change the occasion', async () => {
+  const app = await openApp('/')
+  const slider = app.getByRole('group', { name: 'Occasion' })
+  const chosen = (name: string) =>
+    expect
+      .element(app.getByRole('button', { name, exact: true }))
+      .toHaveAttribute('aria-pressed', 'true')
+  await chosen('Work')
+
+  await drag({ x: 300, y: 400 }, { x: 150, y: 410 })
+  await chosen('Going out')
+
+  const { left, right, top } = slider.element().getBoundingClientRect()
+  await drag({ x: (left + right) / 2, y: top + 20 }, { x: right - 20, y: top + 20 })
+  await chosen('Casual')
+
+  await drag({ x: 300, y: 400 }, { x: 150, y: 410 })
+  await chosen('Casual')
+  await drag({ x: 150, y: 400 }, { x: 300, y: 410 })
+  await chosen('Going out')
+})
+
+test.for([
+  { width: 384, height: 712 },
+  { width: 384, height: 832 },
+])('the outfit and everything around it fit on $height px of height', async (size) => {
+  onTestFinished(() => page.viewport(384, 832))
+  await page.viewport(size.width, size.height)
+  const app = await openApp('/')
+  await expect.element(app.getByRole('button', { name: 'Casual' })).toBeVisible()
+  expect(overflow()).toBeLessThanOrEqual(0)
+
+  await app.getByRole('button', { name: 'Suit up' }).click()
+
+  await expect.element(app.getByRole('button', { name: 'Wore it' })).toBeInViewport({ ratio: 1 })
+  await expect.element(app.getByRole('link', { name: 'Settings' })).toBeInViewport({ ratio: 1 })
+  expect(overflow()).toBeLessThanOrEqual(0)
+})
+
 test('in the evening, Suit up is for tomorrow or for going out tonight', async () => {
   vi.setSystemTime(new Date(2026, 3, 10, 19, 30))
   const app = await openApp('/')
-  const tomorrow = app.getByRole('button', { name: 'Tomorrow' })
+  const weather = app.getByRole('button', { name: /^2°/ })
+  const tomorrow = app.getByRole('button', { name: 'Tomorrow', exact: true })
+  await weather.click()
   await expect.element(tomorrow).toHaveAttribute('aria-pressed', 'true')
   await expect.element(app.getByText(/^8:00 to 18:00/)).toBeVisible()
 
-  await app.getByRole('button', { name: 'Tonight' }).click()
+  await app.getByRole('button', { name: 'Tonight', exact: true }).click()
   await expect.element(app.getByText(/^19:00 to 24:00/)).toBeVisible()
+  await userEvent.keyboard('{Escape}')
   await app.getByRole('button', { name: 'Going out' }).click()
   await app.getByRole('button', { name: 'Suit up' }).click()
   await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
 
+  await app.getByRole('button', { name: /° .*Tonight/ }).click()
   await tomorrow.click()
   await expect.element(app.getByText(/^8:00 to 18:00/)).toBeVisible()
   await expect.element(app.getByRole('button', { name: 'Suit up' })).toBeVisible()
@@ -117,10 +161,25 @@ test('without a forecast it still suggests, and says for what', async () => {
 
   await app.getByRole('button', { name: 'Suit up' }).click()
 
-  await expect
-    .element(app.getByText('Without a forecast, this is for a dry day at 15°.'))
-    .toBeVisible()
+  await expect.element(app.getByText('For a dry day at 15°', { exact: true })).toBeVisible()
 })
+
+const overflow = () => document.documentElement.scrollHeight - window.innerHeight
+
+type Point = { x: number; y: number }
+
+/** Playwright's mouse is not reachable from the browser, so these are the events that a finger sends. */
+async function drag(from: Point, to: Point) {
+  const send = (type: string, { x, y }: Point, buttons: number) =>
+    document
+      .elementFromPoint(x, y)
+      ?.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, buttons, isPrimary: true }),
+      )
+  send('pointerdown', from, 1)
+  send('pointermove', to, 1)
+  send('pointerup', to, 0)
+}
 
 function namesOf(buttons: { elements: () => Element[] }): string[] {
   return buttons.elements().map((button) => button.textContent)

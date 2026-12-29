@@ -55,13 +55,6 @@ export const SlidersIcon = () => (
   </Icon>
 )
 
-export const InfoIcon = () => (
-  <Icon size={18}>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M12 11.5v4.5M12 8v.01" />
-  </Icon>
-)
-
 export const BackIcon = () => (
   <Icon>
     <path d="M15 5l-7 7 7 7" />
