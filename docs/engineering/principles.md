@@ -15,6 +15,7 @@ else will, so check it yourself.
 | What an effect starts, it also ends: a listener, a timer, an observer, a loop. State and props are never changed in place.             | lint         |
 | A repeated shape becomes shared on its third use. Two similar places are cheaper than a wrong abstraction.                             | review       |
 | A new package needs a reason that the platform or a current package does not cover. Versions are exact.                                | review       |
+| A comment says what the code cannot: a reason, a unit, a limit, a surprise of the browser. A better name replaces the others.          | review       |
 | Generated files are regenerated, never edited: `src/routeTree.gen.ts`.                                                                 | routes check |
 
 ## Tests
@@ -23,12 +24,26 @@ A test calls the code as its user does and compares the result with a literal va
 
 | What                                                              | Where                                   | Runs in  |
 | ----------------------------------------------------------------- | --------------------------------------- | -------- |
-| Product rules                                                     | beside the rule, `*.test.ts`            | Node     |
-| Database, and screens with real data                              | beside the code, `*.browser.test.ts(x)` | Chromium |
+| Product rules, and other plain functions                          | beside the code, `*.test.ts`            | Node     |
+| The database, and a part that needs a browser                     | beside the code, `*.browser.test.ts(x)` | Chromium |
+| Whole screens with real data                                      | `tests/screens/`, `*.browser.test.tsx`  | Chromium |
 | Theme contrast, lint rules and scripts                            | `tests/`                                | Node     |
 | What only the whole app shows, such as offline use, Back and taps | `tests/e2e/`                            | Chromium |
 
 A new end-to-end test needs a risk that the faster kinds cannot cover.
+
+### Which tests to write
+
+Each test guards one thing that the owner would notice, or one promise about stored data. Before adding one, name the mistake
+that only this test would catch. When another test already fails for that mistake, extend that one.
+
+- **Suggestion rules compare outfits.** "Brown shoes with black trousers cost points" stays true when the numbers are
+  tuned. A test with the exact number of points fails after every tuning, and then nobody reads it.
+  `src/domain/outfit-score.test.ts` has the helpers.
+- **Switch the rule off once.** Set its number to 0 or return early, and see the new test fail.
+- **Mock data and tools for development** get a test only for what could reach the real wardrobe.
+- **Old formats keep their tests for as long as such data can exist.** A backup is kept for years, the plan of a day is
+  gone the next morning.
 
 ### A failure always means a mistake
 

@@ -25,6 +25,9 @@ new RuleTester().run('architecture', architecture, {
     from('data/items.ts', "import 'idb'"),
     from('domain/item.ts', "import 'zod'"),
     from('main.tsx', "import './router.tsx'"),
+    from('routes/wardrobe/$itemId/-hooks/use-item.ts', "import '@/data/items.ts'"),
+    from('routes/-components/suit-up.tsx', "import '../-hooks/use-day.ts'"),
+    from('features/outfit/stage.test.ts', "import './stage.ts'"),
   ],
   invalid: [
     {
@@ -53,6 +56,13 @@ new RuleTester().run('architecture', architecture, {
     },
     { ...from('lib/copy.ts', "import '../router.tsx'"), errors: violation('layer-direction') },
     { ...from('utils/date.ts', 'export const a = 1'), errors: violation('module-placement') },
+    { ...from('routes/-use-day.ts', 'export const a = 1'), errors: violation('route-parts') },
+    {
+      ...from('routes/wardrobe/-lib/sort.ts', 'export const a = 1'),
+      errors: violation('route-parts'),
+    },
+    { ...from('today.browser.test.tsx', 'export {}'), errors: violation('test-placement') },
+    { ...from('routes/index.browser.test.tsx', 'export {}'), errors: violation('test-placement') },
     { ...from('features/wardrobe/list.tsx', "import 'idb'"), errors: violation('data-access') },
     { ...from('domain/item.ts', "import 'react'"), errors: violation('pure-domain') },
   ],
@@ -63,6 +73,8 @@ describe('docs/engineering/boundaries.md', () => {
 
   it.each([
     'module-placement',
+    'route-parts',
+    'test-placement',
     'layer-direction',
     'feature-isolation',
     'data-access',

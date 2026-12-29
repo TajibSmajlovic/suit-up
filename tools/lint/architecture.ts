@@ -13,6 +13,9 @@ const MAY_IMPORT = new Map<string, readonly string[]>([
   ['assets', []],
 ])
 
+/** The router makes a screen of every file in routes/, unless a name on its path starts with a dash. */
+const ROUTE_FOLDERS: ReadonlySet<string> = new Set(['-components', '-hooks'])
+
 /** Every rule has a section with the same name in this document. */
 const RULES_DOCUMENT = 'docs/engineering/boundaries.md'
 
@@ -21,7 +24,13 @@ const DATABASE_PACKAGE = 'idb'
 const DOMAIN_PACKAGES: ReadonlySet<string> = new Set(['zod', 'vitest'])
 
 type Violation = Readonly<{ rule: string; problem: string; fix: string }>
-type Module = Readonly<{ layer: string; feature: string | undefined; isEntryFile: boolean }>
+type Module = Readonly<{
+  layer: string
+  /** The path inside the layer. */
+  rest: readonly string[]
+  feature: string | undefined
+  isEntryFile: boolean
+}>
 type ImportNode =
   | ESTree.ImportDeclaration
   | ESTree.ExportNamedDeclaration
@@ -60,13 +69,31 @@ function checkFile(context: Context) {
   }
 }
 
-function findPlacementViolation({ layer, isEntryFile }: Module): Violation | undefined {
-  if (isEntryFile || MAY_IMPORT.has(layer)) return undefined
+function findPlacementViolation({ layer, rest, isEntryFile }: Module): Violation | undefined {
+  const name = rest.at(-1) ?? layer
+  if (name.includes('.test.') && (isEntryFile || layer === 'routes')) {
+    return {
+      rule: 'test-placement',
+      problem: `${name} tests a whole screen, or it is not beside the code that it tests.`,
+      fix: 'move it to tests/screens/, or beside the one file that it tests.',
+    }
+  }
+
+  if (!isEntryFile && !MAY_IMPORT.has(layer)) {
+    return {
+      rule: 'module-placement',
+      problem: `src/${layer}/ is not one of the known folders, so no rule protects it.`,
+      fix: `move the file into ${[...MAY_IMPORT.keys()].join(', ')}.`,
+    }
+  }
+
+  const hidden = layer === 'routes' ? rest.find((part) => part.startsWith('-')) : undefined
+  if (hidden === undefined || (hidden !== name && ROUTE_FOLDERS.has(hidden))) return undefined
 
   return {
-    rule: 'module-placement',
-    problem: `src/${layer}/ is not one of the known folders, so no rule protects it.`,
-    fix: `move the file into ${[...MAY_IMPORT.keys()].join(', ')}.`,
+    rule: 'route-parts',
+    problem: `${hidden} is not a screen, and not in one of the two folders for what screens share.`,
+    fix: 'move a hook or a loader to -hooks/, and a component to -components/ or to its feature.',
   }
 }
 
@@ -136,6 +163,7 @@ function locate(modulePath: string, sourceRoot: string): Module {
 
   return {
     layer,
+    rest,
     feature: layer === 'features' ? rest[0] : undefined,
     isEntryFile: rest.length === 0,
   }

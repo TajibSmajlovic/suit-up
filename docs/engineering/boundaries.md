@@ -1,6 +1,6 @@
 # Boundaries
 
-`tools/lint/architecture.ts` and `.oxlintrc.json` enforce these rules on every import. Each message has
+`tools/lint/architecture.ts` and `.oxlintrc.json` enforce these rules on every file and import. Each message has
 the rule's name, what is wrong, how to fix it and a link to the section here.
 
 | Folder            | May import from                                        |
@@ -17,6 +17,29 @@ the rule's name, what is wrong, how to fix it and a link to the section here.
 
 Code lives in one of the seven folders, or directly in `src/` when it starts the app. A new folder would
 be outside every other rule, so adding one means adding its row to the table, here and in the lint rule.
+
+## route-parts
+
+The router makes a screen of every file in `src/routes/`, unless a name on its path starts with a dash. Two folders with
+a dash hold what screens share, at the level of the screens that share it:
+
+| Folder         | Holds                                               | Example                               |
+| -------------- | --------------------------------------------------- | ------------------------------------- |
+| `-hooks/`      | Hooks and loaders that put data together            | `src/routes/-hooks/use-day.ts`        |
+| `-components/` | Components that need more than one feature or query | `src/routes/-components/suit-up.tsx`  |
+| both, deeper   | What only the screens of that folder share          | `src/routes/add/-hooks/use-review.ts` |
+
+A new part of a screen goes to the first place that fits:
+
+1. It shows one capability, such as a button that saves a worn outfit: `src/features/<name>/`, with plain values and
+   callbacks.
+2. Only this screen needs it: the file of the screen, below the screen itself.
+3. Several screens need it: `-components/` or `-hooks/` of the folder that holds them all.
+
+## test-placement
+
+A test of one file sits beside it, as `stage.test.ts` beside `stage.ts`. A test that opens a whole screen belongs to no
+file, so it is in `tests/screens/`, one file for each screen or flow. `src/` itself holds only what starts the app.
 
 ## layer-direction
 
@@ -35,8 +58,7 @@ combine them:
 ## data-access
 
 Only `src/data/` opens IndexedDB, calls `fetch` or touches other browser storage, by name or through `window`,
-`globalThis` and `self`. Offline behavior,
-parsing and versions are then solved once. A feature calls a query or a write function.
+`globalThis` and `self`. Offline behavior, parsing and versions are then solved once. A feature calls a query or a write function.
 
 ## pure-domain
 
