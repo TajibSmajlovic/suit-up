@@ -31,6 +31,8 @@ import {
   navySweater,
 } from './test-clothes.ts'
 
+const DAY = 24 * 3_600_000
+
 const brownBelt = clothes('brown belt', { type: 'belt', primaryColor: 'brown' })
 const oldBelt = clothes('old brown belt', { type: 'belt', primaryColor: 'brown', formality: 2 })
 const scarf = clothes('scarf', { type: 'scarf', warmth: 'medium' })
@@ -96,11 +98,11 @@ const back = (plan: Plan, clothesNow?: readonly Item[]) => {
 }
 
 test('the plan lasts for one day, and the occasion stays for the next', () => {
-  const plan = withOccasion(suitedUp(planFor(100, EMPTY_PLAN)), 'date')
+  const plan = withOccasion(suitedUp(planFor(DAY, EMPTY_PLAN)), 'date')
 
-  expect(planFor(100, plan)).toEqual(plan)
-  expect(planFor(200, plan)).toEqual({
-    dayEndsAt: 200,
+  expect(planFor(DAY, plan)).toEqual(plan)
+  expect(planFor(2 * DAY, plan)).toEqual({
+    dayEndsAt: 2 * DAY,
     isForTonight: false,
     occasion: 'date',
     suggestions: {},
@@ -331,10 +333,32 @@ describe('an outfit around one item', () => {
     const suited = suitedUp()
     const plan = choose(suited, lookOf(suited), 'outer', 'without')
     const frost = { ...conditions, weather: { ...weather, coldest: -15, warmest: -10 } }
-    const { answer, ...next } = suitUpWith(burgundySweater, plan, frost, 0)
+    const next = suitUpWith(burgundySweater, plan, frost, 0)
 
-    expect(answer).toEqual({ kind: 'nothing-fits', because: 'too-cold' })
-    expect(next).toEqual({ plan, hasUnlocked: false })
+    expect(next).toEqual({
+      plan,
+      answer: { kind: 'nothing-fits', because: 'too-cold' },
+      occasion: 'work',
+      hasUnlocked: false,
+    })
+  })
+
+  test('leaves the occasion of Today alone when an item for another one gets no outfit', () => {
+    const sneakers = clothes('sneakers', {
+      type: 'sneakers',
+      warmth: 'medium',
+      waterproofing: 'none',
+      occasions: ['date'],
+    })
+    const withoutBottoms = [lightBlueShirt, navySweater, blackRaincoat, brownBoots, sneakers]
+    const plan = suitedUp()
+
+    expect(around(sneakers, plan, withoutBottoms)).toEqual({
+      plan,
+      answer: { kind: 'missing', slots: ['bottom'] },
+      occasion: 'date',
+      hasUnlocked: false,
+    })
   })
 
   test('is the present one when there is no other', () => {
@@ -424,4 +448,81 @@ describe('Previous', () => {
     expect(lookOf(back(without)).situation.choices).toEqual({})
     expect(wornIn(back(without))).toEqual(wornIn(first))
   })
+})
+
+describe('Replace on an accessory that the day does not ask for', () => {
+  const dark = clothes('dark glasses', { type: 'glasses' })
+  const round = clothes('round glasses', { type: 'glasses' })
+  const withGlasses = { items: [...items, dark, round], weather, worn: [] }
+  const accessoriesIn = (plan: Plan, now = withGlasses) =>
+    namesOf(lookFor(plan, now)?.accessories ?? [])
+
+  test('puts the next one on until Again', () => {
+    const { plan } = suitUpWith(dark, EMPTY_PLAN, withGlasses, 0)
+    const look = lookFor(plan, withGlasses)
+    const other = look && replace(plan, look, dark)
+    if (!other) throw new Error('Nothing replaces it.')
+
+    expect(accessoriesIn(plan)).toContain('dark glasses')
+    expect(accessoriesIn(other.plan)).toContain('round glasses')
+    expect(accessoriesIn(suitUp(other.plan, withGlasses, 0).plan)).not.toContain('round glasses')
+  })
+})
+
+test('an umbrella from Previous goes when Replace puts on a raincoat', () => {
+  const umbrella = clothes('umbrella', { type: 'umbrella' })
+  const partly = clothes('blue jacket', {
+    type: 'jacket',
+    warmth: 'medium',
+    waterproofing: 'partial',
+    formality: 3,
+  })
+  const inRain = {
+    items: [
+      lightBlueShirt,
+      navySweater,
+      partly,
+      blackRaincoat,
+      beigeChinos,
+      grayTrousers,
+      blackShoes,
+      umbrella,
+    ],
+    weather: { ...weather, wet: { kind: 'rain', from: 8, to: 18 } } as const,
+    worn: [],
+  }
+  const lookNow = (plan: Plan) => {
+    const look = lookFor(plan, inRain)
+    if (!look) throw new Error('There is no outfit.')
+
+    return look
+  }
+  let plan = suitUpWith(partly, EMPTY_PLAN, inRain, 0).plan
+  plan = suitUp(plan, inRain, 0).plan
+  const before = goBack(plan, lookNow(plan))
+  if (!before) throw new Error('There is no way back.')
+  const dry = replace(before, lookNow(before), partly)
+  if (!dry) throw new Error('Nothing replaces it.')
+
+  expect(namesOf(lookNow(before).accessories)).toContain('umbrella')
+  expect(dry.next).toEqual(blackRaincoat)
+  expect(namesOf(lookNow(dry.plan).accessories)).not.toContain('umbrella')
+})
+
+test('Wear puts a layer on against the weather, and leaving it to Suit up takes it off', () => {
+  const hot = { items, weather: { coldest: 19, warmest: 32, sky: 'cloudy' } as const, worn: [] }
+  const { plan } = suitUp(EMPTY_PLAN, hot, 0)
+  const lookNow = (now: Plan) => {
+    const look = lookFor(now, hot)
+    if (!look) throw new Error('There is no outfit.')
+
+    return look
+  }
+  const wearing = choose(plan, lookNow(plan), 'middle', 'wear')
+
+  expect(lookNow(plan).outfit.middle).toBeUndefined()
+  expect(lookNow(wearing).outfit.middle?.type).toBe('sweater')
+  expect(
+    lookNow(choose(wearing, lookNow(wearing), 'middle', undefined)).outfit.middle,
+  ).toBeUndefined()
 })

@@ -64,6 +64,11 @@ test('when nothing goes with an item, its page stays open and says why', async (
 
   await expect.element(app.getByText('No clean bottom for going out.')).toBeVisible()
   await expect.element(app.getByRole('heading', { name: 'White sneakers' })).toBeVisible()
+
+  await app.getByRole('link', { name: 'Today' }).last().click()
+  await expect
+    .element(app.getByRole('button', { name: 'Work', exact: true }))
+    .toHaveAttribute('aria-pressed', 'true')
 })
 
 test('only a clean item of the open wardrobe can be suited up with', async () => {

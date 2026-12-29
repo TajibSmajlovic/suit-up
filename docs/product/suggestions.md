@@ -34,7 +34,8 @@ sky. The forecast and the random number are arguments, so the same input always 
    - Shorts wait for a warm day (`SHORTS_FROM`), and boots for one that is not (`BOOTS_BELOW`).
    - On a warm day, turtlenecks (`TURTLENECKS_BELOW`), long-sleeve tops and every `warm` base (`WARM_BASES_BELOW`) stay at home
      when there is a choice.
-   - In rain or snow, so do outerwear and footwear with waterproofing `none`: wet shoes are better than no shoes.
+   - In rain or snow, so do vests, and then outerwear and footwear with waterproofing `none`: wet shoes are better than no
+     shoes. When no outfit passes that way, every clean jacket, coat and vest may come: a wet coat is better than none.
    - For work, so do items with [text or a picture on the front](items.md#properties). The weather goes first: on a hot day, a
      t-shirt with text comes before a plain turtleneck.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer.
@@ -44,7 +45,8 @@ sky. The forecast and the random number are arguments, so the same input always 
    - A locked item is fixed in its slot. A layer that the owner locked or set to Wear is there on a warm day too.
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong patterns (`checks`,
    `print`), or has items too far apart in formality (`FORMALITY_CLASH`). A blazer never goes under a jacket or coat marked No for
-   [Fits over a blazer](items.md#properties). All of this holds for locks, replacements and Wear too.
+   [Fits over a blazer](items.md#properties). All of this holds for locks and replacements too. Wear adds its layer to the
+   outfit on Today even when the rest is rejected, and the note warns. Only the fit over a blazer holds there too.
 4. **Score** the rest from 0 to 100.
 5. **Prefer warmth.** Among the outfits that differ enough, take those that are good (`GOOD_FROM`) and would not warn about the
    cold. If there are none, keep all. Replacements and automatic layers are ordered the same way. This never hides a warning.
@@ -177,7 +179,7 @@ Freshness grows from `LEAST_FRESH` to full over the `REST_DAYS` of the slot: wha
 gets the average of its main pieces. The days count up to the day that the plan is for, so in the evening they count up to
 tomorrow.
 
-An outfit from today or the day before (`NO_REPEAT_DAYS`) does not come again, unless nothing else passes.
+An outfit from today or the day before (`NO_REPEAT_DAYS`) does not come again, unless nothing else passes. This also holds when the round starts over.
 
 ### Rotation
 
@@ -204,21 +206,22 @@ alternative and adds nothing. Rotation leaves the outfit score, warnings and sho
 
 Temperature is the apparent temperature in the coldest hour outside, unless it says otherwise.
 
-| Accessory | Suggested when                                                    | Chosen by                                                                         |
-| --------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Hat       | it is cold (`WORN_BELOW`). A cap: sun and a warm day (`CAP_FROM`) | formality and color                                                               |
-| Scarf     | it is cold (`WORN_BELOW`)                                         | may be the only accent color. A warm color is better when something else has one  |
-| Gloves    | it is cold (`WORN_BELOW`)                                         | formality and color                                                               |
-| Belt      | with trousers and jeans                                           | the same color as shoes or boots. With sneakers, the trousers, [see below](#belt) |
-| Glasses   | by day, sunny and without rain                                    | formality and color                                                               |
-| Watch     | tagged for this occasion                                          | a strap in the color of the belt, formality and color                             |
-| Bag       | tagged for this occasion                                          | formality and color                                                               |
-| Umbrella  | rain, and the outer layer is not fully waterproof                 | formality and color                                                               |
+| Accessory | Suggested when                                                                                                               | Chosen by                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Hat       | it is cold (`WORN_BELOW`). A cap: sun and a warm day (`CAP_FROM`). On a day for both, the cap comes only without another hat | formality and color                                                               |
+| Scarf     | it is cold (`WORN_BELOW`)                                                                                                    | may be the only accent color. A warm color is better when something else has one  |
+| Gloves    | it is cold (`WORN_BELOW`)                                                                                                    | formality and color                                                               |
+| Belt      | with trousers and jeans                                                                                                      | the same color as shoes or boots. With sneakers, the trousers, [see below](#belt) |
+| Glasses   | by day, sunny and without rain                                                                                               | formality and color                                                               |
+| Watch     | tagged for this occasion                                                                                                     | a strap in the color of the belt, formality and color                             |
+| Bag       | tagged for this occasion                                                                                                     | formality and color                                                               |
+| Umbrella  | rain, and the outer layer is not fully waterproof                                                                            | formality and color                                                               |
 
 A hat with `light` warmth is a cap. Accessories too far away in formality (`FORMALITY_CLASH`) stay at home, except for those
-against the cold. Two strong patterns never meet here either.
+against the cold. Two strong patterns never meet here either, and a locked accessory counts for those chosen before it.
 
 **Color.** One accent, a color that is not neutral, is welcome. A second one counts half, and a third one nothing (`ACCENT`).
+Blue denim and belts are no accents.
 
 **Taking turns.** `ACCESSORY_SHARES` holds what each reason brings. Options that are almost as good as the best one
 (`AS_GOOD_AS_BEST`) are equally good, and each outfit has its own stable order of them. The rest follow by their points.
@@ -235,7 +238,7 @@ still wins.
 
 With shoes or boots, a belt has their color or stays at home. With sneakers, the main color of the trousers decides
 (`BELTS_FOR_BOTTOM`): blue trousers take a blue belt, black and gray ones a black belt, and most others a brown one. A belt that
-matches goes before one that does not, and without a match any belt is fine. A belt is never an accent.
+matches goes before one that does not, and without a match any belt is fine.
 
 ### Automatic, Wear, Leave out
 
@@ -257,7 +260,8 @@ day starts empty, with the same occasion.
   sentence is in the card behind the weather. A warning is bold.
 - **Adjust**, beside the slider, holds the choices and "Unlock all". Its number counts what the owner has locked or chosen.
 - **Previous**, the arrow above Adjust, brings back [the one before](#the-previous-outfit).
-- An accessory put in with Replace stays until "Again", unless it is locked.
+- An accessory put in with Replace stays until "Again", unless it is locked. It goes earlier when another main piece ends the
+  need for it: no umbrella over a raincoat.
 - An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
 - Suit up on another screen leads to the outfit that is there. Only on Today does it make the next one.
 

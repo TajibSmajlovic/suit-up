@@ -1,7 +1,7 @@
 import { outlookFor, tonight, type Forecast, type HoursOutside, type Outlook } from './forecast.ts'
 import type { Item } from './item.ts'
 import type { Weather } from './outfit-score.ts'
-import { planFor, type Conditions, type Plan } from './plan.ts'
+import { isSameDay, planFor, type Conditions, type Plan } from './plan.ts'
 import { ASSUMED_TEMPERATURE } from './suggestion-rules.ts'
 import type { Wear } from './worn.ts'
 
@@ -41,7 +41,8 @@ export function dayFor({ items, saved, worn, forecast, outside, now, midnight }:
   const evening = usual.isTomorrow ? tonight(forecast, now) : undefined
   const forTomorrow = { ...planFor(usual.dayEndsAt, saved), isForTonight: false }
   const forTonight = evening && { ...planFor(evening.dayEndsAt, saved), isForTonight: true }
-  const isForTonight = saved.isForTonight && saved.dayEndsAt === evening?.dayEndsAt
+  const isForTonight =
+    saved.isForTonight && evening !== undefined && isSameDay(saved.dayEndsAt, evening.dayEndsAt)
   const outlook = isForTonight ? evening : usual
 
   return {

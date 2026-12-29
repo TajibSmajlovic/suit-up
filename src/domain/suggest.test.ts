@@ -102,6 +102,38 @@ describe('in the rain', () => {
     expect(suggestedNames({ items })).toContain('suede shoes')
   })
 
+  const coat = clothes('warm coat', { type: 'coat', warmth: 'warm', waterproofing: 'none' })
+  const vest = clothes('vest', { type: 'vest', warmth: 'medium', waterproofing: 'full' })
+  const under = [lightBlueShirt, navySweater, beigeChinos, brownBoots]
+  const snow: Weather = {
+    coldest: -8,
+    warmest: -3,
+    sky: 'cloudy',
+    wet: { kind: 'snow', from: 8, to: 18 },
+  }
+
+  test('a warm coat that gets wet comes only when nothing else passes', () => {
+    const lightRainJacket = clothes('light rain jacket', {
+      type: 'jacket',
+      warmth: 'light',
+      waterproofing: 'full',
+    })
+    const items = [...under, coat, lightRainJacket]
+    const inSnow = outfitFor({ items, weather: snow })
+
+    expect(inSnow.outer?.name).toBe('warm coat')
+    expect(layerFor('outer', inSnow, at({ items, weather: snow }))?.name).toBe('warm coat')
+    expect(suggestedNames({ items, weather: rainy })).not.toContain('warm coat')
+  })
+
+  test('a vest waits for a dry day when there is a jacket or a coat', () => {
+    expect(
+      suggestedNames({ items: [...under, vest, blackRaincoat], weather: rainy }),
+    ).not.toContain('vest')
+    expect(suggestedNames({ items: [...under, vest, coat], weather: rainy })).not.toContain('vest')
+    expect(outfitFor({ items: [...under, vest], weather: rainy }).outer?.name).toBe('vest')
+  })
+
   test('wet shoes are better than no shoes', () => {
     const items = [lightBlueShirt, burgundySweater, beigeChinos, blackRaincoat, suede]
 
@@ -586,6 +618,25 @@ describe('an outfit from yesterday', () => {
 
     expect(answer).toEqual({ kind: 'outfit', outfit: only, startsOver: false })
   })
+})
+
+test('a new round still leaves out what was worn today, while others pass', () => {
+  const shirts = ['A', 'B', 'C'].map((name) =>
+    clothes(name, { type: 'shirt', warmth: 'medium', primaryColor: 'light-blue' }),
+  )
+  const outfits = shirts.map((base) => ({ base, bottom: grayTrousers, footwear: blackShoes }))
+  const situation = at({
+    items: [...shirts, grayTrousers, blackShoes],
+    weather: { coldest: 19, warmest: 21, sky: 'cloudy' },
+    worn: outfits.slice(0, 1).flatMap((outfit) => lately(outfit, 0)),
+  })
+  const bases = Array.from({ length: 50 }, (_, index) => {
+    const answer = suggest(situation, outfits.map(pieceIdsOf), index / 49)
+
+    return answer.kind === 'outfit' ? answer.outfit.base.name : answer.kind
+  })
+
+  expect(new Set(bases)).toEqual(new Set(['B']))
 })
 
 describe('without an outfit it says why', () => {

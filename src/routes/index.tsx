@@ -142,7 +142,8 @@ function Outfit({ day: { plan, conditions, outlook }, look, onChange }: OutfitPr
         <div className="-mt-6 w-full">
           <output
             data-rolling={spin && ''}
-            className={`reveal block min-h-5 text-center text-sm ${note?.isWarning ? 'font-semibold' : 'text-muted-foreground'}`}
+            // Accessories that the figure cannot wear scroll behind it.
+            className={`reveal relative -mx-6 -mt-2 -mb-1.5 block min-h-8.5 bg-linear-to-t from-background from-75% pt-2 pb-1.5 text-center text-sm ${note?.isWarning ? 'font-semibold' : 'text-muted-foreground'}`}
           >
             {note?.text}
           </output>

@@ -6,7 +6,7 @@ import { slotOf } from '@/domain/outfit.ts'
 import type { Look, suitUpWith } from '@/domain/plan.ts'
 import type { OptionalSlot, Situation } from '@/domain/situation.ts'
 import type { Answer } from '@/domain/suggest.ts'
-import { GOOD_FROM, SHORTS_FROM } from '@/domain/suggestion-rules.ts'
+import { GOOD_FROM, LAYERS_BELOW, SHORTS_FROM } from '@/domain/suggestion-rules.ts'
 import { copy } from '@/lib/copy.ts'
 import { degrees } from '@/lib/degrees.ts'
 
@@ -110,8 +110,15 @@ const isNeeded = (slot: OptionalSlot, { outfit, situation }: Look) =>
   needFor(slot, outfit, situation).isNeeded
 
 function layerReason(slot: 'middle' | 'outer', look: Look): string {
-  const { wet } = look.situation.weather
-  if (!itemIn(slot, look)) return reasons['warm-enough']
+  const { outfit, situation } = look
+  const { wet } = situation.weather
+  if (!itemIn(slot, look)) {
+    const isMissed =
+      feelOf(outfit, situation.weather) === 'cold' ||
+      (slot === 'outer' && wet && situation.weather.coldest < LAYERS_BELOW)
+
+    return isMissed ? reasons['none-fits'] : reasons['warm-enough']
+  }
   if (slot === 'middle' || !wet) return reasons.warmth
 
   return wet.kind === 'snow' ? reasons.snow : reasons.rain
@@ -157,17 +164,17 @@ export function messageFor(
 export function messageAround(
   { name }: Item,
   occasionBefore: Occasion,
-  { plan, answer, hasUnlocked }: ReturnType<typeof suitUpWith>,
+  { occasion: occasionNow, answer, hasUnlocked }: Omit<ReturnType<typeof suitUpWith>, 'plan'>,
   weather: Weather,
 ): string | undefined {
   const { around } = copy.outfit
-  const occasion = copy.occasionsInText[plan.occasion]
+  const occasion = copy.occasionsInText[occasionNow]
 
   switch (answer.kind) {
     case 'outfit':
     case 'only-one': {
       const notes = [
-        plan.occasion !== occasionBefore &&
+        occasionNow !== occasionBefore &&
           around.otherOccasion(name, copy.occasionsInText[occasionBefore], occasion),
         hasUnlocked && around.unlocked,
         answer.kind === 'only-one' && around.onlyOne(name),

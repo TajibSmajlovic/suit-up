@@ -62,17 +62,36 @@ export function suggest(situation: Situation, shown: readonly PieceIds[], random
   const slots = missingSlots(situation)
   if (slots.length > 0) return { kind: 'missing', slots }
 
-  const pools = poolsFor(situation)
+  const answer = suggestFrom(poolsFor(situation), situation, shown, random)
+  if (answer.kind !== 'nothing-fits' || !situation.weather.wet) return answer
+
+  const inAnyOuter = suggestFrom(poolsFor(situation, 'any'), situation, shown, random)
+
+  return inAnyOuter.kind === 'nothing-fits' ? answer : inAnyOuter
+}
+
+function suggestFrom(
+  pools: Pools,
+  situation: Situation,
+  shown: readonly PieceIds[],
+  random: number,
+): Answer {
   const freeSlots = Object.values(pools).filter((pool) => pool.length > 1).length
   const newPieces = freeSlots > NEW_PIECES ? NEW_PIECES : 1
   const lately = situation.worn
     .filter(({ daysAgo }) => daysAgo <= NO_REPEAT_DAYS)
     .map(({ pieces }) => pieces)
-  const unseen = [...shown, ...lately]
+  const last = shown.slice(-1)
   const rounds = [
-    { shown: unseen, newPieces, startsOver: false },
-    ...(lately.length ? [{ shown, newPieces: 1, startsOver: false }] : []),
-    { shown: shown.slice(-1), newPieces: 1, startsOver: true },
+    { shown: [...shown, ...lately], newPieces, startsOver: false },
+    // What was worn lately waits until nothing else is left, also when the round starts over.
+    ...(lately.length
+      ? [
+          { shown: [...last, ...lately], newPieces: 1, startsOver: true },
+          { shown, newPieces: 1, startsOver: false },
+        ]
+      : []),
+    { shown: last, newPieces: 1, startsOver: true },
   ]
 
   const wear = wearByItem(situation.worn)
@@ -106,13 +125,16 @@ type Pools = Readonly<
   Record<NeededSlot, readonly Item[]> & Record<'middle' | 'outer', readonly (Item | undefined)[]>
 >
 
-function poolsFor(situation: Situation): Pools {
+/** In rain or snow, a wet coat is better than no outfit, so `any` lets in what `dry` leaves at home. */
+type OuterInRain = 'dry' | 'any'
+
+function poolsFor(situation: Situation, outerInRain: OuterInRain = 'dry'): Pools {
   return {
     base: neededPool('base', situation),
     bottom: neededPool('bottom', situation),
     footwear: neededPool('footwear', situation),
     middle: layerPool('middle', situation),
-    outer: layerPool('outer', situation),
+    outer: layerPool('outer', situation, outerInRain),
   }
 }
 
@@ -123,7 +145,11 @@ function neededPool(slot: NeededSlot, situation: Situation): readonly Item[] {
 }
 
 /** A layer that is left out stands as `undefined` among the items. */
-function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (Item | undefined)[] {
+function layerPool(
+  slot: 'middle' | 'outer',
+  situation: Situation,
+  outerInRain: OuterInRain = 'dry',
+): readonly (Item | undefined)[] {
   const { choices, weather } = situation
   const locked = lockedIn(slot, situation)
   if (locked) return [locked]
@@ -134,7 +160,7 @@ function layerPool(slot: 'middle' | 'outer', situation: Situation): readonly (It
   // Over a base in warm rain, an umbrella does as well as an outer layer.
   if (!isWanted && isWarm && (slot === 'middle' || !weather.wet)) return [undefined]
 
-  const forToday = cleanFor(slot, situation)
+  const forToday = cleanFor(slot, situation, outerInRain)
   const pool = plainForWork(
     isWanted && forToday.length === 0 ? cleanIn(slot, situation) : forToday,
     situation,
@@ -149,14 +175,21 @@ function plainForWork(items: readonly Item[], { occasion }: Situation): readonly
   return occasion === 'work' ? preferring(items, ({ hasGraphic }) => !hasGraphic) : items
 }
 
-function cleanFor(slot: MainSlot, situation: Situation): readonly Item[] {
+function cleanFor(
+  slot: MainSlot,
+  situation: Situation,
+  outerInRain: OuterInRain = 'dry',
+): readonly Item[] {
   const { items, occasion, weather, locked } = situation
   const clean = cleanIn(slot, situation).filter(
     (item) => item.occasions.includes(occasion) && isInSeason(item, weather),
   )
   if (slot === 'base') return coolEnough(clean, weather)
 
-  const dry = weather.wet ? preferring(clean, keepsSomeRainOut) : clean
+  if (slot === 'outer' && outerInRain === 'any') return clean
+
+  const withSleeves = weather.wet ? preferring(clean, ({ type }) => type !== 'vest') : clean
+  const dry = weather.wet ? preferring(withSleeves, keepsSomeRainOut) : clean
   const belt = items.find(({ id, type }) => type === 'belt' && locked.includes(id))
 
   return belt && slot === 'footwear'
@@ -201,7 +234,14 @@ export function layerFor(
 }
 
 function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
-  const pool: Pools['outer'] = poolsFor(situation)[slot]
+  const rated = rateAll(poolsFor(situation)[slot], slot, outfit, situation)
+  const hasOne = rated.some(({ points }) => points !== undefined)
+  if (hasOne || slot !== 'outer' || !situation.weather.wet) return rated
+
+  return rateAll(poolsFor(situation, 'any')[slot], slot, outfit, situation)
+}
+
+function rateAll(pool: Pools['outer'], slot: MainSlot, outfit: Outfit, situation: Situation) {
   const wear = wearByItem(situation.worn)
 
   return pool

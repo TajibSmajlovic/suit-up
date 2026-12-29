@@ -382,3 +382,93 @@ test('a fourth suggestion still remembers the scarf paired with this coat, unles
   expect(chooseAccessories(coat, situation, [], history)).toEqual([first === scarf ? other : scarf])
   expect(chooseAccessories(coat, situation, idsOf(first), history)).toEqual([first])
 })
+
+describe('a hat', () => {
+  const frostThenSun: Weather = { coldest: 1, warmest: 15, sky: 'sunny' }
+
+  test('is a warm one when the morning is cold and the afternoon warm and sunny', () => {
+    expect(accessoriesFor({ items: [cap, woolHat], weather: frostThenSun })).toEqual(['wool hat'])
+    expect(accessoriesFor({ items: [cap], weather: frostThenSun })).toEqual(['cap'])
+  })
+
+  test.each([
+    { hat: cap, weather: { ...cloudy, coldest: 1, warmest: 5 } },
+    { hat: woolHat, weather: { ...sunny, coldest: 22, warmest: 26 } },
+  ])('of the wrong kind comes only with Wear: $hat.name', ({ hat, weather }) => {
+    expect(accessoriesFor({ items: [hat], weather })).toEqual([])
+    expect(accessoriesFor({ items: [hat], weather, choices: { hat: 'wear' } })).toEqual([hat.name])
+  })
+
+  test('keeps its pattern away from a locked scarf', () => {
+    const checkedHat = clothes('checked hat', { type: 'hat', warmth: 'warm', pattern: 'checks' })
+    const plainHat = clothes('plain hat', { type: 'hat', warmth: 'warm', formality: 1 })
+    const checkedScarf = clothes('checked scarf', {
+      type: 'scarf',
+      warmth: 'warm',
+      pattern: 'checks',
+    })
+    const situation = {
+      items: [checkedHat, plainHat, checkedScarf],
+      weather: { coldest: 1, warmest: 4, sky: 'cloudy' } as const,
+    }
+
+    expect(accessoriesFor({ ...situation, locked: idsOf(checkedScarf) })).toEqual([
+      'plain hat',
+      'checked scarf',
+    ])
+  })
+})
+
+/** What comes out with 60 shirts, because each outfit has its own order of equally good accessories. */
+const withManyShirts = (changes: Partial<Situation>, rest: Omit<Outfit, 'base'>) =>
+  Array.from({ length: 60 }, (_, index) => {
+    const base = clothes(`white shirt ${index}`, {
+      type: 'shirt',
+      primaryColor: 'white',
+      warmth: 'medium',
+    })
+
+    return accessoriesFor(changes, { base, ...rest })
+  }).flat()
+
+describe('the one accent', () => {
+  test('is still free over blue jeans', () => {
+    const burgundyScarf = clothes('burgundy scarf', {
+      type: 'scarf',
+      primaryColor: 'burgundy',
+      warmth: 'medium',
+    })
+    const bottom = clothes('blue jeans', {
+      type: 'jeans',
+      material: 'denim',
+      primaryColor: 'blue',
+      warmth: 'medium',
+    })
+    const chilly = { items: [scarf, burgundyScarf], weather: { ...cloudy, coldest: 4 } }
+
+    expect(withManyShirts(chilly, { bottom, footwear: brownBoots })).toContain('burgundy scarf')
+  })
+
+  test('is still free with a blue belt', () => {
+    const withBlueBelt = [
+      clothes('blue belt', { type: 'belt', primaryColor: 'blue' }),
+      bag,
+      clothes('burgundy bag', { type: 'bag', primaryColor: 'burgundy' }),
+    ]
+    const bottom = clothes('navy trousers', {
+      type: 'trousers',
+      primaryColor: 'navy',
+      warmth: 'medium',
+    })
+    const footwear = clothes('white sneakers', {
+      type: 'sneakers',
+      primaryColor: 'white',
+      warmth: 'medium',
+      waterproofing: 'none',
+    })
+    const worn = withManyShirts({ items: withBlueBelt }, { bottom, footwear })
+
+    expect(worn).toContain('blue belt')
+    expect(worn).toContain('burgundy bag')
+  })
+})

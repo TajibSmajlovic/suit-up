@@ -4,7 +4,7 @@ import { chooseAccessories } from '@/domain/accessories.ts'
 import type { Item } from '@/domain/item.ts'
 import type { Weather } from '@/domain/outfit-score.ts'
 import type { Outfit } from '@/domain/outfit.ts'
-import { EMPTY_PLAN, type Look } from '@/domain/plan.ts'
+import type { Look } from '@/domain/plan.ts'
 import type { Situation } from '@/domain/situation.ts'
 import {
   beigeChinos,
@@ -65,6 +65,17 @@ describe('the decision about a scarf', () => {
   })
 })
 
+test('a missing coat is warm enough without only when that is true', () => {
+  const { outer: _outer, ...withoutCoat } = warmOutfit
+  const items = [{ ...blackRaincoat, status: 'laundry' as const }]
+  const coatIn = (weather: Weather) =>
+    decisionOn('outer', lookWith({ items, weather }, withoutCoat))
+
+  expect(coatIn({ ...cold, coldest: 0 })).toBe('No clean one fits')
+  expect(coatIn({ ...mild, wet: { kind: 'rain', from: 8, to: 18 } })).toBe('No clean one fits')
+  expect(coatIn(mild)).toBe('Warm enough without')
+})
+
 test('a belt goes with the footwear, and with sneakers it goes with the trousers', () => {
   const belt = clothes('belt', { type: 'belt', primaryColor: 'brown' })
   const sneakers = clothes('sneakers', { type: 'sneakers', warmth: 'light', waterproofing: 'none' })
@@ -108,7 +119,7 @@ test('the note does not promise more than the clothes can', () => {
 })
 
 describe('about an outfit around one item', () => {
-  const next = { plan: EMPTY_PLAN, hasUnlocked: false }
+  const next = { occasion: 'work', hasUnlocked: false } as const
   const only = { kind: 'only-one' } as const
   const nothing = (because: 'too-cold' | 'too-warm' | 'clash') =>
     messageAround(

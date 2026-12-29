@@ -1,7 +1,14 @@
 import type { Outlook } from './forecast.ts'
 import { isAccessorySlot, type ItemType, type MainSlot } from './item-types.ts'
 import { COLORS, type Color, type Item, type ItemProperties, type Occasion } from './item.ts'
-import { hasVisiblePattern, isStrongPattern, layersFit, slotOf, type Outfit } from './outfit.ts'
+import {
+  hasVisiblePattern,
+  isPlainDenim,
+  isStrongPattern,
+  layersFit,
+  slotOf,
+  type Outfit,
+} from './outfit.ts'
 import {
   BLAZER_LIFTS,
   CLO,
@@ -116,10 +123,8 @@ export function traitsOf(item: Item | undefined, wear?: WearByItem): Traits {
 
   const { type, formality, primaryColor: color } = item
   const isDenim = type === 'jeans' || item.material === 'denim'
-  // Blue is the color that denim is expected to have, so it does not stand out.
-  const isPlainDenim = isDenim && (color === 'blue' || color === 'light-blue')
   const { lightness, strength } = LOOKS[color]
-  const bit = isPlainDenim ? 0 : 1 << COLORS.indexOf(color)
+  const bit = isPlainDenim(item) ? 0 : 1 << COLORS.indexOf(color)
 
   return {
     type,

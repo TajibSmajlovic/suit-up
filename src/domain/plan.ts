@@ -1,6 +1,6 @@
 import * as z from 'zod'
 
-import { accessoryOptions, chooseAccessories } from './accessories.ts'
+import { accessoryOptions, chooseAccessories, needFor } from './accessories.ts'
 import { isAccessorySlot } from './item-types.ts'
 import { itemIdSchema, OCCASIONS, type Item, type ItemId, type Occasion } from './item.ts'
 import type { Weather } from './outfit-score.ts'
@@ -65,10 +65,16 @@ export const EMPTY_PLAN: Plan = {
 
 /** The saved plan when it is for this day. A new day starts empty, with the same occasion. */
 export function planFor(dayEndsAt: number, saved: Plan): Plan {
-  return saved.dayEndsAt === dayEndsAt
-    ? saved
+  return isSameDay(saved.dayEndsAt, dayEndsAt)
+    ? { ...saved, dayEndsAt }
     : { ...EMPTY_PLAN, dayEndsAt, occasion: saved.occasion }
 }
+
+/** When the clocks change, the same midnight comes an hour earlier or later in the next forecast. */
+export const isSameDay = (dayEndsAt: number, other: number) =>
+  Math.abs(dayEndsAt - other) <= CLOCK_CHANGE
+
+const CLOCK_CHANGE = 3_600_000
 
 /** What a plan is made from: the clothes of the open wardrobe, the weather of the day, and what was worn lately. */
 export type Conditions = Readonly<{
@@ -139,16 +145,19 @@ export function suitUp(plan: Plan, conditions: Conditions, random: number): Next
   return nextOutfit(plan, conditions, random, decisionsIn(plan, conditions))
 }
 
+type Around = Next &
+  Readonly<{
+    /** What the outfit is for, also when there is none. */
+    occasion: Occasion
+    hasUnlocked: boolean
+  }>
+
 /**
  * An outfit around one clean item of the open wardrobe, which gets locked. When the item is not for the chosen
- * occasion, the plan changes to one that it is for. Other locks stay, unless nothing goes with all of them.
+ * occasion, the plan changes to one that it is for. Other locks stay, unless nothing goes with all of them. The plan
+ * stays as it was when there is no outfit.
  */
-export function suitUpWith(
-  item: Item,
-  plan: Plan,
-  conditions: Conditions,
-  random: number,
-): Next & Readonly<{ hasUnlocked: boolean }> {
+export function suitUpWith(item: Item, plan: Plan, conditions: Conditions, random: number): Around {
   const occasion =
     [plan.occasion, ...OCCASIONS].find((other) => item.occasions.includes(other)) ?? plan.occasion
   const forItem = withOccasion(plan, occasion)
@@ -170,14 +179,16 @@ export function suitUpWith(
       ? { ...next, plan: change(forItem, () => decisions) }
       : next
   }
+  const around = (next: Next, hasUnlocked: boolean): Around =>
+    hasOutfit(next.answer)
+      ? { ...next, occasion, hasUnlocked }
+      : { plan, answer: next.answer, occasion, hasUnlocked: false }
   const withOthers = attempt(others)
   if (others.length === 0 || hasOutfit(withOthers.answer)) {
-    return { ...withOthers, hasUnlocked: false }
+    return around(withOthers, false)
   }
 
-  const alone = attempt([])
-
-  return { ...alone, hasUnlocked: hasOutfit(alone.answer) }
+  return around(attempt([]), true)
 }
 
 /** Whether there is an outfit to show, a new one or the present one. */
@@ -284,9 +295,29 @@ export function replace(
       locked: locked.filter((id) => id !== item.id),
       ...(isAccessorySlot(slot)
         ? { picked: [...picked.filter((id) => id !== item.id), next.id] }
-        : { pieces: pieceIdsOf(withPiece(look.outfit, slot, next)) }),
+        : withOutfit(look, withPiece(look.outfit, slot, next), picked)),
     })),
   }
+}
+
+/** Another main piece can end the need for an accessory: no belt with shorts, no umbrella over a raincoat. */
+function withOutfit(
+  { outfit, accessories, situation }: Look,
+  next: Outfit,
+  picked: Suggestion['picked'],
+) {
+  const isDone = (item: Item) => {
+    const slot = slotOf(item)
+
+    return (
+      isAccessorySlot(slot) &&
+      needFor(slot, outfit, situation).isNeeded &&
+      !needFor(slot, next, situation).isNeeded
+    )
+  }
+  const done = new Set(accessories.filter(isDone).map(({ id }) => id))
+
+  return { pieces: pieceIdsOf(next), picked: picked.filter((id) => !done.has(id)) }
 }
 
 /** Goes around: after the last one comes the first. */
@@ -315,15 +346,18 @@ export function choose(
     (item) => item && slotOf(item) === slot,
   )
   const locked = situation.locked.filter((id) => id !== inSlot?.id)
-  const layer = isAccessorySlot(slot)
-    ? {}
-    : {
-        pieces: pieceIdsOf(
-          withPiece(outfit, slot, layerFor(slot, outfit, { ...situation, choices, locked })),
-        ),
-      }
 
-  return change(plan, () => ({ choices, locked, ...layer }))
+  return change(plan, ({ picked }) => ({
+    choices,
+    locked,
+    ...(isAccessorySlot(slot)
+      ? {}
+      : withOutfit(
+          look,
+          withPiece(outfit, slot, layerFor(slot, outfit, { ...situation, choices, locked })),
+          picked,
+        )),
+  }))
 }
 
 function change(plan: Plan, toChanges: (suggestion: Suggestion) => Partial<Suggestion>): Plan {

@@ -2,7 +2,8 @@ import { expect, test } from 'vitest'
 
 import { dayFor } from './day.ts'
 import type { Forecast } from './forecast.ts'
-import { EMPTY_PLAN, withOccasion } from './plan.ts'
+import { EMPTY_PLAN, suitUp, withOccasion } from './plan.ts'
+import { beigeChinos, blackShoes, lightBlueShirt, navySweater } from './test-clothes.ts'
 
 const HOUR = 3_600_000
 const midnight = 20_552 * 24 * HOUR
@@ -59,6 +60,27 @@ test('the plan for tonight is over in the morning', () => {
 
   expect(morning.plan).toMatchObject({ dayEndsAt: at(48), isForTonight: false })
   expect(morning.switched).toBeUndefined()
+})
+
+test('the plan for tomorrow is still there after the clocks change overnight', () => {
+  const items = [lightBlueShirt, navySweater, beigeChinos, blackShoes]
+  const dayIn = (utcOffset: number, hour: number, saved = EMPTY_PLAN) =>
+    dayFor({
+      items,
+      worn: [],
+      saved,
+      forecast: { ...forecast, utcOffset },
+      outside: { from: 8, to: 18 },
+      now: at(hour),
+      midnight: at(24),
+    })
+  const evening = dayIn(2 * HOUR, 18)
+  const { plan } = suitUp(evening.plan, evening.conditions, 0)
+  const morning = dayIn(HOUR, 31, plan)
+
+  expect(plan.suggestions.work?.pieces.base).toBe(lightBlueShirt.id)
+  expect(morning.plan.suggestions).toEqual(plan.suggestions)
+  expect(dayIn(HOUR, 18 + 24, morning.plan).plan.suggestions).toEqual({})
 })
 
 test('without a forecast, the plan is for a dry day at 15°', () => {

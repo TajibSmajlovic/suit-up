@@ -28,6 +28,11 @@ export const hasVisiblePattern = ({ pattern }: Item): boolean =>
 export const isStrongPattern = ({ pattern }: Item): boolean =>
   pattern === 'checks' || pattern === 'print'
 
+/** Blue is the color that denim is expected to have, so it does not stand out. */
+export const isPlainDenim = ({ type, material, primaryColor }: Item): boolean =>
+  (type === 'jeans' || material === 'denim') &&
+  (primaryColor === 'blue' || primaryColor === 'light-blue')
+
 /** The same rule for stored clothes and for the traits used while scoring. */
 type Layer = { type: ItemType | 'none'; fitsOverBlazer?: boolean | undefined }
 

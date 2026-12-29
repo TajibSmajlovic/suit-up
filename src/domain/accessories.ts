@@ -3,6 +3,7 @@ import type { Color, Item, ItemId } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import {
   hasVisiblePattern,
+  isPlainDenim,
   isStrongPattern,
   isWaterproof,
   piecesOf,
@@ -49,7 +50,7 @@ export function needFor(slot: AccessorySlot, outfit: Outfit, { weather }: Situat
 
 const NEEDS: Record<AccessorySlot, (weather: Weather, outfit: Outfit) => Need> = {
   hat: (weather) =>
-    isSunny(weather) && weather.warmest >= CAP_FROM
+    !isHatCold(weather) && isCapDay(weather)
       ? { isNeeded: true, because: 'sun' }
       : againstCold('hat', weather),
   scarf: (weather) => againstCold('scarf', weather),
@@ -76,6 +77,8 @@ const NEEDS: Record<AccessorySlot, (weather: Weather, outfit: Outfit) => Need> =
 }
 
 const isSunny = ({ sky, wet }: Weather) => sky === 'sunny' && !wet
+const isHatCold = ({ coldest }: Weather) => coldest < WORN_BELOW.hat
+const isCapDay = (weather: Weather) => isSunny(weather) && weather.warmest >= CAP_FROM
 
 function againstCold(slot: 'hat' | 'scarf' | 'gloves', { coldest }: Weather): Need {
   const isNeeded = coldest < WORN_BELOW[slot]
@@ -113,15 +116,17 @@ export function chooseAccessories(
   for (const slot of ACCESSORY_SLOTS) {
     const choice = situation.choices[slot]
     const locked = lockedIn(slot, situation)
-    const isWorn = locked || choice === 'wear' || needFor(slot, outfit, situation).isNeeded
+    const options = accessoryOptions(slot, outfit, situation, chosen, history, wear)
+    const pickedOne = options.find(({ id }) => picked.includes(id))
+    const isWorn =
+      locked || pickedOne || choice === 'wear' || needFor(slot, outfit, situation).isNeeded
     if (choice === 'without' || !isWorn) continue
 
-    const options = accessoryOptions(slot, outfit, situation, chosen, history, wear)
     const plainScarf =
       slot === 'scarf' && outfit.outer && hasVisiblePattern(outfit.outer)
         ? options.find((item) => !hasVisiblePattern(item))
         : undefined
-    const item = locked ?? options.find(({ id }) => picked.includes(id)) ?? plainScarf ?? options[0]
+    const item = locked ?? pickedOne ?? plainScarf ?? options[0]
     if (item) chosen.push(item)
   }
 
@@ -143,18 +148,22 @@ export function accessoryOptions(
 ): Item[] {
   const { because } = needFor(slot, outfit, situation)
   const isWanted = situation.choices[slot] === 'wear'
+  const isForToday = (item: Item) => item.occasions.includes(situation.occasion)
+  const clean = cleanIn(slot, situation).filter((item) => isWanted || isForToday(item))
   const worn = [...piecesOf(outfit), ...chosen].filter((item) => slotOf(item) !== slot)
-  const suitable = cleanIn(slot, situation).filter(
+  // A locked accessory stays, so those before it keep their pattern away from it too.
+  const locked = ACCESSORY_SLOTS.filter((other) => other !== slot).flatMap(
+    (other) => lockedIn(other, situation) ?? [],
+  )
+  const hasStrongPattern = [...worn, ...locked].some(isStrongPattern)
+  const suitable = (slot === 'hat' ? hatsFor(clean, situation.weather, isWanted) : clean).filter(
     (item) =>
       (slot !== 'belt' || goesWithFootwear(item, outfit.footwear)) &&
-      (because !== 'cold' || slot !== 'hat' || !isCap(item)) &&
-      (because !== 'sun' || slot !== 'hat' || isCap(item)) &&
       // Against the cold, anything is better than nothing.
       (isWanted || because === 'cold' || formalityApart(item, outfit) < FORMALITY_CLASH) &&
-      !(isStrongPattern(item) && worn.some(isStrongPattern)),
+      !(isStrongPattern(item) && hasStrongPattern),
   )
-  const isForToday = (item: Item) => item.occasions.includes(situation.occasion)
-  const options = isWanted ? preferring(suitable, isForToday) : suitable.filter(isForToday)
+  const options = preferring(suitable, isForToday)
 
   return bestFirst(
     options.map((item) => {
@@ -164,6 +173,17 @@ export function accessoryOptions(
     outfit,
     wear,
   )
+}
+
+/** Warm hats against the cold and caps for the sun. The other kind comes only on a day for both, or when the owner wants a hat. */
+function hatsFor(hats: readonly Item[], weather: Weather, isWanted: boolean): readonly Item[] {
+  const isCold = isHatCold(weather)
+  if (!isCold && !isCapDay(weather)) return hats
+
+  const ofTheDay = hats.filter((hat) => isCap(hat) !== isCold)
+  const isOtherWelcome = isWanted || (isCold && isCapDay(weather))
+
+  return ofTheDay.length === 0 && isOtherWelcome ? hats : ofTheDay
 }
 
 function scarfCost(item: Item, { outer }: Outfit, { recentScarves, earlier }: ScarfHistory) {
@@ -232,7 +252,12 @@ function shareOf(item: Item, outfit: Outfit, worn: readonly Item[]): number {
 }
 
 function accentShare({ primaryColor }: Item, worn: readonly Item[]): number {
-  const accents = new Set(worn.map((item) => item.primaryColor).filter(isAccent))
+  const accents = new Set(
+    worn
+      .filter((item) => item.type !== 'belt' && !isPlainDenim(item))
+      .map((item) => item.primaryColor)
+      .filter(isAccent),
+  )
   if (!isAccent(primaryColor) || accents.has(primaryColor)) return ACCENT.none
   if (accents.size === 0) return ACCENT.first
 
