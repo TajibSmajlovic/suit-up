@@ -1,6 +1,7 @@
+import type { RailStarts } from '@/data/plan.ts'
 import { FIGURE } from '@/domain/figure.ts'
-import type { MainSlot } from '@/domain/item-types.ts'
-import type { FigurePlace } from '@/domain/item.ts'
+import { MAIN_SLOTS, type MainSlot } from '@/domain/item-types.ts'
+import { itemIdSchema, type FigurePlace } from '@/domain/item.ts'
 
 /**
  * Where a piece is on its rail and where it is on the figure, both in px. The two share one box on the screen, so a
@@ -89,4 +90,29 @@ export async function piecesOnRails(): Promise<void> {
 
   // A move is also settled when it was cut short, such as by leaving the screen.
   await Promise.allSettled((moves ?? []).map(({ finished }) => finished))
+}
+
+/** Where the clothes that pass behind the bare figure are right now. Empty when it is not on the screen. */
+export function clothesPassing(): RailStarts {
+  return Object.fromEntries(
+    MAIN_SLOTS.flatMap((slot) => {
+      const rail = document.querySelector<HTMLElement>(`[data-passing='${slot}']`)
+      if (!rail) return []
+
+      const [nearest] = [...rail.querySelectorAll<HTMLElement>('[data-piece]')]
+        .map((piece) => ({
+          id: itemIdSchema.parse(piece.dataset['piece']),
+          shift: middleOf(piece) - middleOf(rail),
+        }))
+        .toSorted((one, other) => Math.abs(one.shift) - Math.abs(other.shift))
+
+      return nearest ? [[slot, { ...nearest, top: rail.offsetTop }]] : []
+    }),
+  )
+}
+
+function middleOf(element: Element): number {
+  const { left, width } = element.getBoundingClientRect()
+
+  return left + width / 2
 }

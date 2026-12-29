@@ -43,6 +43,8 @@
   --mannequin-light: #bdc8d0;
   --mannequin: #9dabb5;
   --mannequin-shade: #7f8e9a;
+  /* How much of the clothes shows that pass behind the bare figure. */
+  --passing: 0.18;
 
   /* The colors clothes come in, for the round swatches. Names as in src/domain/item.ts. */
   --garment-black: #232326;

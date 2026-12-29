@@ -1,5 +1,7 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
+import type { MainSlot } from '@/domain/item-types.ts'
+import type { ItemId } from '@/domain/item.ts'
 import type { PieceIds } from '@/domain/outfit.ts'
 import { EMPTY_PLAN, planSchema, type Plan } from '@/domain/plan.ts'
 
@@ -13,8 +15,13 @@ export const planQuery = queryOptions({
   queryFn: () => readSaved(PLAN, planSchema) ?? EMPTY_PLAN,
 })
 
-/** The rails that bring a new outfit, from the one before it. */
-type Spin = Readonly<{ from: PieceIds | undefined; to: PieceIds }>
+/** What is nearest to the middle of a rail, how far to the right of it, and how low the rail is. In px. */
+type RailStart = Readonly<{ id: ItemId; shift: number; top: number }>
+
+export type RailStarts = Readonly<Partial<Record<MainSlot, RailStart>>>
+
+/** The rails that bring a new outfit: from the one before it, or from the clothes of the start screen. */
+type Spin = Readonly<{ from: PieceIds | undefined; passing: RailStarts; to: PieceIds }>
 
 /** `starting` while the outfit is being chosen: the pieces of the last one go back to their rails, and wait there. */
 export type SpinStep = 'starting' | Spin

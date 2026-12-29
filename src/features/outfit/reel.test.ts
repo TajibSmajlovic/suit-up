@@ -18,35 +18,39 @@ function namesOnReel(chosen: (typeof LETTERS)[number], count: number, turn?: Tur
   return cells.map(({ position, piece }) => `${position} ${piece.name}`)
 }
 
-test('a rail that stands still has a neighbor on each side, and goes round at its ends', () => {
-  expect(namesOnReel('C', 5)).toEqual(['-1 B', '0 C', '1 D'])
-  expect(namesOnReel('A', 5)).toEqual(['-1 E', '0 A', '1 B'])
-  expect(namesOnReel('E', 5)).toEqual(['-1 D', '0 E', '1 A'])
+test('a rail that stands still has two neighbors on each side, and goes round at its ends', () => {
+  expect(namesOnReel('C', 5)).toEqual(['-2 A', '-1 B', '0 C', '1 D', '2 E'])
+  expect(namesOnReel('A', 5)).toEqual(['-2 D', '-1 E', '0 A', '1 B', '2 C'])
+  expect(namesOnReel('E', 5)).toEqual(['-2 C', '-1 D', '0 E', '1 A', '2 B'])
 })
 
 test('a turn starts at the piece from before, between its own neighbors', () => {
   expect(namesOnReel('C', 5, { from: idOf('A'), steps: 6 })).toEqual([
-    '-7 E',
-    '-6 A',
-    '-5 B',
-    '-4 C',
-    '-3 E',
     '-2 A',
     '-1 B',
     '0 C',
     '1 D',
+    '2 E',
+    '3 A',
+    '4 D',
+    '5 E',
+    '6 A',
+    '7 B',
+    '8 C',
   ])
 })
 
 test('without a piece from before, everything leads to the chosen one', () => {
   expect(namesOnReel('B', 3, { from: undefined, steps: 4 })).toEqual([
-    '-5 C',
-    '-4 A',
-    '-3 B',
     '-2 C',
     '-1 A',
     '0 B',
     '1 C',
+    '2 A',
+    '3 B',
+    '4 C',
+    '5 A',
+    '6 B',
   ])
 })
 

@@ -1,4 +1,4 @@
-import type { Slot } from './item-types.ts'
+import { isAccessorySlot, type Slot } from './item-types.ts'
 import type { FigurePlace, Item } from './item.ts'
 import { piecesOf, slotOf, type Outfit } from './outfit.ts'
 
@@ -76,4 +76,13 @@ export function dress(outfit: Outfit, accessories: readonly Item[]): FigureLayer
   return [...pieces, ...accessories.filter(isWearable)]
     .toSorted((one, other) => order(one) - order(other))
     .map((item) => ({ item, hidden: hiddenOf(item) }))
+}
+
+/** When a piece is put on: the clothes from the inside out, and then the accessories, each counted from 0. */
+export function orderIn(layers: readonly FigureLayer[], item: Item): number {
+  const isAccessory = isAccessorySlot(slotOf(item))
+
+  return layers
+    .filter((layer) => isAccessorySlot(slotOf(layer.item)) === isAccessory)
+    .findIndex((layer) => layer.item.id === item.id)
 }

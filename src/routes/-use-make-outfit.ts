@@ -7,7 +7,7 @@ import type { Day } from '@/domain/day.ts'
 import { pieceIdsOf } from '@/domain/outfit.ts'
 import type { Plan } from '@/domain/plan.ts'
 import type { Answer } from '@/domain/suggest.ts'
-import { piecesOnRails } from '@/features/outfit/stage.ts'
+import { clothesPassing, piecesOnRails } from '@/features/outfit/stage.ts'
 
 import { useDay } from './-use-day.ts'
 
@@ -42,6 +42,7 @@ export function useMakeOutfit() {
           answer.kind === 'outfit'
             ? {
                 from: settled.plan.suggestions[plan.occasion]?.pieces,
+                passing: clothesPassing(),
                 to: pieceIdsOf(answer.outfit),
               }
             : null,

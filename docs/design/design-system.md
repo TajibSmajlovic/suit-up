@@ -80,11 +80,14 @@ to the last. `data-rolling` in `src/motion.css` drives all of it, so a tap in th
 | Step                                                                                                     | Time            |
 | -------------------------------------------------------------------------------------------------------- | --------------- |
 | The key sinks and its bow tie is pulled tight. Both stay so while the app looks for an outfit            | At once         |
-| The clothes leave the figure for their rails. The rest of the figure, the names and the note fade        | 260 ms          |
-| The rails roll like a slot machine, gather speed, and stop one by one from the top with a small overroll | 0.8 to 1.3 s    |
-| The key springs up, and the chosen clothes go to the [figure](../product/avatar.md), from the inside out | 400 ms          |
-| The accessories, the names and the note appear                                                           | The last 200 ms |
+| The clothes leave the figure for their rails. The rest of the figure, the names and the note fade        | 180 ms          |
+| The rails roll to the right like a slot machine, and stop one by one from the top with a small overroll  | 0.8 to 1.3 s    |
+| Where a rail has stopped, the clothes beside the chosen piece fade, so the outfit appears piece by piece | 200 ms          |
+| The key springs up, and the chosen clothes go to the [figure](../product/avatar.md), from the inside out | 540 ms          |
+| The names and the note appear, and the accessories come down to their places as the last touch           | The last 400 ms |
 
+- A piece comes a little closer than the body and is then pressed on it, `--ease-put-on`. The figure wears it as soon as it
+  has landed, one piece after another. When all of them changed at once, the lower ones showed through the coat.
 - Every slot of the outfit has a rail with its clothes from the open wardrobe, three to five of them. At rest, only the
   chosen pieces are on the screen: blurred clothes behind the names were hard to read.
 - When the figure cannot wear the outfit, the chosen pieces stay in the middle of the rails, with their names.
@@ -99,6 +102,18 @@ to the last. `data-rolling` in `src/motion.css` drives all of it, so a tap in th
 
 **Before the first tap** for an occasion, the bare figure stands where the outfit will be, with the bow tie of the key on
 its neck. So a change of the occasion never leaves an empty screen, and nothing jumps when the clothes come.
+
+Behind it, the clothes of the wardrobe pass slowly from left to right, faded. This is a proposal from 2026-12-29. They are
+on the rails of Suit up, so the screen shows what the key does: a tap wakes them up, and they get their color and roll on
+from where they are. `src/features/outfit/passing-clothes.tsx` draws them, and `--passing` in `src/app.css` says how faded.
+
+- Each rail has its own speed, so new neighbors keep meeting. Each time the screen opens, it starts with other clothes.
+- After about a minute they rest, so a phone that is left lying does not work forever.
+- They come once all their small pictures are ready. Loading them all at once held up the opening of the app.
+- With reduced motion they stand still.
+
+**The dressed figure stands still.** Its names and the note have to be read, so nothing moves around them for longer than
+the last touch.
 
 **The key.** Suit up is the only control with depth: a round face on a darker edge, `suit-up-key`. White buttons only have
 the soft shadow `shadow-control`, so it is always clear what to press. The key never saves anything: "Again" is tapped many

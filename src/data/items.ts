@@ -47,6 +47,17 @@ export async function prepareSmallImages(client: QueryClient, items: readonly It
   }
 }
 
+/** Whether the small copies of all these are there, so that they can come onto the screen together. */
+export const smallImagesQuery = (items: readonly Item[]) =>
+  queryOptions({
+    queryKey: ['images', 'small', items.map(({ drawingId }) => drawingId)],
+    queryFn: async ({ client }) => {
+      await prepareSmallImages(client, items)
+
+      return true
+    },
+  })
+
 type ItemsWithNewPictures = { items: readonly Item[]; newPictures?: Pictures }
 
 export const saveItemsMutation = mutationOptions({

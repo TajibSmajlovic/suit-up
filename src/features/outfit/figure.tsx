@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 
 import { imageQuery } from '@/data/items.ts'
-import { FIGURE, type FigureLayer, type Hidden, type WornItem } from '@/domain/figure.ts'
+import { FIGURE, orderIn, type FigureLayer, type Hidden, type WornItem } from '@/domain/figure.ts'
 import { isAccessorySlot } from '@/domain/item-types.ts'
 import type { FigurePlace, Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
@@ -33,11 +33,13 @@ export function Figure({ layers, height, focus, isNew, onPress }: FigureProps) {
       <g className="aside" data-on={focused && focus?.isOn ? '' : undefined}>
         <g className="mannequin">
           <Mannequin />
+          <BowTie className="bow-tie" />
         </g>
         {layers.map(({ item, hidden }) => (
           <g
             key={item.id}
-            className={isAccessorySlot(slotOf(item)) ? 'reveal' : 'worn'}
+            className={isAccessorySlot(slotOf(item)) ? 'last-touch' : 'worn'}
+            style={{ '--order': orderIn(layers, item) }}
             onClick={() => onPress(item)}
           >
             <g className={isNew(item) ? 'arrive' : undefined}>
@@ -56,24 +58,29 @@ export function Figure({ layers, height, focus, isNew, onPress }: FigureProps) {
   )
 }
 
-/** Nobody is dressed yet. The bow tie is the one on the Suit up key, which is what dresses the figure. */
+/** Nobody is dressed yet. */
 export function BareFigure({ height, hasBowTie }: { height: number; hasBowTie: boolean }) {
   return (
     <svg
       aria-hidden="true"
       viewBox={`0 0 ${FIGURE.width} ${FIGURE.height}`}
-      className="mx-auto mannequin"
+      className="relative col-start-1 row-start-1 mx-auto"
       style={{ height }}
     >
       <Mannequin />
-      {hasBowTie && (
-        <g className="fill-brand drop-shadow-garment">
-          <path d="M116 95 98 85.5Q95.5 96 98 106.5L116 98Z" />
-          <path d="M124 95 142 85.5Q144.5 96 142 106.5L124 98Z" />
-          <rect x="114.5" y="90.5" width="11" height="11" rx="3" className="fill-brand-shade" />
-        </g>
-      )}
+      {hasBowTie && <BowTie className="" />}
     </svg>
+  )
+}
+
+/** The one on the Suit up key, which is what dresses the figure. */
+function BowTie({ className }: { className: string }) {
+  return (
+    <g className={`fill-brand drop-shadow-garment ${className}`}>
+      <path d="M116 95 98 85.5Q95.5 96 98 106.5L116 98Z" />
+      <path d="M124 95 142 85.5Q144.5 96 142 106.5L124 98Z" />
+      <rect x="114.5" y="90.5" width="11" height="11" rx="3" className="fill-brand-shade" />
+    </g>
   )
 }
 

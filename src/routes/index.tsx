@@ -22,6 +22,7 @@ import { BareFigure } from '@/features/outfit/figure.tsx'
 import { OccasionChoice } from '@/features/outfit/occasion-choice.tsx'
 import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.tsx'
 import { noteOn } from '@/features/outfit/outfit-text.ts'
+import { PassingClothes } from '@/features/outfit/passing-clothes.tsx'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
 import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
@@ -127,8 +128,7 @@ function Outfit({ day: { plan, conditions, outlook }, onChange }: OutfitProps) {
   const [isChoosing, setIsChoosing] = useState(false)
   const look = lookFor(plan, conditions)
   const { spin } = useSpin(look)
-  if (!look)
-    return <BeforeSuitUp plan={plan} conditions={conditions} isRolling={spin !== undefined} />
+  if (!look) return <BeforeSuitUp plan={plan} conditions={conditions} />
 
   return (
     <>
@@ -271,12 +271,11 @@ function WearButton({ look, today, worn }: WearButtonProps) {
   )
 }
 
-type BeforeSuitUpProps = Pick<Day, 'plan' | 'conditions'> & { isRolling: boolean }
-
 /** The figure waits where the outfit will be, above the room for its actions, so nothing jumps when the clothes come. */
-function BeforeSuitUp({ plan, conditions, isRolling }: BeforeSuitUpProps) {
+function BeforeSuitUp({ plan, conditions }: Pick<Day, 'plan' | 'conditions'>) {
   const occasion = copy.occasionsInText[plan.occasion]
-  const missing = missingSlots(situationFor(plan, conditions))
+  const situation = situationFor(plan, conditions)
+  const missing = missingSlots(situation)
   const isReady = missing.length === 0
 
   return (
@@ -294,8 +293,15 @@ function BeforeSuitUp({ plan, conditions, isRolling }: BeforeSuitUpProps) {
           {copy.wardrobe.empty.action}
         </Link>
       )}
-      <div data-rolling={isRolling ? '' : undefined} className="mb-20 flex grow flex-col">
-        <FigureRoom>{(height) => <BareFigure height={height} hasBowTie={isReady} />}</FigureRoom>
+      <div className="mb-20 flex grow flex-col">
+        <FigureRoom>
+          {(height) => (
+            <>
+              <PassingClothes situation={situation} figureHeight={height} drawing={drawSmallItem} />
+              <BareFigure height={height} hasBowTie={isReady} />
+            </>
+          )}
+        </FigureRoom>
       </div>
     </>
   )

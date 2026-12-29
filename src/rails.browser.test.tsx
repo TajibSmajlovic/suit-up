@@ -104,9 +104,24 @@ test('Previous shows the last outfit at once, also while the rails spin', async 
   expect(heldRails()).toEqual([])
 })
 
+test('the rails go on from the clothes that pass behind the bare figure', async () => {
+  const app = await openApp('/')
+  await expect.poll(() => document.querySelectorAll('[data-passing]').length).toBeGreaterThan(3)
+  const before = [...document.querySelectorAll('[data-passing]')].map((rail) => nearestOn(rail))
+
+  await app.getByRole('button', { name: 'Suit up' }).click()
+
+  await expect.poll(() => heldRails().length).toBeGreaterThanOrEqual(3)
+  const now = [...document.querySelectorAll('[data-rails] img')].map((picture) => placeOf(picture))
+  const rollingOn = before.filter(({ src, x }) =>
+    now.some((place) => place.src === src && Math.abs(place.x - x) < 5),
+  )
+  expect(rollingOn.length).toBe(heldRails().length)
+})
+
 /** So that a test has all the time it needs while the rails spin, on a slow computer too. */
 function holdRail({ animationName, target }: AnimationEvent) {
-  if (animationName !== 'spin-rail' || !(target instanceof Element)) return
+  if (!['spin-rail', 'pass-by'].includes(animationName) || !(target instanceof Element)) return
   for (const animation of target.getAnimations()) animation.pause()
 }
 
@@ -121,6 +136,18 @@ function heldRails(): Animation[] {
         animation.playState === 'paused',
     )
 }
+
+const placeOf = (picture: Element) => {
+  const { left, width } = picture.getBoundingClientRect()
+
+  return { src: picture.getAttribute('src'), x: left + width / 2 - window.innerWidth / 2 }
+}
+
+/** The picture that is nearest to the middle of the phone. */
+const nearestOn = (rail: Element) =>
+  [...rail.querySelectorAll('img')]
+    .map((picture) => placeOf(picture))
+    .reduce((nearest, place) => (Math.abs(place.x) < Math.abs(nearest.x) ? place : nearest))
 
 const targetOf = ({ effect }: Animation) =>
   effect instanceof KeyframeEffect ? effect.target : null

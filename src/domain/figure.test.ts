@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { dress } from './figure.ts'
+import { dress, orderIn } from './figure.ts'
 import type { Item } from './item.ts'
 import { clothes } from './test-clothes.ts'
 
@@ -108,4 +108,17 @@ test('a scarf is over the coat and goes behind the neck', () => {
   const outfit = { ...legs, base: top('shirt'), outer: drawn('coat') }
 
   expect(layersOf(outfit, [warm('scarf')])?.slice(-2)).toEqual(['coat: none', 'scarf: back'])
+})
+
+test('the clothes are put on from the inside out, and the accessories after them', () => {
+  const coat = drawn('coat')
+  const scarf = warm('scarf')
+  const gloves = warm('gloves')
+  const outfit = { ...legs, base: top('shirt'), middle: top('sweater'), outer: coat }
+  const layers = dress(outfit, [scarf, gloves]) ?? []
+
+  const worn = [legs.footwear, outfit.base, legs.bottom, outfit.middle, coat]
+  expect(worn.map((item) => orderIn(layers, item))).toEqual([0, 1, 2, 3, 4])
+  // The coat goes over the cuffs of the gloves, and the scarf over the coat.
+  expect([gloves, scarf].map((item) => orderIn(layers, item))).toEqual([0, 1])
 })
