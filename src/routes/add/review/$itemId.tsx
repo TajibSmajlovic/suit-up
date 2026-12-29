@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { BackLink } from '@/components/back-link.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
+import type { Pictures } from '@/data/items.ts'
 import type { OpenReview } from '@/data/package.ts'
 import type { ImageId } from '@/domain/item.ts'
 import {
@@ -56,10 +57,10 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
   const step = nextStep(item, allItems)
   const leave = () => leaveTo(router, { to: '/add/review' }, { ignoreBlocker: true })
 
-  function answer(accepted: ReviewedItem, pictures = review.pictures) {
+  function answer(accepted: ReviewedItem, pictures?: Pictures) {
     changeReview((current) => ({
       ...updateItem(current, draft.id, () => accepted),
-      pictures,
+      pictures: pictures ?? review.pictures,
     }))
     leave()
   }

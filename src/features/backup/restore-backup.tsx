@@ -26,6 +26,11 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
   const [problem, setProblem] = useState<'newer' | 'unreadable'>()
   const [waiting, setWaiting] = useState<Backup>()
 
+  function restore(backup: Backup) {
+    setWaiting(undefined)
+    mutate(backup, { onSuccess: () => onRestored(backup.items.length) })
+  }
+
   async function open(file: File) {
     // The next message is a new one, also when it says the same.
     setProblem(undefined)
@@ -37,11 +42,6 @@ export function RestoreBackup({ itemCount, onRestored }: RestoreBackupProps) {
 
     if (itemCount === 0) restore(backup)
     else setWaiting(backup)
-  }
-
-  function restore(backup: Backup) {
-    setWaiting(undefined)
-    mutate(backup, { onSuccess: () => onRestored(backup.items.length) })
   }
 
   return (

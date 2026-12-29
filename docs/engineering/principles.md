@@ -12,6 +12,7 @@ else will, so check it yourself.
 | Every interface text is in `src/lib/copy.ts`.                                                                                          | lint         |
 | Every color, text size and shadow is a token in `src/app.css`.                                                                         | lint, review |
 | Code that nothing uses is deleted. Something is exported when a second file needs it.                                                  | knip         |
+| What an effect starts, it also ends: a listener, a timer, an observer, a loop. State and props are never changed in place.             | lint         |
 | A repeated shape becomes shared on its third use. Two similar places are cheaper than a wrong abstraction.                             | review       |
 | A new package needs a reason that the platform or a current package does not cover. Versions are exact.                                | review       |
 | Generated files are regenerated, never edited: `src/routeTree.gen.ts`.                                                                 | routes check |

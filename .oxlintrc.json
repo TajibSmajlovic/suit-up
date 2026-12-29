@@ -4,7 +4,8 @@
   "jsPlugins": [
     "./tools/lint/suitup.ts",
     "@tanstack/eslint-plugin-query",
-    "@tanstack/eslint-plugin-router"
+    "@tanstack/eslint-plugin-router",
+    { "name": "react-doctor", "specifier": "oxlint-plugin-react-doctor" }
   ],
   "options": {
     "typeAware": true,
@@ -25,7 +26,21 @@
     "react/jsx-no-literals": "error",
     "react/exhaustive-deps": "error",
     "react/rules-of-hooks": "error",
+    "react/invariant": "error",
+    "react/syntax": "error",
+    "react/todo": "error",
+    "react/unsupported-syntax": "error",
     "react/react-in-jsx-scope": "off",
+    "react-doctor/effect-needs-cleanup": "error",
+    "react-doctor/effect-raf-loop-needs-cancel": "error",
+    "react-doctor/jsx-numeric-and-leaked-render": "error",
+    "react-doctor/no-create-object-url-in-render": "error",
+    "react-doctor/no-direct-state-mutation": "error",
+    "react-doctor/no-event-handler": "error",
+    "react-doctor/no-mutating-array-method-on-prop-or-hook-result": "error",
+    "react-doctor/no-set-state-after-await-in-effect": "error",
+    "react-doctor/no-side-effect-in-state-updater-function": "error",
+    "react-doctor/query-mutation-missing-invalidation": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unsafe-type-assertion": "error",

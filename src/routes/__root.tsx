@@ -65,15 +65,17 @@ function MockLabel() {
     <button
       type="button"
       title={copy.mock.savePackage}
-      onClick={async () => {
-        const { createMockPackage } = await import('@/data/mock/mock-package.ts')
-        saveFile(await createMockPackage(), 'mock-package.zip')
-      }}
+      onClick={saveMockPackage}
       className="pointer-events-auto absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground"
     >
       {copy.mock.label}
     </button>
   )
+}
+
+async function saveMockPackage() {
+  const { createMockPackage } = await import('@/data/mock/mock-package.ts')
+  saveFile(await createMockPackage(), 'mock-package.zip')
 }
 
 function NotFound() {

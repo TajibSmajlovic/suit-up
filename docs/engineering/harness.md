@@ -66,6 +66,7 @@ one: with `?mock=full` most of it is already there, and with `?mock=empty` all o
   which file it loaded.
 - **Storybook.** With a handful of components, mock mode and the browser tests show every state. It pays off
   when one component has many states of its own.
+- **Fallow.** It also finds repeated and complex code, but the rest repeats knip and our own boundaries.
 - **Logs, metrics and traces of a server.** There is no server. The browser log is in `pnpm agent:logs`.
 - **Scheduled cleanup.** Run `pnpm agent:gc` when a piece of work ends.
 - **Quality scores by area.** The app is small enough to review as a whole. Known gaps are in the
