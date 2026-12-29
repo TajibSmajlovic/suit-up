@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { connect } from './data/database.ts'
-import { MOCK_ITEMS } from './data/mock/mock-items.ts'
-import { storeMockHistory, storeMockItems } from './data/mock/mock-wardrobe.ts'
+import { connect } from '@/data/database.ts'
+import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
+import { storeMockHistory, storeMockItems } from '@/data/mock/mock-wardrobe.ts'
+
 import { openApp } from './open-app.tsx'
 
 const now = new Date(2026, 3, 10, 7, 30)

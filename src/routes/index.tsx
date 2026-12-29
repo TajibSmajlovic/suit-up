@@ -2,20 +2,19 @@ import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { AdjustIcon, CheckMark, PreviousIcon, SlidersIcon } from '@/components/icons.tsx'
+import { AdjustIcon, PreviousIcon, SlidersIcon } from '@/components/icons.tsx'
 import { BottomActions, Screen } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { lastBackupQuery } from '@/data/backup.ts'
 import { savePlanMutation } from '@/data/plan.ts'
-import { chooseWardrobeMutation, saveWardrobeMutation } from '@/data/wardrobes.ts'
-import { deleteWornMutation, saveWornMutation, wornQuery } from '@/data/worn.ts'
-import { needsBackup } from '@/domain/backup-reminder.ts'
+import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
+import { wornQuery } from '@/data/worn.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import { goBack, lookFor, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
 import { missingSlots } from '@/domain/suggest.ts'
-import type { Wardrobe } from '@/domain/wardrobe.ts'
-import { isWornOn, lastWornOn, wornOutfitOf, type WornOutfit } from '@/domain/worn.ts'
+import { lastWornOn } from '@/domain/worn.ts'
+import { BackupReminder } from '@/features/backup/backup-reminder.tsx'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
 import { FigureRoom } from '@/features/outfit/figure-room.tsx'
 import { BareFigure } from '@/features/outfit/figure.tsx'
@@ -24,18 +23,19 @@ import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.ts
 import { noteOn } from '@/features/outfit/outfit-text.ts'
 import { PassingClothes } from '@/features/outfit/passing-clothes.tsx'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
+import { WearButton } from '@/features/outfit/wear-button.tsx'
+import { ChoosePlace } from '@/features/wardrobe/choose-place.tsx'
 import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
-import { PlaceSheet } from '@/features/wardrobe/place-sheet.tsx'
 import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { DaySwitch } from '@/features/weather/day-switch.tsx'
 import { WeatherDetails, WeatherTitle } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
-import { dayOn, daysBetween, namePastDay } from '@/lib/days.ts'
+import { dayOn, namePastDay } from '@/lib/days.ts'
 import { useNow } from '@/lib/use-now.ts'
 
-import { useDay } from './-use-day.ts'
-import { useSpin } from './-use-spin.ts'
+import { useDay } from './-hooks/use-day.ts'
+import { useSpin } from './-hooks/use-spin.ts'
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(lastBackupQuery),
@@ -87,24 +87,6 @@ function TodayScreen() {
       </div>
       {hasClothes ? <Outfit day={day} onChange={savePlan} /> : <EmptyWardrobe />}
     </Screen>
-  )
-}
-
-/** Leads to Settings, where a backup is made. It goes away only with a backup. */
-function BackupReminder({ itemCount }: { itemCount: number }) {
-  const { data: lastBackup } = useSuspenseQuery(lastBackupQuery)
-  const today = dayOn(useNow())
-  const daysSince = lastBackup ? daysBetween(dayOn(Date.parse(lastBackup)), today) : undefined
-  if (!needsBackup({ itemCount, daysSince })) return null
-
-  return (
-    <Link
-      to="/settings"
-      className="mt-3 flex min-h-12 press items-center justify-between gap-3 rounded-2xl bg-card px-4 py-2"
-    >
-      <span className="text-pretty">{copy.backup.remind(daysSince)}</span>
-      <span className="shrink-0 font-semibold">{copy.backup.create}</span>
-    </Link>
   )
 }
 
@@ -249,28 +231,6 @@ function SuggestedOutfit(props: SuggestedOutfitProps) {
   )
 }
 
-type WearButtonProps = { look: Look; today: string; worn: readonly WornOutfit[] }
-
-/** Saves the outfit in the history, and takes it out again. */
-function WearButton({ look, today, worn }: WearButtonProps) {
-  const saving = useMutation(saveWornMutation)
-  const removing = useMutation(deleteWornMutation)
-  const isWorn = isWornOn(today, look, worn)
-
-  return (
-    <Button
-      variant="secondary"
-      aria-label={isWorn ? copy.outfit.undoWear : undefined}
-      disabled={saving.isPending || removing.isPending}
-      onClick={() => (isWorn ? removing : saving).mutate(wornOutfitOf(look, today))}
-      className="ml-auto pr-5 pl-3"
-    >
-      <CheckMark isOn={isWorn} />
-      {isWorn ? copy.outfit.worn : copy.outfit.wear}
-    </Button>
-  )
-}
-
 /** The figure waits where the outfit will be, above the room for its actions, so nothing jumps when the clothes come. */
 function BeforeSuitUp({ plan, conditions }: Pick<Day, 'plan' | 'conditions'>) {
   const occasion = copy.occasionsInText[plan.occasion]
@@ -303,32 +263,6 @@ function BeforeSuitUp({ plan, conditions }: Pick<Day, 'plan' | 'conditions'>) {
           )}
         </FigureRoom>
       </div>
-    </>
-  )
-}
-
-function ChoosePlace({ wardrobe }: { wardrobe: Wardrobe }) {
-  const [isChoosing, setIsChoosing] = useState(false)
-  const { mutate, isPending } = useMutation(saveWardrobeMutation)
-
-  return (
-    <>
-      <p className="mt-0.5 text-pretty wrap-anywhere text-muted-foreground">
-        {copy.today.noPlace(wardrobe.name)}
-      </p>
-      <Button
-        variant="secondary"
-        disabled={isPending}
-        onClick={() => setIsChoosing(true)}
-        className="mt-3 self-start"
-      >
-        {copy.today.choosePlace}
-      </Button>
-      <PlaceSheet
-        isOpen={isChoosing}
-        onOpenChange={setIsChoosing}
-        onChoose={(place) => mutate({ wardrobe: { ...wardrobe, place } })}
-      />
     </>
   )
 }

@@ -37,7 +37,7 @@ address holds what the back button should undo, such as filters. React state hol
 - `src/main.tsx` starts the app. Under `pnpm dev:mock` it first fills the mock wardrobe.
 - `src/router.tsx` creates the router and the query client. Tests use the same function.
 - `src/routes/__root.tsx` holds the frame: the page column and the bottom navigation.
-- `src/routes/-suit-up.tsx` is the middle button, and `src/routes/-use-day.ts` puts together what it and Today need.
+- `src/routes/-components/suit-up.tsx` is the middle button, and `src/routes/-hooks/use-day.ts` puts together what it and Today need.
 - `src/routeTree.gen.ts` is generated from `src/routes/`. `pnpm routes:generate` rebuilds it.
 
 ## The model
@@ -57,7 +57,7 @@ a number of days ago, so the domain needs no calendar. The rules are in
 `OutfitList` in `src/features/outfit/` shows the outfit on rails, and `reel.ts` beside it
 puts the clothes on each of them. When `dress` in `src/domain/figure.ts` can dress the whole outfit, `OutfitFigure` takes
 the middle of the rails once they have stopped.
-`src/routes/-use-spin.ts` connects the button with the rails.
+`src/routes/-hooks/use-spin.ts` connects the button with the rails.
 
 ## Stored data
 

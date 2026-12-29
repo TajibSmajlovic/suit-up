@@ -2,9 +2,10 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { RenderResult } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 
-import { connect } from './data/database.ts'
-import { MOCK_ITEMS } from './data/mock/mock-items.ts'
-import { storeMockItems } from './data/mock/mock-wardrobe.ts'
+import { connect } from '@/data/database.ts'
+import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
+import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
+
 import { openApp } from './open-app.tsx'
 
 beforeEach(() => {

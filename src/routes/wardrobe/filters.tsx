@@ -6,7 +6,7 @@ import { filterItems, wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { FilterChoices } from '@/features/wardrobe/filter-choices.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-hooks/use-wardrobe.ts'
 
 export const Route = createFileRoute('/wardrobe/filters')({
   validateSearch: wardrobeFiltersSchema,

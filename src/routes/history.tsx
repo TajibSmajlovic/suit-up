@@ -15,7 +15,7 @@ import { copy, pageTitle } from '@/lib/copy.ts'
 import { dayOn } from '@/lib/days.ts'
 import { useNow } from '@/lib/use-now.ts'
 
-import { useWardrobe } from './-use-wardrobe.ts'
+import { useWardrobe } from './-hooks/use-wardrobe.ts'
 
 export const Route = createFileRoute('/history')({
   head: () => ({ meta: [{ title: pageTitle(copy.history.title) }] }),

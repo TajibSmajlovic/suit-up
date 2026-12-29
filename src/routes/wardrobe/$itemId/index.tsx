@@ -13,9 +13,9 @@ import { copy } from '@/lib/copy.ts'
 import { dayOn, namePastDay } from '@/lib/days.ts'
 import { useNow } from '@/lib/use-now.ts'
 
-import { useMakeOutfit } from '../../-use-make-outfit.ts'
-import { useWardrobe } from '../../-use-wardrobe.ts'
-import { useItem } from './-use-item.ts'
+import { useMakeOutfit } from '../../-hooks/use-make-outfit.ts'
+import { useWardrobe } from '../../-hooks/use-wardrobe.ts'
+import { useItem } from './-hooks/use-item.ts'
 
 export const Route = createFileRoute('/wardrobe/$itemId/')({ component: ItemScreen })
 

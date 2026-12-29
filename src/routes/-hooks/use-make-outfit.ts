@@ -10,7 +10,7 @@ import type { Plan } from '@/domain/plan.ts'
 import type { Answer } from '@/domain/suggest.ts'
 import { clothesPassing, piecesOnRails } from '@/features/outfit/stage.ts'
 
-import { useDay } from './-use-day.ts'
+import { useDay } from './use-day.ts'
 
 /** What the screen does not say by itself comes as a message. */
 type Made = Readonly<{ plan: Plan; answer: Answer; message: string | undefined }>

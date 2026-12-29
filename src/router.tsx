@@ -12,7 +12,7 @@ import { LostPictureError } from '@/data/items.ts'
 import { copy } from '@/lib/copy.ts'
 import { replaceScreen } from '@/lib/replace-screen.ts'
 
-import { ScreenError } from './routes/-screen-error.tsx'
+import { ScreenError } from './routes/-components/screen-error.tsx'
 import { routeTree } from './routeTree.gen.ts'
 
 /** Android can move the old screen away itself during a Back gesture. Animating it again would flash. */

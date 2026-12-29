@@ -1,12 +1,13 @@
 import { strToU8, zipSync } from 'fflate'
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { createBackup } from './data/backup.ts'
-import { connect } from './data/database.ts'
-import { readItems } from './data/items.ts'
-import { MOCK_ITEMS } from './data/mock/mock-items.ts'
-import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
-import { shrinkPicture } from './data/picture-file.ts'
+import { createBackup } from '@/data/backup.ts'
+import { connect } from '@/data/database.ts'
+import { readItems } from '@/data/items.ts'
+import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
+import { mockDrawing, storeMockItems } from '@/data/mock/mock-wardrobe.ts'
+import { shrinkPicture } from '@/data/picture-file.ts'
+
 import { openApp } from './open-app.tsx'
 
 const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 8 }') })], 'newer.zip')

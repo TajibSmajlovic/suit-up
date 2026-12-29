@@ -11,7 +11,7 @@ import { WardrobeList } from '@/features/wardrobe/wardrobe-list.tsx'
 import { WardrobeSwitch } from '@/features/wardrobe/wardrobe-switch.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { useWardrobe } from '../-use-wardrobe.ts'
+import { useWardrobe } from '../-hooks/use-wardrobe.ts'
 
 export const Route = createFileRoute('/wardrobe/')({
   validateSearch: wardrobeFiltersSchema,

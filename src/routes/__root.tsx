@@ -10,9 +10,9 @@ import { IS_MOCK } from '@/data/database.ts'
 import { copy } from '@/lib/copy.ts'
 import { saveFile } from '@/lib/save-file.ts'
 
-import { ScreenError } from './-screen-error.tsx'
-import { SuitUp } from './-suit-up.tsx'
-import { loadDay } from './-use-day.ts'
+import { ScreenError } from './-components/screen-error.tsx'
+import { SuitUp } from './-components/suit-up.tsx'
+import { loadDay } from './-hooks/use-day.ts'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: loadDay,

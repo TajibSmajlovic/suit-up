@@ -1,10 +1,10 @@
-import './app.css'
+import '@/app.css'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 
-import { mockWeather } from './data/mock/mock-weather.ts'
-import { createAppRouter } from './router.tsx'
+import { mockWeather } from '@/data/mock/mock-weather.ts'
+import { createAppRouter } from '@/router.tsx'
 
 /**
  * Suit up draws one of several good outfits. Here every draw is almost zero, so the same clothes come

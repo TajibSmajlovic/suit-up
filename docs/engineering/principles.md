@@ -35,7 +35,7 @@ A new end-to-end test needs a risk that the faster kinds cannot cover.
 A test that fails now and then teaches everyone to ignore it, so there are no retries. Find out why it failed, and
 change the test or the app until it cannot happen again.
 
-- Every browser test starts on a new phone: `src/data/mock/new-phone.ts` empties all storage first. Never count on
+- Every browser test starts on a new phone: `tests/screens/new-phone.ts` empties all storage first. Never count on
   what another test left behind.
 - Wait for what the person sees, with `expect.element` or `expect.poll`. A value read once, right after a tap, is a
   race.
@@ -43,7 +43,7 @@ change the test or the app until it cannot happen again.
   it go in the test.
 - The time limits in `vite.config.ts` and `playwright.config.ts` stop a test that hangs. Raising one never fixes a
   test.
-- Time and chance are fixed: the clock with fake timers, and the draw of Suit up in `src/open-app.tsx`.
+- Time and chance are fixed: the clock with fake timers, and the draw of Suit up in `tests/screens/open-app.tsx`.
 
 Browser tests run as on a phone set to Bosnian. A date or number that follows the phone's language instead of
 the app's then shows up in the test.

@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { connect } from './data/database.ts'
-import { readItems, storeItems } from './data/items.ts'
-import { MOCK_ITEMS, type MockItem } from './data/mock/mock-items.ts'
-import { storeMockItems } from './data/mock/mock-wardrobe.ts'
-import { itemSchema } from './domain/item.ts'
+import { connect } from '@/data/database.ts'
+import { readItems, storeItems } from '@/data/items.ts'
+import { MOCK_ITEMS, type MockItem } from '@/data/mock/mock-items.ts'
+import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
+import { itemSchema } from '@/domain/item.ts'
+
 import { openApp } from './open-app.tsx'
 
 const LONG_NAME = 'Extraordinarilylongword coat with geometric stripes and a hood'

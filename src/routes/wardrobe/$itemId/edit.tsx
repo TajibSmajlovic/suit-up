@@ -10,8 +10,8 @@ import { ItemForm } from '@/features/wardrobe/item-form.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { leaveTo } from '@/lib/leave-to.ts'
 
-import { useWardrobe } from '../../-use-wardrobe.ts'
-import { useItem } from './-use-item.ts'
+import { useWardrobe } from '../../-hooks/use-wardrobe.ts'
+import { useItem } from './-hooks/use-item.ts'
 
 export const Route = createFileRoute('/wardrobe/$itemId/edit')({
   head: () => ({ meta: [{ title: pageTitle(copy.itemForm.editTitle) }] }),

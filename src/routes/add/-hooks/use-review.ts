@@ -4,7 +4,7 @@ import { redirect } from '@tanstack/react-router'
 import { reviewQuery, type OpenReview } from '@/data/package.ts'
 import { replaceLostWardrobes } from '@/domain/review.ts'
 
-import { useWardrobe, type LoaderContext } from '../-use-wardrobe.ts'
+import { useWardrobe, type LoaderContext } from '../../-hooks/use-wardrobe.ts'
 
 /** The loader of every screen that shows a review. Without one, the way there starts at Add. */
 export function loadReview({ context }: LoaderContext): OpenReview {

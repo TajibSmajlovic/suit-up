@@ -139,7 +139,7 @@ anything else has loaded, and `src/opening.ts` ends it.
   button, stays for 7 seconds, and a new one replaces the old one. It never covers the main action.
 - **A reminder** that is worth an interruption is one row on Today, with what is wrong and the way to fix it. It goes
   away when that is done.
-- **A screen that fails** shows `src/routes/-screen-error.tsx`: "Try again", and below it a restore of a backup.
+- **A screen that fails** shows `src/routes/-components/screen-error.tsx`: "Try again", and below it a restore of a backup.
 - **The main action of a long screen** stays above the navigation: `BottomActions`.
 - **A way back** is a `BackLink`. It goes back in the history when it can, so the list keeps its filters and
   its place.

@@ -26,8 +26,8 @@ import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
-import { loadReview, useReview } from '../-use-review.ts'
-import { useWardrobe } from '../../-use-wardrobe.ts'
+import { loadReview, useReview } from '../-hooks/use-review.ts'
+import { useWardrobe } from '../../-hooks/use-wardrobe.ts'
 
 export const Route = createFileRoute('/add/review/')({
   loader: loadReview,

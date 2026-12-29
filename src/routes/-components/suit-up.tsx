@@ -8,9 +8,9 @@ import { lookFor, situationFor, suitUp } from '@/domain/plan.ts'
 import { messageFor } from '@/features/outfit/outfit-text.ts'
 import { copy } from '@/lib/copy.ts'
 
-import { useDay } from './-use-day.ts'
-import { useMakeOutfit } from './-use-make-outfit.ts'
-import { useSpin } from './-use-spin.ts'
+import { useDay } from '../-hooks/use-day.ts'
+import { useMakeOutfit } from '../-hooks/use-make-outfit.ts'
+import { useSpin } from '../-hooks/use-spin.ts'
 
 /**
  * The middle button. It leads to the outfit of the day, and on Today it makes the first or the next one. While the

@@ -12,7 +12,7 @@ import type { Wear, WornOutfit } from '@/domain/worn.ts'
 import { dayOn, daysBetween } from '@/lib/days.ts'
 import { midnightAfter, useNow } from '@/lib/use-now.ts'
 
-import { loadWardrobe, useWardrobe, type LoaderContext } from './-use-wardrobe.ts'
+import { loadWardrobe, useWardrobe, type LoaderContext } from './use-wardrobe.ts'
 
 /** Suit up is on every screen, so this is loaded with the first one. No screen waits for the forecast. */
 export async function loadDay({ context }: LoaderContext) {

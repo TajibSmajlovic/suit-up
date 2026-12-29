@@ -58,8 +58,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'browser',
-          include: ['src/**/*.browser.test.{ts,tsx}'],
-          setupFiles: ['src/data/mock/new-phone.ts'],
+          include: ['{src,tests}/**/*.browser.test.{ts,tsx}'],
+          setupFiles: ['tests/screens/new-phone.ts'],
           browser: {
             enabled: true,
             headless: true,

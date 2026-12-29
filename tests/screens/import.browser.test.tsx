@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest'
 import type { Locator } from 'vitest/browser'
 
-import { connect } from './data/database.ts'
-import { MOCK_ITEMS } from './data/mock/mock-items.ts'
-import { createMockPackage } from './data/mock/mock-package.ts'
-import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
-import { shrinkPicture } from './data/picture-file.ts'
+import { connect } from '@/data/database.ts'
+import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
+import { createMockPackage } from '@/data/mock/mock-package.ts'
+import { mockDrawing, storeMockItems } from '@/data/mock/mock-wardrobe.ts'
+import { shrinkPicture } from '@/data/picture-file.ts'
+
 import { openApp } from './open-app.tsx'
 
 test('a package is reviewed, and everything from it goes to the chosen wardrobe', async () => {
