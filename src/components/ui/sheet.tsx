@@ -8,7 +8,7 @@ import { buttonVariants } from './button.tsx'
 
 type SheetProps = {
   title: string
-  text?: string
+  text?: string | undefined
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   /** For a search: its results keep their place above the keyboard, and the sheet its height. */

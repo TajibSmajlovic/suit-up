@@ -50,16 +50,16 @@ function lookWith(changes: Partial<Situation>, outfit = warmOutfit): Look {
 
 describe('the decision about a scarf', () => {
   test.each<{ says: string; changes: Partial<Situation> }>([
-    { says: 'Yes, it is cold', changes: {} },
-    { says: 'No, not cold enough', changes: { weather: mild } },
-    { says: 'No, no clean one fits', changes: { items: [dirtyScarf] } },
-    { says: 'Yes, it is locked', changes: { weather: mild, locked: idsOf(scarf) } },
-    { says: 'Wear', changes: { weather: mild, choices: { scarf: 'wear' } } },
+    { says: 'It’s cold', changes: {} },
+    { says: 'Not cold enough', changes: { weather: mild } },
+    { says: 'No clean one fits', changes: { items: [dirtyScarf] } },
+    { says: 'Locked', changes: { weather: mild, locked: idsOf(scarf) } },
+    { says: 'Your choice', changes: { weather: mild, choices: { scarf: 'wear' } } },
     {
-      says: 'No, no clean one fits',
+      says: 'No clean one fits',
       changes: { weather: mild, choices: { scarf: 'wear' }, items: [dirtyScarf] },
     },
-    { says: 'Without', changes: { choices: { scarf: 'without' } } },
+    { says: 'Your choice', changes: { choices: { scarf: 'without' } } },
   ])('is "$says"', ({ says, changes }) => {
     expect(decisionOn('scarf', lookWith(changes))).toBe(says)
   })
@@ -69,10 +69,10 @@ test('a belt goes with the footwear, and with sneakers it goes with the trousers
   const belt = clothes('belt', { type: 'belt', primaryColor: 'brown' })
   const sneakers = clothes('sneakers', { type: 'sneakers', warmth: 'light', waterproofing: 'none' })
 
-  expect(decisionOn('belt', lookWith({ items: [belt] }))).toBe('Yes, with the footwear')
+  expect(decisionOn('belt', lookWith({ items: [belt] }))).toBe('With the footwear')
   expect(
     decisionOn('belt', lookWith({ items: [belt] }, { ...warmOutfit, footwear: sneakers })),
-  ).toBe('Yes, with the trousers')
+  ).toBe('With the trousers')
 })
 
 test('the note names what the rain gets through', () => {
@@ -104,7 +104,7 @@ test('the note does not promise more than the clothes can', () => {
   expect(noteOn(lookWith({ weather: { ...cold, coldest: -20 } }, withoutCoat), true)).toBe(
     'This is too cold for −20°.',
   )
-  expect(noteOn(lookWith({}), false)).toBe('Without a forecast, this is for a dry day at 4°.')
+  expect(noteOn(lookWith({}), false)).toBe('There’s no forecast, so this is for a dry day at 4°.')
 })
 
 describe('about an outfit around one item', () => {
@@ -134,7 +134,7 @@ describe('about an outfit around one item', () => {
     expect(
       messageAround(scarf, 'relax', { ...next, answer: outfit, hasUnlocked: true }, cold),
     ).toBe(
-      '“scarf” is not for casual wear, so this is for work. It does not go with what was locked, so that is unlocked.',
+      '“scarf” isn’t for casual wear, so this is for work. It doesn’t go with what you locked, so that’s unlocked now.',
     )
   })
 })

@@ -55,13 +55,15 @@ test('a locked item stays, and the others are replaced or left out', async () =>
   await expect.element(app.getByRole('button', { name: 'Brown belt Locked' })).toBeVisible()
 
   await app.getByRole('button', { name: 'Steel watch' }).click()
-  await app.getByRole('button', { name: 'Without' }).click()
+  await app.getByRole('button', { name: 'Leave it out' }).click()
   await expect.element(app.getByRole('button', { name: 'Steel watch' })).not.toBeInTheDocument()
 
   await app.getByRole('button', { name: 'Adjust, 2 set by you' }).click()
-  await app.getByRole('button', { name: 'Watch Without' }).click()
-  await app.getByRole('button', { name: /^Sunglasses No, there is no sun/ }).click()
-  await expect.element(app.getByRole('button', { name: 'Watch Yes, for work' })).toBeVisible()
+  await app.getByRole('button', { name: 'Watch Your choice', pressed: false }).click()
+  await app.getByRole('button', { name: /^Sunglasses No sun/ }).click()
+  await expect
+    .element(app.getByRole('button', { name: 'Watch For work', pressed: true }))
+    .toBeVisible()
   await app.getByRole('button', { name: 'Unlock all' }).click()
   await app.getByRole('button', { name: 'Done' }).click()
 
@@ -78,7 +80,7 @@ test('another wardrobe says what is missing in it', async () => {
   await app.getByRole('button', { name: /City flat/ }).click()
   await app.getByRole('button', { name: 'Family home 5 items' }).click()
 
-  await expect.element(app.getByText('There is no clean top or bottom for work.')).toBeVisible()
+  await expect.element(app.getByText('No clean top or bottom for work.')).toBeVisible()
   await expect.element(app.getByRole('link', { name: 'Add clothes' })).toBeVisible()
 })
 

@@ -42,6 +42,9 @@ changes.
 
 - **Design G1, one light theme** (2026-12-27). Chosen among drawn directions. The drawings and the background were chosen
   together, so a dark theme would need other drawings.
+- **A screen says only what nobody can guess** (2026-12-29). The drawn screens explained every title and showed every
+  property of an item, and it read as made by a machine. [The rules](design/design-system.md#what-a-screen-says) came from a
+  check of all screens that the owner approved.
 - **It moves as an Android app** (2026-12-27). The owner wants a web app that looks and behaves as a native one.
 - **Suit up is one motion, from the key to the dressed figure** (2026-12-28). Separate steps looked like jumps. Refine it,
   do not replace it: the owner likes it, wants something unusual, and does not want too much of it.

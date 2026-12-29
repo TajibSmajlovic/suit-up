@@ -12,11 +12,11 @@ import {
   correctItem,
   draftToSave,
   nextStep,
+  openQuestions,
   undoItem,
   updateItem,
   type ReviewedItem,
 } from '@/domain/review.ts'
-import { checkText } from '@/features/import/check-text.ts'
 import { ItemComparison } from '@/features/import/item-comparison.tsx'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
 import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
@@ -109,14 +109,17 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
 
   // A change that was taken from the package can still be turned down until it is saved.
   const isTaken = owned !== undefined && item.accepted !== undefined
+  const questions = openQuestions({ draft, unsure }).length
+  const subtitle =
+    step.kind === 'incomplete'
+      ? copy.review.completeText
+      : questions > 0 && copy.review.checkText(questions)
 
   return (
     <>
       <BackLink to="/add/review">{copy.review.back}</BackLink>
       <h1 className="text-title">{copy.review.checkTitle}</h1>
-      <p className="mt-0.5 text-pretty text-muted-foreground">
-        {step.kind === 'incomplete' ? copy.review.completeText : checkText({ draft, unsure })}
-      </p>
+      {subtitle && <p className="mt-0.5 text-pretty text-muted-foreground">{subtitle}</p>}
       {isTaken && (
         <Button
           variant="secondary"

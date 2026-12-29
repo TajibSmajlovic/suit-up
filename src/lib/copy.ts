@@ -19,10 +19,9 @@ export const copy = {
   today: {
     title: 'Today',
     missing: (parts: readonly string[], occasion: string) =>
-      `There is no clean ${joinWords(parts, 'or')} for ${occasion}.`,
+      `No clean ${joinWords(parts, 'or')} for ${occasion}.`,
     openSettings: 'Settings',
-    noPlace: (wardrobe: string) =>
-      `Say where “${wardrobe}” is, and the weather there shows up here.`,
+    noPlace: (wardrobe: string) => `Choose where “${wardrobe}” is to see the weather there.`,
     choosePlace: 'Choose the place',
   },
   weather: {
@@ -42,9 +41,9 @@ export const copy = {
     dressFor: 'Dress for',
     loading: 'Getting the forecast…',
     unknown: 'No forecast',
-    failed: 'There is no forecast. Check the connection, then try again.',
+    failed: 'Couldn’t get the forecast. Check your connection and try again.',
     old: 'Old forecast',
-    outdated: (moment: string) => `This is from ${moment}. A newer forecast did not arrive.`,
+    outdated: (moment: string) => `From ${moment}. Couldn’t get a newer one.`,
     /** Open-Meteo asks for exactly this link beside its data. */
     source: 'Weather data by Open-Meteo.com',
     licence: 'CC BY 4.0',
@@ -55,7 +54,7 @@ export const copy = {
     locked: 'Locked',
     lock: 'Lock',
     replace: 'Replace',
-    without: 'Without',
+    leaveOut: 'Leave it out',
     noOther: 'Nothing else goes with the rest.',
     pictures: { label: 'Picture', drawing: 'Drawing', photo: 'Photo' },
     openItem: 'Open in the wardrobe',
@@ -72,16 +71,16 @@ export const copy = {
     ratherWarm: (temperature: string) => `It may feel warm at ${temperature}.`,
     tooCold: (temperature: string) => `This is too cold for ${temperature}.`,
     tooWarm: (temperature: string) => `This is too warm for ${temperature}.`,
-    clash: 'These do not go together well.',
+    clash: 'These don’t go together.',
     notIdeal: 'Not ideal, but it works.',
     noForecast: (temperature: string) =>
-      `Without a forecast, this is for a dry day at ${temperature}.`,
+      `There’s no forecast, so this is for a dry day at ${temperature}.`,
     waterproof: 'Jacket and footwear are waterproof.',
     notWaterproof: (names: readonly string[]) => `Not waterproof: ${joinWords(names)}.`,
     partlyWaterproof: (names: readonly string[]) => `Only partly waterproof: ${joinWords(names)}.`,
     /** Under the figure. The whole sentence is in the card behind the weather. */
     short: {
-      clash: 'Does not go together',
+      clash: 'Doesn’t go together',
       'too-cold': 'Too cold',
       'too-warm': 'Too warm',
       cold: 'A little cold',
@@ -94,18 +93,18 @@ export const copy = {
       lightEnough: 'Light enough',
     },
     onlyOne: 'Nothing else fits today.',
-    onlyOneWithLocked: 'Nothing else goes with what is locked.',
-    startsOver: 'You have seen all of them. This is the first round again.',
+    onlyOneWithLocked: 'Nothing else goes with what you locked.',
+    startsOver: 'You’ve seen them all, so here’s the first round again.',
     nothingFits: {
       'too-cold': (temperature: string) => `Nothing clean is warm enough for ${temperature}.`,
       'too-warm': (temperature: string) => `Everything clean is too warm for ${temperature}.`,
-      clash: () => 'The clean clothes do not go together.',
+      clash: () => 'None of your clean clothes go together.',
     },
     /** About an outfit around one item. */
     around: {
       otherOccasion: (name: string, occasion: string, other: string) =>
-        `“${name}” is not for ${occasion}, so this is for ${other}.`,
-      unlocked: 'It does not go with what was locked, so that is unlocked.',
+        `“${name}” isn’t for ${occasion}, so this is for ${other}.`,
+      unlocked: 'It doesn’t go with what you locked, so that’s unlocked now.',
       onlyOne: (name: string) => `This is the only outfit with “${name}” today.`,
       nothingFits: {
         'too-cold': (name: string, temperature: string) =>
@@ -120,30 +119,28 @@ export const copy = {
     adjust: 'Adjust',
     open: (count: number) => (count === 0 ? 'Adjust' : `Adjust, ${count} set by you`),
     title: 'Adjust the outfit',
-    text: 'Suit up decides. Tap what you want to change, and tap again to take it back.',
+    text: 'White means worn. Tap to change it.',
     layers: { middle: 'Middle layer', outer: 'Jacket or coat' },
-    wear: 'Wear',
-    without: 'Without',
     done: 'Done',
-    yes: (reason: string) => `Yes, ${reason}`,
-    no: (reason: string) => `No, ${reason}`,
+    /** Why a piece is worn, or why it is not. */
     reasons: {
-      cold: 'it is cold',
-      mild: 'not cold enough',
-      sun: 'it is sunny',
-      'no-sun': 'there is no sun',
-      footwear: 'with the footwear',
-      bottom: 'with the trousers',
-      shorts: 'not with shorts',
-      rain: 'it rains',
-      snow: 'it snows',
-      dry: 'there is no rain',
-      'waterproof-outer': 'you stay dry without',
-      locked: 'it is locked',
-      warmth: 'for warmth',
-      'warm-enough': 'you are warm enough',
-      'none-fits': 'no clean one fits',
-      occasion: (occasion: string) => `for ${occasion}`,
+      chosen: 'Your choice',
+      cold: 'It’s cold',
+      mild: 'Not cold enough',
+      sun: 'It’s sunny',
+      'no-sun': 'No sun',
+      footwear: 'With the footwear',
+      bottom: 'With the trousers',
+      shorts: 'Not with shorts',
+      rain: 'For the rain',
+      snow: 'For the snow',
+      dry: 'No rain',
+      'waterproof-outer': 'You stay dry without',
+      locked: 'Locked',
+      warmth: 'For warmth',
+      'warm-enough': 'Warm enough without',
+      'none-fits': 'No clean one fits',
+      occasion: (occasion: string) => `For ${occasion}`,
     },
   },
   hoursOutside: {
@@ -155,14 +152,14 @@ export const copy = {
   places: {
     label: 'Place',
     title: 'Where is this wardrobe?',
-    text: 'The forecast needs it. The position is kept to about 1 km.',
+    text: 'Used for the weather forecast.',
     town: 'Town',
     here: 'Use my location',
     asking: 'Asking the phone…',
-    refused: 'The phone did not say where it is. Search for the town instead.',
+    refused: 'Couldn’t get your location. Search for the town instead.',
     searching: 'Searching…',
-    none: 'No town starts like that. Try a bigger one nearby.',
-    failed: 'The search did not work. Check the connection, then try again.',
+    none: 'No town found. Try a bigger one nearby.',
+    failed: 'The search didn’t work. Check your connection and try again.',
     unnamed: 'Set by location',
   },
   wardrobe: {
@@ -173,7 +170,7 @@ export const copy = {
       action: 'Add clothes',
     },
     noMatch: {
-      title: 'No items like that',
+      title: 'No items match',
       text: 'Remove a filter, or clear them all.',
       action: 'Clear filters',
     },
@@ -188,10 +185,9 @@ export const copy = {
   },
   wardrobes: {
     title: 'Wardrobes',
-    text: 'Suggestions use only the clothes from the one that is open.',
+    text: 'Suit up only uses the open one.',
     switch: (name: string) => `${name}, choose another wardrobe`,
     add: 'New wardrobe',
-    addText: 'For clothes in another place, such as a family home.',
     move: 'Move clothes',
     edit: (name: string) => `Edit ${name}`,
     editTitle: 'Edit wardrobe',
@@ -201,14 +197,11 @@ export const copy = {
     delete: 'Delete wardrobe',
     deleteTitle: (name: string) => `Delete “${name}”?`,
     deleteText: (count: number) =>
-      count === 1
-        ? 'Its item is not deleted. Choose where it goes.'
-        : `Its ${count} items are not deleted. Choose where they go.`,
+      count === 1 ? 'Where should its item go?' : `Where should its ${count} items go?`,
     deleted: (name: string) => `“${name}” is deleted`,
   },
   move: {
     title: 'Move clothes',
-    text: (from: string) => `Tap what you want to take from ${from}.`,
     none: 'Choose what to move',
     choose: (count: number) => `Move ${countItems(count)}`,
     where: 'Where to?',
@@ -236,26 +229,24 @@ export const copy = {
     showDrawing: 'Show the drawing',
     toLaundry: 'To the laundry',
     store: 'Store',
-    isClean: 'It is clean',
+    isClean: 'Mark as clean',
     takeOut: 'Take out',
     warmth: (warmth: string) => `Warmth: ${warmth.toLowerCase()}`,
-    formality: (level: number) => `Formality ${level}`,
     overBlazer: (answer: string) => `Fits over a blazer: ${answer.toLowerCase()}`,
-    occasions: (names: readonly string[]) => `For ${joinWords(names)}`,
     wardrobe: (name: string) => `In ${name}`,
     closedWardrobe: (name: string) => `In ${name}. Open that wardrobe to suit up with this.`,
-    lastWorn: (day: string) => `Last worn: ${day}`,
-    wearCount: (recent: number, days: number, total: number) =>
-      `${recent} of the last ${days} days · ${total} ${total === 1 ? 'day' : 'days'} total`,
+    /** How often says something only from the second time. */
+    lastWorn: (day: string, recent: number, days: number) =>
+      `Last worn ${day}${recent > 1 ? `, on ${recent} of the last ${days} days` : ''}`,
     neverWorn: 'Not worn yet',
-    bought: (day: string) => `Bought on ${day}`,
+    /** Above the values on its page. */
+    facts: { rain: 'Rain', wornInTotal: 'Worn in total' },
+    days: (count: number) => (count === 1 ? '1 day' : `${count} days`),
     deleted: (name: string) => `“${name}” is deleted`,
   },
   itemForm: {
     enterTitle: 'Enter an item',
-    enterText: 'Add a picture, then its properties.',
     editTitle: 'Edit item',
-    editText: 'Tap a property to change it.',
     optional: 'Optional',
     choose: 'Choose',
     none: 'None',
@@ -277,21 +268,19 @@ export const copy = {
     },
     leave: {
       title: 'Leave without saving?',
-      text: 'What you changed here will be lost.',
+      text: 'Your changes will be lost.',
       confirm: 'Leave',
       cancel: 'Stay here',
     },
   },
   picture: {
     drawing: 'Picture',
-    drawingText:
-      'This is how you see the item in the wardrobe. A drawing looks best, and a photo works too.',
+    drawingText: 'A drawing looks best, but a photo works too.',
     photo: 'Optional photo',
-    photoText: 'How the item looks in reality.',
     take: 'Take a photo',
     choose: 'Choose from the phone',
     remove: 'Remove the photo',
-    unreadable: 'That file is not a picture the app can read. Choose another one.',
+    unreadable: 'The app can’t read that picture. Choose another one.',
   },
   properties: {
     drawingId: 'Picture',
@@ -318,20 +307,13 @@ export const copy = {
   graphic: { yes: 'Yes', no: 'None' },
   blazerFit: { yes: 'Yes', no: 'No', unknown: 'Not sure' },
   hasFigure: 'Yes',
-  /** Why the app asks for a property. */
+  /** Only where the right answer cannot be guessed from the name and the values. */
   propertyTexts: {
-    wardrobeId: 'Where the item is. You can move it at any time.',
-    type: 'It decides where the item sits in an outfit.',
     primaryColor: 'The color you notice first.',
-    secondaryColor: 'Only when the item clearly has another one.',
-    pattern: 'Two patterns rarely go together.',
-    material: 'It helps to avoid pairs such as denim on denim.',
+    secondaryColor: 'Only if it clearly has another one.',
     warmth: 'Compared with other items of the same type.',
-    waterproofing: 'How well it keeps the rain out.',
-    fitsOverBlazer:
-      'Does it cover the blazer and leave room at the shoulders? Choose No to keep them apart.',
-    formality: 'It shows whether two items go together.',
-    occasions: 'When do you want to wear it? Choose one or more.',
+    fitsOverBlazer: 'It has to cover the blazer and leave room at the shoulders.',
+    occasions: 'Choose one or more.',
   },
   types: {
     't-shirt': 'T-shirt',
@@ -412,31 +394,31 @@ export const copy = {
   occasions: { work: 'Work', date: 'Going out', relax: 'Casual' },
   /** After "for". */
   occasionsInText: { work: 'work', date: 'going out', relax: 'casual wear' },
-  statuses: { clean: 'Clean', laundry: 'In the laundry', stored: 'Stored' },
+  statuses: { clean: 'Clean', laundry: 'Laundry', stored: 'Stored' },
   add: {
     title: 'Add clothes',
     package: {
       title: 'A package from Claude',
-      text: 'It holds the pictures and properties of all your clothes. Download it to the phone, then import it.',
+      text: 'Download it to your phone, then import it here.',
       choose: 'Import a package',
       reading: 'Reading the package…',
     },
     unreadable: {
-      title: 'This package cannot be read',
-      text: 'Nothing in your wardrobe has changed. Download the package again, then choose it.',
+      title: 'This package can’t be read',
+      text: 'Your wardrobe hasn’t changed. Download the package again and choose it.',
       choose: 'Choose a package',
     },
     nothingNew: {
       title: 'You already have all of it',
-      text: 'Nothing in your wardrobe has changed.',
+      text: 'Your wardrobe hasn’t changed.',
       choose: 'Choose another package',
     },
     waiting: {
-      title: 'Your review is not finished',
+      title: 'Your review isn’t finished',
       text: (count: number) =>
         count === 1
-          ? '1 item from the package is not saved yet.'
-          : `${count} items from the package are not saved yet.`,
+          ? '1 item from the package isn’t saved yet.'
+          : `${count} items from the package aren’t saved yet.`,
       open: 'Continue the review',
       choose: 'Import another package',
     },
@@ -445,12 +427,8 @@ export const copy = {
   },
   review: {
     title: (count: number) => `Review ${countItems(count)}`,
-    questions: (count: number) =>
-      count === 1 ? '1 needs your answer.' : `${count} need your answer.`,
-    incomplete: (count: number) =>
-      count === 1 ? '1 is missing something.' : `${count} are missing something.`,
-    unsure: (count: number) => `The AI is not sure about ${count} of them.`,
-    skipped: (count: number) => `Skipped ${countItems(count)} that you already have.`,
+    needALook: (count: number) => (count === 1 ? '1 needs a look.' : `${count} need a look.`),
+    skipped: (count: number) => `You already have the other ${count === 1 ? 'one' : count}.`,
     destination: 'New items go to',
     changeDestination: (name: string) => `${name}, choose another wardrobe`,
     alike: 'You may already have these',
@@ -462,7 +440,7 @@ export const copy = {
     noDrawing: 'No picture',
     missing: (property: string) => `Missing: ${property.toLowerCase()}`,
     complete: 'Fill in',
-    /** What an AI was not sure of, as a question that one tap answers. */
+    /** What Claude was not sure of, as a question that one tap answers. */
     guess: (value: string) => `${value}?`,
     confirm: 'Confirm',
     confirmItem: (name: string) => `Confirm ${name}`,
@@ -473,29 +451,27 @@ export const copy = {
     saved: (count: number) => (count === 1 ? '1 item is saved' : `${count} items are saved`),
     done: {
       title: 'The review is finished',
-      text: 'Nothing else from this package is waiting.',
       action: 'Go to the wardrobe',
     },
     back: 'Review',
     checkTitle: 'Check the item',
-    completeText: 'Fill in what the package does not have.',
+    completeText: 'Fill in what’s missing.',
     checkText: (count: number) =>
       count === 1
-        ? 'The AI is not sure about 1 property.'
-        : `The AI is not sure about ${count} properties.`,
+        ? 'Claude wasn’t sure about 1 detail.'
+        : `Claude wasn’t sure about ${count} details.`,
     leaveOut: 'Leave it out',
     leftOut: (name: string) => `“${name}” is left out`,
   },
   comparison: {
     alikeTitle: 'Is this the same item?',
-    alikeText: 'The package has one that looks like yours.',
-    changedText: 'The package has other values than you do.',
+    changedText: 'The package has different details.',
     yours: 'Yours',
     property: 'Property',
     packaged: 'In the package',
     none: 'None',
-    isSame: 'It is the same, skip it',
-    isAnother: 'It is another one, add it',
+    isSame: 'It’s the same, skip it',
+    isAnother: 'It’s another one, add it',
     keep: 'Keep mine',
     take: 'Use the one from the package',
     kept: (name: string) => `“${name}” stays as it was`,
@@ -504,15 +480,15 @@ export const copy = {
     title: 'History',
     empty: {
       title: 'No outfits yet',
-      text: 'When you put on a suggestion, tap “Wore it” and it shows up here.',
+      text: 'Tap “Wore it” on Today, and the outfit shows up here.',
       action: 'Go to Today',
     },
     open: (occasion: string, items: readonly string[]) => `${occasion}: ${joinWords(items)}`,
     deleted: (count: number) =>
-      count === 1 ? '1 item was deleted since.' : `${count} items were deleted since.`,
+      count === 1 ? '1 item has been deleted since.' : `${count} items have been deleted since.`,
     wornOn: (day: string) => `Worn ${day}`,
-    remove: 'Remove from the history',
-    removed: 'It is not in the history any more',
+    remove: 'Remove from history',
+    removed: 'Removed from history',
   },
   settings: { title: 'Settings' },
   backup: {
@@ -520,42 +496,40 @@ export const copy = {
     text: 'Your clothes are only on this phone. Keep a copy on Drive or a computer.',
     /** Instead of `text`, while the phone does not promise to keep the clothes. */
     textNotKept:
-      'Your clothes are only on this phone, and it may delete them when it is full. Keep a copy on Drive or a computer.',
+      'Your clothes are only on this phone, and it may delete them when it’s full. Keep a copy on Drive or a computer.',
     create: 'Save a backup',
-    created: 'The backup is whole. Now move it from the downloads to Drive or a computer.',
-    broken: 'The backup did not come out whole, so it was not saved. Try again.',
+    created: 'Backup saved to Downloads. Move it to Drive or a computer.',
+    broken: 'The backup came out broken, so it wasn’t saved. Try again.',
     restore: 'Restore',
     none: 'No backup yet',
     last: (day: string) => `Last backup: ${day}`,
-    unreadable:
-      'This file is not a whole SuitUp backup. Nothing has changed, so you can choose another one.',
+    unreadable: 'This isn’t a complete SuitUp backup. Nothing has changed. Choose another file.',
     newer:
-      'A newer SuitUp made this backup, so update the app first: close it fully and open it again. Nothing has changed.',
+      'This backup is from a newer SuitUp. Close the app fully and open it again to update it, then try once more. Nothing has changed.',
     lostPicture: (name: string) =>
-      `“${name}” has lost its picture, so there is no backup. Give it a new one, then try again.`,
+      `“${name}” has lost its picture, so the backup wasn’t saved. Give it a new one and try again.`,
     restored: (count: number) => (count === 1 ? '1 item is back' : `${count} items are back`),
     replace: {
       title: 'Replace all your clothes?',
       /** Without the first number when the clothes on the phone cannot be read. */
       text: (current: number | undefined, day: string, restored: number) =>
-        `${current === undefined ? '' : `You have ${countItems(current)} now. `}The backup from ${day} has ${countItems(restored)}. All wardrobes and the history become what is in the backup, and this cannot be undone.`,
+        `${current === undefined ? '' : `You have ${countItems(current)} now. `}The backup from ${day} has ${countItems(restored)}. It replaces everything, wardrobes and history too, and this can’t be undone.`,
       confirm: 'Replace',
       cancel: 'Keep what I have',
     },
   },
   error: {
-    title: 'This screen did not load',
+    title: 'This screen didn’t load',
     text: 'Try again. If it keeps happening, close SuitUp and open it once more.',
     action: 'Try again',
     restore: {
-      title: 'If that does not help',
+      title: 'If that doesn’t help',
       text: 'Bring everything back from your last backup.',
     },
-    notSaved: 'That was not saved. Try again.',
-    noSpace:
-      'That was not saved, because the phone is full. Make some space on it, then try again.',
+    notSaved: 'That wasn’t saved. Try again.',
+    noSpace: 'That wasn’t saved, because the phone is full. Free up some space and try again.',
   },
-  notFound: { title: 'There is no such screen', action: 'Go to Today' },
+  notFound: { title: 'This screen doesn’t exist', action: 'Go to Today' },
 } as const
 
 type WeatherDetails = Readonly<

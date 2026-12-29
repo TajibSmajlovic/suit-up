@@ -49,7 +49,6 @@ function MoveScreen() {
     <>
       <BackLink to="/wardrobe">{copy.nav.wardrobe}</BackLink>
       <h1 className="text-title">{copy.move.title}</h1>
-      <p className="mt-0.5 text-pretty text-muted-foreground">{copy.move.text(from.name)}</p>
       <ChoosableWardrobeList
         items={items}
         chosen={chosenIds}
@@ -58,7 +57,7 @@ function MoveScreen() {
       <BottomActions>
         <Button
           disabled={chosenIds.length === 0 || isPending}
-          className="h-14 w-full"
+          className="w-full"
           onClick={() => setAsksWhere(true)}
         >
           {chosenIds.length === 0 ? copy.move.none : copy.move.choose(chosenIds.length)}

@@ -55,6 +55,13 @@ export const SlidersIcon = () => (
   </Icon>
 )
 
+export const SettingsIcon = () => (
+  <Icon>
+    <path d="M9.7 5.5 10.1 2.8h3.8l.4 2.7 2.2 1.3 2.5-1L20.9 9l-2.1 1.7v2.6l2.1 1.7-1.9 3.2-2.5-1-2.2 1.3-.4 2.7h-3.8l-.4-2.7-2.2-1.3-2.5 1L3.1 15l2.1-1.7v-2.6L3.1 9 5 5.8l2.5 1z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </Icon>
+)
+
 export const BackIcon = () => (
   <Icon>
     <path d="M15 5l-7 7 7 7" />

@@ -8,10 +8,15 @@ import { copy } from '@/lib/copy.ts'
 const LAYOUT = 'flex min-h-12.5 items-center justify-between text-left'
 const ROW = `${LAYOUT} w-full gap-6`
 /** Wider than the other rows, so its text stays in line with theirs. */
-const UNSURE_ROW = `${LAYOUT} -mx-3 mb-1 w-[calc(100%+1.5rem)] gap-4 rounded-2xl bg-card px-3`
+const UNSURE_ROW = `${LAYOUT} -mx-2 mb-1 w-[calc(100%+1rem)] gap-4 rounded-2xl bg-card px-2`
+
+/** What the sheet of a property says below its name. Most names say enough. */
+const TEXTS: Readonly<Partial<Record<Property, string>>> = copy.propertyTexts
+
+type Property = keyof typeof copy.properties
 
 type PropertyFieldProps = {
-  property: keyof typeof copy.propertyTexts
+  property: Property
   value: string | undefined
   isOptional?: boolean
   isUnsure?: boolean
@@ -33,12 +38,7 @@ export function PropertyField(props: PropertyFieldProps) {
         isUnsure={isUnsure}
         onClick={() => onOpenChange(true)}
       />
-      <Sheet
-        title={label}
-        text={copy.propertyTexts[property]}
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-      >
+      <Sheet title={label} text={TEXTS[property]} isOpen={isOpen} onOpenChange={onOpenChange}>
         {children}
       </Sheet>
     </>

@@ -75,16 +75,16 @@ test('without a connection and the location, choosing a place says what to do', 
   const app = await openApp('/', { weather: 'failed' })
   await app.getByRole('button', { name: 'Choose the place' }).click()
   await app.getByRole('button', { name: 'Use my location' }).click()
-  await expect.element(app.getByText(/The phone did not say where it is/)).toBeVisible()
+  await expect.element(app.getByText(/Couldn’t get your location/)).toBeVisible()
   await app.getByRole('searchbox', { name: 'Town' }).fill('graz')
-  await expect.element(app.getByText(/The search did not work/)).toBeVisible()
+  await expect.element(app.getByText(/The search didn’t work/)).toBeVisible()
 })
 
 test('without a connection, Today shows the last known forecast', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const withPlace = await openApp('/', { weather: 'failed' })
   await withPlace.getByRole('button', { name: /^No forecast/ }).click()
-  await expect.element(withPlace.getByText(/There is no forecast/)).toBeVisible()
+  await expect.element(withPlace.getByText(/Couldn’t get the forecast/)).toBeVisible()
   await withPlace.unmount()
 
   const withForecast = await openApp('/', { weather: 'outdated' })
@@ -92,5 +92,5 @@ test('without a connection, Today shows the last known forecast', async () => {
     .element(withForecast.getByRole('heading', { name: '2°, rain from 15:00' }))
     .toBeVisible()
   await withForecast.getByRole('button', { name: /Old forecast/ }).click()
-  await expect.element(withForecast.getByText(/This is from 9 April at 17:30/)).toBeVisible()
+  await expect.element(withForecast.getByText(/From 9 April at 17:30/)).toBeVisible()
 })

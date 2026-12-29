@@ -4,7 +4,6 @@ import { BottomActions } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import type { Pictures } from '@/data/items.ts'
 import { canHave, finishItem, type ItemDraft, type RequiredProperty } from '@/domain/item-draft.ts'
-import { itemTypes } from '@/domain/item-types.ts'
 import {
   COLORS,
   imageIdSchema,
@@ -27,6 +26,7 @@ import { DraftPicture } from './item-picture.tsx'
 import { LeaveGuard } from './leave-guard.tsx'
 import { PictureField } from './picture-field.tsx'
 import { PropertyField, SwitchField, TextField } from './property-field.tsx'
+import { TypeChoice } from './type-choice.tsx'
 
 /** The properties that are chosen in a sheet. The others are typed in. */
 type SheetProperty =
@@ -128,7 +128,6 @@ export function ItemForm(props: ItemFormProps) {
         </PictureField>
         <PictureField
           title={copy.picture.photo}
-          text={copy.picture.photoText}
           {...sheet('photoId')}
           onPick={(picture) => addPicture('photoId', picture)}
           onRemove={draft.photoId && (() => choose({ photoId: undefined }))}
@@ -159,12 +158,7 @@ export function ItemForm(props: ItemFormProps) {
         </PropertyField>
       )}
       <PropertyField {...described('type')}>
-        <ChoicePills
-          options={itemTypes}
-          names={copy.types}
-          chosen={asList(draft.type)}
-          onPress={(type) => choose({ type })}
-        />
+        <TypeChoice chosen={draft.type} onPress={(type) => choose({ type })} />
       </PropertyField>
       <PropertyField {...described('primaryColor')}>
         <ColorSwatches
@@ -290,7 +284,7 @@ export function ItemForm(props: ItemFormProps) {
       />
 
       <BottomActions>
-        <Button type="submit" disabled={isSaving} className="h-14 w-full">
+        <Button type="submit" disabled={isSaving} className="w-full">
           {isMissing ? copy.itemForm.missing[result.missing] : saveText}
         </Button>
       </BottomActions>

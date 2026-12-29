@@ -113,7 +113,7 @@ function Results({ name, onChoose }: ResultsProps) {
   if (found.length === 0) return <Note>{copy.places.none}</Note>
 
   return (
-    <ul className="mt-3 flex flex-col gap-2.5">
+    <ul className="-mx-2 mt-3 flex flex-col gap-2">
       {found.map((result) => (
         <li key={result.id}>
           <Result {...result} onChoose={onChoose} />

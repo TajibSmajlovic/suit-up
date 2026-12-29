@@ -29,8 +29,9 @@ function ItemScreen() {
   const navigate = useNavigate()
   const { mutate: save } = useMutation(saveItemsMutation)
   const { today, stats } = useWear()
+  const wear = stats.get(item.id)
   const isOpen = item.wardrobeId === chosen.id
-  const wardrobe = wardrobes.length > 1 && wardrobes.find(({ id }) => id === item.wardrobeId)
+  const wardrobe = wardrobes.find(({ id }) => id === item.wardrobeId)
 
   const suitUpWithItem = () =>
     makeOutfit(({ plan, conditions }) => {
@@ -47,8 +48,9 @@ function ItemScreen() {
       </BackLink>
       <ItemDetails
         item={item}
-        place={wardrobe ? { name: wardrobe.name, isOpen } : undefined}
-        wear={<WearSummary stats={stats.get(item.id)} today={today} />}
+        otherWardrobe={isOpen ? undefined : wardrobe?.name}
+        wear={<WearSummary stats={wear} today={today} />}
+        daysWorn={wear?.total}
         onSuitUp={isOpen && item.status === 'clean' ? suitUpWithItem : undefined}
         onStatusChange={(status) => save({ items: [{ ...item, status }] })}
         onGraphicChange={(hasGraphic) => save({ items: [withGraphic(item, hasGraphic)] })}

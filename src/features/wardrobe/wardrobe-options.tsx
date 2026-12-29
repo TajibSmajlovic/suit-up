@@ -12,7 +12,7 @@ type WardrobeOptionsProps = {
 
 export function WardrobeOptions({ wardrobes, items, chosenId, onPress }: WardrobeOptionsProps) {
   return (
-    <ul className="flex flex-col gap-2.5">
+    <ul className="-mx-2 flex flex-col gap-2">
       {wardrobes.map((wardrobe) => (
         <li key={wardrobe.id}>
           <button

@@ -47,7 +47,7 @@ test('an item for another occasion changes the occasion, and says so', async () 
   await app.getByRole('button', { name: 'Suit up with this' }).click()
 
   await expect
-    .element(app.getByText('“White sneakers” is not for work, so this is for going out.'))
+    .element(app.getByText('“White sneakers” isn’t for work, so this is for going out.'))
     .toBeVisible()
   await expect
     .element(app.getByRole('button', { name: 'Going out', exact: true }))
@@ -62,7 +62,7 @@ test('when nothing goes with an item, its page stays open and says why', async (
   await app.getByRole('link', { name: 'White sneakers' }).click()
   await app.getByRole('button', { name: 'Suit up with this' }).click()
 
-  await expect.element(app.getByText('There is no clean bottom for going out.')).toBeVisible()
+  await expect.element(app.getByText('No clean bottom for going out.')).toBeVisible()
   await expect.element(app.getByRole('heading', { name: 'White sneakers' })).toBeVisible()
 })
 
@@ -73,7 +73,7 @@ test('only a clean item of the open wardrobe can be suited up with', async () =>
   await expect.element(button).toBeVisible()
   await app.getByRole('button', { name: 'To the laundry' }).click()
   await expect.element(button).not.toBeInTheDocument()
-  await app.getByRole('button', { name: 'It is clean' }).click()
+  await app.getByRole('button', { name: 'Mark as clean' }).click()
   await expect.element(button).toBeVisible()
   await app.unmount()
 

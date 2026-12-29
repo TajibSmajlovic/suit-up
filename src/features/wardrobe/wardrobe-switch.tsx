@@ -49,7 +49,7 @@ export function WardrobeSwitch({ wardrobes, chosen, items, onChoose }: WardrobeS
             onChoose(id)
           }}
         />
-        <nav aria-label={copy.wardrobes.title} className="mt-4 flex flex-col">
+        <nav aria-label={copy.wardrobes.title} className="-mx-2 mt-4 flex flex-col">
           <Link to="/wardrobe/new" className={action}>
             {copy.wardrobes.add}
           </Link>

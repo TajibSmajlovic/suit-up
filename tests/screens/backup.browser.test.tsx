@@ -73,7 +73,7 @@ test('Settings shows the whole message about a newer backup, above the navigatio
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/settings')
   const restore = app.getByLabelText('Restore')
-  const message = app.getByText(/^A newer SuitUp made this backup/)
+  const message = app.getByText(/^This backup is from a newer SuitUp/)
 
   await restore.upload(newerBackup)
   await expect.element(message).toBeVisible()
@@ -95,9 +95,9 @@ test('a backup brings everything back when no screen opens', async () => {
   await database.put('worn', { day: '2026-12-27', occasion: 'work', pieces, accessories: [] })
 
   const app = await openApp('/wardrobe')
-  await expect.element(app.getByText('This screen did not load')).toBeVisible()
+  await expect.element(app.getByText('This screen didn’t load')).toBeVisible()
   await app.getByLabelText('Restore').upload(new File(['not a backup'], 'other.zip'))
-  await expect.element(app.getByText(/^This file is not a whole SuitUp backup/)).toBeVisible()
+  await expect.element(app.getByText(/^This isn’t a complete SuitUp backup/)).toBeVisible()
   await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
   const question = app.getByRole('dialog', { name: 'Replace all your clothes?' })
   await expect
@@ -114,7 +114,7 @@ test('Settings warns while the phone does not promise to keep the clothes', asyn
   onTestFinished(() => asking.mockRestore())
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/settings')
-  const warning = app.getByText(/may delete them when it is full/)
+  const warning = app.getByText(/may delete them when it’s full/)
   await expect.element(warning).toBeVisible()
 
   asking.mockResolvedValue(true)

@@ -54,7 +54,7 @@ weather on the left and below Settings on the right. `figureHeightIn` in `src/fe
 ## A tap on a piece
 
 The names stand beside the figure, clothes on the right and accessories mostly on the left. A tap on a name or on the
-piece itself opens the sheet with Lock, Replace and Without. On the figure behind it, the piece is sharp and whole, also
+piece itself opens the sheet with Lock, Replace and "Leave it out". On the figure behind it, the piece is sharp and whole, also
 when a coat covers it, and the rest is blurred.
 
 The sheet shows the piece alone. "Drawing" and "Photo" change between the drawing and how it looks in reality, and so does

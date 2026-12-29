@@ -10,7 +10,7 @@ import { NoPicture } from './item-picture.tsx'
 
 type PictureFieldProps = {
   title: string
-  text: string
+  text?: string
   children: ReactNode
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void

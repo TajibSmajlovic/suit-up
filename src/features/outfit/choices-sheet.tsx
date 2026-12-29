@@ -68,10 +68,11 @@ function ChoiceTile({ slot, plan, look, drawing, onChange }: ChoiceTileProps) {
     <li className="flex">
       <button
         type="button"
+        aria-pressed={worn !== undefined}
         onClick={() =>
           onChange(choose(plan, look, slot, choice ? undefined : worn ? 'without' : 'wear'))
         }
-        className={`flex w-full press flex-col items-center rounded-2xl border-2 px-1.5 py-2.5 text-center ${choice ? 'border-primary bg-card' : 'border-border'}`}
+        className={`flex w-full press flex-col items-center rounded-2xl border-2 px-1.5 py-2.5 text-center ${worn ? 'bg-card' : 'bg-card/35'} ${choice ? 'border-primary' : 'border-transparent'}`}
       >
         <span className={worn ? '' : 'opacity-35 grayscale'}>
           {example && drawing(example, 'h-14 w-20')}

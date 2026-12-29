@@ -90,19 +90,18 @@ const protects = (item: Item | undefined, waterproofing: 'none' | 'partial') =>
 const wettestOf = (pieces: readonly (Item | undefined)[]) =>
   (['none', 'partial'] as const).find((level) => pieces.some((item) => protects(item, level)))
 
-/** `Yes, it is cold`, for a layer or an accessory that Suit up decided about. */
+/** Why a layer or an accessory is worn, or why it is not. */
 export function decisionOn(slot: OptionalSlot, look: Look): string {
   const { locked, choices } = look.situation
   const item = itemIn(slot, look)
 
-  if (item && locked.includes(item.id)) return copy.choices.yes(reasons.locked)
+  if (item && locked.includes(item.id)) return reasons.locked
   if (!item && (choices[slot] === 'wear' || isNeeded(slot, look))) {
-    return copy.choices.no(reasons['none-fits'])
+    return reasons['none-fits']
   }
-  if (choices[slot]) return copy.choices[choices[slot]]
+  if (choices[slot]) return reasons.chosen
 
-  const reason = isAccessorySlot(slot) ? accessoryReason(slot, look) : layerReason(slot, look)
-  return item ? copy.choices.yes(reason) : copy.choices.no(reason)
+  return isAccessorySlot(slot) ? accessoryReason(slot, look) : layerReason(slot, look)
 }
 
 const isNeeded = (slot: OptionalSlot, { outfit, situation }: Look) =>

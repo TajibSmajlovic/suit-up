@@ -85,7 +85,7 @@ export function PieceSheet(props: PieceSheetProps) {
             }}
             className="px-4"
           >
-            {copy.outfit.without}
+            {copy.outfit.leaveOut}
           </Button>
         )}
       </div>

@@ -49,7 +49,6 @@ function EditItemScreen() {
     <>
       <BackLink {...itemScreen}>{copy.back}</BackLink>
       <h1 className="text-title">{copy.itemForm.editTitle}</h1>
-      <p className="mt-0.5 text-muted-foreground">{copy.itemForm.editText}</p>
       <ItemForm start={item} wardrobes={wardrobes} isSaving={saving.isPending} onSave={save} />
       <Button
         variant="ghost"

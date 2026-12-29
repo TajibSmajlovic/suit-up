@@ -1,8 +1,9 @@
 # Design system
 
-The owner chose direction G1. The drawn screens are the source for layout and states, `src/app.css` is the source
-for values, and this page holds the rules that neither shows. The drawings are in Bosnian; the app is in
-English with words from the [glossary](../product/glossary.md).
+The owner chose direction G1. `src/app.css` is the source for values, and this page holds the rules that it does not show. The
+drawn screens are the source for a screen that is not built yet. For the others the app is, because it has moved on: the
+drawings still have a gray sentence below every title, "Yes, it is cold" in Adjust and a list of types without groups.
+They are in Bosnian; the app is in English with words from the [glossary](../product/glossary.md).
 
 ## Character
 
@@ -25,6 +26,9 @@ background were chosen together.
 - Buttons are pills. Cards have radius 24 to 28, tiles 14 to 18, and a sheet 28 at the top.
 - Space groups things before a line or a card does. The gap between groups is at least twice the gap inside
   a group. A card never holds another card.
+- Text and buttons start 24 px from the edge of the phone, and cards 16 px. In the padding of a screen or a sheet a card
+  gets `-mx-2`. `tests/screens/cards.browser.test.tsx` checks it, so a new screen with cards gets a line there.
+- Every button has the default height of `Button`. The main one stands out by its color and width.
 - Settings has one card for each subject: its name, one short text and its controls. A new subject gets a new card.
 - A row that scrolls sideways shows 16 to 32 px of the next item.
 - Touch targets are at least 48 × 48 px with 8 px between them.
@@ -34,9 +38,24 @@ background were chosen together.
 One family, Figtree, with the roles in `src/app.css`: title, heading, section, body and nav. Screens are
 designed and checked at the normal text size of the phone. Sizes are in rem, so they follow a larger one too.
 
+## What a screen says
+
+Every text answers a question that the rest of the screen leaves open.
+
+- A title, a label and its value stand alone. A sentence below them is for what nobody can guess, as "Compared with other items
+  of the same type" below Warmth: `propertyTexts` in `src/lib/copy.ts`.
+- A page shows what it is opened for, with the most useful thing first and the rest as short labels with values. The page of an
+  item starts with when it was last worn. What only Suit up or an import needs is in its form:
+  `src/features/wardrobe/item-details.tsx`.
+- A state is said once. In Adjust, a white tile is worn and a pale one is not, so its text gives only the reason:
+  `src/features/outfit/choices-sheet.tsx`.
+- More than ten words to choose from are grouped under the headings of the wardrobe: `src/features/wardrobe/type-choice.tsx`.
+
 ## Words
 
-- A button starts with a verb and says what happens: "Save 18 items".
+- Write as people talk, with "isn't", "couldn't" and "you": "None of your clean clothes go together."
+- Say what happened, in the fewest words: "Removed from history", "Backup saved to Downloads".
+- A button starts with a verb and says what happens: "Save 18 items", "Leave it out".
 - One thing has one name everywhere.
 - An error says what to do next, and that nothing was lost when that is true.
 - Offer Undo after an action. Ask "Are you sure?" only when it cannot be undone.

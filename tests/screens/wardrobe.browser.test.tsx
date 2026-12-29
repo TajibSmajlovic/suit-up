@@ -16,7 +16,7 @@ test('the wardrobe lists stored items by section, with their drawing and status'
   const sweater = tops.getByRole('listitem').filter({ hasText: 'Navy merino sweater' })
 
   await expect.element(halfZip).toBeVisible()
-  await expect.element(sweater.getByText('In the laundry')).toBeVisible()
+  await expect.element(sweater.getByText('Laundry')).toBeVisible()
 
   const drawing = halfZip.getByRole('presentation')
   await expect.poll(() => widthOf(drawing.element())).toBeGreaterThan(100)
@@ -34,7 +34,7 @@ test('Going out and Casual keep the occasions saved on existing clothes', async 
   await app.getByRole('link', { name: 'Going out', exact: true }).click()
   await expect.element(jacket).not.toBeInTheDocument()
   await shirt.click()
-  await expect.element(app.getByText('For work and going out')).toBeVisible()
+  await expect.element(app.getByText('Work, Going out')).toBeVisible()
 })
 
 test('an item sent to the laundry is found with a filter', async () => {
@@ -43,19 +43,19 @@ test('an item sent to the laundry is found with a filter', async () => {
 
   await app.getByRole('link', { name: 'Rain jacket' }).click()
   await app.getByRole('button', { name: 'To the laundry' }).click()
-  await expect.element(app.getByRole('button', { name: 'It is clean' })).toBeVisible()
+  await expect.element(app.getByRole('button', { name: 'Mark as clean' })).toBeVisible()
   await app.getByRole('link', { name: 'Wardrobe' }).first().click()
 
   await app.getByRole('link', { name: 'Filters' }).click()
   await app.getByRole('button', { name: 'Green', exact: true }).click()
-  await app.getByRole('button', { name: 'In the laundry' }).click()
+  await app.getByRole('button', { name: 'Laundry' }).click()
   await app.getByRole('link', { name: 'Show 1 item' }).click()
 
-  await expect.element(app.getByRole('link', { name: 'Rain jacket In the laundry' })).toBeVisible()
+  await expect.element(app.getByRole('link', { name: 'Rain jacket Laundry' })).toBeVisible()
   await expect.element(app.getByRole('link', { name: 'Green half-zip' })).not.toBeInTheDocument()
 
   await app.getByRole('link', { name: 'Remove the filter Green' }).click()
-  await app.getByRole('link', { name: 'Remove the filter In the laundry' }).click()
+  await app.getByRole('link', { name: 'Remove the filter Laundry' }).click()
   await expect.element(app.getByRole('link', { name: 'Green half-zip' })).toBeVisible()
 })
 

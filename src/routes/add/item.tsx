@@ -41,7 +41,6 @@ function EnterItemScreen() {
     <>
       <BackLink to="/add">{copy.nav.add}</BackLink>
       <h1 className="text-title">{copy.itemForm.enterTitle}</h1>
-      <p className="mt-0.5 text-muted-foreground">{copy.itemForm.enterText}</p>
       <ItemForm start={start} wardrobes={wardrobes} isSaving={isPending} onSave={save} />
     </>
   )

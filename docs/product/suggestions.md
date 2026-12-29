@@ -190,14 +190,14 @@ alternative and adds nothing. Rotation leaves the outfit score, warnings and sho
 
 "Wore it" saves the outfit with its accessories under today's date. The circle on the button fills with a check, and a second tap takes the outfit out again.
 
-- Each item, including an accessory, counts once per calendar day across all occasions. Its page and
-  the sheet on Today show the last day, days in the last 30 including today and days overall. All counts
-  come from confirmed outfits, so removing or restoring one changes the counts too. Again never records wear.
+- Each item, including an accessory, counts once per calendar day across all occasions. Its page and the sheet on Today
+  show the last day, and from the second time also the days in the last 30 including today. The page adds the days
+  overall. All counts come from confirmed outfits, so removing or restoring one changes them too. Again never records wear.
 - There is one outfit for each occasion of a day. Another one replaces it, because the owner put on something else.
 - The outfit counts as the same when its main pieces are the same. The accessories follow the weather, so they may change
   after the tap.
 - The plan for tomorrow has no button yet. It comes in the morning, with the same outfit.
-- The history can remove an outfit, with undo. A deleted item stays counted in its old outfits ("1 item was deleted
+- The history can remove an outfit, with undo. A deleted item stays counted in its old outfits ("1 item has been deleted
   since"), and an outfit is hidden when all of its items are deleted.
 
 ## Accessories
@@ -237,10 +237,10 @@ With shoes or boots, a belt has their color or stays at home. With sneakers, the
 (`BELTS_FOR_BOTTOM`): blue trousers take a blue belt, black and gray ones a black belt, and most others a brown one. A belt that
 matches goes before one that does not, and without a match any belt is fine. A belt is never an accent.
 
-### Automatic, Wear, Without
+### Automatic, Wear, Leave out
 
 Each accessory, the middle layer and the outer layer have three modes: Automatic follows the rules, Wear always adds
-one, and Without never does. Wear prefers an item for this occasion, and takes any clean one when there is none.
+one, and Leave out never does. Wear prefers an item for this occasion, and takes any clean one when there is none.
 A locked black belt means that leather footwear must be black.
 
 ## One day
@@ -249,7 +249,7 @@ Today keeps one plan, in `localStorage`. It holds an outfit for each occasion, w
 day starts empty, with the same occasion.
 
 - **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
-  does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Without** leaves out a layer or an accessory until the next day.
+  does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Leave it out** takes off a layer or an accessory until the next day.
 - **Suit up with this**, on the page of an item, makes an [outfit around it](#an-outfit-around-one-item).
 - **The occasion** is a slider below the outfit. A tap or a drag on it changes the occasion, and so does a swipe to the side
   over the figure.
@@ -272,12 +272,12 @@ a lock as any other: "Again" keeps the item, until it is unlocked. The rules and
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | The item is not for the chosen occasion           | The occasion changes to the first one that it is for, and a message says so             |
 | Something else is locked in its place             | The item takes over that lock                                                           |
-| Its layer or accessory was set to Without         | That choice is taken back                                                               |
+| Its layer or accessory was left out               | That choice is taken back                                                               |
 | Nothing goes with it and with the other locks     | The other locks are taken off, and a message says so                                    |
 | It suits the weather badly, but not impossibly    | The outfit comes, with the usual note that it may feel cold or warm                     |
 | No outfit with it passes, or something is missing | Its page stays open and says why. The outfit on Today does not change                   |
 | It already is in the only outfit that passes      | Today opens with that outfit, and the item is locked                                    |
-| It is in the laundry or stored                    | There is no button. "It is clean" or "Take out" brings it                               |
+| It is in the laundry or stored                    | There is no button. "Mark as clean" or "Take out" brings it                             |
 | It is in another wardrobe                         | There is no button, and its page says to open that wardrobe, because its weather counts |
 
 ### The previous outfit

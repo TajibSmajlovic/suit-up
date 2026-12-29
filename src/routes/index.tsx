@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { AdjustIcon, PreviousIcon, SlidersIcon } from '@/components/icons.tsx'
+import { AdjustIcon, PreviousIcon, SettingsIcon } from '@/components/icons.tsx'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { savePlanMutation } from '@/data/plan.ts'
@@ -74,7 +74,7 @@ function TodayScreen() {
             </div>
           )}
           {wardrobes.length > 1 && (
-            <div className="-mx-2 mt-3">
+            <div className="-mx-3 mt-3">
               <WardrobeOptions
                 wardrobes={wardrobes}
                 items={allItems}
@@ -300,7 +300,7 @@ function SettingsLink() {
         className: 'absolute top-0 -right-3 z-2',
       })}
     >
-      <SlidersIcon />
+      <SettingsIcon />
     </Link>
   )
 }

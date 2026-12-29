@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { BackLink } from '@/components/back-link.tsx'
+import { BottomActions } from '@/components/screen.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
 import { filterItems, wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { FilterChoices } from '@/features/wardrobe/filter-choices.tsx'
@@ -29,24 +30,24 @@ function FiltersScreen() {
         filters={filters}
         onChange={(search) => void navigate({ search, replace: true, resetScroll: false })}
       />
-      <div className="mt-10 flex flex-col gap-1">
-        <Link
-          to="/wardrobe"
-          search={filters}
-          replace
-          className={buttonVariants({ className: 'h-14' })}
-        >
-          {copy.filters.show(filterItems(items, filters).length)}
-        </Link>
+      <BottomActions>
         <Link
           to="/wardrobe"
           search={{ occasion: filters.occasion }}
           replace
-          className={buttonVariants({ variant: 'ghost' })}
+          className={buttonVariants({ variant: 'ghost', className: 'px-4.5' })}
         >
           {copy.filters.clear}
         </Link>
-      </div>
+        <Link
+          to="/wardrobe"
+          search={filters}
+          replace
+          className={buttonVariants({ className: 'grow' })}
+        >
+          {copy.filters.show(filterItems(items, filters).length)}
+        </Link>
+      </BottomActions>
     </>
   )
 }

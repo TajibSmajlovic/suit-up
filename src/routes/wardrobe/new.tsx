@@ -30,7 +30,6 @@ function NewWardrobeScreen() {
     <>
       <BackLink to="/wardrobe">{copy.nav.wardrobe}</BackLink>
       <h1 className="text-title">{copy.wardrobes.add}</h1>
-      <p className="mt-0.5 text-pretty text-muted-foreground">{copy.wardrobes.addText}</p>
       <WardrobeForm isSaving={isPending} onSave={save} />
     </>
   )

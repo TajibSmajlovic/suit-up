@@ -23,7 +23,7 @@ test('an item entered by hand comes back from a backup in another browser', asyn
 
   await otherPage.getByRole('link', { name: 'Wardrobe' }).click()
   await otherPage.getByRole('link', { name: 'Crvena kapa' }).click()
-  await expect(otherPage.getByText('For work and casual wear')).toBeVisible()
+  await expect(otherPage.getByText('Work, Casual')).toBeVisible()
   expect(await widthOfPicture(otherPage)).toBe(width)
 })
 

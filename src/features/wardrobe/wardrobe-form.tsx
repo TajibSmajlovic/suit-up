@@ -40,7 +40,7 @@ export function WardrobeForm({ draft, isSaving, onSave }: WardrobeFormProps) {
         onChange={(event) => setName(event.target.value)}
       />
       <PlaceField place={place} onChange={setPlace} />
-      <Button type="submit" disabled={isSaving} className="mt-5 h-14 w-full">
+      <Button type="submit" disabled={isSaving} className="mt-5 w-full">
         {isMissing ? copy.wardrobes.enterName : copy.itemForm.save}
       </Button>
     </form>

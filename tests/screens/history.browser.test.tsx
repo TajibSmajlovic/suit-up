@@ -22,8 +22,7 @@ test('an outfit that was worn is in the history, until that is undone', async ()
   await expect.element(app.getByRole('button', { name: 'Worn today. Undo' })).toBeVisible()
 
   await app.getByRole('button', { name: 'Brown shoes' }).click()
-  await expect.element(app.getByText('Last worn: today')).toBeVisible()
-  await expect.element(app.getByText('1 of the last 30 days · 1 day total')).toBeVisible()
+  await expect.element(app.getByText('Last worn today', { exact: true })).toBeVisible()
   await app.getByRole('button', { name: 'Close' }).click()
 
   await app.getByRole('link', { name: 'History' }).click()
@@ -46,7 +45,7 @@ test('a worn outfit leads to its items, and can be removed and brought back', as
   await expect.element(app.getByRole('button', { name: /^Going out: / }).first()).toBeVisible()
   await expect.element(app.getByRole('button', { name: /^Casual: / }).first()).toBeVisible()
   await yesterday.getByRole('button', { name: /^Work: Black coat/ }).click()
-  await app.getByRole('button', { name: 'Remove from the history' }).click()
+  await app.getByRole('button', { name: 'Remove from history' }).click()
   await expect.element(yesterday).not.toBeInTheDocument()
 
   await app.getByRole('button', { name: 'Undo' }).click()
@@ -54,8 +53,8 @@ test('a worn outfit leads to its items, and can be removed and brought back', as
   await app.getByRole('link', { name: 'Burgundy sweater' }).click()
 
   await expect.element(app.getByRole('heading', { name: 'Burgundy sweater' })).toBeVisible()
-  await expect.element(app.getByText('Last worn: yesterday')).toBeVisible()
-  await expect.element(app.getByText('9 of the last 30 days · 16 days total')).toBeVisible()
+  await expect.element(app.getByText('Last worn yesterday, on 9 of the last 30 days')).toBeVisible()
+  await expect.element(app.getByText('16 days', { exact: true })).toBeVisible()
 })
 
 test('the wardrobe can show least or most worn footwear first and keeps the sort on Back', async () => {
@@ -67,7 +66,7 @@ test('the wardrobe can show least or most worn footwear first and keeps the sort
   await app.getByRole('link', { name: /^Show .* items/ }).click()
   await expect.element(shoes.first().getByText('Brown shoes')).toBeVisible()
   await shoes.first().click()
-  await expect.element(app.getByText('17 of the last 30 days · 32 days total')).toBeVisible()
+  await expect.element(app.getByText(/on 17 of the last 30 days$/)).toBeVisible()
   await app.getByRole('link', { name: 'Wardrobe' }).first().click()
   await expect.element(shoes.first().getByText('Brown shoes')).toBeVisible()
   await app.getByRole('link', { name: 'Filters' }).click()

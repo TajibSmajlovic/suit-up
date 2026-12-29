@@ -17,13 +17,14 @@ type HistoryListProps = {
 
 export function HistoryList({ days, today, drawing, onPress }: HistoryListProps) {
   return days.map(({ day, outfits }) => (
-    // The browser skips the days that are not on the screen, because a year has thousands of drawings.
+    // The browser skips the days that are not on the screen, because a year has thousands of drawings. It also cuts off
+    // what reaches out of a day, so the day itself is as wide as its cards.
     <section
       key={day}
       aria-labelledby={day}
-      className="[contain-intrinsic-size:auto_12rem] [content-visibility:auto]"
+      className="-mx-2 [contain-intrinsic-size:auto_12rem] [content-visibility:auto]"
     >
-      <h2 id={day} className="pt-6 pb-2.5 text-section first-letter:uppercase">
+      <h2 id={day} className="px-2 pt-6 pb-2.5 text-section first-letter:uppercase">
         {namePastDay(day, today)}
       </h2>
       <ul className="flex flex-col gap-2">
@@ -50,19 +51,19 @@ function OutfitCard({ outfit, drawing, onPress }: OutfitCardProps) {
       onClick={onPress}
       className="w-full press rounded-3xl bg-card px-4 pt-3 pb-4 text-left"
     >
-      <span className="block text-muted-foreground">{copy.occasions[worn.occasion]}</span>
+      <span className="flex items-start justify-between gap-4 text-muted-foreground">
+        {copy.occasions[worn.occasion]}
+        <span className="flex flex-wrap justify-end gap-2">
+          {accessories.map((item) => (
+            <span key={item.id}>{drawing(item, 'h-8 w-9')}</span>
+          ))}
+        </span>
+      </span>
       <span className="mt-2 grid grid-cols-5 gap-1.5">
         {pieces.map((item) => (
           <span key={item.id}>{drawing(item, 'h-20 w-full')}</span>
         ))}
       </span>
-      {accessories.length > 0 && (
-        <span className="mt-3 flex flex-wrap gap-3">
-          {accessories.map((item) => (
-            <span key={item.id}>{drawing(item, 'h-9 w-11')}</span>
-          ))}
-        </span>
-      )}
       {deleted > 0 && (
         <span className="mt-2 block text-sm text-muted-foreground">
           {copy.history.deleted(deleted)}

@@ -17,8 +17,8 @@ and the interface. The import package uses exactly these values.
 | dodatak                              | accessory                                                     |
 | prilika: posao, izlazak, svakodnevno | occasion: Work (`work`), Going out (`date`), Casual (`relax`) |
 | stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored`                          |
-| zaključaj, zamijeni, bez ovoga       | lock, replace, without                                        |
-| automatski, nosim, bez               | automatic, wear, without                                      |
+| zaključaj, zamijeni, bez ovoga       | lock, replace, leave out                                      |
+| automatski, nosim, bez               | automatic, wear, leave out (`without`)                        |
 | plan dana, izbor, zaključano         | plan, choice, locked                                          |
 | večerašnji izlazak                   | going out tonight                                             |
 | ponovo                               | again                                                         |

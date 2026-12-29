@@ -37,9 +37,9 @@ export function ItemComparison(props: ItemComparisonProps) {
       <h1 className="text-title wrap-anywhere">
         {isAlike ? copy.comparison.alikeTitle : current.name}
       </h1>
-      <p className="mt-0.5 text-pretty text-muted-foreground">
-        {isAlike ? copy.comparison.alikeText : copy.comparison.changedText}
-      </p>
+      {!isAlike && (
+        <p className="mt-0.5 text-pretty text-muted-foreground">{copy.comparison.changedText}</p>
+      )}
 
       <div className="-mx-2 mt-4 grid grid-cols-2 gap-2">
         <Side title={copy.comparison.yours} name={current.name} note={place}>
@@ -74,10 +74,10 @@ export function ItemComparison(props: ItemComparisonProps) {
       </table>
 
       <BottomActions>
-        <Button className="h-14 w-full" onClick={onKeep}>
+        <Button className="w-full" onClick={onKeep}>
           {isAlike ? copy.comparison.isSame : copy.comparison.keep}
         </Button>
-        <Button variant="secondary" className="h-14 w-full" onClick={onAccept}>
+        <Button variant="secondary" className="w-full" onClick={onAccept}>
           {isAlike ? copy.comparison.isAnother : copy.comparison.take}
         </Button>
       </BottomActions>

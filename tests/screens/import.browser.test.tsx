@@ -19,7 +19,7 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await app.getByRole('button', { name: 'Family home 5 items' }).click()
 
   await app.getByRole('link', { name: /^Light blue cotton shirt/ }).click()
-  await app.getByRole('button', { name: 'It is the same, skip it' }).click()
+  await app.getByRole('button', { name: 'It’s the same, skip it' }).click()
   await app.getByRole('link', { name: /^Navy umbrella/ }).click()
   await app.getByRole('button', { name: 'Keep mine' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
@@ -51,7 +51,7 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await app.getByRole('button', { name: 'Family home, choose another wardrobe' }).click()
   await app.getByRole('button', { name: 'City flat 25 items' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
-  await expect.element(app.getByText(/^Warmth: medium/)).toBeVisible()
+  await expect.element(app.getByText('Medium', { exact: true })).toBeVisible()
 })
 
 test('what is changed in the wardrobe during a review is still there after it', async () => {
@@ -73,7 +73,7 @@ test('what is changed in the wardrobe during a review is still there after it', 
   await app.getByRole('textbox', { name: 'Name' }).fill('My coat')
   await app.getByRole('button', { name: 'Save' }).click()
   await app.getByRole('button', { name: 'To the laundry' }).click()
-  await expect.element(app.getByRole('button', { name: 'It is clean' })).toBeVisible()
+  await expect.element(app.getByRole('button', { name: 'Mark as clean' })).toBeVisible()
 
   await app.getByRole('link', { name: 'Add' }).click()
   await app.getByRole('link', { name: 'Continue the review' }).click()
@@ -81,8 +81,8 @@ test('what is changed in the wardrobe during a review is still there after it', 
   await expect.element(app.getByText(/^\d+ items are saved$/)).toBeVisible()
 
   await app.getByRole('link', { name: 'Wardrobe' }).click()
-  await app.getByRole('link', { name: 'My coat In the laundry' }).click()
-  await expect.element(app.getByText(/^Warmth: medium/)).toBeVisible()
+  await app.getByRole('link', { name: 'My coat Laundry' }).click()
+  await expect.element(app.getByText('Medium', { exact: true })).toBeVisible()
   const picture = app.getByRole('main').getByRole('presentation')
   await expect.element(picture).toHaveProperty('naturalWidth', await widthOf(otherDrawing))
 })
@@ -106,10 +106,10 @@ test('all changes are taken at once, and one of them can still be turned down', 
 
   await app.getByRole('link', { name: 'Wardrobe' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
-  await expect.element(app.getByText(/^Warmth: medium/)).toBeVisible()
+  await expect.element(app.getByText('Medium', { exact: true })).toBeVisible()
   await app.getByRole('link', { name: 'Wardrobe' }).first().click()
   await app.getByRole('link', { name: 'Navy umbrella' }).click()
-  await expect.element(app.getByText('Umbrella · Synthetic')).toBeVisible()
+  await expect.element(app.getByText('Synthetic')).toBeVisible()
 })
 
 test('Undo brings an item back to the review', async () => {
@@ -154,7 +154,7 @@ test('a file that is not a package is refused', async () => {
   await pickPackage(app, new Blob(['holiday photos']))
 
   await expect
-    .element(app.getByRole('heading', { name: 'This package cannot be read' }))
+    .element(app.getByRole('heading', { name: 'This package can’t be read' }))
     .toBeVisible()
 })
 

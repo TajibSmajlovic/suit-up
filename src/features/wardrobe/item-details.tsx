@@ -4,10 +4,9 @@ import { useState, type ReactNode } from 'react'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { canHave } from '@/domain/item-draft.ts'
-import type { Item, ItemStatus } from '@/domain/item.ts'
-import { copy, joinFacts } from '@/lib/copy.ts'
-import { formatDay } from '@/lib/format-day.ts'
-import { blazerFit } from '@/lib/value-text.ts'
+import { OCCASIONS, type Item, type ItemStatus } from '@/domain/item.ts'
+import { copy } from '@/lib/copy.ts'
+import { valueText } from '@/lib/value-text.ts'
 
 import { ItemDrawing, ItemPhoto, ItemPicture } from './item-picture.tsx'
 import { ItemStatusLabel } from './item-status-label.tsx'
@@ -15,9 +14,10 @@ import { SwitchField } from './property-field.tsx'
 
 type ItemDetailsProps = {
   item: Item
-  /** Its wardrobe, when there are several. */
-  place: Readonly<{ name: string; isOpen: boolean }> | undefined
+  /** The name of its wardrobe, when that is not the open one. */
+  otherWardrobe: string | undefined
   wear: ReactNode
+  daysWorn: number | undefined
   /** Nothing for an item that cannot be worn now. */
   onSuitUp: (() => void) | undefined
   onStatusChange: (status: ItemStatus) => void
@@ -25,12 +25,13 @@ type ItemDetailsProps = {
 }
 
 export function ItemDetails(props: ItemDetailsProps) {
-  const { item, place, wear, onSuitUp, onStatusChange, onGraphicChange } = props
+  const { item, otherWardrobe, wear, daysWorn } = props
+  const { onSuitUp, onStatusChange, onGraphicChange } = props
   const [showsPhoto, setShowsPhoto] = useState(false)
   const { drawingId, photoId } = item
   const hasSwitch = canHave(item.type, 'hasGraphic')
-  // The switch has to be seen without scrolling.
-  const height = hasSwitch ? 'h-[30dvh]' : 'h-[38dvh]'
+  // The facts and the switch have to be seen without scrolling.
+  const height = hasSwitch ? 'h-[24dvh]' : 'h-[30dvh]'
 
   return (
     <>
@@ -56,12 +57,18 @@ export function ItemDetails(props: ItemDetailsProps) {
         <div className="min-w-0 flex-1">
           <h1 className="text-heading wrap-anywhere">{item.name}</h1>
           <ItemStatusLabel status={item.status} />
-          <Facts item={item} place={place} wear={wear} />
+          <p className="text-pretty text-muted-foreground">{wear}</p>
+          {otherWardrobe && item.status === 'clean' && (
+            <p className="mt-1 text-pretty">{copy.item.closedWardrobe(otherWardrobe)}</p>
+          )}
         </div>
       </div>
 
+      <Facts item={item} daysWorn={daysWorn} />
+      {item.notes && <p className="mt-4 wrap-anywhere">{item.notes}</p>}
+
       {hasSwitch && (
-        <div className="mt-3">
+        <div className="mt-2">
           <SwitchField
             label={copy.properties.hasGraphic}
             isOn={item.hasGraphic === true}
@@ -105,39 +112,37 @@ function SmallPicture({ label, onPress, children }: SmallPictureProps) {
   )
 }
 
-function Facts({ item, place, wear }: Pick<ItemDetailsProps, 'item' | 'place' | 'wear'>) {
-  const { formality, occasions, brand, material, purchaseDate, notes, status } = item
-  const kind = [copy.types[item.type], material && copy.materials[material], brand]
-  const weather = [
-    'warmth' in item && copy.item.warmth(copy.warmths[item.warmth]),
-    'waterproofing' in item && copy.waterproofings[item.waterproofing],
-  ]
-  const level = [copy.item.formality(formality), copy.formalities[formality].name]
+/** What is worth knowing at a glance. The rest is in its form. */
+function Facts({ item, daysWorn }: Pick<ItemDetailsProps, 'item' | 'daysWorn'>) {
+  const { facts } = copy.item
+  const rows = [
+    [copy.properties.warmth, valueText('warmth', item)],
+    [facts.rain, valueText('waterproofing', item)],
+    [copy.properties.formality, copy.formalities[item.formality].name],
+    [
+      copy.properties.occasions,
+      item.occasions.length === OCCASIONS.length
+        ? copy.filters.everyOccasion
+        : valueText('occasions', item),
+    ],
+    [copy.properties.material, valueText('material', item)],
+    [copy.properties.brand, item.brand],
+    [copy.properties.purchaseDate, valueText('purchaseDate', item)],
+    [facts.wornInTotal, daysWorn && copy.item.days(daysWorn)],
+  ] as const
 
   return (
-    <div className="mt-1 wrap-anywhere">
-      <p>{joinFacts(kind)}</p>
-      <p>{joinFacts(weather)}</p>
-      {(item.type === 'jacket' || item.type === 'coat') && (
-        <p>{copy.item.overBlazer(copy.blazerFit[blazerFit(item.fitsOverBlazer)])}</p>
+    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 wrap-anywhere">
+      {rows.map(
+        ([name, value]) =>
+          value && (
+            <div key={name}>
+              <dt className="text-sm text-muted-foreground">{name}</dt>
+              <dd className="font-semibold">{value}</dd>
+            </div>
+          ),
       )}
-      <p>{joinFacts(level)}</p>
-      <p className="text-muted-foreground">
-        {copy.item.occasions(occasions.map((occasion) => copy.occasionsInText[occasion]))}
-      </p>
-      {place && (
-        <p className="text-pretty text-muted-foreground">
-          {place.isOpen || status !== 'clean'
-            ? copy.item.wardrobe(place.name)
-            : copy.item.closedWardrobe(place.name)}
-        </p>
-      )}
-      <p className="text-muted-foreground">{wear}</p>
-      {purchaseDate && (
-        <p className="text-muted-foreground">{copy.item.bought(formatDay(purchaseDate))}</p>
-      )}
-      {notes && <p className="mt-3">{notes}</p>}
-    </div>
+    </dl>
   )
 }
 

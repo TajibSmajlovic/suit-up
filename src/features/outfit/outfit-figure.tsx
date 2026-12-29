@@ -25,6 +25,12 @@ const NAMES: Record<Slot, { side: Side; at: number }> = {
   gloves: { side: 'left', at: 310 },
   bag: { side: 'left', at: 380 },
 }
+/** The dark label of a locked piece ends before the edge of the phone, and its text stays in line with the others. */
+const LOCKED: Record<Side, string> = {
+  left: 'ml-2 bg-primary text-primary-foreground',
+  right: 'mr-2 bg-primary text-primary-foreground',
+}
+
 /** Below the last name on the left. */
 const FEET = 580
 
@@ -90,7 +96,7 @@ function Names({ side, figureHeight, items, locked, onPress }: NamesProps) {
           <button
             type="button"
             onClick={() => onPress(item)}
-            className={`min-h-12 max-w-full press rounded-xl px-1.5 py-0.5 text-sm font-medium ${side === 'left' ? 'self-end text-right' : 'self-start text-left'} ${isLocked(item) ? 'bg-primary text-primary-foreground' : ''}`}
+            className={`min-h-12 max-w-full press rounded-xl px-1.5 py-0.5 text-sm font-medium ${side === 'left' ? 'self-end text-right' : 'self-start text-left'} ${isLocked(item) ? LOCKED[side] : ''}`}
           >
             <span className="line-clamp-3 wrap-anywhere">
               {isLocked(item) && (

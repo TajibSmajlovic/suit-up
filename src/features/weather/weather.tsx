@@ -76,7 +76,12 @@ export function WeatherCorner(props: WeatherCornerProps) {
           <Note>
             {outlook ? copy.weather.outdated(formatMoment(receivedAt)) : copy.weather.failed}
           </Note>
-          <Button variant="secondary" disabled={isFetching} onClick={retry} className="mt-3">
+          <Button
+            variant="secondary"
+            disabled={isFetching}
+            onClick={retry}
+            className="mt-3 bg-background"
+          >
             {copy.error.action}
           </Button>
         </>

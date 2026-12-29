@@ -124,7 +124,7 @@ function OpenItems({ review }: { review: OpenReview }) {
       />
       {ready.length > 0 && (
         <BottomActions>
-          <Button className="h-14 w-full" disabled={saving.isPending} onClick={save}>
+          <Button className="w-full" disabled={saving.isPending} onClick={save}>
             {copy.review.save(ready.length)}
           </Button>
         </BottomActions>
@@ -134,22 +134,14 @@ function OpenItems({ review }: { review: OpenReview }) {
 }
 
 function Summary({ steps, skipped }: { steps: readonly ReviewStep[]; skipped: number }) {
-  const questions = steps.filter(({ kind }) => kind === 'alike' || kind === 'changed').length
-  const incomplete = steps.filter(({ kind }) => kind === 'incomplete').length
-  const unsure = steps.filter((step) => step.kind === 'ready' && step.unsure.length > 0).length
+  const waiting = steps.filter((step) => step.kind !== 'ready' || step.unsure.length > 0).length
   const sentences = [
-    questions > 0 && copy.review.questions(questions),
-    incomplete > 0 && copy.review.incomplete(incomplete),
-    unsure > 0 && copy.review.unsure(unsure),
+    waiting > 0 && copy.review.needALook(waiting),
     skipped > 0 && copy.review.skipped(skipped),
-  ].filter((sentence) => sentence !== false)
+  ]
 
   return (
-    <ul className="mt-1 text-pretty text-muted-foreground">
-      {sentences.map((sentence) => (
-        <li key={sentence}>{sentence}</li>
-      ))}
-    </ul>
+    <p className="mt-1 text-pretty text-muted-foreground">{sentences.filter(Boolean).join(' ')}</p>
   )
 }
 
@@ -193,7 +185,6 @@ function Finished() {
   return (
     <EmptyState
       title={copy.review.done.title}
-      text={copy.review.done.text}
       action={
         <Link to="/wardrobe" className={buttonVariants()}>
           {copy.review.done.action}

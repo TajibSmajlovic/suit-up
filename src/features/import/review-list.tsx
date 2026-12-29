@@ -43,7 +43,7 @@ export function ReviewList({ entries, onConfirm, onTakeAll }: ReviewListProps) {
           {copy.review.takeAll}
         </Button>
       )}
-      <ul className="-mx-3 flex flex-col gap-1">
+      <ul className="-mx-2 flex flex-col gap-1">
         {group.entries.map((entry) => (
           <Row key={entry.draft.id} {...entry} onConfirm={onConfirm} />
         ))}
@@ -60,7 +60,7 @@ function Row({ draft, step, picture, note, onConfirm }: RowProps) {
   const needsAnswer = isUnsure || step.kind !== 'ready'
 
   return (
-    <li className={`flex items-center rounded-2xl ${needsAnswer ? 'bg-card' : ''}`}>
+    <li className={`flex items-center rounded-3xl ${needsAnswer ? 'bg-card' : ''}`}>
       <Link
         to="/add/review/$itemId"
         params={{ itemId: draft.id }}
