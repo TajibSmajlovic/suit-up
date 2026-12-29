@@ -10,6 +10,7 @@ the map, the checks, the running app and the plans. Read this when you change on
 | Boundaries     | `tools/lint/architecture.ts`, `.oxlintrc.json`                                              | `tests/architecture/architecture.test.ts`                                                                         |
 | Design tokens  | `tools/lint/design-tokens.ts`                                                               | `tests/theme/design-tokens.test.ts`                                                                               |
 | Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                                      |
+| Pull requests  | `.github/workflows/ci.yml`, the same checks in three parts at once                          | `CI passed` on the pull request                                                                                   |
 | Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                                                |
 | Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type and status, never in the real wardrobe, never in a production build                    |
 | Procedures     | `.agents/skills/`. `.claude/skills` is one link to that folder, so nothing is written twice | `pnpm docs:check` reads them too                                                                                  |
@@ -24,6 +25,21 @@ the map, the checks, the running app and the plans. Read this when you change on
 - Prove a new check by planting the mistake it is for, and watch it fail.
 - The runner has no exceptions list. Fix the finding, or change the rule for everyone.
 - Keep `pnpm check` under 15 seconds. A slow check gets skipped.
+
+## Pull requests
+
+CI runs `pnpm verify` in three parts, on a machine each: `code`, `screens` and `production`. A new step goes into one of
+them in `scripts/verify.ts`, so it runs here and there. More parts would not be faster: each one installs everything first.
+
+- `CI passed` is the only check that GitHub requires. It passes when every part does.
+- The repository needs a ruleset for `master`: changes come in only through a pull request that is up to date with `master`
+  and has `CI passed`, and nobody can bypass it. It asks for no approval, because an agent works with the owner's account and GitHub lets nobody
+  approve their own pull request. The owner merges.
+- A failed part keeps its screenshots and traces for 7 days, at the bottom of the run's page.
+- CI runs the checks as the pull request leaves them, so a weakened check passes too. That is why the template asks for
+  changes to the checks.
+- The repository is public, and CI looks only after a push. `.gitignore` therefore keeps out every picture and zip that it
+  does not name, and `scripts/check-private.ts` finds one that was added by force.
 
 ## Real and mock data
 
@@ -50,7 +66,6 @@ one: with `?mock=full` most of it is already there, and with `?mock=empty` all o
   which file it loaded.
 - **Storybook.** With a handful of components, mock mode and the browser tests show every state. It pays off
   when one component has many states of its own.
-- **Continuous integration.** There is no remote repository. When there is one, it runs `pnpm verify`.
 - **Logs, metrics and traces of a server.** There is no server. The browser log is in `pnpm agent:logs`.
 - **Scheduled cleanup.** Run `pnpm agent:gc` when a piece of work ends.
 - **Quality scores by area.** The app is small enough to review as a whole. Known gaps are in the

@@ -8,3 +8,18 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 .env*
+
+# The owner's photos and backups stay out of the repository, so every picture and zip in it is named here.
+*.avif
+*.gif
+*.heic
+*.heif
+*.jpeg
+*.jpg
+*.png
+*.webp
+*.zip
+!/public/icon-192.png
+!/public/icon-512.png
+!/src/assets/style-sample.png
+!/src/data/old-backups/version-*.zip

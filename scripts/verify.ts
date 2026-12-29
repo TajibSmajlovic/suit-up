@@ -1,5 +1,6 @@
 /**
  * `check` runs every fast check at once. `full` adds the production build and its tests.
+ * CI runs `code`, `screens` and `production` on a machine each, which together are `full`.
  * A passing step prints one line, a failing step prints its whole output.
  */
 import { spawn } from 'node:child_process'
@@ -17,7 +18,7 @@ const ROUTES: Step = {
   hint: 'Run it again: the route tree is rebuilt now.',
 }
 
-const FAST_STEPS: readonly Step[] = [
+const CODE: readonly Step[] = [
   { name: 'format', command: pnpm('format:check'), hint: 'Run `pnpm format`.' },
   {
     name: 'lint',
@@ -31,8 +32,19 @@ const FAST_STEPS: readonly Step[] = [
     hint: 'Delete what nothing uses, or stop exporting it.',
   },
   { name: 'docs', command: pnpm('docs:check'), hint: 'Follow the Fix in each message.' },
-  { name: 'tests', command: pnpm('test'), hint: 'Run one file with `pnpm test path/to/file`.' },
+  { name: 'private', command: pnpm('private:check'), hint: 'Follow the Fix in the message.' },
+  {
+    name: 'rules',
+    command: pnpm('test', '--project', 'node'),
+    hint: 'Run one file with `pnpm test path/to/file`.',
+  },
 ]
+
+const SCREENS: Step = {
+  name: 'screens',
+  command: pnpm('test', '--project', 'browser'),
+  hint: 'Run one file with `pnpm test path/to/file`.',
+}
 
 const BUILD: Step = {
   name: 'build',
@@ -42,17 +54,26 @@ const BUILD: Step = {
 
 const PRODUCTION: Step = {
   name: 'production',
-  command: pnpm('test:e2e', '--trace', 'off'),
+  // A trace slows every test down, and only CI has no other way to look at a failure.
+  command: pnpm('test:e2e', ...(process.env['CI'] ? [] : ['--trace', 'off'])),
   hint: 'Run `pnpm test:e2e` to keep a trace of the failure in test-results/.',
 }
 
-const isFull = process.argv[2] === 'full'
+/** What runs at once in each part. The tests of the production build follow when it is built. */
+const PARTS = new Map<string | undefined, readonly Step[]>([
+  ['code', CODE],
+  ['screens', [SCREENS]],
+  ['production', [BUILD]],
+  ['check', [...CODE, SCREENS]],
+  ['full', [...CODE, SCREENS, BUILD]],
+])
+
+const steps = PARTS.get(process.argv[2])
+if (!steps) throw new Error(`Name a part: ${[...PARTS.keys()].join(', ')}.`)
+
 const startedAt = performance.now()
 
-const results = [
-  await run(ROUTES),
-  ...(await Promise.all([...FAST_STEPS.map(run), ...(isFull ? [run(BUILD)] : [])])),
-]
+const results = [await run(ROUTES), ...(await Promise.all(steps.map(run)))]
 const buildPassed = results.some(({ step, passed }) => step === BUILD && passed)
 if (buildPassed) results.push(await run(PRODUCTION))
 

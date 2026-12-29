@@ -16,6 +16,7 @@
     "typecheck": "tsc --build",
     "unused": "knip",
     "docs:check": "node scripts/check-docs.ts",
+    "private:check": "node scripts/check-private.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
