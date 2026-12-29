@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as AddIndexRouteImport } from './routes/add/index'
-import { Route as AddAiRouteImport } from './routes/add/ai'
 import { Route as AddItemRouteImport } from './routes/add/item'
 import { Route as WardrobeIndexRouteImport } from './routes/wardrobe/index'
 import { Route as WardrobeItemIdRouteRouteImport } from './routes/wardrobe/$itemId/route'
@@ -44,11 +43,6 @@ const SettingsRoute = SettingsRouteImport.update({
 const AddIndexRoute = AddIndexRouteImport.update({
   id: '/add/',
   path: '/add/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AddAiRoute = AddAiRouteImport.update({
-  id: '/add/ai',
-  path: '/add/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AddItemRoute = AddItemRouteImport.update({
@@ -112,7 +106,6 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/wardrobe/$itemId': typeof WardrobeItemIdRouteRouteWithChildren
-  '/add/ai': typeof AddAiRoute
   '/add/item': typeof AddItemRoute
   '/wardrobe/edit': typeof WardrobeEditRoute
   '/wardrobe/filters': typeof WardrobeFiltersRoute
@@ -129,7 +122,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
-  '/add/ai': typeof AddAiRoute
   '/add/item': typeof AddItemRoute
   '/wardrobe/edit': typeof WardrobeEditRoute
   '/wardrobe/filters': typeof WardrobeFiltersRoute
@@ -148,7 +140,6 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/wardrobe/$itemId': typeof WardrobeItemIdRouteRouteWithChildren
-  '/add/ai': typeof AddAiRoute
   '/add/item': typeof AddItemRoute
   '/wardrobe/edit': typeof WardrobeEditRoute
   '/wardrobe/filters': typeof WardrobeFiltersRoute
@@ -168,7 +159,6 @@ export interface FileRouteTypes {
     | '/history'
     | '/settings'
     | '/wardrobe/$itemId'
-    | '/add/ai'
     | '/add/item'
     | '/wardrobe/edit'
     | '/wardrobe/filters'
@@ -185,7 +175,6 @@ export interface FileRouteTypes {
     | '/'
     | '/history'
     | '/settings'
-    | '/add/ai'
     | '/add/item'
     | '/wardrobe/edit'
     | '/wardrobe/filters'
@@ -203,7 +192,6 @@ export interface FileRouteTypes {
     | '/history'
     | '/settings'
     | '/wardrobe/$itemId'
-    | '/add/ai'
     | '/add/item'
     | '/wardrobe/edit'
     | '/wardrobe/filters'
@@ -222,7 +210,6 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   SettingsRoute: typeof SettingsRoute
   WardrobeItemIdRouteRoute: typeof WardrobeItemIdRouteRouteWithChildren
-  AddAiRoute: typeof AddAiRoute
   AddItemRoute: typeof AddItemRoute
   WardrobeEditRoute: typeof WardrobeEditRoute
   WardrobeFiltersRoute: typeof WardrobeFiltersRoute
@@ -262,13 +249,6 @@ declare module '@tanstack/react-router' {
       path: '/add'
       fullPath: '/add/'
       preLoaderRoute: typeof AddIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/add/ai': {
-      id: '/add/ai'
-      path: '/add/ai'
-      fullPath: '/add/ai'
-      preLoaderRoute: typeof AddAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/add/item': {
@@ -369,7 +349,6 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   SettingsRoute: SettingsRoute,
   WardrobeItemIdRouteRoute: WardrobeItemIdRouteRouteWithChildren,
-  AddAiRoute: AddAiRoute,
   AddItemRoute: AddItemRoute,
   WardrobeEditRoute: WardrobeEditRoute,
   WardrobeFiltersRoute: WardrobeFiltersRoute,

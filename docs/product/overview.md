@@ -27,7 +27,7 @@ point, and the owner may still change it.
 | Suit up  | The middle button, on every screen. It leads to the suggestion, "Again" makes the next one, and "Stop" ends the spin of the clothes                                                         |
 | Wardrobe | The clothes of the open wardrobe, by section, with filters by color, occasion and status. Its title leads to the other wardrobes, and there clothes are moved                               |
 | Item     | Drawing, photo, properties, wardrobe and last worn. From here an outfit is made around the item, or it is edited, sent to the laundry, stored or deleted                                    |
-| Add      | Import a package, add one item with an AI prompt, or enter it by hand                                                                                                                       |
+| Add      | Import a package, or enter one item by hand                                                                                                                                                 |
 | History  | What was worn and when                                                                                                                                                                      |
 | Settings | The hours usually spent outside, and backup                                                                                                                                                 |
 

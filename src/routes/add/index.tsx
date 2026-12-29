@@ -22,7 +22,6 @@ function AddScreen() {
   const opening = useMutation(openPackageMutation)
   const navigate = Route.useNavigate()
   const waitingCount = review?.items.length ?? 0
-  const other = buttonVariants({ variant: 'secondary', className: 'flex-1 px-4' })
 
   function cardState() {
     if (opening.isPending) return 'reading'
@@ -54,14 +53,12 @@ function AddScreen() {
         }
       />
       <h2 className="mt-8 text-section">{copy.add.one}</h2>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <Link to="/add/ai" className={other}>
-          {copy.add.withAi}
-        </Link>
-        <Link to="/add/item" className={other}>
-          {copy.add.enter}
-        </Link>
-      </div>
+      <Link
+        to="/add/item"
+        className={buttonVariants({ variant: 'secondary', className: 'mt-3 px-5' })}
+      >
+        {copy.add.enter}
+      </Link>
     </Screen>
   )
 }

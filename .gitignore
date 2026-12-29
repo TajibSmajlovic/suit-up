@@ -21,5 +21,4 @@ playwright-report/
 *.zip
 !/public/icon-192.png
 !/public/icon-512.png
-!/src/assets/style-sample.png
 !/src/data/old-backups/version-*.zip

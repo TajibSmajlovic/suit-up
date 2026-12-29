@@ -8,14 +8,12 @@ import {
   type FigurePlace,
   type ItemId,
 } from './item.ts'
-import { parseJson } from './parse-json.ts'
 
 /** Far above any real wardrobe, and low enough that a broken file cannot stop the phone. */
 export const MOST_ITEMS = 2000
 
 const rules = everyProperty.shape
 
-/** Item details from a package or a pasted description, including the wearer's own answers. */
 const descriptionSchema = z.object({
   name: rules.name.exactOptional(),
   type: rules.type.exactOptional(),
@@ -40,7 +38,7 @@ export const DESCRIBED_PROPERTIES = descriptionSchema.keyof().options
 
 export type DescribedProperty = (typeof DESCRIBED_PROPERTIES)[number]
 
-export type Description = Readonly<{
+type Description = Readonly<{
   /** Only what could be read. A property that is missing here still has to be filled in. */
   properties: z.infer<typeof descriptionSchema>
   /** What the AI was not sure of, and what it wrote in a way the app does not know. */
@@ -86,19 +84,6 @@ export function parsePackage(contents: unknown): PackagedItem[] | undefined {
   })
 }
 
-/**
- * Finds the properties in what an AI wrote, also when there is other text around them.
- *
- * @returns nothing when there are none.
- */
-export function parseAnswer(text: string): Description | undefined {
-  // The prompt asks for one object, and none of its values is an object.
-  const [json = ''] = text.match(/\{[^{}]*\}/) ?? []
-  const description = describe(z.looseObject({}).catch({}).parse(parseJson(json)))
-
-  return Object.keys(description.properties).length > 0 ? description : undefined
-}
-
 function describe(fields: Readonly<Record<string, unknown>>): Description {
   const given = Object.fromEntries(
     DESCRIBED_PROPERTIES.flatMap((property) => {
@@ -112,7 +97,6 @@ function describe(fields: Readonly<Record<string, unknown>>): Description {
   const readable = Object.entries(given).filter(([property]) => !unreadable.has(property))
   const properties = descriptionSchema.parse(Object.fromEntries(readable))
 
-  // The second color is always another one.
   if (properties.secondaryColor === properties.primaryColor) delete properties.secondaryColor
 
   const needsReview = z.array(z.unknown()).catch([]).parse(fields['needsReview'])

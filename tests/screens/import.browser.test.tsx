@@ -158,37 +158,6 @@ test('a file that is not a package is refused', async () => {
     .toBeVisible()
 })
 
-test('the answer of an AI becomes an item', async () => {
-  const app = await openApp('/add/ai')
-  const drawing = await shrinkPicture(mockDrawing('navy-half-zip'))
-  if (!drawing) throw new Error('The drawing cannot be opened.')
-
-  // The browser of the tests does not let the app read what was copied, so it asks for the text.
-  await app.getByRole('button', { name: 'Paste the properties' }).click()
-  const answer = app.getByRole('textbox', { name: 'Paste the answer here' })
-  await answer.fill('Sure, I can do that!')
-  await expect.element(app.getByText(/^This is not an answer to the prompt/)).toBeVisible()
-  await answer.fill(ANSWER)
-  await expect.element(app.getByText('The app has read them.')).toBeVisible()
-  await app.getByLabelText('Choose the drawing').upload(new File([drawing], 'drawing.png'))
-  await app.getByRole('button', { name: 'Check the item' }).click()
-
-  await expect.element(app.getByRole('button', { name: 'Material Check Wool' })).toBeVisible()
-  await app.getByRole('button', { name: 'Save' }).click()
-  await expect.element(app.getByRole('heading', { name: 'Teget polu-zip' })).toBeVisible()
-  await expect.element(app.getByText('Half-zip · Wool')).toBeVisible()
-})
-
-const ANSWER = `Here are the properties:
-\`\`\`json
-{
-  "name": "Teget polu-zip", "type": "half-zip", "primaryColor": "navy", "secondaryColor": null,
-  "pattern": "solid", "material": "wool", "warmth": "medium", "formality": 3,
-  "occasions": ["work", "date"], "needsReview": ["material"]
-}
-\`\`\`
-And this is the drawing.`
-
 type App = Awaited<ReturnType<typeof openApp>>
 
 const pickPackage = (app: App, file: Blob) =>

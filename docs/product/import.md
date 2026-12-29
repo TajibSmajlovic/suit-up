@@ -58,8 +58,6 @@ refused as a whole.
 Pictures need at most 1000 px on the longer side, because the app makes them that small anyway. The limits against a
 broken or hostile file are in `src/data/zip-file.ts`.
 
-A single item pasted from an AI is one of these objects without `id`, `drawing` and `photo`.
-
 ## The flow
 
 1. The owner picks the file on Add. If it cannot be read, the app says so and the wardrobe stays as it was.
@@ -117,6 +115,5 @@ the package says nothing about stays as the owner has it.
 
 ## One item
 
-"With your AI" gives [the AI prompt](ai-prompt.md) and the style sample. The owner sends them to an AI with a photo, then
-chooses the drawing and pastes the answer. The item opens as a form with the questions of the AI marked, and is saved
-from there. "Enter it yourself" opens the same form empty.
+One new item comes as a package with one item, so it has its drawing and its questions as all others. "Enter it yourself" on
+Add opens an empty form for it, with a photo as its picture.

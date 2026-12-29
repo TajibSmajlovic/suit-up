@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { parseAnswer, parsePackage } from './package.ts'
+import { parsePackage } from './package.ts'
 
 const jacket = {
   id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
@@ -78,6 +78,12 @@ test('a jacket can explicitly rule out blazers in a package', () => {
   expect(unsure?.unsure).toContain('fitsOverBlazer')
 })
 
+test('a second color that repeats the first one is left out', () => {
+  const [item] = parsePackage({ version: 1, items: [{ ...jacket, secondaryColor: 'black' }] }) ?? []
+
+  expect(item?.properties).not.toHaveProperty('secondaryColor')
+})
+
 test('an id counts once, and only when it is an id', () => {
   const items = parsePackage({
     version: 1,
@@ -95,37 +101,3 @@ test.for([
 ])('%s is not a package', ([, contents]) => {
   expect(parsePackage(contents)).toBeUndefined()
 })
-
-test('the properties are found in the whole answer of an AI', () => {
-  const answer = `Evo svojstava:
-
-\`\`\`json
-{
-  "name": "Plava košulja",
-  "type": "shirt",
-  "primaryColor": "blue",
-  "secondaryColor": "blue",
-  "occasions": ["work"],
-  "needsReview": ["material"]
-}
-\`\`\`
-
-Now the drawing {as you asked}.`
-
-  expect(parseAnswer(answer)).toEqual({
-    properties: {
-      name: 'Plava košulja',
-      type: 'shirt',
-      primaryColor: 'blue',
-      occasions: ['work'],
-    },
-    unsure: ['material'],
-  })
-})
-
-test.for(['', 'Plava košulja', '{ "name": "Plava', '{ "title": "Plava košulja" }', '[1]'])(
-  '%j is not an answer',
-  (text) => {
-    expect(parseAnswer(text)).toBeUndefined()
-  },
-)

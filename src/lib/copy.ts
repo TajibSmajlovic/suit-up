@@ -423,7 +423,6 @@ export const copy = {
       choose: 'Import another package',
     },
     one: 'Just one item',
-    withAi: 'With your AI',
     enter: 'Enter it yourself',
   },
   review: {
@@ -482,27 +481,6 @@ export const copy = {
     keep: 'Keep mine',
     take: 'Use the one from the package',
     kept: (name: string) => `“${name}” stays as it was`,
-  },
-  ai: {
-    title: 'One item with your AI',
-    text: 'Any AI that can see and draw pictures works.',
-    copy: {
-      title: 'Copy the prompt',
-      text: 'Send it to your AI with a photo of the item and the style sample.',
-      copied: 'It is copied. Send it to your AI with a photo of the item and the style sample.',
-    },
-    sample: 'Save the style sample',
-    draw: { title: 'Choose the drawing', text: 'The picture that the AI made.' },
-    paste: {
-      title: 'Paste the properties',
-      text: 'The text that the AI wrote with the drawing.',
-      pasted: 'The app has read them.',
-      wrong:
-        'This is not an answer to the prompt. Copy the whole answer in the AI, then try again.',
-      again: 'Paste again',
-      byHand: 'Paste the answer here',
-    },
-    check: 'Check the item',
   },
   history: {
     title: 'History',
