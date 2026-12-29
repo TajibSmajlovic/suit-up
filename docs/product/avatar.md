@@ -29,10 +29,14 @@ We draw the pieces ourselves and send them in a [package](import.md#the-file). A
 
 From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat, gloves, watch, bag, umbrella.
 
-- Under a sweater, a blazer, a jacket or a coat, the sleeves of what is below are hidden. Otherwise they
-  show between the arm and the body.
+- Under a sweater, a blazer, a jacket or a coat, the sleeves and the shoulders of what is below are hidden. Otherwise they
+  show between the arm and the body, or as a thin edge above the shoulder.
 - A vest has no sleeves, so those of the top below it show.
 - A top is tucked into the trousers. A turtleneck falls over them, unless a sweater or a blazer is over it.
+- The cuffs of the gloves go into the sleeve of a jacket or a coat, and over the narrow one of a shirt or a sweater.
+- A scarf goes behind the neck, and a boot goes into the trousers.
+- The arms of the figure are slimmer than every sleeve and lie inside it, so no skin shows beside one. Compare them when a
+  new kind of sleeve is drawn.
 
 ## When a drawing is missing
 

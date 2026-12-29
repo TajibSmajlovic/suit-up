@@ -40,9 +40,9 @@
   --snow-edge: #8fb1d6;
 
   /* The figure that wears the outfit. */
-  --mannequin-light: #cbd3d9;
-  --mannequin: #a6b2ba;
-  --mannequin-shade: #8f9ca6;
+  --mannequin-light: #bdc8d0;
+  --mannequin: #9dabb5;
+  --mannequin-shade: #7f8e9a;
 
   /* The colors clothes come in, for the round swatches. Names as in src/domain/item.ts. */
   --garment-black: #232326;
@@ -82,7 +82,6 @@
   --color-disabled-foreground: var(--disabled-foreground);
   --color-input: var(--input);
   --color-border: var(--border);
-  --color-mannequin-shade: var(--mannequin-shade);
 }
 
 @theme {

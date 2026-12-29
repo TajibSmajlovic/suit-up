@@ -4,7 +4,7 @@ import { useId } from 'react'
 import { imageQuery } from '@/data/items.ts'
 import { FIGURE, type FigureLayer, type Hidden, type WornItem } from '@/domain/figure.ts'
 import { isAccessorySlot } from '@/domain/item-types.ts'
-import type { Item } from '@/domain/item.ts'
+import type { FigurePlace, Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
 
 export type Focus = Readonly<{ item: Item; isOn: boolean }>
@@ -82,18 +82,22 @@ const isPair = (item: WornItem) => slotOf(item) === 'gloves'
 /** Everything, for a path that says what to leave out of it. */
 const ALL = `M0 0H${FIGURE.width}V${FIGURE.height}H0Z`
 
-/** What stays of a piece under the others. The trousers begin at 268, and the arms are left and right of them. */
+/** What stays of a piece under the others. The trousers go from 268 to 551, and the arms are left and right of them. */
 const VISIBLE: Record<Exclude<Hidden, 'none'>, string> = {
   tucked: `${ALL}M66 274H174V${FIGURE.height}H66Z`,
-  sleeves: `M76 0H164V${FIGURE.height}H76Z`,
-  covered: 'M80 0H160V274H80Z',
+  // Between the sleeves and the body, down to the hem. A hood is wider than the neck and stays.
+  sleeves: `M84 0H156V104H164V200L172 240L178 275V${FIGURE.height}H62V275L68 240L76 200V104H84Z`,
+  // At the top, only the collar.
+  covered: 'M94 0H146V108H160V274H80V108H94Z',
+  shaft: `M0 551H${FIGURE.width}V${FIGURE.height}H0Z`,
+  back: `${ALL}M106 72H134V94.5Q120 101.5 106 94.5Z`,
+  cuffs: `M0 273L62 291H178L240 273V${FIGURE.height}H0Z`,
 }
 
 function Worn({ item, hidden }: FigureLayer) {
   const id = useId()
-  const { opening } = item.figure
   const paths = [
-    ...(opening ? [`${ALL}M${opening.map((corner) => corner.join(' ')).join('L')}Z`] : []),
+    ...(item.figure.opening ? [around(item.figure)] : []),
     ...(hidden === 'none' ? [] : [VISIBLE[hidden]]),
   ]
 
@@ -108,6 +112,13 @@ function Worn({ item, hidden }: FigureLayer) {
     ),
     <Drawing item={item} />,
   )
+}
+
+/** Everything but the opening. Where it begins at the edge of the drawing, it goes past it, or a thin line stays. */
+function around({ y: top, opening = [] }: FigurePlace): string {
+  const corners = opening.map(([x, y]) => `${x} ${y <= top ? top - 1 : y}`)
+
+  return `${ALL}M${corners.join('L')}Z`
 }
 
 function Drawing({ item }: { item: WornItem }) {
@@ -146,24 +157,31 @@ function showBlob(image: SVGImageElement | null, blob: Blob) {
   return () => URL.revokeObjectURL(url)
 }
 
+/** Every sleeve is wider than the arm, so the arm shows only where nothing covers it. */
+const BODY =
+  'M97 48Q96 20 120 20Q144 20 143 48Q143 67 135 74L134 75V80Q135 89 147 95.500L160 101Q173 106 177.5 124L186 180L200 276C203 284 204.500 293 203.500 301C202.500 308 199 312 195.500 311.500C192 311 190 306 189.500 300C187 302 184.500 300 184.500 296C184.500 291 187 288 187 283L170 172Q167 156 164 150Q162 162 160.500 176L156 232L158 290L152 420L146 552L166 572Q168 580 158 580L130 580L127 560L121 340L119 340L113 560L110 580L82 580Q72 580 74 572L94 552L88 420L82 290L84 232L79.500 176Q78 162 76 150Q73 156 70 172L53 283C53 288 55.500 291 55.500 296C55.500 300 53 302 50.500 300C50 306 48 311 44.500 311.500C41 312 37.500 308 36.500 301C35.500 293 37 284 40 276L54 180L62.500 124Q67 106 80 101L93 95.500Q105 89 106 80V75L105 74Q97 67 97 48Z'
+
+/** The chin throws it. It fades out on the chest, so there is no edge that looks like a gap above a collar. */
+const NECK_SHADE =
+  'M105 74Q120 87 135 74L134 75V80Q135 89 147 95.500Q138 126 120 126Q102 126 93 95.500Q105 89 106 80V75Z'
+
 function Mannequin() {
   const id = useId()
 
   return (
     <>
-      <linearGradient id={id}>
+      <linearGradient id={`${id}body`}>
         <stop offset="0" stopColor="var(--mannequin-light)" />
         <stop offset="1" stopColor="var(--mannequin)" />
       </linearGradient>
+      <linearGradient id={`${id}neck`} x2="0" y2="1">
+        <stop offset="0" stopColor="var(--mannequin-shade)" stopOpacity="0.75" />
+        <stop offset="0.45" stopColor="var(--mannequin-shade)" stopOpacity="0.4" />
+        <stop offset="1" stopColor="var(--mannequin-shade)" stopOpacity="0" />
+      </linearGradient>
       <ellipse cx="120" cy="581" rx="74" ry="7" className="fill-foreground opacity-12" />
-      <path
-        fill={`url(#${id})`}
-        d="M97 48Q96 20 120 20Q144 20 143 48Q142 66 134 74L134 92L160 101Q172 106 176 124L198 276Q202 296 196 308Q188 312 184 298L160 176L156 232L158 290L152 420L146 552L166 572Q168 580 158 580L130 580L127 560L121 340L119 340L113 560L110 580L82 580Q72 580 74 572L94 552L88 420L82 290L84 232L80 176L56 298Q52 312 44 308Q38 296 42 276L64 124Q68 106 80 101L106 92L106 74Q98 66 97 48Z"
-      />
-      <path
-        className="fill-mannequin-shade opacity-50"
-        d="M106 75Q120 86 134 75L134 86Q120 94 106 86Z"
-      />
+      <path fill={`url(#${id}body)`} d={BODY} />
+      <path fill={`url(#${id}neck)`} d={NECK_SHADE} />
     </>
   )
 }
