@@ -1,12 +1,12 @@
 import * as z from 'zod'
 
-import { ITEM_TYPES, MAIN_SLOTS, type MainSlot, type Slot } from './item-types.ts'
+import { ITEM_TYPES, MAIN_SLOTS, type ItemType, type MainSlot, type Slot } from './item-types.ts'
 import { itemIdSchema, type Item } from './item.ts'
 
 /** The clothes and footwear of one suggestion. Accessories come on top of it. */
 export type Outfit = Readonly<
   Record<'base' | 'bottom' | 'footwear', Item> & {
-    [Layer in 'middle' | 'outer']?: Item | undefined
+    [LayerSlot in 'middle' | 'outer']?: Item | undefined
   }
 >
 
@@ -28,6 +28,13 @@ export const hasVisiblePattern = ({ pattern }: Item): boolean =>
 export const isStrongPattern = ({ pattern }: Item): boolean =>
   pattern === 'checks' || pattern === 'print'
 
+/** The same rule for stored clothes and for the traits used while scoring. */
+type Layer = { type: ItemType | 'none'; fitsOverBlazer?: boolean | undefined }
+
+export function layersFit(middle: Layer | undefined, outer: Layer | undefined): boolean {
+  return middle?.type !== 'blazer' || outer?.fitsOverBlazer !== false
+}
+
 /** From the outside in, and from the top down. */
 export function piecesOf(outfit: Outfit): Item[] {
   return MAIN_SLOTS.flatMap((slot) => outfit[slot] ?? [])
@@ -41,7 +48,7 @@ export function pieceIdsOf(outfit: Outfit): PieceIds {
 
 /**
  * @returns nothing when one of the pieces is not among these items any more, or when its type has changed
- *   to one that is worn elsewhere.
+ *   to one that is worn elsewhere, or when the layers no longer fit together.
  */
 export function findOutfit(ids: PieceIds, items: readonly Item[]): Outfit | undefined {
   const find = (slot: MainSlot) =>
@@ -50,6 +57,7 @@ export function findOutfit(ids: PieceIds, items: readonly Item[]): Outfit | unde
   const [middle, outer] = [find('middle'), find('outer')]
   if (!base || !bottom || !footwear) return undefined
   if ((ids.middle && !middle) || (ids.outer && !outer)) return undefined
+  if (!layersFit(middle, outer)) return undefined
 
   return { base, bottom, footwear, middle, outer }
 }

@@ -196,7 +196,7 @@ test('two strong patterns fight, and one does not', () => {
 
 test.each([
   { type: 'shirt', points: 100 },
-  { type: 'polo', points: 100 },
+  { type: 'polo', points: 96 },
   { type: 't-shirt', points: 95 },
   { type: 'long-sleeve', points: 95 },
 ] as const)('a half-zip over a $type makes $points points', ({ type, points }) => {
@@ -228,7 +228,7 @@ describe('a turtleneck', () => {
       warmth: 'medium',
       points: 60,
     },
-    { over: 'a zip sweatshirt', middle: zip, warmth: 'medium', points: 60 },
+    { over: 'a zip sweatshirt', middle: zip, warmth: 'medium', points: 54 },
   ] satisfies { over: string; middle: Item | undefined; warmth: string; points: number }[])(
     'that is $warmth, under $over, makes $points points',
     ({ middle, warmth, points }) => {
@@ -293,7 +293,7 @@ test('a t-shirt, a zip sweatshirt and a jacket suit Relax better than Work or Da
 
   const outfit = { ...underJacket, middle: zip }
   expect(rateOutfit(outfit, { weather: dry, occasion: 'relax' })).toBeCloseTo(100)
-  expect(rateOutfit(outfit, { weather: dry, occasion: 'work' })).toBeCloseTo(92.8)
+  expect(rateOutfit(outfit, { weather: dry, occasion: 'work' })).toBeCloseTo(87.76)
   expect(rateOutfit(outfit, { weather: dry, occasion: 'date' })).toBeCloseTo(92.8)
 })
 
@@ -319,12 +319,37 @@ describe('a blazer', () => {
     expect(rateInSpring({})).toBeCloseTo(92)
   })
 
+  test.each(['jacket', 'coat'] as const)('uses the fit of the individual %s', (type) => {
+    const outer = (fitsOverBlazer: boolean) =>
+      clothes('outer', {
+        type,
+        primaryColor: 'olive',
+        warmth: 'medium',
+        waterproofing: 'full',
+        formality: 2,
+        fitsOverBlazer,
+      })
+
+    expect(rateInSpring({ outer: outer(false) })).toBe('clash')
+    expect(rateInSpring({ outer: outer(true) })).toBeCloseTo(100)
+    expect(typeof rateInSpring({ outer: outer(false), middle: navySweater })).toBe('number')
+  })
+
+  test('a dark roll neck stands out better against a different blazer color', () => {
+    const middle = inColor(warmBlazer, 'burgundy')
+    const base = turtleneck('light')
+
+    expect(rateInSpring({ middle, base })).toBeLessThan(
+      Number(rateInSpring({ middle, base: inColor(base, 'gray') })),
+    )
+  })
+
   test('lifts only what is less formal, by one level, and neither the bottom nor the footwear', () => {
     // Under a jacket, a blazer starts from 92.
     const halfOfFormality = 79.5
 
     expect(rateInSpring({ base: withFormality(thickTShirt, 1) })).toBeCloseTo(halfOfFormality)
-    expect(rateInSpring({ outer: withFormality(oliveJacket, 1) })).toBeCloseTo(halfOfFormality)
+    expect(rateInSpring({ outer: withFormality(oliveJacket, 1) })).toBeCloseTo(89.5)
     expect(rateInSpring({ bottom: withFormality(warmChinos, 2) })).toBeCloseTo(halfOfFormality)
     expect(rateInSpring({ footwear: withFormality(brownBoots, 2) })).toBeCloseTo(halfOfFormality)
     expect(rateInSpring({ bottom: withFormality(warmChinos, 1) })).toBe('clash')
@@ -337,7 +362,7 @@ describe('a blazer', () => {
   test('is the only middle layer that lifts', () => {
     const formalSweater = withFormality({ ...burgundySweater, primaryColor: 'gray' }, 4)
 
-    expect(rateInSpring({ middle: formalSweater })).toBeCloseTo(85.1)
+    expect(rateInSpring({ middle: formalSweater })).toBeCloseTo(87.02)
     expect(rateInSpring({ middle: formalSweater, base: withFormality(thickTShirt, 1) })).toBe(
       'clash',
     )
@@ -418,6 +443,38 @@ describe('in the frost, with clothes as real ones are', () => {
   const leatherBoots = piece('boots', 'brown', 'medium', 3)
   const whiteSneakers = piece('sneakers', 'white', 'light', 3)
 
+  test('a casual jacket still lets a shirt win under a half-zip for work', () => {
+    const over = (base: Item): Outfit => ({
+      outer: piece('jacket', 'black', 'warm', 2),
+      middle: piece('half-zip', 'navy', 'medium', 3),
+      base,
+      bottom: piece('trousers', 'gray', 'light', 3),
+      footwear: leatherBoots,
+    })
+    const shirt = over(lightBlueShirt)
+    const tee = over(piece('long-sleeve', 'blue', 'medium', 2))
+    const polo = over(piece('polo', 'light-blue', 'medium', 3))
+
+    expect(rateForWork(shirt, frost)).toBeCloseTo(97.5)
+    expect(rateForWork(shirt, frost)).toBeGreaterThan(Number(rateForWork(tee, frost)))
+    expect(rateForWork(shirt, frost)).toBeGreaterThan(Number(rateForWork(polo, frost)))
+  })
+
+  test('a polo under a half-zip is as good as a shirt for relaxing, less so for a date', () => {
+    const middle = piece('half-zip', 'navy', 'medium', 3)
+    const withBase = (type: 'polo' | 'shirt') => ({
+      ...example,
+      middle,
+      base: piece(type, 'light-blue', 'medium', 3),
+    })
+    const score = (type: 'polo' | 'shirt', occasion: 'date' | 'relax') =>
+      rateOutfit(withBase(type), { weather: dry, occasion })
+
+    expect(score('shirt', 'date')).toBeCloseTo(100)
+    expect(score('polo', 'date')).toBeCloseTo(96)
+    expect(score('polo', 'relax')).toBeCloseTo(Number(score('shirt', 'relax')))
+  })
+
   test.each<{ what: string; points: number; outfit: Outfit }>([
     {
       what: 'a turtleneck under a blazer and a coat',
@@ -465,7 +522,7 @@ describe('in the frost, with clothes as real ones are', () => {
     },
     {
       what: 'a winter jacket',
-      points: 97.6,
+      points: 99.52,
       outfit: {
         outer: piece('jacket', 'navy', 'warm', 2),
         middle: blueSweater,

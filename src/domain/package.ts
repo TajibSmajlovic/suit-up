@@ -15,7 +15,7 @@ export const MOST_ITEMS = 2000
 
 const rules = everyProperty.shape
 
-/** What an AI can tell about an item from its photo. */
+/** Item details from a package or a pasted description, including the wearer's own answers. */
 const descriptionSchema = z.object({
   name: rules.name.exactOptional(),
   type: rules.type.exactOptional(),
@@ -25,6 +25,7 @@ const descriptionSchema = z.object({
   material: rules.material,
   warmth: rules.warmth.exactOptional(),
   waterproofing: rules.waterproofing.exactOptional(),
+  fitsOverBlazer: rules.fitsOverBlazer,
   formality: rules.formality.exactOptional(),
   occasions: rules.occasions
     .transform((occasions) => OCCASIONS.filter((occasion) => occasions.includes(occasion)))

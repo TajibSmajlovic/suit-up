@@ -133,6 +133,42 @@ test('an outfit is gone when one of its pieces became something else', () => {
   expect(lookFor(plan, { ...conditions, items: corrected })).toBeUndefined()
 })
 
+test('editing a jacket rules out the old pairing on Today and Previous, even with both pieces locked', () => {
+  const blazer = clothes('blazer', { type: 'blazer', warmth: 'warm' })
+  const jacket = clothes('jacket', { type: 'jacket', warmth: 'medium', waterproofing: 'full' })
+  const others = [lightBlueShirt, beigeChinos, brownBoots, blazer, burgundySweater]
+  const wardrobe = [...others, jacket]
+  const both = planSchema.parse({
+    ...EMPTY_PLAN,
+    suggestions: {
+      work: {
+        pieces: {
+          base: lightBlueShirt.id,
+          middle: blazer.id,
+          outer: jacket.id,
+          bottom: beigeChinos.id,
+          footwear: brownBoots.id,
+        },
+        earlier: [],
+        locked: [jacket.id, blazer.id],
+        picked: [],
+        choices: { middle: 'wear', outer: 'wear' },
+      },
+    },
+  })
+  expect(lookOf(both, wardrobe).outfit.outer?.name).toBe('jacket')
+  expect(lookOf(both, wardrobe).outfit.middle?.name).toBe('blazer')
+
+  const corrected = [...others, { ...jacket, fitsOverBlazer: false }]
+  const now = { ...conditions, items: corrected }
+  expect(lookFor(both, now)).toBeUndefined()
+  const next = suitUp(both, now, 0).plan
+  const fresh = lookOf(next, corrected)
+  expect(fresh.outfit.outer?.name).toBe('jacket')
+  expect(fresh.outfit.middle?.name).toBe('burgundy sweater')
+  expect(goBack(next, fresh)).toBeUndefined()
+})
+
 test('Again keeps what is locked, until it is unlocked', () => {
   const plan = toggleLock(suitedUp(), burgundySweater.id)
   const locked = [suitedUp(plan), suitedUp(suitedUp(plan))]

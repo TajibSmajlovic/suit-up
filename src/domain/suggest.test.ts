@@ -4,7 +4,7 @@ import type { Item } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { differences, pieceIdsOf, piecesOf, type Outfit, type PieceIds } from './outfit.ts'
 import type { Situation } from './situation.ts'
-import { suggest } from './suggest.ts'
+import { layerFor, replacementsFor, suggest } from './suggest.ts'
 import {
   beigeChinos,
   blackRaincoat,
@@ -313,6 +313,47 @@ describe('what the owner decided', () => {
   })
 })
 
+describe('a jacket too short for a blazer', () => {
+  const shell = {
+    type: 'jacket',
+    warmth: 'medium',
+    waterproofing: 'full',
+    formality: 2,
+    primaryColor: 'olive',
+  } as const
+  const short = clothes('short jacket', { ...shell, fitsOverBlazer: false })
+  const long = clothes('long jacket', { ...shell, fitsOverBlazer: true })
+  const blazer = clothes('blazer', { type: 'blazer', warmth: 'warm', formality: 4 })
+  const pieces = { base: lightBlueShirt, bottom: beigeChinos, footwear: brownBoots, middle: blazer }
+  const items = [...Object.values(pieces), short, long]
+  const choices = { middle: 'wear', outer: 'wear' } as const
+
+  test('even the last draw and the last available jacket respect the fit', () => {
+    const locked = idsOf(blazer)
+    const first = outfitFor({ items, locked, choices })
+    expect(first.outer?.name).toBe('long jacket')
+    expect(suggest(at({ items, locked, choices }), [pieceIdsOf(first)], 1)).toEqual({
+      kind: 'only-one',
+    })
+    expect(suggest(at({ items, locked: idsOf(blazer, short), choices }), [], 0)).toEqual({
+      kind: 'nothing-fits',
+      because: 'clash',
+    })
+  })
+
+  test('Replace and Wear cannot reintroduce the pair from either side', () => {
+    const situation = at({ items, choices })
+    expect(namesOf(replacementsFor('outer', { ...pieces, outer: long }, situation))).toEqual([
+      'long jacket',
+    ])
+    const shortOnly = at({ items: items.filter((item) => item !== long), choices })
+    expect(layerFor('outer', pieces, shortOnly)).toBeUndefined()
+    expect(
+      layerFor('middle', { ...pieces, outer: short, middle: undefined }, shortOnly),
+    ).toBeUndefined()
+  })
+})
+
 describe('the better an outfit is', () => {
   const best = [lightBlueShirt, burgundySweater, beigeChinos, brownBoots, blackRaincoat]
 
@@ -338,7 +379,14 @@ describe('the better an outfit is', () => {
       waterproofing: 'full',
       formality: 2,
     })
-    const items = [...best, redJacket]
+    // The bright shirt and red jacket introduce two competing bright colors.
+    const brightShirt = clothes('bright shirt', {
+      type: 'shirt',
+      warmth: 'medium',
+      formality: 4,
+      primaryColor: 'blue',
+    })
+    const items = [brightShirt, burgundySweater, beigeChinos, brownBoots, blackRaincoat, redJacket]
 
     expect(suggestedNames({ items })).not.toContain('red jacket')
   })
@@ -381,6 +429,11 @@ describe('Again', () => {
     expect(outfitFor(changes, [], 0.4).footwear.name).toBe('brown boots')
     expect(outfitFor(changes, [previous], 0.4).footwear.name).toBe('other boots')
     expect(outfitFor(changes, [previous], 0.1).footwear.name).toBe('brown boots')
+    const twice = [{ ...previous, middle: navySweater.id }, previous]
+    expect(outfitFor(changes, twice, 0.1).footwear.name).toBe('other boots')
+    expect(outfitFor({ ...changes, locked: idsOf(brownBoots) }, twice, 0.1).footwear.name).toBe(
+      'brown boots',
+    )
     expect(outfitFor(changes, [previous, {}, {}, {}], 0.4).footwear.name).toBe('brown boots')
   })
 

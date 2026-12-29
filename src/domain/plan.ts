@@ -7,6 +7,7 @@ import type { Weather } from './outfit-score.ts'
 import {
   differences,
   findOutfit,
+  layersFit,
   pieceIdsOf,
   pieceIdsSchema,
   slotOf,
@@ -86,7 +87,7 @@ export type Look = Readonly<{
   situation: Situation
 }>
 
-/** @returns nothing before the first suggestion, or when one of its pieces is not clean or not here. */
+/** @returns nothing before the first suggestion, or when an item is unavailable or the layers no longer fit. */
 export function lookFor(plan: Plan, conditions: Conditions): Look | undefined {
   const suggestion = plan.suggestions[plan.occasion]
   const outfit = suggestion && findOutfit(suggestion.pieces, cleanAmong(conditions.items))
@@ -106,7 +107,7 @@ const cleanAmong = (items: readonly Item[]) => items.filter(({ status }) => stat
 export function situationFor(
   plan: Plan,
   conditions: Conditions,
-  { choices, locked }: Decisions = decisionsIn(plan),
+  { choices, locked }: Decisions = decisionsIn(plan, conditions),
 ): Situation {
   const clean = cleanAmong(conditions.items)
   const isHere = (id: ItemId) => clean.some((item) => item.id === id)
@@ -114,14 +115,32 @@ export function situationFor(
   return { ...conditions, occasion: plan.occasion, choices, locked: locked.filter(isHere) }
 }
 
-const decisionsIn = ({ suggestions, occasion }: Plan): Decisions =>
-  suggestions[occasion] ?? { choices: {}, locked: [] }
+function decisionsIn({ suggestions, occasion }: Plan, { items }: Conditions): Decisions {
+  const saved = suggestions[occasion]
+  if (!saved) return { choices: {}, locked: [] }
+
+  // Editing the fit can invalidate two locks on an outfit that Today can no longer show.
+  const { pieces, locked, choices } = saved
+  if (
+    pieces.middle &&
+    pieces.outer &&
+    locked.includes(pieces.middle) &&
+    locked.includes(pieces.outer)
+  ) {
+    const middle = items.find((item) => item.id === pieces.middle)
+    const outer = items.find((item) => item.id === pieces.outer)
+    if (!layersFit(middle, outer))
+      return { choices, locked: locked.filter((id) => id !== pieces.middle) }
+  }
+
+  return { choices, locked }
+}
 
 type Next = Readonly<{ plan: Plan; answer: Answer }>
 
 /** The next outfit for the chosen occasion. The plan stays as it was when there is none. */
 export function suitUp(plan: Plan, conditions: Conditions, random: number): Next {
-  return nextOutfit(plan, conditions, random, decisionsIn(plan))
+  return nextOutfit(plan, conditions, random, decisionsIn(plan, conditions))
 }
 
 /**
@@ -138,7 +157,7 @@ export function suitUpWith(
     [plan.occasion, ...OCCASIONS].find((other) => item.occasions.includes(other)) ?? plan.occasion
   const forItem = withOccasion(plan, occasion)
   const slot = slotOf(item)
-  const { choices, locked } = decisionsIn(forItem)
+  const { choices, locked } = decisionsIn(forItem, conditions)
   const freeChoices = Object.fromEntries(
     Object.entries(choices).filter(([decided]) => decided !== slot),
   )

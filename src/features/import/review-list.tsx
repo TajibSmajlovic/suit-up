@@ -138,6 +138,7 @@ function factAbout(property: DescribedProperty, draft: ItemDraft): string | unde
     return draft.hasGraphic ? copy.properties.hasGraphic : copy.review.noGraphic
   }
   const text = valueText(property, draft)
+  if (text && property === 'fitsOverBlazer') return copy.item.overBlazer(text)
 
   return text && property === 'warmth' ? copy.item.warmth(text) : text
 }

@@ -1,7 +1,14 @@
 import { ACCESSORY_SLOTS, type AccessorySlot } from './item-types.ts'
 import type { Color, Item, ItemId } from './item.ts'
 import type { Weather } from './outfit-score.ts'
-import { isStrongPattern, isWaterproof, piecesOf, slotOf, type Outfit } from './outfit.ts'
+import {
+  hasVisiblePattern,
+  isStrongPattern,
+  isWaterproof,
+  piecesOf,
+  slotOf,
+  type Outfit,
+} from './outfit.ts'
 import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   ACCENT,
@@ -98,7 +105,11 @@ export function chooseAccessories(
     if (choice === 'without' || !isWorn) continue
 
     const options = accessoryOptions(slot, outfit, situation, chosen, recentScarves)
-    const item = locked ?? options.find(({ id }) => picked.includes(id)) ?? options[0]
+    const plainScarf =
+      slot === 'scarf' && outfit.outer && hasVisiblePattern(outfit.outer)
+        ? options.find((item) => !hasVisiblePattern(item))
+        : undefined
+    const item = locked ?? options.find(({ id }) => picked.includes(id)) ?? plainScarf ?? options[0]
     if (item) chosen.push(item)
   }
 

@@ -13,13 +13,16 @@ export const POINTS = { warmth: 35, colors: 25, formality: 25, freshness: 15 } a
 export const LOST_POINTS = {
   /** A blazer goes under a jacket or a coat. */
   blazerUnderVest: 15,
-  /** It goes well too, but a coat goes better, so it comes less often. */
+  /** Only while we don't know whether the jacket fits over a blazer. */
   blazerUnderJacket: 8,
+  sportswearAtWork: 6,
+  poloUnderHalfZip: 4,
+  sameColorUnderBlazer: 5,
   /** Text or a picture on the front of the base. */
   graphicUnderBlazer: 20,
   /** It is worn alone or under a blazer, and a warm one only alone. So much that it comes only when nothing else can. */
   turtleneckUnderMiddle: 40,
-  /** It belongs over a collar. */
+  /** A half-zip for work or a date looks better over a shirt. */
   halfZipWithoutCollar: 5,
   /** The collar of a dark shirt or polo does not stand out from the sweater over it. */
   darkCollar: 7,
@@ -53,6 +56,8 @@ export const REPEAT_COST = {
   base: 5,
 } as const satisfies Record<MainSlot, number>
 export const RECENT_WEIGHTS = [1, 0.5, 0.25] as const
+/** Extra cost in the draw when the same shoes came up twice in a row. */
+export const REPEATED_FOOTWEAR_COST = 6
 
 /** For how many days an item rests after it was worn, until it counts as fresh again. */
 export const REST_DAYS = {
@@ -75,6 +80,8 @@ export const FORMALITY_TARGET = {
   relax: { min: 2, max: 3 },
 } as const satisfies Record<Occasion, { min: number; max: number }>
 export const POINTS_PER_FORMALITY_LEVEL = 12
+/** At work this share of the formality points comes from what stays on indoors. */
+export const WORK_INDOOR_SHARE = 0.8
 /** A blazer makes the less formal base under it and outer layer over it count as this much more formal. */
 export const BLAZER_LIFTS = 1
 

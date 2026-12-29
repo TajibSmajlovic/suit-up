@@ -224,6 +224,7 @@ export const copy = {
     takeOut: 'Take out',
     warmth: (warmth: string) => `Warmth: ${warmth.toLowerCase()}`,
     formality: (level: number) => `Formality ${level}`,
+    overBlazer: (answer: string) => `Fits over a blazer: ${answer.toLowerCase()}`,
     occasions: (names: readonly string[]) => `For ${joinWords(names).toLowerCase()}`,
     wardrobe: (name: string) => `In ${name}`,
     closedWardrobe: (name: string) => `In ${name}. Open that wardrobe to suit up with this.`,
@@ -287,6 +288,7 @@ export const copy = {
     material: 'Material',
     warmth: 'Warmth',
     waterproofing: 'Waterproofing',
+    fitsOverBlazer: 'Fits over a blazer',
     formality: 'Formality',
     occasions: 'Occasions',
     brand: 'Brand',
@@ -296,6 +298,7 @@ export const copy = {
   },
   /** The same word as for any other property that an item does not have. */
   graphic: { yes: 'Yes', no: 'None' },
+  blazerFit: { yes: 'Yes', no: 'No', unknown: 'Not sure' },
   hasFigure: 'Yes',
   /** Why the app asks for a property. */
   propertyTexts: {
@@ -307,6 +310,8 @@ export const copy = {
     material: 'It helps to avoid pairs such as denim on denim.',
     warmth: 'Compared with other items of the same type.',
     waterproofing: 'How well it keeps the rain out.',
+    fitsOverBlazer:
+      'Does it cover the blazer and leave room at the shoulders? Choose No to keep them apart.',
     formality: 'It shows whether two items go together.',
     occasions: 'When do you want to wear it? Choose one or more.',
   },

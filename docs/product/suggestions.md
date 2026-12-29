@@ -31,7 +31,8 @@ and the random numbers are arguments, so the same input always gives the same ou
    rain the outer layer is only optional, because an umbrella covers it. A locked item is fixed in its slot, and a layer
    that the owner locked or set to Wear is there on a warm day too.
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong
-   patterns (`checks`, `print`), or has a formality difference of 3 or more.
+   patterns (`checks`, `print`), or has a formality difference of 3 or more. A blazer cannot go under a jacket or
+   coat marked No for [Fits over a blazer](items.md#properties). This applies even to locks, replacements and Wear.
 4. **Score** the rest from 0 to 100.
 5. **Prefer warmth.** Among the outfits that differ enough, first take those with at least 60 points that would
    not warn about the cold. If there are none, keep all the outfits that passed. Use the same order for replacement
@@ -46,7 +47,8 @@ almost everything is locked or no outfit with two is left. A change of accessori
 
 For the draw only, a piece from the previous suggestion costs 8 points for the middle layer, 6 for the outer layer,
 5 for the base or bottom and 4 for footwear. Two suggestions back it costs half, three back a quarter. The costs add
-up. Locked pieces cost nothing. The chance before sharing by base is `exp((points - best - repeat cost) / 4)`.
+up. Footwear shown twice in a row costs another 6 points on the next draw. Locked pieces cost nothing.
+The chance before sharing by base is `exp((points - best - repeat cost) / 4)`.
 Only the suggestions for the current occasion count here. Clothes actually worn still have their own resting days.
 
 When everything has been shown, the round starts over and says so.
@@ -69,10 +71,13 @@ Then subtract for each of these:
 | Reason                                                                                                                                             | Points |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | A blazer under a vest                                                                                                                              | 15     |
-| A blazer under a jacket. It is valid, only rarer. Under a coat it loses nothing                                                                    | 8      |
+| A blazer under a jacket marked Not sure. A jacket marked Yes or a coat that allows a blazer loses nothing                                          | 8      |
 | Text or a picture on the front of the base, under a blazer                                                                                         | 20     |
 | A turtleneck under a middle layer. Under a blazer only a `warm` one, because the others are made for it                                            | 40     |
-| A half-zip over a t-shirt or a long-sleeve top, because it belongs over the collar of a shirt or a polo                                            | 5      |
+| A half-zip over a polo for work or date                                                                                                            | 4      |
+| A half-zip over a t-shirt or a long-sleeve top for work or date                                                                                    | 5      |
+| A sweatshirt or zip sweatshirt for work                                                                                                            | 6      |
+| A shirt, polo or turtleneck in the same dark primary color as the blazer above it (lightness up to 35)                                             | 5      |
 | A dark shirt or polo under a sweater, half-zip, sweatshirt or zip sweatshirt: its lightness is under 55, and the sweater is not at least 12 darker | 7      |
 | One warm color alone, [see below](#warm-colors)                                                                                                    | 9      |
 | Brown footwear with a black bottom                                                                                                                 | 10     |
@@ -88,7 +93,9 @@ what is rejected in step 3, but not for accessories.
 
 For work and date the target average is 3 to 4, for relax 2 to 3, inclusive. Average the main pieces actually worn,
 including the outer layer and the effect of a blazer. For every level outside that range, take 12 points from formality,
-in proportion to the distance, down to zero. A casual outfit can still win when there is no dressier choice.
+in proportion to the distance, down to zero. For work run this calculation twice, including the spread in formality.
+The pieces worn indoors contribute 80% of the formality points and the complete outfit contributes 20%.
+The rejection limit of 3 still applies to the complete outfit. Date and relax use the complete outfit alone.
 
 An outfit never has less than 0 points. The 40 are so many that a turtleneck comes under a sweater only when the owner locks
 both or nothing else is left for the cold.
@@ -209,7 +216,8 @@ cold. Two strong patterns never meet here either.
 **Taking turns.** Formality and color bring up to half a point each, and a watch in the color of the belt 0.2 more. A
 scarf in a [warm color](#warm-colors) gets 0.15 more when something worn has one too. For an automatic scarf, take
 0.2 off if it last appeared one suggestion ago, 0.1 two ago or 0.05 three ago. The day plan remembers those last
-three scarf choices for each occasion, including gaps. A lock or a manual choice still wins.
+three scarf choices for each occasion, including gaps. Over a patterned outer layer, prefer a solid or fine scarf
+when one is available. A lock or a manual choice still wins.
 Options that are at most 0.1 behind the best one are equally good, and each outfit has its own stable order of them.
 The rest follow by their points. A watch in a color that is not neutral is as good as one in the color of the
 belt, when the outfit has only neutral colors.
@@ -272,7 +280,9 @@ accessories. The owner asked for it on 2026-12-28, and the details are a proposa
   the old round can be brought back.
 - A lock on something that the outfit does not have is taken off, and so is a choice about a layer that it does not keep to.
   Choices about accessories stay.
-- An outfit with a piece that is not clean any more is skipped. Without another outfit there is no arrow.
+- Skip an outfit when one piece is no longer clean or the wearer has since ruled out the fit over a blazer.
+  Without another outfit there is no arrow. Today also stops showing the incompatible pair. If both pieces were
+  locked, keep the outer layer locked and release the blazer for the next suggestion.
 
 ## Forecast
 
@@ -323,8 +333,8 @@ These come from a trial with 20 invented items, work, 4 to 8 °C and rain:
 
 In the trial, the best outfit at -6 °C for relax had 69 points, because the wardrobe had no real winter jacket.
 
-These examples are tests in `src/domain/outfit-score.test.ts`. The second one loses 3 points for an average formality of
-4.25 at work. Before tuning warmth and adding the occasion target, the app and the trial gave the same verdict on
+These examples are tests in `src/domain/outfit-score.test.ts`. The second one loses 3.8 points for average formality at work.
+It loses 4 points indoors and 3 with the coat, weighted 80% and 20%. Before tuning warmth and adding the occasion target, the app and the trial gave the same verdict on
 184,409 invented outfits, except for 12 that lie exactly on a limit.
 
 The rules for the new types, warm days, the same base, equally good accessories and belts with sneakers were tuned on

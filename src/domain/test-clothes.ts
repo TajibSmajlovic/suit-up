@@ -1,6 +1,6 @@
-import { itemSchema, type Item, type ItemId } from './item.ts'
+import { itemSchema, type Item, type ItemId, type ItemProperties } from './item.ts'
 
-type Properties = Partial<Record<keyof Item | 'warmth' | 'waterproofing', unknown>>
+type Properties = Partial<Record<keyof ItemProperties, unknown>>
 
 let made = 0
 

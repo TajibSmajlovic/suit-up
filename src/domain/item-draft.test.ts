@@ -69,6 +69,16 @@ test.for(itemTypes)('nothing is missing from a filled in %s', (type) => {
   expect(finishItem({ ...filledIn, type })).toHaveProperty('item.type', type)
 })
 
+test('a coat or jacket remembers a negative fit answer, and a vest drops it', () => {
+  const fitted = { ...filledIn, fitsOverBlazer: false }
+  expect(finishItem(fitted)).toHaveProperty('item.fitsOverBlazer', false)
+  expect(finishItem({ ...fitted, type: 'jacket' })).toHaveProperty('item.fitsOverBlazer', false)
+  expect(finishItem({ ...fitted, type: 'vest' })).not.toHaveProperty('item.fitsOverBlazer')
+  expect(finishItem({ ...fitted, fitsOverBlazer: undefined })).not.toHaveProperty(
+    'item.fitsOverBlazer',
+  )
+})
+
 test('only a top can have a graphic, and one without it stores nothing', () => {
   const top: ItemDraft = { ...filledIn, type: 'sweatshirt' }
 

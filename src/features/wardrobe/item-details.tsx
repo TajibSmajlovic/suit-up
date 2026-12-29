@@ -7,6 +7,7 @@ import { canHave } from '@/domain/item-draft.ts'
 import type { Item, ItemStatus } from '@/domain/item.ts'
 import { copy, joinFacts } from '@/lib/copy.ts'
 import { formatDay } from '@/lib/format-day.ts'
+import { blazerFit } from '@/lib/value-text.ts'
 
 import { ItemDrawing, ItemPhoto, ItemPicture } from './item-picture.tsx'
 import { ItemStatusLabel } from './item-status-label.tsx'
@@ -118,6 +119,9 @@ function Facts({ item, place, lastWorn }: Pick<ItemDetailsProps, 'item' | 'place
     <div className="mt-1 wrap-anywhere">
       <p>{joinFacts(kind)}</p>
       <p>{joinFacts(weather)}</p>
+      {(item.type === 'jacket' || item.type === 'coat') && (
+        <p>{copy.item.overBlazer(copy.blazerFit[blazerFit(item.fitsOverBlazer)])}</p>
+      )}
       <p>{joinFacts(level)}</p>
       <p className="text-muted-foreground">
         {copy.item.occasions(occasions.map((occasion) => copy.occasions[occasion]))}

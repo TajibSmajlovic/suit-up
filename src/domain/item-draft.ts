@@ -1,5 +1,12 @@
 import { ITEM_TYPES, type ItemType } from './item-types.ts'
-import { itemSchema, type Item, type ItemId, type ItemProperties, type WardrobeId } from './item.ts'
+import {
+  canFitBlazer,
+  itemSchema,
+  type Item,
+  type ItemId,
+  type ItemProperties,
+  type WardrobeId,
+} from './item.ts'
 
 /**
  * An item while it is being filled in. It can hold a property that its type does not have, so changing
@@ -28,12 +35,13 @@ export function newItemDraft(id: ItemId, wardrobeId: WardrobeId): ItemDraft {
   return { id, wardrobeId, status: 'clean', pattern: 'solid' }
 }
 
-/** Every item has every property, except those for the weather and the graphic. They depend on its type. */
+/** Which properties make sense for this type of item. */
 export function canHave(type: ItemType | undefined, property: keyof ItemProperties): boolean {
   const weather = type === undefined ? 'none' : ITEM_TYPES[type].weather
 
   if (property === 'warmth') return weather !== 'none'
   if (property === 'waterproofing') return weather === 'warmth-and-waterproofing'
+  if (property === 'fitsOverBlazer') return canFitBlazer(type)
   if (property === 'hasGraphic') return type !== undefined && ITEM_TYPES[type].section === 'tops'
 
   return true
@@ -41,7 +49,7 @@ export function canHave(type: ItemType | undefined, property: keyof ItemProperti
 
 /** The finished item, or the first property that still has to be filled in. */
 export function finishItem(draft: ItemDraft): { item: Item } | { missing: RequiredProperty } {
-  const { type, warmth, waterproofing, brand, notes, hasGraphic, ...shared } = draft
+  const { type, warmth, waterproofing, brand, notes, hasGraphic, fitsOverBlazer, ...shared } = draft
   const missing = REQUIRED.find(
     (property) => canHave(type, property) && !isFilledIn(draft[property]),
   )
@@ -55,6 +63,7 @@ export function finishItem(draft: ItemDraft): { item: Item } | { missing: Requir
       notes: notes?.trim() || undefined,
       ...(canHave(type, 'warmth') && { warmth }),
       ...(canHave(type, 'waterproofing') && { waterproofing }),
+      ...(canFitBlazer(type) && fitsOverBlazer !== undefined && { fitsOverBlazer }),
       ...(canHave(type, 'hasGraphic') && hasGraphic && { hasGraphic }),
     }),
   }

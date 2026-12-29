@@ -9,7 +9,7 @@ import { mockDrawing, storeMockItems } from './data/mock/mock-wardrobe.ts'
 import { shrinkPicture } from './data/picture-file.ts'
 import { openApp } from './open-app.tsx'
 
-const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 7 }') })], 'newer.zip')
+const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 8 }') })], 'newer.zip')
 
 test('an empty wardrobe leads to adding clothes', async () => {
   const app = await openApp('/wardrobe')

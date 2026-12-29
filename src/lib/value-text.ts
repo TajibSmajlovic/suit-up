@@ -11,6 +11,7 @@ type Values = {
   readonly material?: keyof typeof copy.materials | undefined
   readonly warmth?: keyof typeof copy.warmths | undefined
   readonly waterproofing?: keyof typeof copy.waterproofings | undefined
+  readonly fitsOverBlazer?: boolean | undefined
   readonly formality?: keyof typeof copy.formalities | undefined
   readonly occasions?: readonly (keyof typeof copy.occasions)[] | undefined
   readonly brand?: string | undefined
@@ -19,6 +20,9 @@ type Values = {
   readonly hasGraphic?: boolean | undefined
   readonly figure?: object | undefined
 }
+
+export const blazerFit = (fits: boolean | undefined): keyof typeof copy.blazerFit =>
+  fits === undefined ? 'unknown' : fits ? 'yes' : 'no'
 
 const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefined>> = {
   name: ({ name }) => name,
@@ -29,6 +33,8 @@ const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefine
   material: ({ material }) => material && copy.materials[material],
   warmth: ({ warmth }) => warmth && copy.warmths[warmth],
   waterproofing: ({ waterproofing }) => waterproofing && copy.waterproofings[waterproofing],
+  fitsOverBlazer: ({ fitsOverBlazer }) =>
+    fitsOverBlazer === undefined ? undefined : copy.blazerFit[blazerFit(fitsOverBlazer)],
   formality: ({ formality }) => formality && `${formality}, ${copy.formalities[formality].name}`,
   occasions: ({ occasions }) => occasions?.map((name) => copy.occasions[name]).join(', '),
   brand: ({ brand }) => brand,

@@ -65,6 +65,28 @@ function accessoriesFor(changes: Partial<Situation> = {}, worn = outfit) {
 }
 
 describe('without a word from the owner', () => {
+  test('a striped coat gets a plain scarf, unless there is no choice or a scarf is locked', () => {
+    const checked = clothes('checked scarf', {
+      type: 'scarf',
+      warmth: 'warm',
+      primaryColor: 'brown',
+      pattern: 'checks',
+    })
+    const coat: Outfit = { ...outfit, outer: { ...blackRaincoat, pattern: 'stripes' } }
+    const cold = { weather: { ...cloudy, coldest: 4 }, items: [checked, scarf] }
+
+    expect(accessoriesFor(cold, coat)).toEqual(['scarf'])
+    expect(accessoriesFor({ ...cold, items: [checked] }, coat)).toEqual(['checked scarf'])
+    expect(accessoriesFor({ ...cold, locked: idsOf(checked) }, coat)).toEqual(['checked scarf'])
+    expect(
+      chooseAccessories(
+        coat,
+        { ...cold, choices: {}, locked: [], worn: [], occasion: 'work' },
+        idsOf(checked),
+      ),
+    ).toEqual([checked])
+  })
+
   test.each([
     { coldest: 9, worn: [] },
     { coldest: 7, worn: ['scarf'] },

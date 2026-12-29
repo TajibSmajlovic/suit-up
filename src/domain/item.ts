@@ -55,6 +55,9 @@ export const FORMALITIES = [1, 2, 3, 4, 5] as const
 
 const warmth = z.enum(WARMTHS)
 const waterproofing = z.enum(WATERPROOFINGS)
+const fitsOverBlazer = z.boolean().optional()
+const weatherproofTypes = z.enum(typesWithWeather('warmth-and-waterproofing'))
+const blazerOuterwear = ['jacket', 'coat'] as const
 
 export const itemIdSchema = z.uuid().brand('ItemId')
 export const wardrobeIdSchema = z.uuid().brand('WardrobeId')
@@ -115,9 +118,16 @@ export const itemSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     ...sharedProperties,
-    type: z.enum(typesWithWeather('warmth-and-waterproofing')),
+    type: weatherproofTypes.exclude(blazerOuterwear),
     warmth,
     waterproofing,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: weatherproofTypes.extract(blazerOuterwear),
+    warmth,
+    waterproofing,
+    fitsOverBlazer,
   }),
 ])
 
@@ -133,6 +143,7 @@ export const everyProperty = z.object({
   type: z.enum(itemTypes),
   warmth,
   waterproofing,
+  fitsOverBlazer,
   // An item without a graphic stores nothing. In a package, `false` takes it away from an item that has one.
   hasGraphic: z.boolean().optional(),
 })
@@ -142,6 +153,9 @@ export type ItemProperties = z.infer<typeof everyProperty>
 export type Color = Item['primaryColor']
 export type Occasion = Item['occasions'][number]
 export type ItemStatus = Item['status']
+
+export const canFitBlazer = (type: Item['type'] | undefined): boolean =>
+  blazerOuterwear.some((outer) => outer === type)
 
 /** An item without a graphic has no such property at all. */
 export function withGraphic(item: Item, hasGraphic: boolean): Item {

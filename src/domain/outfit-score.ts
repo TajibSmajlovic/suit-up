@@ -8,7 +8,7 @@ import {
   type ItemProperties,
   type Occasion,
 } from './item.ts'
-import { hasVisiblePattern, isStrongPattern, slotOf, type Outfit } from './outfit.ts'
+import { hasVisiblePattern, isStrongPattern, layersFit, slotOf, type Outfit } from './outfit.ts'
 import {
   BLAZER_LIFTS,
   CLO,
@@ -32,6 +32,7 @@ import {
   UNDERWEAR_CLO,
   WARM_COLORS,
   WARMEST_HOUR_WITHOUT_OUTER,
+  WORK_INDOOR_SHARE,
 } from './suggestion-rules.ts'
 
 export type Weather = Pick<Outlook, 'coldest' | 'warmest' | 'sky' | 'wet'>
@@ -92,6 +93,7 @@ export type Traits = SharedTraits &
     warmth: ItemProperties['warmth'] | 'none'
     color: Color | 'none'
     hasGraphic: boolean
+    fitsOverBlazer: boolean | undefined
     lightness: number
     waterproofing: ItemProperties['waterproofing']
   }>
@@ -103,6 +105,7 @@ const NO_LAYER: Traits = {
   warmth: 'none',
   color: 'none',
   hasGraphic: false,
+  fitsOverBlazer: undefined,
   pieces: 0,
   freshness: 0,
   mostFormal: 0,
@@ -134,6 +137,7 @@ export function traitsOf(item: Item | undefined, lastWorn?: LastWorn): Traits {
     warmth: 'warmth' in item ? item.warmth : 'none',
     color,
     hasGraphic: item.hasGraphic === true,
+    fitsOverBlazer: 'fitsOverBlazer' in item ? item.fitsOverBlazer : undefined,
     pieces: 1,
     freshness: freshnessOf(item, lastWorn),
     mostFormal: formality,
@@ -250,6 +254,7 @@ function together(one: SharedTraits, other: SharedTraits): SharedTraits {
 }
 
 export function rate(inside: Inside, outer: Traits, demands: Demands, occasion: Occasion): Verdict {
+  if (!layersFit(inside.pieces.middle, outer)) return 'clash'
   const all = together(inside.traits, liftedBy(inside.pieces.middle, outer))
   if (isClash(all)) return 'clash'
 
@@ -259,9 +264,10 @@ export function rate(inside: Inside, outer: Traits, demands: Demands, occasion: 
   const points =
     POINTS.warmth * warmth +
     POINTS.colors * colorShare(all, inside.lostToLikeness) +
-    formalityPoints(all, occasion) +
+    formalityPoints(inside.traits, all, occasion) +
     POINTS.freshness * (all.freshness / all.pieces) -
     inside.lostPoints -
+    lostForOccasion(inside.pieces, occasion) -
     lostWithOuter(inside, outer, demands)
 
   // Clothes that the owner locked can lose more than they have, and still are an answer.
@@ -275,7 +281,14 @@ export function isClash(traits: SharedTraits): boolean {
 
 const formalityRange = ({ mostFormal, leastFormal }: SharedTraits) => mostFormal - leastFormal
 
-function formalityPoints(all: SharedTraits, occasion: Occasion): number {
+function formalityPoints(indoors: SharedTraits, all: SharedTraits, occasion: Occasion): number {
+  const whole = formalityMatch(all, occasion)
+  if (occasion !== 'work' || indoors.pieces === all.pieces) return whole
+
+  return whole + WORK_INDOOR_SHARE * (formalityMatch(indoors, occasion) - whole)
+}
+
+function formalityMatch(all: SharedTraits, occasion: Occasion): number {
   const { min, max } = FORMALITY_TARGET[occasion]
   const average = all.totalFormality / all.pieces
   const distance = Math.max(0, min - average, average - max)
@@ -342,13 +355,30 @@ function colorShare(
   return Math.max(0, share)
 }
 
+function lostForOccasion({ base, middle }: InsidePieces, occasion: Occasion): number {
+  if (occasion === 'relax') return 0
+  if (middle.type === 'half-zip') {
+    if (base.type === 'polo') return LOST_POINTS.poloUnderHalfZip
+    if (base.type === 't-shirt' || base.type === 'long-sleeve')
+      return LOST_POINTS.halfZipWithoutCollar
+  }
+  if (occasion === 'work' && (middle.type === 'sweatshirt' || middle.type === 'zip-sweatshirt')) {
+    return LOST_POINTS.sportswearAtWork
+  }
+
+  return 0
+}
+
 function lostInside({ base, middle, bottom, footwear }: InsidePieces): number {
   const isBlazer = middle.type === 'blazer'
   const isSweater = middle.type !== 'none' && !isBlazer
   const coversTurtleneck =
     base.type === 'turtleneck' && (isSweater || (isBlazer && base.warmth === 'warm'))
-  const lacksCollar =
-    middle.type === 'half-zip' && (base.type === 't-shirt' || base.type === 'long-sleeve')
+  const blendsIntoBlazer =
+    isBlazer &&
+    base.color === middle.color &&
+    base.lightness <= DARK_UP_TO &&
+    (base.type === 'turtleneck' || base.type === 'shirt' || base.type === 'polo')
   const hidesCollar =
     isSweater &&
     (base.type === 'shirt' || base.type === 'polo') &&
@@ -361,7 +391,7 @@ function lostInside({ base, middle, bottom, footwear }: InsidePieces): number {
   return (
     (isBlazer && base.hasGraphic ? LOST_POINTS.graphicUnderBlazer : 0) +
     (coversTurtleneck ? LOST_POINTS.turtleneckUnderMiddle : 0) +
-    (lacksCollar ? LOST_POINTS.halfZipWithoutCollar : 0) +
+    (blendsIntoBlazer ? LOST_POINTS.sameColorUnderBlazer : 0) +
     (hidesCollar ? LOST_POINTS.darkCollar : 0) +
     (isBrownWithBlack ? LOST_POINTS.brownFootwearWithBlack : 0) +
     (isBlackWithWarmColor ? LOST_POINTS.blackFootwearWithWarmColor : 0)
@@ -387,7 +417,9 @@ function lostWithOuter(
 
   return (
     (isBlazer && outer.type === 'vest' ? LOST_POINTS.blazerUnderVest : 0) +
-    (isBlazer && outer.type === 'jacket' ? LOST_POINTS.blazerUnderJacket : 0) +
+    (isBlazer && outer.type === 'jacket' && outer.fitsOverBlazer === undefined
+      ? LOST_POINTS.blazerUnderJacket
+      : 0) +
     (isLone && outer.warmColors === 0 ? LOST_POINTS.loneWarmColor : 0) +
     (hasColdFeet && isThin ? LOST_POINTS.coldSneakers : 0) +
     (isWet ? LOST_POINTS.wet[outer.waterproofing] + LOST_POINTS.wet[footwear.waterproofing] : 0)

@@ -15,7 +15,14 @@ import {
   type Verdict,
   type Weather,
 } from './outfit-score.ts'
-import { differences, INSIDE_SLOTS, withPiece, type Outfit, type PieceIds } from './outfit.ts'
+import {
+  differences,
+  INSIDE_SLOTS,
+  layersFit,
+  withPiece,
+  type Outfit,
+  type PieceIds,
+} from './outfit.ts'
 import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   BOOTS_BELOW,
@@ -28,6 +35,7 @@ import {
   RECENT_WEIGHTS,
   REPEAT_COST,
   SHORTS_FROM,
+  REPEATED_FOOTWEAR_COST,
   TURTLENECKS_BELOW,
   WARM_BASES_BELOW,
 } from './suggestion-rules.ts'
@@ -82,6 +90,11 @@ export function suggest(situation: Situation, shown: readonly PieceIds[], random
 
 function repeatCosts(shown: readonly PieceIds[], locked: readonly ItemId[]) {
   const costs = new Map<ItemId, number>()
+  const pair = shown.at(-1)?.footwear
+  if (pair && pair === shown.at(-2)?.footwear && !locked.includes(pair)) {
+    costs.set(pair, REPEATED_FOOTWEAR_COST)
+  }
+
   for (const [index, weight] of RECENT_WEIGHTS.entries()) {
     const previous = shown.at(-1 - index)
     if (!previous) break
@@ -217,8 +230,10 @@ function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
   const lastWorn = lastWornIn(situation)
 
   return pool
-    .map((item) => {
+    .flatMap((item) => {
       const candidate = withPiece(outfit, slot, item)
+      // Even the last layer left in Wear mode must fit.
+      if (!layersFit(candidate.middle, candidate.outer)) return []
       const verdict = rateOutfit(candidate, situation, lastWorn)
       const points = typeof verdict === 'number' ? verdict : undefined
       const preferred =
@@ -226,7 +241,7 @@ function rateIn(slot: MainSlot, outfit: Outfit, situation: Situation) {
         points >= GOOD_FROM &&
         feelOf(candidate, situation.weather) !== 'cold'
 
-      return { item, points, preferred }
+      return [{ item, points, preferred }]
     })
     .toSorted(
       (one, other) =>

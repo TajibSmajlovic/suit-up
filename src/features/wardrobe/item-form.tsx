@@ -18,7 +18,7 @@ import {
 import type { DescribedProperty } from '@/domain/package.ts'
 import { toggle, type Wardrobe } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
-import { valueText } from '@/lib/value-text.ts'
+import { blazerFit, valueText } from '@/lib/value-text.ts'
 
 import { ChoicePills } from './choice-pills.tsx'
 import { ColorSwatches } from './color-swatches.tsx'
@@ -35,6 +35,7 @@ type SheetProperty =
   | 'photoId'
   | 'secondaryColor'
   | 'material'
+  | 'fitsOverBlazer'
 
 const PICTURE = 'max-h-full max-w-full rounded-xl'
 
@@ -212,6 +213,21 @@ export function ItemForm(props: ItemFormProps) {
             names={copy.waterproofings}
             chosen={asList(draft.waterproofing)}
             onPress={(waterproofing) => choose({ waterproofing })}
+          />
+        </PropertyField>
+      )}
+      {canHave(draft.type, 'fitsOverBlazer') && (
+        <PropertyField
+          {...described('fitsOverBlazer')}
+          value={copy.blazerFit[blazerFit(draft.fitsOverBlazer)]}
+        >
+          <ChoicePills
+            options={['yes', 'no', 'unknown'] as const}
+            names={copy.blazerFit}
+            chosen={[blazerFit(draft.fitsOverBlazer)]}
+            onPress={(answer) =>
+              choose({ fitsOverBlazer: answer === 'unknown' ? undefined : answer === 'yes' })
+            }
           />
         </PropertyField>
       )}

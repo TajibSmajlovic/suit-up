@@ -64,6 +64,20 @@ test.for([
   expect(item?.properties.hasGraphic).toBe(read)
 })
 
+test('a jacket can explicitly rule out blazers in a package', () => {
+  const [short, unsure] =
+    parsePackage({
+      version: 1,
+      items: [
+        { ...jacket, fitsOverBlazer: false },
+        { ...jacket, fitsOverBlazer: 'maybe' },
+      ],
+    }) ?? []
+
+  expect(short?.properties.fitsOverBlazer).toBe(false)
+  expect(unsure?.unsure).toContain('fitsOverBlazer')
+})
+
 test('an id counts once, and only when it is an id', () => {
   const items = parsePackage({
     version: 1,

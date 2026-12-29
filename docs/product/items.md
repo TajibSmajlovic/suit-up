@@ -36,10 +36,10 @@ Agreed on 2026-12-28, from the owner's real clothes:
 - A **long-sleeve top** is a t-shirt with long sleeves, without a collar.
 - A **zip sweatshirt** opens all the way. A fleece with a full zip is one too: it is worn like a jacket in mild weather
   and under a winter jacket in the cold, and the middle layer allows both.
-- A **blazer** goes over a t-shirt too, and under a jacket or a coat.
+- A **blazer** goes over a t-shirt too. The jacket or coat above it needs room at the shoulders and enough length to cover it.
 - A **vest** is outerwear without sleeves, for dry days and not with a blazer.
 
-The half-zip is a type of its own so that a suggestion can prefer it over a shirt. This is a proposal.
+For work and date, a **half-zip** goes best over a shirt. A polo or a t-shirt can still work, especially for relax.
 
 ## Accessories
 
@@ -62,6 +62,9 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
   | 5     | Formal         | black oxford shoes, suit                 |
 
 - **Occasions** are the owner's own choice for each item. Formality then checks the whole outfit.
+- **Fits over a blazer** applies to jackets and coats. Yes allows the pairing without a penalty, No rules it out.
+  Not sure leaves the answer open. This is the starting value for existing items too. Only the wearer can judge
+  the fit reliably, since the drawing on the figure can look longer or roomier than the real jacket.
 - **Pattern** `fine` is for tiny dots or lines that look plain from a distance. It goes with everything, as `solid` does.
 - **Text or picture on the front** exists only on tops. It means lettering, a logo larger than a small emblem, or a
   picture that people notice. Such an item stays at home for work when there is another one, and it loses points under a
