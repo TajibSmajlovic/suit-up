@@ -114,56 +114,41 @@ export function chooseAccessories(
   )
 
   for (const slot of ACCESSORY_SLOTS) {
-    const choice = situation.choices[slot]
-    const locked = lockedIn(slot, situation)
-    const options = accessoryOptions(slot, outfit, situation, chosen, history, wear)
-    const pickedOne = options.find(({ id }) => picked.includes(id))
-    const isWorn =
-      locked || pickedOne || choice === 'wear' || needFor(slot, outfit, situation).isNeeded
-    if (choice === 'without' || !isWorn) continue
-
-    const plainScarf =
-      slot === 'scarf' && outfit.outer && hasVisiblePattern(outfit.outer)
-        ? options.find((item) => !hasVisiblePattern(item))
-        : undefined
-    const item = locked ?? pickedOne ?? plainScarf ?? options[0]
+    if (situation.choices[slot] === 'without') continue
+    const options = accessoryOptions(slot, outfit, situation, { chosen, history, wear })
+    const kept = lockedIn(slot, situation) ?? options.find(({ id }) => picked.includes(id))
+    const isWorn = situation.choices[slot] === 'wear' || needFor(slot, outfit, situation).isNeeded
+    const item = kept ?? (isWorn ? firstFor(slot, options, outfit) : undefined)
     if (item) chosen.push(item)
   }
 
   return chosen
 }
 
-/**
- * The accessories that suit an outfit in one slot, best first.
- *
- * @param chosen Accessories that are on already.
- */
+/** A plain scarf goes first with a patterned outer layer. */
+function firstFor(slot: AccessorySlot, options: readonly Item[], { outer }: Outfit) {
+  const isPlainBetter = slot === 'scarf' && outer !== undefined && hasVisiblePattern(outer)
+  const plain = isPlainBetter ? options.find((item) => !hasVisiblePattern(item)) : undefined
+
+  return plain ?? options[0]
+}
+
+type Company = Readonly<{
+  /** Accessories that are on already. */
+  chosen: readonly Item[]
+  history?: ScarfHistory | undefined
+  wear?: WearByItem | undefined
+}>
+
+/** The accessories that suit an outfit in one slot, best first. */
 export function accessoryOptions(
   slot: AccessorySlot,
   outfit: Outfit,
   situation: Situation,
-  chosen: readonly Item[],
-  history?: ScarfHistory,
-  wear?: WearByItem,
+  { chosen, history, wear }: Company,
 ): Item[] {
-  const { because } = needFor(slot, outfit, situation)
-  const isWanted = situation.choices[slot] === 'wear'
-  const isForToday = (item: Item) => item.occasions.includes(situation.occasion)
-  const clean = cleanIn(slot, situation).filter((item) => isWanted || isForToday(item))
   const worn = [...piecesOf(outfit), ...chosen].filter((item) => slotOf(item) !== slot)
-  // A locked accessory stays, so those before it keep their pattern away from it too.
-  const locked = ACCESSORY_SLOTS.filter((other) => other !== slot).flatMap(
-    (other) => lockedIn(other, situation) ?? [],
-  )
-  const hasStrongPattern = [...worn, ...locked].some(isStrongPattern)
-  const suitable = (slot === 'hat' ? hatsFor(clean, situation.weather, isWanted) : clean).filter(
-    (item) =>
-      (slot !== 'belt' || goesWithFootwear(item, outfit.footwear)) &&
-      // Against the cold, anything is better than nothing.
-      (isWanted || because === 'cold' || formalityApart(item, outfit) < FORMALITY_CLASH) &&
-      !(isStrongPattern(item) && hasStrongPattern),
-  )
-  const options = preferring(suitable, isForToday)
+  const options = suitableIn(slot, outfit, situation, worn)
 
   return bestFirst(
     options.map((item) => {
@@ -173,6 +158,33 @@ export function accessoryOptions(
     outfit,
     wear,
   )
+}
+
+/** Those for the occasion, or the others when the owner wants one and none is for it. */
+function suitableIn(
+  slot: AccessorySlot,
+  outfit: Outfit,
+  situation: Situation,
+  worn: readonly Item[],
+): Item[] {
+  const isWanted = situation.choices[slot] === 'wear'
+  const isForToday = (item: Item) => item.occasions.includes(situation.occasion)
+  const clean = cleanIn(slot, situation).filter((item) => isWanted || isForToday(item))
+  // Against the cold, anything is better than nothing.
+  const isAnyLevelFine = isWanted || needFor(slot, outfit, situation).because === 'cold'
+  // A locked accessory stays, so those before it keep their pattern away from it too.
+  const locked = ACCESSORY_SLOTS.filter((other) => other !== slot).flatMap(
+    (other) => lockedIn(other, situation) ?? [],
+  )
+  const hasStrongPattern = [...worn, ...locked].some(isStrongPattern)
+
+  const ofTheDay = slot === 'hat' ? hatsFor(clean, situation.weather, isWanted) : clean
+  const suitable = ofTheDay
+    .filter((item) => slot !== 'belt' || goesWithFootwear(item, outfit.footwear))
+    .filter((item) => isAnyLevelFine || formalityApart(item, outfit) < FORMALITY_CLASH)
+    .filter((item) => !(isStrongPattern(item) && hasStrongPattern))
+
+  return preferring(suitable, isForToday)
 }
 
 /** Warm hats against the cold and caps for the sun. The other kind comes only on a day for both, or when the owner wants a hat. */

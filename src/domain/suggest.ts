@@ -10,11 +10,11 @@ import {
   isClash,
   rate,
   rateOutfit,
-  traitsOf,
   type Inside,
   type Verdict,
   type Weather,
 } from './outfit-score.ts'
+import { traitsOf } from './outfit-traits.ts'
 import {
   differences,
   INSIDE_SLOTS,
@@ -76,13 +76,37 @@ function suggestFrom(
   shown: readonly PieceIds[],
   random: number,
 ): Answer {
+  const wear = wearByItem(situation.worn)
+
+  for (const { startsOver, ...round } of roundsOf(pools, situation, shown)) {
+    const { found, hasWarmChoice } = shortlistFor(pools, situation, round, wear)
+    const outfit = pickOne({
+      rated: found,
+      random,
+      situation,
+      shown,
+      wear: hasWarmChoice ? wear : undefined,
+    })
+    if (outfit) return { kind: 'outfit', outfit, startsOver }
+  }
+
+  return whyNothing(pools, situation)
+}
+
+type Round = Readonly<{ shown: readonly PieceIds[]; newPieces: number }>
+
+/** Each round is less strict about what counts as something else. */
+function roundsOf(
+  pools: Pools,
+  { worn }: Situation,
+  shown: readonly PieceIds[],
+): (Round & { startsOver: boolean })[] {
   const freeSlots = Object.values(pools).filter((pool) => pool.length > 1).length
   const newPieces = freeSlots > NEW_PIECES ? NEW_PIECES : 1
-  const lately = situation.worn
-    .filter(({ daysAgo }) => daysAgo <= NO_REPEAT_DAYS)
-    .map(({ pieces }) => pieces)
+  const lately = worn.filter(({ daysAgo }) => daysAgo <= NO_REPEAT_DAYS).map(({ pieces }) => pieces)
   const last = shown.slice(-1)
-  const rounds = [
+
+  return [
     { shown: [...shown, ...lately], newPieces, startsOver: false },
     // What was worn lately waits until nothing else is left, also when the round starts over.
     ...(lately.length
@@ -93,25 +117,21 @@ function suggestFrom(
       : []),
     { shown: last, newPieces: 1, startsOver: true },
   ]
+}
 
-  const wear = wearByItem(situation.worn)
-  for (const { startsOver, ...round } of rounds) {
-    let shortlist = findBest(pools, situation, round, wear)
-    if (round.newPieces > 1 && !shortlist.hasWarmChoice) {
-      const relaxed = findBest(pools, situation, { shown: round.shown, newPieces: 1 }, wear)
-      if (relaxed.hasWarmChoice || !shortlist.found.length) shortlist = relaxed
-    }
-    const outfit = pickOne({
-      rated: shortlist.found,
-      random,
-      situation,
-      shown,
-      wear: shortlist.hasWarmChoice ? wear : undefined,
-    })
-    if (outfit) return { kind: 'outfit', outfit, startsOver }
-  }
+/** One new piece is enough when more of them would leave only cold or bad outfits. */
+function shortlistFor(
+  pools: Pools,
+  situation: Situation,
+  { shown, newPieces }: Round,
+  wear: WearByItem,
+): Shortlist {
+  const strict = findBest(pools, situation, { shown, newPieces }, wear)
+  if (newPieces === 1 || strict.hasWarmChoice) return strict
 
-  return whyNothing(pools, situation)
+  const relaxed = findBest(pools, situation, { shown, newPieces: 1 }, wear)
+
+  return relaxed.hasWarmChoice || strict.found.length === 0 ? relaxed : strict
 }
 
 /** Where there is nothing clean for this occasion and season. */
@@ -180,21 +200,29 @@ function cleanFor(
   situation: Situation,
   outerInRain: OuterInRain = 'dry',
 ): readonly Item[] {
-  const { items, occasion, weather, locked } = situation
+  const { occasion, weather } = situation
   const clean = cleanIn(slot, situation).filter(
     (item) => item.occasions.includes(occasion) && isInSeason(item, weather),
   )
   if (slot === 'base') return coolEnough(clean, weather)
 
-  if (slot === 'outer' && outerInRain === 'any') return clean
+  const mayGetWet = slot === 'outer' && outerInRain === 'any'
+  const forWeather = weather.wet && !mayGetWet ? forRain(clean) : clean
 
-  const withSleeves = weather.wet ? preferring(clean, ({ type }) => type !== 'vest') : clean
-  const dry = weather.wet ? preferring(withSleeves, keepsSomeRainOut) : clean
+  return slot === 'footwear' ? goingWithBelt(forWeather, situation) : forWeather
+}
+
+function forRain(items: readonly Item[]): readonly Item[] {
+  const withSleeves = preferring(items, ({ type }) => type !== 'vest')
+
+  return preferring(withSleeves, keepsSomeRainOut)
+}
+
+/** A locked belt stays, so the footwear follows it. */
+function goingWithBelt(pairs: readonly Item[], { items, locked }: Situation): readonly Item[] {
   const belt = items.find(({ id, type }) => type === 'belt' && locked.includes(id))
 
-  return belt && slot === 'footwear'
-    ? preferring(dry, (footwear) => goesWithFootwear(belt, footwear))
-    : dry
+  return belt ? preferring(pairs, (footwear) => goesWithFootwear(belt, footwear)) : pairs
 }
 
 function isInSeason({ type }: Item, { coldest }: Weather): boolean {
@@ -265,20 +293,16 @@ function rateAll(pool: Pools['outer'], slot: MainSlot, outfit: Outfit, situation
     )
 }
 
-type Round = Readonly<{ shown: readonly PieceIds[]; newPieces: number }>
-
 /** Keep the best alternatives until a good, warm outfit passes the same novelty check. */
 function findBest(
   pools: Pools,
   situation: Situation,
   { shown, newPieces }: Round,
   wear: WearByItem,
-) {
+): Shortlist {
   const demands = demandsOf(situation.weather)
   const outers = pools.outer.map((item) => withTraits(item, wear))
-  let best = 0
-  let found: Rated[] = []
-  let hasWarmChoice = false
+  const shortlist = new Shortlist()
 
   forEachInside(pools, wear, (inside, pieces) => {
     // Only a few get as far as being compared, and with a full wardrobe comparing all of them takes long.
@@ -287,29 +311,44 @@ function findBest(
     for (const outer of outers) {
       const points = rate(inside, outer.traits, demands, situation.occasion)
       if (typeof points !== 'number') continue
-      const preferred = points >= GOOD_FROM && !feelsCold(inside, outer.traits, demands)
-      if (hasWarmChoice && !preferred) continue
-      if (preferred === hasWarmChoice && points < best - CLOSE_TO_BEST) continue
+      const isPreferred = points >= GOOD_FROM && !feelsCold(inside, outer.traits, demands)
+      if (!shortlist.wants(points, isPreferred)) continue
 
       // The other ones differ enough already, whatever goes on top.
       alike ??= shown.filter((other) => differences(pieces, other, INSIDE_SLOTS) < newPieces)
       const outfit = { ...pieces, outer: outer.item }
       if (alike.some((other) => differences(outfit, other) < newPieces)) continue
 
-      if (preferred && !hasWarmChoice) {
-        hasWarmChoice = true
-        best = 0
-        found = []
-      }
-      if (points > best) {
-        best = points
-        found = found.filter((rated) => rated.points >= best - CLOSE_TO_BEST)
-      }
-      found.push({ outfit, points })
+      shortlist.add({ outfit, points }, isPreferred)
     }
   })
 
-  return { found, hasWarmChoice }
+  return shortlist
+}
+
+/** The outfits that are close to the best one. The first good, warm one sends all the others away. */
+class Shortlist {
+  found: Rated[] = []
+  hasWarmChoice = false
+  #best = 0
+
+  wants(points: number, isPreferred: boolean): boolean {
+    return isPreferred === this.hasWarmChoice ? points >= this.#best - CLOSE_TO_BEST : isPreferred
+  }
+
+  /** Only for an outfit that it wants. */
+  add(rated: Rated, isPreferred: boolean): void {
+    if (isPreferred !== this.hasWarmChoice) {
+      this.hasWarmChoice = true
+      this.#best = 0
+      this.found = []
+    }
+    if (rated.points > this.#best) {
+      this.#best = rated.points
+      this.found = this.found.filter(({ points }) => points >= this.#best - CLOSE_TO_BEST)
+    }
+    this.found.push(rated)
+  }
 }
 
 function whyNothing(pools: Pools, { weather, occasion }: Situation): Answer {
@@ -337,29 +376,29 @@ function forEachInside(
 ): void {
   const prepare = <Piece extends Item | undefined>(pool: readonly Piece[]) =>
     pool.map((item) => withTraits(item, wear))
-  const bottoms = prepare(pools.bottom)
   const pairs = prepare(pools.footwear)
   const middles = prepare(pools.middle)
+  const lowers = prepare(pools.bottom).flatMap((bottom) =>
+    pairs.map((footwear) => ({ bottom, footwear })),
+  )
 
   for (const base of prepare(pools.base)) {
-    for (const bottom of bottoms) {
-      for (const footwear of pairs) {
-        for (const middle of middles) {
-          const inside = insideOf({
-            base: base.traits,
-            middle: middle.traits,
-            bottom: bottom.traits,
-            footwear: footwear.traits,
-          })
-          if (isClash(inside.traits)) continue
+    for (const { bottom, footwear } of lowers) {
+      for (const middle of middles) {
+        const inside = insideOf({
+          base: base.traits,
+          middle: middle.traits,
+          bottom: bottom.traits,
+          footwear: footwear.traits,
+        })
+        if (isClash(inside.traits)) continue
 
-          visit(inside, {
-            base: base.item,
-            middle: middle.item,
-            bottom: bottom.item,
-            footwear: footwear.item,
-          })
-        }
+        visit(inside, {
+          base: base.item,
+          middle: middle.item,
+          bottom: bottom.item,
+          footwear: footwear.item,
+        })
       }
     }
   }

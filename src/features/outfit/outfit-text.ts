@@ -2,7 +2,7 @@ import { needFor } from '@/domain/accessories.ts'
 import { isAccessorySlot, type AccessorySlot } from '@/domain/item-types.ts'
 import type { Item, Occasion } from '@/domain/item.ts'
 import { feelOf, rateOutfit, type Verdict, type Weather } from '@/domain/outfit-score.ts'
-import { slotOf } from '@/domain/outfit.ts'
+import { slotOf, type Outfit } from '@/domain/outfit.ts'
 import type { Look, suitUpWith } from '@/domain/plan.ts'
 import type { OptionalSlot, Situation } from '@/domain/situation.ts'
 import type { Answer } from '@/domain/suggest.ts'
@@ -37,22 +37,28 @@ export function shortNoteOn(
   const { weather } = situation
   if (!hasForecast) return { text: short.noForecast(degrees(weather.coldest)), isWarning: false }
 
-  const verdict = rateOutfit(outfit, situation)
-  const feel = feelOf(outfit, weather)
-  const wettest = weather.wet && wettestOf([outfit.outer, outfit.footwear])
-  const warning =
-    (typeof verdict === 'string' && short[verdict]) ||
-    (feel === 'cold' && short.cold) ||
-    (feel === 'warm' && short.warm) ||
-    (wettest === 'none' && short.notWaterproof) ||
-    (wettest === 'partial' && short.partlyWaterproof) ||
-    (typeof verdict === 'number' && verdict < GOOD_FROM && short.notIdeal)
+  const warning = shortWarningOn(outfit, situation)
   if (warning) return { text: warning, isWarning: true }
 
   return {
     text: weather.coldest < SHORTS_FROM ? short.warmEnough : short.lightEnough,
     isWarning: false,
   }
+}
+
+/** The first thing that is wrong, from the most to the least important. */
+function shortWarningOn(outfit: Outfit, situation: Situation): string | undefined {
+  const { short } = copy.outfit
+  const verdict = rateOutfit(outfit, situation)
+  if (typeof verdict === 'string') return short[verdict]
+
+  const feel = feelOf(outfit, situation.weather)
+  if (feel !== 'right') return short[feel]
+
+  const wettest = situation.weather.wet && wettestOf([outfit.outer, outfit.footwear])
+  if (wettest) return wettest === 'none' ? short.notWaterproof : short.partlyWaterproof
+
+  return verdict < GOOD_FROM ? short.notIdeal : undefined
 }
 
 function warmthNote(
@@ -96,9 +102,8 @@ export function decisionOn(slot: OptionalSlot, look: Look): string {
   const item = itemIn(slot, look)
 
   if (item && locked.includes(item.id)) return reasons.locked
-  if (!item && (choices[slot] === 'wear' || isNeeded(slot, look))) {
-    return reasons['none-fits']
-  }
+  const isWanted = choices[slot] === 'wear' || isNeeded(slot, look)
+  if (!item && isWanted) return reasons['none-fits']
   if (choices[slot]) return reasons.chosen
 
   return isAccessorySlot(slot) ? accessoryReason(slot, look) : layerReason(slot, look)
@@ -148,9 +153,8 @@ export function messageFor(
       return locked.length > 0 ? copy.outfit.onlyOneWithLocked : copy.outfit.onlyOne
     case 'nothing-fits': {
       const { because } = answer
-      const temperature = because === 'too-warm' ? weather.warmest : weather.coldest
 
-      return copy.outfit.nothingFits[because](degrees(temperature))
+      return copy.outfit.nothingFits[because](temperatureFor(because, weather))
     }
     // The screen lists what is missing.
     case 'missing':
@@ -160,40 +164,54 @@ export function messageFor(
   }
 }
 
+type Obstacle = Extract<Answer, { kind: 'nothing-fits' }>['because']
+
+const temperatureFor = (because: Obstacle, { coldest, warmest }: Weather) =>
+  degrees(because === 'too-warm' ? warmest : coldest)
+
+type Around = Omit<ReturnType<typeof suitUpWith>, 'plan'>
+
 /** What to say about an outfit around one item, or why there is none. */
 export function messageAround(
   { name }: Item,
   occasionBefore: Occasion,
-  { occasion: occasionNow, answer, hasUnlocked }: Omit<ReturnType<typeof suitUpWith>, 'plan'>,
+  around: Around,
   weather: Weather,
 ): string | undefined {
-  const { around } = copy.outfit
-  const occasion = copy.occasionsInText[occasionNow]
+  const { answer, occasion } = around
 
   switch (answer.kind) {
     case 'outfit':
-    case 'only-one': {
-      const notes = [
-        occasionNow !== occasionBefore &&
-          around.otherOccasion(name, copy.occasionsInText[occasionBefore], occasion),
-        hasUnlocked && around.unlocked,
-        answer.kind === 'only-one' && around.onlyOne(name),
-      ]
-
-      return notes.filter(Boolean).join(' ') || undefined
-    }
+    case 'only-one':
+      return changesAround(name, occasionBefore, around)
     case 'missing':
       return copy.today.missing(
         answer.slots.map((slot) => copy.outfit.parts[slot]),
-        occasion,
+        copy.occasionsInText[occasion],
       )
     case 'nothing-fits': {
       const { because } = answer
-      const temperature = because === 'too-warm' ? weather.warmest : weather.coldest
 
-      return around.nothingFits[because](name, degrees(temperature))
+      return copy.outfit.around.nothingFits[because](name, temperatureFor(because, weather))
     }
     default:
       return answer satisfies never
   }
+}
+
+/** What had to change for this item, when something did. */
+function changesAround(
+  name: string,
+  occasionBefore: Occasion,
+  { answer, occasion, hasUnlocked }: Around,
+): string | undefined {
+  const { around } = copy.outfit
+  const { [occasionBefore]: before, [occasion]: now } = copy.occasionsInText
+  const changes = [
+    occasion !== occasionBefore && around.otherOccasion(name, before, now),
+    hasUnlocked && around.unlocked,
+    answer.kind === 'only-one' && around.onlyOne(name),
+  ]
+
+  return changes.filter(Boolean).join(' ') || undefined
 }

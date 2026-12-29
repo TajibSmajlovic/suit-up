@@ -325,7 +325,9 @@ function itemAfter(item: Item, { outfit, accessories, situation }: Look): Item |
   const slot = slotOf(item)
   const free = { ...situation, locked: situation.locked.filter((id) => id !== item.id) }
   const options = isAccessorySlot(slot)
-    ? accessoryOptions(slot, outfit, free, accessories.slice(0, accessories.indexOf(item)))
+    ? accessoryOptions(slot, outfit, free, {
+        chosen: accessories.slice(0, accessories.indexOf(item)),
+      })
     : replacementsFor(slot, outfit, free)
   const next = options[(options.findIndex(({ id }) => id === item.id) + 1) % options.length]
 

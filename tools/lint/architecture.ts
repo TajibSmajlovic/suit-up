@@ -24,6 +24,7 @@ const DATABASE_PACKAGE = 'idb'
 const DOMAIN_PACKAGES: ReadonlySet<string> = new Set(['zod', 'vitest'])
 
 type Violation = Readonly<{ rule: string; problem: string; fix: string }>
+type SourceFile = Readonly<{ path: string; root: string }>
 type Module = Readonly<{
   layer: string
   /** The path inside the layer. */
@@ -40,10 +41,10 @@ type ImportNode =
 export const architecture = { create: checkFile } satisfies Rule
 
 function checkFile(context: Context) {
-  const sourceRoot = findSourceRoot(context.filename)
-  if (sourceRoot === undefined) return {}
+  const file = findSourceFile(context.filename)
+  if (file === undefined) return {}
 
-  const importer = locate(context.filename, sourceRoot)
+  const importer = locate(file)
 
   const report = (node: ESTree.Node, violation: Violation | undefined) => {
     if (violation) context.report({ node, message: formatMessage(violation) })
@@ -52,9 +53,9 @@ function checkFile(context: Context) {
   const checkImport = ({ source }: ImportNode) => {
     if (source?.type !== 'Literal' || typeof source.value !== 'string') return
 
-    const importedPath = resolveInSource(source.value, context.filename, sourceRoot)
-    const violation = importedPath
-      ? findModuleViolation(importer, locate(importedPath, sourceRoot))
+    const imported = resolveInSource(source.value, file)
+    const violation = imported
+      ? findModuleViolation(importer, locate(imported))
       : findPackageViolation(importer, source.value)
 
     report(source, violation)
@@ -71,7 +72,8 @@ function checkFile(context: Context) {
 
 function findPlacementViolation({ layer, rest, isEntryFile }: Module): Violation | undefined {
   const name = rest.at(-1) ?? layer
-  if (name.includes('.test.') && (isEntryFile || layer === 'routes')) {
+  const testsScreen = isEntryFile || layer === 'routes'
+  if (testsScreen && name.includes('.test.')) {
     return {
       rule: 'test-placement',
       problem: `${name} tests a whole screen, or it is not beside the code that it tests.`,
@@ -87,8 +89,15 @@ function findPlacementViolation({ layer, rest, isEntryFile }: Module): Violation
     }
   }
 
-  const hidden = layer === 'routes' ? rest.find((part) => part.startsWith('-')) : undefined
-  if (hidden === undefined || (hidden !== name && ROUTE_FOLDERS.has(hidden))) return undefined
+  return layer === 'routes' ? findRoutePartViolation(rest) : undefined
+}
+
+function findRoutePartViolation(rest: Module['rest']): Violation | undefined {
+  const hidden = rest.find((part) => part.startsWith('-'))
+  if (hidden === undefined) return undefined
+
+  const isFolder = hidden !== rest.at(-1)
+  if (isFolder && ROUTE_FOLDERS.has(hidden)) return undefined
 
   return {
     rule: 'route-parts',
@@ -98,7 +107,8 @@ function findPlacementViolation({ layer, rest, isEntryFile }: Module): Violation
 }
 
 function findModuleViolation(importer: Module, imported: Module): Violation | undefined {
-  if (importer.feature && imported.feature && importer.feature !== imported.feature) {
+  const areBothFeatures = importer.feature !== undefined && imported.feature !== undefined
+  if (areBothFeatures && importer.feature !== imported.feature) {
     return {
       rule: 'feature-isolation',
       problem: `the ${importer.feature} feature imports from the ${imported.feature} feature.`,
@@ -140,26 +150,24 @@ function formatMessage({ rule, problem, fix }: Violation): string {
   return `${rule}: ${problem} Fix: ${fix} See ${RULES_DOCUMENT}#${rule}`
 }
 
-function findSourceRoot(filename: string): string | undefined {
+function findSourceFile(filename: string): SourceFile | undefined {
   const marker = `${path.sep}src${path.sep}`
   const position = filename.lastIndexOf(marker)
+  if (position === -1) return undefined
 
-  return position === -1 ? undefined : filename.slice(0, position + marker.length)
+  return { path: filename, root: filename.slice(0, position + marker.length) }
 }
 
-function resolveInSource(
-  specifier: string,
-  importerPath: string,
-  sourceRoot: string,
-): string | undefined {
-  if (specifier.startsWith('@/')) return path.join(sourceRoot, specifier.slice(2))
+function resolveInSource(specifier: string, importer: SourceFile): SourceFile | undefined {
+  const { root } = importer
+  if (specifier.startsWith('@/')) return { path: path.join(root, specifier.slice(2)), root }
   if (!specifier.startsWith('.')) return undefined
 
-  return path.resolve(path.dirname(importerPath), specifier)
+  return { path: path.resolve(path.dirname(importer.path), specifier), root }
 }
 
-function locate(modulePath: string, sourceRoot: string): Module {
-  const [layer = '', ...rest] = path.relative(sourceRoot, modulePath).split(path.sep)
+function locate(file: SourceFile): Module {
+  const [layer = '', ...rest] = path.relative(file.root, file.path).split(path.sep)
 
   return {
     layer,

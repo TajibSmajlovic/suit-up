@@ -6,8 +6,7 @@ cannot say.
 
 ## Wardrobes
 
-Agreed on 2026-12-28. The owner keeps clothes in more than one place: a flat in the city with clothes for work and
-going out, and a family home with fewer and more relaxed ones.
+Agreed on 2026-12-28. Clothes can be in more than one place, and each place has a wardrobe of its own.
 
 - An item is in exactly one wardrobe. It is moved from its form, or together with others from "Move clothes".
 - One wardrobe is open. The owner chooses it by hand, and the app remembers it. The Wardrobe screen, its filters

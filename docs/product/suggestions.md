@@ -8,6 +8,8 @@ and names it, so tuning changes only that file.
 | ------------------------------------------------------------------- | -------------------------------------------- |
 | The numbers                                                         | `src/domain/suggestion-rules.ts`             |
 | Points of one outfit                                                | `src/domain/outfit-score.ts`                 |
+| What an outfit loses points for                                     | `src/domain/outfit-costs.ts`                 |
+| What counts about one piece                                         | `src/domain/outfit-traits.ts`                |
 | Choosing an outfit, and other pieces                                | `src/domain/suggest.ts`                      |
 | Drawing from complete outfits                                       | `src/domain/outfit-draw.ts`                  |
 | Accessories                                                         | `src/domain/accessories.ts`                  |

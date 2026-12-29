@@ -26,7 +26,8 @@ changes.
   brings its place on the figure, and all of them have one style and one light.
 - **Three layers and automatic accessories from the first version** (2026-12-27). The owner wears a shirt under a half-zip, and
   wants accessories from the start.
-- **Several wardrobes, one of them open** (2026-12-28). Clothes can be in more than one place, and only those at hand can be worn.
+- **Several wardrobes, one of them open** (2026-12-28). Clothes can be in more than one place, and only those at
+  hand can be worn.
 - **"Again" asks for no reason** (2026-12-25). The owner turned down a "Not this" that asks why. The same goes for preferences
   that the app would learn from such answers.
 - **An import changes nothing unasked** (2026-12-28). The owner corrects an item in the app, and the next package must not undo
