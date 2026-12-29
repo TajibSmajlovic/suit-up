@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
-import type { Item } from './item.ts'
+import { MAIN_SLOTS } from './item-types.ts'
+import { itemIdSchema, type Item } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { differences, pieceIdsOf, piecesOf, type Outfit, type PieceIds } from './outfit.ts'
 import type { Situation } from './situation.ts'
@@ -408,6 +409,18 @@ describe('when an outfit may feel cold', () => {
     )
   })
 
+  test('a warm outfit that is far from ideal does not come first', () => {
+    const casualTurtleneck = clothes('casual turtleneck', {
+      type: 'turtleneck',
+      warmth: 'warm',
+      formality: 2,
+    })
+    const thinCoatOnly = items.slice(0, -1)
+    const outfits = outfitsFor({ items: [casualTurtleneck, ...thinCoatOnly], weather })
+
+    expect(new Set(outfits.map(({ base }) => base.name))).toEqual(new Set(['light blue shirt']))
+  })
+
   test('still offers the thin coat when it is locked or the only one', () => {
     expect(outfitFor({ items, weather, locked: idsOf(blackRaincoat) }).outer).toBe(blackRaincoat)
     expect(outfitFor({ items: items.slice(0, -1), weather }).outer).toBe(blackRaincoat)
@@ -415,6 +428,33 @@ describe('when an outfit may feel cold', () => {
 })
 
 describe('Again', () => {
+  test.each(MAIN_SLOTS)('prefers another %s to the one that was there a moment ago', (slot) => {
+    const outfit = {
+      base: lightBlueShirt,
+      middle: burgundySweater,
+      outer: blackRaincoat,
+      bottom: beigeChinos,
+      footwear: brownBoots,
+    }
+    const twin: Item = {
+      ...outfit[slot],
+      id: itemIdSchema.parse('00000000-0000-4000-a000-999999999999'),
+      name: 'twin',
+    }
+    const changes: Partial<Situation> = {
+      items: [...Object.values(outfit), twin],
+      choices: { middle: 'wear', outer: 'wear' },
+    }
+    const timesTwin = (shown: PieceIds[]) =>
+      Array.from({ length: 50 }, (_, index) => outfitFor(changes, shown, index / 49)).filter(
+        (suggested) => suggested[slot]?.name === 'twin',
+      ).length
+
+    expect(timesTwin([])).toBe(25)
+    expect(timesTwin([{ [slot]: outfit[slot].id }])).toBeGreaterThan(25)
+    expect(timesTwin([{ [slot]: twin.id }])).toBeLessThan(25)
+  })
+
   test('the most recently shown pair of boots is less likely than an equally good pair', () => {
     const spare = clothes('other boots', {
       type: 'boots',

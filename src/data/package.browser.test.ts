@@ -63,30 +63,6 @@ test('what was saved from a package is skipped when it comes again', async () =>
   ])
 })
 
-test('another drawing of the same item is a difference', async () => {
-  await storeMockItems(database, MOCK_ITEMS)
-  const [tShirt] = await readItems(database)
-  const picture = await shrinkPicture(mockDrawing('black-t-shirt'))
-  if (!tShirt || !picture) throw new Error('There is nothing to compare.')
-
-  const review = await readPackage(
-    database,
-    zip({
-      'items.json': strToU8(
-        JSON.stringify({ version: 1, items: [{ ...tShirt, drawing: 'images/new.webp' }] }),
-      ),
-      'images/new.webp': await picture.bytes(),
-    }),
-    tShirt.wardrobeId,
-  )
-
-  const [item] = review?.items ?? []
-  if (!item?.draft.drawingId) throw new Error('The item has no new drawing.')
-  expect(nextStep(item, [tShirt])).toMatchObject({ kind: 'changed', differences: ['drawingId'] })
-  const newDrawing = review?.pictures.get(item.draft.drawingId)
-  expect(newDrawing && (await looksSame(newDrawing, picture))).toBe(true)
-})
-
 test('a package of drawings changes only the drawing and its place, and a broken place is left out', async () => {
   await storeMockItems(
     database,
@@ -120,7 +96,10 @@ test('a package of drawings changes only the drawing and its place, and a broken
     { kind: 'changed', differences: ['drawingId', 'figure'] },
     { kind: 'changed', differences: ['drawingId'] },
   ])
-  expect(review?.items[0]?.draft.figure).toEqual(place)
+  const draft = review?.items[0]?.draft
+  expect(draft?.figure).toEqual(place)
+  const newDrawing = draft?.drawingId && review?.pictures.get(draft.drawingId)
+  expect(newDrawing && (await looksSame(newDrawing, picture))).toBe(true)
 })
 
 test('a package brings back a picture that was lost', async () => {

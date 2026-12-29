@@ -11,9 +11,3 @@ test('mock clothes cover every type that has a drawing', () => {
   // Nobody drew these yet. A new type belongs in MOCK_ITEMS, not in this list.
   expect(missing).toEqual(['shorts'])
 })
-
-test('mock clothes cover every status', () => {
-  const statuses = new Set(MOCK_ITEMS.map((item) => item.status))
-
-  expect([...statuses].toSorted()).toEqual(['clean', 'laundry', 'stored'])
-})

@@ -84,6 +84,17 @@ test('the note names what the rain gets through', () => {
   )
 })
 
+test('the note says when an outfit is far from ideal', () => {
+  const turtleneck = clothes('turtleneck', { type: 'turtleneck', warmth: 'medium' })
+  const casualBoots: Item = { ...brownBoots, formality: 2 }
+  const underSweater = { ...warmOutfit, base: turtleneck, footwear: casualBoots }
+
+  expect(noteOn(lookWith({}, underSweater), true)).toBe(
+    'Not ideal, but it works. Warm enough for 4°.',
+  )
+  expect(noteOn(lookWith({}), true)).toBe('Warm enough for 4°.')
+})
+
 test('the note does not promise more than the clothes can', () => {
   const { outer: _outer, ...withoutCoat } = warmOutfit
 

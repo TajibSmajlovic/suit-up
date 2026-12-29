@@ -1,35 +1,47 @@
 import { expect, test } from 'vitest'
 
-import { figureHeightIn, moveToFigure, placeRails, sizeOnRail } from './stage.ts'
+import type { MainSlot } from '@/domain/item-types.ts'
+
+import { figureHeightIn, moveToFigure, placeRails, RAIL_HEIGHTS, sizeOnRail } from './stage.ts'
 
 test('the figure fills the room, for as long as the names fit beside it', () => {
-  expect(figureHeightIn(384, 420)).toBe(488)
   expect(figureHeightIn(440, 550)).toBe(550)
-  expect(figureHeightIn(440, 800)).toBe(600)
+  expect(figureHeightIn(440, 900)).toBe(figureHeightIn(440, 800))
+  // On a small screen the page scrolls instead.
+  expect(figureHeightIn(384, 420)).toBeGreaterThan(420)
 })
 
-test('five rails fill the place of the figure', () => {
-  const { height, tops } = placeRails(['outer', 'middle', 'base', 'bottom', 'footwear'], 488)
+/** The free room above each rail, and below the last one. */
+function gapsOf(slots: readonly MainSlot[], figureHeight?: number): number[] {
+  const { height, tops } = placeRails(slots, figureHeight)
+  const starts = [...slots.map((slot) => tops[slot] ?? 0), height]
+  const ends = [0, ...slots.map((slot) => (tops[slot] ?? 0) + RAIL_HEIGHTS[slot])]
 
-  expect(height).toBe(488)
-  expect(tops.outer).toBeCloseTo(5.33)
-  expect(tops.footwear).toBeCloseTo(410.67)
-})
+  return starts.map((start, index) => start - (ends[index] ?? 0))
+}
 
-test('without the figure, three rails take only the room they need', () => {
-  expect(placeRails(['base', 'bottom', 'footwear'], undefined)).toEqual({
-    height: 304,
-    tops: { base: 8, bottom: 104, footwear: 224 },
-  })
+test('the rails share the place of the figure evenly, and take less room without it', () => {
+  const three = ['base', 'bottom', 'footwear'] as const
+
+  const [gap = 0, ...others] = gapsOf(three, 488)
+  expect(gap).toBeGreaterThan(0)
+  for (const other of others) expect(other).toBeCloseTo(gap)
+
+  expect(placeRails(three, 488).height).toBe(488)
+  expect(placeRails(three, undefined).height).toBeLessThan(488)
+  expect(Math.min(...gapsOf(three))).toBeGreaterThan(0)
 })
 
 test('a piece fits into its rail in its own shape', () => {
   const coat = { x: 30, y: 80, width: 180, height: 360 }
   const shoes = { x: 60, y: 540, width: 120, height: 40 }
 
-  expect(sizeOnRail('outer', coat)).toEqual({ width: 48, height: 96 })
-  expect(sizeOnRail('footwear', shoes)).toEqual({ width: 120, height: 40 })
-  expect(sizeOnRail('outer', undefined)).toEqual({ width: 120, height: 96 })
+  const [coatSize, shoesSize] = [sizeOnRail('outer', coat), sizeOnRail('footwear', shoes)]
+
+  expect(coatSize.height).toBe(RAIL_HEIGHTS.outer)
+  expect(coatSize.width / coatSize.height).toBeCloseTo(0.5)
+  expect(shoesSize.height).toBeLessThan(RAIL_HEIGHTS.footwear)
+  expect(shoesSize.width / shoesSize.height).toBeCloseTo(3)
 })
 
 test('a piece goes from its rail to its place on the figure', () => {

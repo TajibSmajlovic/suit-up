@@ -149,6 +149,7 @@ test('editing a jacket rules out the old pairing on Today and Previous, even wit
           bottom: beigeChinos.id,
           footwear: brownBoots.id,
         },
+        recentScarves: [],
         earlier: [],
         locked: [jacket.id, blazer.id],
         picked: [],
@@ -179,28 +180,6 @@ test('Again keeps what is locked, until it is unlocked', () => {
   ])
   expect(lookOf(unlockAll(plan)).situation.locked).toEqual([])
   expect(lookOf(toggleLock(plan, burgundySweater.id)).situation.locked).toEqual([])
-})
-
-test('a saved plan from before scarf rotation keeps the outfit and its locks', () => {
-  const saved = {
-    ...EMPTY_PLAN,
-    suggestions: {
-      work: {
-        pieces: { base: lightBlueShirt.id, bottom: grayTrousers.id, footwear: blackShoes.id },
-        earlier: [],
-        choices: {},
-        locked: [lightBlueShirt.id],
-        picked: [],
-      },
-    },
-  }
-  const look = lookOf(planSchema.parse(saved))
-  expect(namesOf(piecesOf(look.outfit))).toEqual([
-    'light blue shirt',
-    'gray trousers',
-    'black shoes',
-  ])
-  expect(look.situation.locked).toEqual([lightBlueShirt.id])
 })
 
 test('Again turns to another equally good scarf unless the current one is locked', () => {
@@ -444,17 +423,5 @@ describe('Previous', () => {
     const without = choose(next, lookOf(next), 'middle', 'without')
     expect(lookOf(back(without)).situation.choices).toEqual({})
     expect(wornIn(back(without))).toEqual(wornIn(first))
-  })
-
-  test('works with a plan from before it, which has no accessories', () => {
-    const pieces = { base: lightBlueShirt.id, bottom: grayTrousers.id, footwear: blackShoes.id }
-    const suggestion = suitedUp().suggestions.work
-    const saved = { ...EMPTY_PLAN, suggestions: { work: { ...suggestion, earlier: [pieces] } } }
-
-    expect(namesOf(piecesOf(lookOf(back(planSchema.parse(saved))).outfit))).toEqual([
-      'light blue shirt',
-      'gray trousers',
-      'black shoes',
-    ])
   })
 })

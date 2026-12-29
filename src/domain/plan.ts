@@ -31,12 +31,9 @@ type Shown = z.infer<typeof shownSchema>
 const suggestionSchema = z.strictObject({
   pieces: pieceIdsSchema,
   /** The outfits before this one, oldest first. */
-  earlier: z.array(
-    // A plan from before Previous holds only the pieces.
-    shownSchema.or(pieceIdsSchema.transform((pieces) => ({ pieces, accessories: [] }))),
-  ),
+  earlier: z.array(shownSchema),
   /** Newest first, including a gap when the outfit had no scarf. */
-  recentScarves: z.array(itemIdSchema.nullable()).default([]),
+  recentScarves: z.array(itemIdSchema.nullable()),
   choices: choicesSchema,
   /** They stay when the next outfit comes. */
   locked: z.array(itemIdSchema),

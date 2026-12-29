@@ -49,17 +49,12 @@ test('the real photo of a piece is one tap away, and stays chosen for the next p
   await expect.element(photo).toHaveAttribute('aria-pressed', 'true')
   await app.getByRole('button', { name: 'Show the drawing' }).click()
   await expect.element(photo).toHaveAttribute('aria-pressed', 'false')
-})
+  await app.getByRole('button', { name: 'Close' }).click()
+  await expect.element(app.getByRole('dialog')).not.toBeInTheDocument()
 
-test('a piece without a photo shows its drawing, and offers nothing else', async () => {
-  const app = await suitUp(MOCK_ITEMS)
-
-  await app.getByRole('button', { name: 'Brown shoes' }).click()
-
-  await expect.element(app.getByRole('button', { name: 'Replace' })).toBeVisible()
-  await expect
-    .element(app.getByRole('button', { name: 'Photo', exact: true }))
-    .not.toBeInTheDocument()
+  await app.getByRole('button', { name: 'Steel watch' }).click()
+  await expect.element(app.getByRole('dialog', { name: 'Steel watch' })).toBeVisible()
+  await expect.element(photo).not.toBeInTheDocument()
 })
 
 test('an accessory that is only a photo stays below the figure', async () => {
