@@ -305,7 +305,9 @@ shows the old one and says from when it is. It covers three days.
   `src/data/forecast.ts` moves it to the hour in which it falls.
 - Next to the weather there must be a link "Weather data by Open-Meteo.com" to `https://open-meteo.com/`,
   and somewhere a link to its [CC BY 4.0 licence](https://open-meteo.com/en/licence). The names of towns come from
-  [GeoNames](https://www.geonames.org/). Today has the first link, and Settings has all three.
+  [GeoNames](https://www.geonames.org/). On Today, a tap on the weather opens a small card with the place and the
+  first link, because the owner wants the room for the outfit. Settings has all three. The licence asks for the link next
+  to the data, so look at this again before anybody else uses the app.
 - It is free for non-commercial use, up to 10,000 calls a day.
 - Its server logs may hold coordinates for 90 days, so send them rounded to two decimals (about 1 km).
 

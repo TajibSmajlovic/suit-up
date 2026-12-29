@@ -40,6 +40,11 @@ From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat,
   figure would look like a wrong suggestion.
 - An accessory without one stays below the figure, and the figure wears the rest.
 
+## Its size
+
+The figure takes the free height of the screen, from 488 px up to where the names beside it would get less than 100 px.
+On a phone the page scrolls to the shoes. `figureHeightIn` in `src/features/outfit/stage.ts` holds this.
+
 ## A tap on a piece
 
 The names stand beside the figure, clothes on the right and accessories mostly on the left. A tap on a name or on the

@@ -6,7 +6,6 @@ import { slotOf } from '@/domain/outfit.ts'
 import { copy } from '@/lib/copy.ts'
 
 import { Figure, type Focus } from './figure.tsx'
-import { FIGURE_HEIGHT } from './stage.ts'
 
 type Side = 'left' | 'right'
 
@@ -31,6 +30,8 @@ const FEET = 580
 
 type OutfitFigureProps = {
   layers: readonly FigureLayer[]
+  /** In px. */
+  height: number
   locked: readonly Item['id'][]
   focus: Focus | undefined
   isNew: (item: Item) => boolean
@@ -38,7 +39,8 @@ type OutfitFigureProps = {
 }
 
 /** The outfit on the figure, in the middle of its rails, with the name of each piece beside it. */
-export function OutfitFigure({ layers, locked, focus, isNew, onPress }: OutfitFigureProps) {
+export function OutfitFigure(props: OutfitFigureProps) {
+  const { layers, height, locked, focus, isNew, onPress } = props
   const items = layers
     .map(({ item }) => item)
     .toSorted((one, other) => NAMES[slotOf(one)].at - NAMES[slotOf(other)].at)
@@ -54,13 +56,7 @@ export function OutfitFigure({ layers, locked, focus, isNew, onPress }: OutfitFi
   return (
     <div className="col-start-1 row-start-1 grid grid-cols-[1fr_auto_1fr]">
       {names('left')}
-      <Figure
-        layers={layers}
-        height={FIGURE_HEIGHT}
-        focus={focus}
-        isNew={isNew}
-        onPress={onPress}
-      />
+      <Figure layers={layers} height={height} focus={focus} isNew={isNew} onPress={onPress} />
       {names('right')}
     </div>
   )

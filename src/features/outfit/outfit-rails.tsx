@@ -38,11 +38,13 @@ type OutfitRailsProps = {
   onPress: (item: Item) => void
   /** What the figure wears. Then the chosen pieces go to it once the rails have stopped. */
   layers: readonly FigureLayer[] | undefined
+  /** In px, when there is one. */
+  figureHeight: number | undefined
 }
 
 /** The outfit from head to toe. Each rail holds the clothes of one slot, with the chosen piece in the middle. */
 export function OutfitRails(props: OutfitRailsProps) {
-  const { look, spin, onStopped, drawing, isNew, onPress, layers } = props
+  const { look, spin, onStopped, drawing, isNew, onPress, layers, figureHeight } = props
   const list = useRef<HTMLUListElement>(null)
   const { outfit, situation } = look
   const rails = MAIN_SLOTS.flatMap((slot) => {
@@ -52,10 +54,11 @@ export function OutfitRails(props: OutfitRailsProps) {
   })
   const { height, tops } = placeRails(
     rails.map(({ slot }) => slot),
-    layers !== undefined,
+    figureHeight,
   )
   const isRolling = spin !== undefined
-  const isOnFigure = layers !== undefined && !isRolling
+  const wornAt = isRolling ? undefined : figureHeight
+  const isOnFigure = wornAt !== undefined
   const turning = spin && spin !== 'starting' ? spin : undefined
   const moving = turning ? rails.filter(({ isLocked }) => !isLocked) : []
 
@@ -119,7 +122,7 @@ export function OutfitRails(props: OutfitRailsProps) {
                     >
                       <span
                         className="col-start-2 justify-self-center to-figure"
-                        style={pieceStyle({ slot, item, top, layer, isOnFigure })}
+                        style={pieceStyle({ slot, item, top, layer, wornAt })}
                       >
                         {drawing(item, 'size-full')}
                       </span>
@@ -156,13 +159,20 @@ export function OutfitRails(props: OutfitRailsProps) {
   )
 }
 
-type PiecePlace = { slot: MainSlot; item: Item; top: number; layer: number; isOnFigure: boolean }
+type PiecePlace = {
+  slot: MainSlot
+  item: Item
+  top: number
+  layer: number
+  /** The height of the figure that wears it, or nothing while it is on its rail. */
+  wornAt: number | undefined
+}
 
 /** `to-figure` in src/motion.css moves the piece between the two places. */
-function pieceStyle({ slot, item, top, layer, isOnFigure }: PiecePlace): CSSProperties {
+function pieceStyle({ slot, item, top, layer, wornAt }: PiecePlace): CSSProperties {
   const size = sizeOnRail(slot, item.figure)
-  if (!isOnFigure || !item.figure) return size
-  const { x, y, scale } = moveToFigure(slot, top, item.figure)
+  if (wornAt === undefined || !item.figure) return size
+  const { x, y, scale } = moveToFigure({ slot, top }, item.figure, wornAt)
 
   return { ...size, translate: `${x}px ${y}px`, scale, transitionDelay: `${layer * NEXT_PIECE}ms` }
 }

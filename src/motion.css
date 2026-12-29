@@ -94,6 +94,29 @@
   }
 }
 
+/* A small card grows out of the place that was tapped. */
+@utility popover {
+  transform-origin: var(--transform-origin);
+  transition:
+    scale 180ms var(--ease-sheet),
+    opacity 120ms ease-out;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    scale: 0.94;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      scale: none;
+    }
+  }
+}
+
 /* What is new on a screen comes from below, while everything else stays where it is. */
 @utility arrive {
   transition:

@@ -7,9 +7,18 @@ import type { FigurePlace } from '@/domain/item.ts'
  * piece can go from one to the other. The clothes are pictures, so nothing here grows with the text size.
  */
 
-/** As tall as five rails. */
-export const FIGURE_HEIGHT = 488
-const FIGURE_SCALE = FIGURE_HEIGHT / FIGURE.height
+/** As tall as five rails. On a smaller screen the page scrolls. */
+export const SMALLEST_FIGURE = 488
+
+/** What the names need on each side of the figure. */
+const NAMES_WIDTH = 100
+
+/** The figure fills the room, for as long as the names still fit beside it. */
+export function figureHeightIn(width: number, height: number): number {
+  const widest = width - 2 * NAMES_WIDTH
+
+  return Math.max(SMALLEST_FIGURE, Math.min(height, widest * (FIGURE.height / FIGURE.width)))
+}
 
 /** The middle column of the rails, as wide as `rail-cell` in src/motion.css. */
 const PIECE_WIDTH = 120
@@ -28,9 +37,9 @@ const SMALLEST_GAP = 8
 type Rails = Readonly<{ height: number; tops: Partial<Record<MainSlot, number>> }>
 
 /** Shares the free room between the rails. In the place of the figure, they take as much of it as the figure does. */
-export function placeRails(slots: readonly MainSlot[], leadsToFigure: boolean): Rails {
+export function placeRails(slots: readonly MainSlot[], figureHeight: number | undefined): Rails {
   const clothes = slots.reduce((sum, slot) => sum + RAIL_HEIGHTS[slot], 0)
-  const height = leadsToFigure ? FIGURE_HEIGHT : clothes + SMALLEST_GAP * (slots.length + 1)
+  const height = figureHeight ?? clothes + SMALLEST_GAP * (slots.length + 1)
   const gap = (height - clothes) / (slots.length + 1)
 
   const tops: Partial<Record<MainSlot, number>> = {}
@@ -57,14 +66,17 @@ export function sizeOnRail(slot: MainSlot, figure: FigurePlace | undefined): Siz
 
 type Move = Readonly<{ x: number; y: number; scale: number }>
 
+type OnRail = Readonly<{ slot: MainSlot; top: number }>
+
 /** From the middle of a rail to the place on the figure. */
-export function moveToFigure(slot: MainSlot, railTop: number, figure: FigurePlace): Move {
+export function moveToFigure(rail: OnRail, figure: FigurePlace, figureHeight: number): Move {
+  const figureScale = figureHeight / FIGURE.height
   const middle = { x: figure.x + figure.width / 2, y: figure.y + figure.height / 2 }
 
   return {
-    x: (middle.x - FIGURE.width / 2) * FIGURE_SCALE,
-    y: middle.y * FIGURE_SCALE - (railTop + RAIL_HEIGHTS[slot] / 2),
-    scale: (figure.height * FIGURE_SCALE) / sizeOnRail(slot, figure).height,
+    x: (middle.x - FIGURE.width / 2) * figureScale,
+    y: middle.y * figureScale - (rail.top + RAIL_HEIGHTS[rail.slot] / 2),
+    scale: (figure.height * figureScale) / sizeOnRail(rail.slot, figure).height,
   }
 }
 

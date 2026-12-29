@@ -1,5 +1,7 @@
 import { ExternalLink } from '@/components/external-link.tsx'
+import { InfoIcon } from '@/components/icons.tsx'
 import { Button } from '@/components/ui/button.tsx'
+import { Popover } from '@/components/ui/popover.tsx'
 import type { Outlook } from '@/domain/forecast.ts'
 import { copy } from '@/lib/copy.ts'
 import { degrees } from '@/lib/degrees.ts'
@@ -43,21 +45,26 @@ export function WeatherDetails({ outlook, day, place, request }: WeatherDetailsP
   return (
     <>
       {outlook ? (
-        <div className="pl-15 text-sm text-muted-foreground">
-          <p className="text-pretty">
-            {copy.weather.details({
-              day,
-              from: clock(outlook.from),
-              to: clock(outlook.to),
-              temperatures: temperatures(outlook),
-            })}
-          </p>
-          <p className="mt-0.5 text-xs wrap-anywhere">
-            {place}
-            {' · '}
+        <Popover
+          title={place}
+          trigger={
+            <>
+              {copy.weather.details({
+                day,
+                from: clock(outlook.from),
+                to: clock(outlook.to),
+                temperatures: temperatures(outlook),
+              })}
+              <InfoIcon />
+            </>
+          }
+          // The large weather above belongs to the button too, but not the settings beside it.
+          triggerClassName="relative flex items-center gap-1.5 pl-15 text-left text-sm text-pretty text-muted-foreground after:absolute after:-top-12 after:right-12 after:-bottom-2 after:left-0"
+        >
+          <p className="py-2 text-sm">
             <ExternalLink to="https://open-meteo.com/">{copy.weather.source}</ExternalLink>
           </p>
-        </div>
+        </Popover>
       ) : (
         <Note>{copy.weather.failed}</Note>
       )}

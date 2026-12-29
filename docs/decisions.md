@@ -31,6 +31,7 @@ choice would surprise the next reader. Replace a row when the decision changes; 
 | Suit up spins the clothes like a slot machine                    | It was in design G1, and the owner asked where it went                              | 2026-12-28 |
 | The figure wears the outfit, and we draw the clothes ourselves   | The owner asked for the figure, and does not want to make drawings with an AI       | 2026-12-28 |
 | An outfit around one item, and a way back to the previous one    | The owner often knows one piece in the morning, and a quick Again lost good outfits | 2026-12-28 |
+| The place and the source of the weather are one tap away         | The owner wants the room for the outfit, and the figure grows into it               | 2026-12-29 |
 | pnpm, TypeScript 7 (the native compiler), newest stable versions | Speed. All chosen packages work with it                                             | 2026-12-27 |
 
 ## Technical choices

@@ -17,12 +17,12 @@ import { missingSlots } from '@/domain/suggest.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { isWornOn, lastWornOn, wornOutfitOf, type WornOutfit } from '@/domain/worn.ts'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
+import { FigureRoom } from '@/features/outfit/figure-room.tsx'
 import { BareFigure } from '@/features/outfit/figure.tsx'
 import { OccasionChoice } from '@/features/outfit/occasion-choice.tsx'
 import { OutfitList, type RenderDrawing } from '@/features/outfit/outfit-list.tsx'
 import { noteOn } from '@/features/outfit/outfit-text.ts'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
-import { FIGURE_HEIGHT } from '@/features/outfit/stage.ts'
 import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { PlaceSheet } from '@/features/wardrobe/place-sheet.tsx'
@@ -273,7 +273,7 @@ function WearButton({ look, today, worn }: WearButtonProps) {
 
 type BeforeSuitUpProps = Pick<Day, 'plan' | 'conditions'> & { isRolling: boolean }
 
-/** The figure waits where the outfit will be, so nothing jumps when the clothes come. */
+/** The figure waits where the outfit will be, above the room for its actions, so nothing jumps when the clothes come. */
 function BeforeSuitUp({ plan, conditions, isRolling }: BeforeSuitUpProps) {
   const occasion = copy.occasionsInText[plan.occasion]
   const missing = missingSlots(situationFor(plan, conditions))
@@ -294,8 +294,8 @@ function BeforeSuitUp({ plan, conditions, isRolling }: BeforeSuitUpProps) {
           {copy.wardrobe.empty.action}
         </Link>
       )}
-      <div data-rolling={isRolling ? '' : undefined} className="mt-3">
-        <BareFigure height={FIGURE_HEIGHT} hasBowTie={isReady} />
+      <div data-rolling={isRolling ? '' : undefined} className="mb-20 flex grow flex-col">
+        <FigureRoom>{(height) => <BareFigure height={height} hasBowTie={isReady} />}</FigureRoom>
       </div>
     </>
   )

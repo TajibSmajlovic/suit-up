@@ -7,6 +7,7 @@ import { piecesOf } from '@/domain/outfit.ts'
 import type { Look } from '@/domain/plan.ts'
 import { copy } from '@/lib/copy.ts'
 
+import { FigureRoom } from './figure-room.tsx'
 import type { Focus } from './figure.tsx'
 import { LockBadge } from './lock-badge.tsx'
 import { OutfitFigure } from './outfit-figure.tsx'
@@ -43,28 +44,40 @@ export function OutfitList(props: OutfitListProps) {
     ? accessories.filter((item) => !layers.some((layer) => layer.item.id === item.id))
     : accessories
 
+  const rails = (figureHeight?: number) => (
+    <OutfitRails
+      look={look}
+      spin={spin}
+      onStopped={onStopped}
+      drawing={drawing}
+      isNew={isNew}
+      onPress={onPress}
+      layers={layers}
+      figureHeight={figureHeight}
+    />
+  )
+
   return (
-    <div data-rolling={spin && ''}>
-      <div className="isolate -mx-6 mt-3 grid">
-        <OutfitRails
-          look={look}
-          spin={spin}
-          onStopped={onStopped}
-          drawing={drawing}
-          isNew={isNew}
-          onPress={onPress}
-          layers={layers}
-        />
-        {layers && (
-          <OutfitFigure
-            layers={layers}
-            locked={situation.locked}
-            focus={focus}
-            isNew={isNew}
-            onPress={onPress}
-          />
-        )}
-      </div>
+    <div data-rolling={spin && ''} className="flex grow flex-col">
+      {layers ? (
+        <FigureRoom>
+          {(height) => (
+            <>
+              {rails(height)}
+              <OutfitFigure
+                layers={layers}
+                height={height}
+                locked={situation.locked}
+                focus={focus}
+                isNew={isNew}
+                onPress={onPress}
+              />
+            </>
+          )}
+        </FigureRoom>
+      ) : (
+        <div className="isolate -mx-6 mt-3">{rails()}</div>
+      )}
       {besideFigure.length > 0 && (
         <section
           aria-labelledby="accessories"

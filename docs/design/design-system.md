@@ -118,6 +118,8 @@ anything else has loaded, and `src/opening.ts` ends it.
 
 - **A choice** opens a sheet from the bottom: `src/components/ui/sheet.tsx`. One value closes it at once, and
   several values have "Done". A swipe down, Back, Escape and a tap beside it close it.
+- **A detail that is seldom needed**, such as the source of the weather, opens in a small card at the place of the tap:
+  `src/components/ui/popover.tsx`. A small "i" shows that it is there.
 - **The result of an action** that is not visible by itself is a toast: `showToast`. It holds at most one
   button, stays for 7 seconds, and a new one replaces the old one. It never covers the main action.
 - **A reminder** that is worth an interruption is one row on Today, with what is wrong and the way to fix it. It goes

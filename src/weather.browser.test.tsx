@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import type { RenderResult } from 'vitest-browser-react'
+import { userEvent } from 'vitest/browser'
 
 import { connect } from './data/database.ts'
 import { MOCK_ITEMS } from './data/mock/mock-items.ts'
@@ -11,6 +13,13 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
+/** The card behind the weather, which names its place. */
+async function placeOf(app: RenderResult, name: string) {
+  await app.getByRole('button', { name: /feels like/ }).click()
+
+  return app.getByRole('dialog', { name })
+}
+
 test('after the place is chosen, Today shows the weather for the hours outside', async () => {
   const app = await openApp('/')
 
@@ -19,7 +28,13 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   await app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' }).click()
   await expect.element(app.getByRole('heading', { name: '3°, rain from 15:00' })).toBeVisible()
   await expect.element(app.getByText('Today 8:00 to 18:00, feels like 3 to 7°')).toBeVisible()
-  await expect.element(app.getByText(/^Sankt Georgen/)).toBeVisible()
+
+  await app.getByRole('button', { name: /feels like 3 to 7°/ }).click()
+  await expect.element(app.getByRole('dialog', { name: /^Sankt Georgen/ })).toBeVisible()
+  await expect
+    .element(app.getByRole('link', { name: 'Weather data by Open-Meteo.com' }))
+    .toHaveAttribute('href', 'https://open-meteo.com/')
+  await userEvent.keyboard('{Escape}')
 
   await app.getByRole('link', { name: 'Settings' }).click()
   await app.getByRole('combobox', { name: 'From' }).selectOptions('20:00')
@@ -31,13 +46,13 @@ test('after the place is chosen, Today shows the weather for the hours outside',
 test('every wardrobe has the weather of its own place', async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
   const app = await openApp('/')
-  await expect.element(app.getByText(/Vienna/)).toBeVisible()
+  await expect.element(await placeOf(app, 'Vienna')).toBeVisible()
 
   await app.getByRole('link', { name: 'Wardrobe' }).click()
   await app.getByRole('button', { name: 'City flat, choose another wardrobe' }).click()
   await app.getByRole('button', { name: 'Family home 5 items' }).click()
   await app.getByRole('link', { name: 'Today' }).click()
-  await expect.element(app.getByText(/Graz/)).toBeVisible()
+  await expect.element(await placeOf(app, 'Graz')).toBeVisible()
 
   await app.getByRole('link', { name: 'Wardrobe' }).click()
   await app.getByRole('button', { name: 'Family home, choose another wardrobe' }).click()
@@ -46,7 +61,7 @@ test('every wardrobe has the weather of its own place', async () => {
   await app.getByRole('button', { name: 'Use my location' }).click()
   await app.getByRole('button', { name: 'Save' }).click()
   await app.getByRole('link', { name: 'Today' }).click()
-  await expect.element(app.getByText(/^Family home · Weather data/)).toBeVisible()
+  await expect.element(await placeOf(app, 'Family home')).toBeVisible()
 })
 
 test('without a connection and the location, choosing a place says what to do', async () => {
