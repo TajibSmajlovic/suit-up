@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
-import { AdjustIcon, PreviousIcon, SettingsIcon } from '@/components/icons.tsx'
+import shirt from '@/assets/drawings/light-blue-shirt.svg'
+import { AdjustIcon, ForwardIcon, PreviousIcon, SettingsIcon } from '@/components/icons.tsx'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import { savePlanMutation } from '@/data/plan.ts'
@@ -11,6 +12,7 @@ import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import { goBack, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
 import { missingSlots } from '@/domain/suggest.ts'
+import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { WearSummary } from '@/features/history/wear-summary.tsx'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
 import { FigureRoom } from '@/features/outfit/figure-room.tsx'
@@ -22,12 +24,12 @@ import { PassingClothes } from '@/features/outfit/passing-clothes.tsx'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
 import { WearButton } from '@/features/outfit/wear-button.tsx'
 import { ChoosePlace } from '@/features/wardrobe/choose-place.tsx'
-import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
 import { nameOf } from '@/features/weather/moments.tsx'
+import { WeatherArt } from '@/features/weather/weather-art.tsx'
 import { headline } from '@/features/weather/weather-text.ts'
-import { WeatherCorner } from '@/features/weather/weather.tsx'
+import { WEATHER_CORNER, WeatherCorner, WeatherToCome } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
 import { MomentPicker } from './-components/moment-picker.tsx'
@@ -47,6 +49,7 @@ function TodayScreen() {
   const [isCardOpen, setIsCardOpen] = useState(false)
   const { moment, plan, conditions, outlook, look } = day
   const place = chosen.place?.name ?? chosen.name
+  const isEmpty = conditions.items.length === 0
 
   return (
     <OccasionSwipe
@@ -56,7 +59,7 @@ function TodayScreen() {
       className="relative -mt-5.5 -mb-6 flex grow flex-col"
     >
       <h1 className="sr-only">{outlook ? headline(outlook) : copy.today.title}</h1>
-      {chosen.place ? (
+      {chosen.place && (
         <WeatherCorner
           outlook={outlook}
           caption={wardrobes.length > 1 ? chosen.name : place}
@@ -81,25 +84,74 @@ function TodayScreen() {
             </div>
           )}
         </WeatherCorner>
-      ) : (
-        <div className="flex flex-col pr-12">
-          <ChoosePlace wardrobe={chosen} />
-        </div>
+      )}
+      {!chosen.place && !isEmpty && (
+        <ChoosePlace wardrobe={chosen} className={`press ${WEATHER_CORNER}`}>
+          <WeatherToCome />
+        </ChoosePlace>
       )}
       <SettingsLink />
-      {conditions.items.length > 0 ? (
+      {isEmpty ? (
+        <FirstSteps wardrobe={chosen} />
+      ) : (
         <>
-          <div className={`relative ${chosen.place ? '' : 'mt-4'}`}>
-            <MomentPicker />
-          </div>
+          <MomentPicker />
           <Outfit onChange={savePlan} />
         </>
-      ) : (
-        <div className="pt-24">
-          <EmptyWardrobe />
-        </div>
       )}
     </OccasionSwipe>
+  )
+}
+
+/** In px. Leaves room for both steps on a low phone. */
+const FIRST_FIGURE = 250
+
+const STEP =
+  'flex w-full press items-center gap-4 rounded-3xl bg-card py-4 pr-4 pl-5 text-left shadow-control'
+
+/** What a new wardrobe needs before Suit up can dress the figure for the weather. */
+function FirstSteps({ wardrobe }: { wardrobe: Wardrobe }) {
+  const { title, clothes, place } = copy.today.firstSteps
+
+  return (
+    <div className="flex grow flex-col justify-center pb-10">
+      <BareFigure height={FIRST_FIGURE} hasBowTie />
+      <h2 className="mt-5 mb-4 text-center text-heading">{title}</h2>
+      <ul className="-mx-2 flex flex-col gap-2">
+        <li>
+          <Link to="/add" className={STEP}>
+            <Step
+              {...clothes}
+              art={
+                <img src={shirt} alt="" className="size-14 object-contain drop-shadow-garment" />
+              }
+            />
+          </Link>
+        </li>
+        {!wardrobe.place && (
+          <li>
+            <ChoosePlace wardrobe={wardrobe} className={STEP}>
+              <Step {...place} art={<WeatherArt sky="partly-cloudy" />} />
+            </ChoosePlace>
+          </li>
+        )}
+      </ul>
+    </div>
+  )
+}
+
+function Step({ art, title, text }: { art: ReactNode; title: string; text: string }) {
+  return (
+    <>
+      {art}
+      <span className="min-w-0 grow">
+        <span className="block text-section">{title}</span>
+        <span className="block text-sm text-muted-foreground">{text}</span>
+      </span>
+      <span className="text-muted-foreground">
+        <ForwardIcon />
+      </span>
+    </>
   )
 }
 

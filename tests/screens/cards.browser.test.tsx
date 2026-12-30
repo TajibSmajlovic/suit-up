@@ -35,6 +35,12 @@ test('every card starts and ends 16 px from the edge of the phone', async () => 
   await expect.poll(edgesOfCards).toEqual(['16 to 368'])
 })
 
+test('the first steps on Today are such cards too', async () => {
+  const app = await openApp('/')
+  await expect.element(app.getByRole('link', { name: /^Add clothes/ })).toBeVisible()
+  await expect.poll(edgesOfCards).toEqual(['16 to 368'])
+})
+
 /** Every pair of edges that the cards on the screen have. A card is white, wide, and not as round as a button. */
 function edgesOfCards(): string[] {
   const cards = [...document.querySelectorAll('main *, [role=dialog] *')].filter((element) => {

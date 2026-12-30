@@ -362,7 +362,8 @@ accessories. The details are a proposal.
 ## Forecast
 
 Each [wardrobe](items.md#wardrobes) can have its own place. Search for a town or tap **Use my
-location**. If the wardrobe has no place yet, Today offers to set one.
+location**. If the wardrobe has no place yet, Today offers to set one: where the
+weather will be, or as one of the [first steps](overview.md#first-steps) while the wardrobe is empty.
 
 **Hours outside** default to 08:00–18:00. Change them in Settings. SuitUp uses the local time at
 the wardrobe's place.

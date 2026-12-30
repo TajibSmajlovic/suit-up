@@ -21,8 +21,11 @@ export const copy = {
     missing: (parts: readonly string[], occasion: string) =>
       `No clean ${joinWords(parts, 'or')} for ${occasion}.`,
     openSettings: 'Settings',
-    noPlace: (wardrobe: string) => `Choose where “${wardrobe}” is to see the weather there.`,
-    choosePlace: 'Choose the place',
+    firstSteps: {
+      title: 'Let’s fill your wardrobe',
+      clothes: { title: 'Add clothes', text: '15 to 20 are enough to start' },
+      place: { title: 'Choose the place', text: 'To dress for its weather' },
+    },
   },
   moments: {
     title: 'Dress for',
@@ -34,6 +37,8 @@ export const copy = {
     over: 'Over',
   },
   weather: {
+    title: 'Weather',
+    choosePlace: 'Choose place',
     skies: {
       sunny: 'sunny',
       'clear-night': 'clear',

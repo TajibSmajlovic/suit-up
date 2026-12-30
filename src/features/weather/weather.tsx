@@ -28,6 +28,9 @@ type WeatherCornerProps = {
   children: ReactNode
 }
 
+export const WEATHER_CORNER =
+  'opens-last absolute top-0 -left-2 z-2 flex w-28 flex-col items-start gap-0.5 text-left text-sm leading-tight out-of-the-way'
+
 /** The weather in the free corner beside the figure. A tap opens a card with everything about where and when. */
 export function WeatherCorner(props: WeatherCornerProps) {
   const { outlook, caption, day, place, request, isOpen, onOpenChange, children } = props
@@ -39,7 +42,7 @@ export function WeatherCorner(props: WeatherCornerProps) {
       title={place}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      triggerClassName="opens-last absolute top-0 -left-2 z-2 flex w-28 flex-col items-start gap-0.5 text-left text-sm leading-tight out-of-the-way"
+      triggerClassName={WEATHER_CORNER}
       trigger={
         <>
           {outlook && (
@@ -93,6 +96,22 @@ export function WeatherCorner(props: WeatherCornerProps) {
         <ExternalLink to="https://www.geonames.org/">{copy.weather.townsSource}</ExternalLink>
       </p>
     </Popover>
+  )
+}
+
+/** Stands in the corner until the wardrobe has a place. Without color, because it is no forecast. */
+export function WeatherToCome() {
+  return (
+    <>
+      <span className="opacity-60 grayscale">
+        <WeatherArt sky="partly-cloudy" />
+      </span>
+      <span className="text-base font-semibold">{copy.weather.title}</span>
+      <span className="whitespace-nowrap text-muted-foreground [&_svg]:inline">
+        {copy.weather.choosePlace}
+        <OpenBelowIcon />
+      </span>
+    </>
   )
 }
 

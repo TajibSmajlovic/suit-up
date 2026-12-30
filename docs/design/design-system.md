@@ -64,7 +64,8 @@ Every text answers a question that the rest of the screen leaves open.
 - One thing has one name everywhere.
 - An error says what to do next, and that nothing was lost when that is true.
 - Offer Undo after an action. Ask "Are you sure?" only when it cannot be undone.
-- An empty screen says what belongs there and offers one action.
+- An empty screen says what belongs there and offers one action. Today offers its [first steps](../product/overview.md#first-steps)
+  as cards, because it needs both clothes and a place.
 
 ## Motion
 

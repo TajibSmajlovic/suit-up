@@ -1,30 +1,28 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button.tsx'
 import { saveWardrobeMutation } from '@/data/wardrobes.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
-import { copy } from '@/lib/copy.ts'
 
 import { PlaceSheet } from './place-sheet.tsx'
 
-export function ChoosePlace({ wardrobe }: { wardrobe: Wardrobe }) {
+type ChoosePlaceProps = { wardrobe: Wardrobe; className: string; children: ReactNode }
+
+/** A button, with any content, that asks where the wardrobe is and saves the answer. */
+export function ChoosePlace({ wardrobe, className, children }: ChoosePlaceProps) {
   const [isChoosing, setIsChoosing] = useState(false)
   const { mutate, isPending } = useMutation(saveWardrobeMutation)
 
   return (
     <>
-      <p className="mt-0.5 text-pretty wrap-anywhere text-muted-foreground">
-        {copy.today.noPlace(wardrobe.name)}
-      </p>
-      <Button
-        variant="secondary"
+      <button
+        type="button"
         disabled={isPending}
         onClick={() => setIsChoosing(true)}
-        className="mt-3 self-start"
+        className={className}
       >
-        {copy.today.choosePlace}
-      </Button>
+        {children}
+      </button>
       <PlaceSheet
         isOpen={isChoosing}
         onOpenChange={setIsChoosing}

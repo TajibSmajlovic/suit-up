@@ -5,7 +5,7 @@ import type { Outlook } from '@/domain/forecast.ts'
 type Kind = Outlook['sky'] | NonNullable<Outlook['wet']>['kind']
 
 /** The weather as a small drawing with a soft shadow, as the clothes are. The words beside it say the same. */
-export function WeatherArt({ sky, wet }: Outlook) {
+export function WeatherArt({ sky, wet }: Pick<Outlook, 'sky' | 'wet'>) {
   const id = useId()
 
   return (

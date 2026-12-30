@@ -18,6 +18,11 @@ SuitUp runs on one person's phone. It uses [local rules](suggestions.md#steps) t
 | History  | See [what you wore](suggestions.md#history) on each day, open an item, remove an outfit or answer for one that was not confirmed.                     |
 | Settings | Set the usual hours outside and [save or restore a backup](../engineering/data-safety.md#backup).                                                     |
 
+### First steps
+
+While the wardrobe is empty, Today shows the bare figure and what it still needs: **Add clothes**, and
+**Choose the place** until the wardrobe has one.
+
 ### Choosing an outfit
 
 The middle button, **Suit up**, opens Today. It makes a suggestion if the occasion has none yet.

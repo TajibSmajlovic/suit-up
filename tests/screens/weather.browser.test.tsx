@@ -18,10 +18,12 @@ async function placeOf(app: RenderResult, name: string) {
   return app.getByRole('dialog', { name })
 }
 
+const placeStep = { name: 'Choose the place To dress for its weather' }
+
 test('after the place is chosen, Today shows the weather for the hours outside', async () => {
   const app = await openApp('/')
 
-  await app.getByRole('button', { name: 'Choose the place' }).click()
+  await app.getByRole('button', placeStep).click()
   const town = app.getByRole('searchbox', { name: 'Town' })
   const result = app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' })
   await town.fill('sankt')
@@ -31,6 +33,8 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   await town.fill('sankt')
   await result.click()
   await expect.element(app.getByRole('heading', { name: '3°, rain from 15:00' })).toBeVisible()
+  await expect.element(app.getByRole('button', placeStep)).not.toBeInTheDocument()
+  await expect.element(app.getByRole('link', { name: /^Add clothes/ })).toBeVisible()
 
   await app.getByRole('button', { name: /^3°/ }).click()
   await expect.element(app.getByText('Today 8:00 to 18:00, feels like 3 to 7°')).toBeVisible()
@@ -51,6 +55,19 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   await expect.element(app.getByRole('combobox', { name: 'To' })).toHaveValue('21')
   await app.getByRole('link', { name: 'Back' }).click()
   await expect.element(app.getByRole('heading', { name: '4°, rain' })).toBeVisible()
+})
+
+test('with clothes and no place, the place is chosen where the weather will be', async () => {
+  const db = await connect()
+  await storeMockItems(db, MOCK_ITEMS)
+  const wardrobes = await db.getAll('wardrobes')
+  await Promise.all(wardrobes.map(({ id, name }) => db.put('wardrobes', { id, name })))
+  const app = await openApp('/')
+
+  await app.getByRole('button', { name: 'Weather Choose place' }).click()
+  await app.getByRole('searchbox', { name: 'Town' }).fill('sankt')
+  await app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' }).click()
+  await expect.element(app.getByRole('button', { name: /^3°/ })).toBeVisible()
 })
 
 test('every wardrobe has the weather of its own place', async () => {
@@ -76,7 +93,7 @@ test('every wardrobe has the weather of its own place', async () => {
 
 test('without a connection and the location, choosing a place says what to do', async () => {
   const app = await openApp('/', { weather: 'failed' })
-  await app.getByRole('button', { name: 'Choose the place' }).click()
+  await app.getByRole('button', placeStep).click()
   await app.getByRole('button', { name: 'Use my location' }).click()
   await expect.element(app.getByText(/Couldn’t get your location/)).toBeVisible()
   await app.getByRole('searchbox', { name: 'Town' }).fill('graz')
