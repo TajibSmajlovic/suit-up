@@ -24,6 +24,8 @@ pnpm dev:mock
 Open [localhost:5181](http://localhost:5181/) and tap **Suit up**. The **Mock data** label means
 you're using sample clothes, wear history and weather.
 
+Open each link in a new tab. It starts with fresh sample clothes, and reloading it keeps your edits.
+
 | Try this                                                              | What to look for                                                           |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [Snow in the forecast](http://localhost:5181/?mock=full&weather=snow) | Tap **Suit up**, then **Adjust** to see why each layer was chosen.         |
@@ -31,8 +33,7 @@ you're using sample clothes, wear history and weather.
 | [A large wardrobe](http://localhost:5181/wardrobe?mock=many)          | Filter 120 items or sort them by wear.                                     |
 | [An empty wardrobe](http://localhost:5181/wardrobe?mock=empty)        | Tap **Mock data** to download a sample package, then import it on **Add**. |
 
-Reloading the same tab keeps edits. Changing the [mock preset](docs/engineering/harness.md#real-and-mock-data)
-for the wardrobe resets its contents.
+[More presets](docs/engineering/harness.md#real-and-mock-data) show other weather and other wardrobes.
 
 ## Your own wardrobe
 
@@ -45,8 +46,9 @@ SuitUp chooses outfits with
 Clothes, pictures and history stay in the browser. [Open-Meteo](https://open-meteo.com/) receives
 town searches and rounded coordinates for the forecast.
 
-`pnpm dev` uses the personal wardrobe at `http://localhost:5180`. Keep that address for real
-clothes. On **Add**, enter an item yourself or [import a package](docs/product/import.md).
+`pnpm dev` opens your own wardrobe at `http://localhost:5180`. Keep that address for real
+clothes. On **Add**, enter an item yourself or [import a package](docs/product/import.md) that you
+[prepared from photos](docs/product/preparing-a-wardrobe.md).
 For a new outfit, start with a clean top, bottom and pair of shoes for the same occasion.
 
 > [!IMPORTANT]

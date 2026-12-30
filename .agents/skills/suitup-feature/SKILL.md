@@ -8,10 +8,10 @@ description: Build or change behavior in SuitUp. Use for a new feature, screen, 
 ## 1. Find the rule
 
 Open the product document for the behavior from [the overview](../../../docs/product/overview.md) and the phase
-in [the plan](../../../docs/plans/active/v1.md). Write down in one or two sentences what the owner will be able to
-do and what proves it.
+in [the plan](../../../docs/plans/active/v1.md). Write down in one or two sentences what the wearer will be able
+to do and what proves it.
 
-When the documents do not answer a question about the product, ask the owner. Technical choices are yours.
+When the documents do not answer a question about the product, ask it. Technical choices are yours.
 
 Done when: every behavior you are about to build has a rule or an answer, and you know which ones are only
 proposals.

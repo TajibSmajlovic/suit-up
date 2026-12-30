@@ -8,9 +8,9 @@ This file is a map. Open the document for the part you are changing.
 
 ## Language
 
-Code, file names, documents, tests, logs and the app's own texts are in English. The owner writes in
-Bosnian, so answer in Bosnian and use the [glossary](docs/product/glossary.md) for the same word
-everywhere. Item names are the owner's own content and stay as written.
+Code, file names, documents, tests, logs and the app's own texts are in English. The
+[glossary](docs/product/glossary.md) has the one word for each thing. Item names belong to the wearer and stay as
+written, in any language.
 
 ## Where code goes
 
@@ -57,12 +57,13 @@ pnpm check         # every fast check at once, under half a minute
 pnpm verify        # check, production build and its tests
 ```
 
-Share the exact address after each start, so the owner can follow along.
+Share the exact address after each start, so that others can follow along.
 
 ## Rules
 
 - [Principles](docs/engineering/principles.md) hold for every change.
-- http://localhost:5180 holds the owner's real clothes. Work with `pnpm agent:start`, and leave that address and its server alone.
+- http://localhost:5180 (`pnpm dev`) is for real clothes. Work with `pnpm agent:start`, and leave that address and its server
+  alone.
 - Photos, backups and packages of real clothes stay out of the repository, in tests too. The one exception is
   [the README image](docs/decisions.md).
 - Finish with `pnpm verify`, and look at the changed screen at 384 × 832.
@@ -71,4 +72,4 @@ Share the exact address after each start, so the owner can follow along.
 - When a check is wrong for a real case, change the rule and its document together. A disabled rule
   needs its reason on the same line.
 - Update the document in the same change as the behavior it describes.
-- Staging, commits, pushes and publishing wait for the owner's explicit word each time.
+- Commit, push and publish only when asked to.

@@ -1,77 +1,70 @@
 # Glossary
 
-The owner talks in Bosnian, and everything official is in English. Use the same English word in code, documents
-and the interface. The [package format](import.md#the-file) uses the values in backticks.
-[Stored items](../../src/domain/item.ts) also have a status and wardrobe ID.
+One word for each thing, in code, documents and the interface. The [package format](import.md#the-file) uses the values in
+backticks.
 
 ## Product
 
-| Bosnian                              | English                                                       |
-| ------------------------------------ | ------------------------------------------------------------- |
-| komad                                | item                                                          |
-| ormar                                | wardrobe                                                      |
-| otvoreni ormar, premjesti            | open wardrobe, move                                           |
-| mjesto ormara, prognoza              | place, forecast                                               |
-| sati vani                            | hours outside                                                 |
-| outfit, prijedlog                    | outfit, suggestion                                            |
-| sloj: osnovni, srednji, vanjski      | layer: base, middle, outer                                    |
-| dodatak                              | accessory                                                     |
-| prilika: posao, izlazak, svakodnevno | occasion: Work (`work`), Going out (`date`), Casual (`relax`) |
-| stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored`                          |
-| zaključaj, zamijeni, bez ovoga       | lock, replace, leave out                                      |
-| automatski, nosim, bez               | automatic, wear, leave out (`without`)                        |
-| plan, izbor, zaključano              | plan, choice, locked                                          |
-| dan, noć                             | day, night (`part`), together with the date a moment          |
-| danas, večeras, sutra, sutra navečer | Today, Tonight, Tomorrow, Tomorrow night                      |
-| ponovo                               | Again                                                         |
-| nazad, zatvori                       | Back, Close                                                   |
-| postavke, filteri, historija         | Settings, Filters, History                                    |
-| prilagodi outfit                     | Adjust                                                        |
-| prethodni prijedlog                  | previous outfit                                               |
-| outfit oko komada                    | suit up with this                                             |
-| obukao sam ovo                       | Wore it                                                       |
-| paket, uvezi, pregled                | package, import, review                                       |
-| uzmi sve iz paketa, zadrži moje      | use all from the package, keep mine                           |
-| rezervna kopija, vrati               | backup, restore                                               |
-| crtež, fotografija                   | drawing, photo                                                |
-| namjesti na avataru                  | [Adjust on the figure](avatar.md#later) (design sketch)       |
+| Word                      | Meaning                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| item                      | One piece of clothing, one pair of footwear or one accessory                                            |
+| wardrobe                  | The clothes in one place. Suit up uses only the **open** one                                            |
+| place                     | The town of a wardrobe, for its forecast                                                                |
+| hours outside             | The hours of the day that the weather counts for                                                        |
+| outfit                    | What is worn together. A **suggestion** is one that the app put together                                |
+| base, middle, outer layer | What the upper body wears, [from the inside out](items.md#layers)                                       |
+| accessory                 | Everything beside clothes and footwear: hat, scarf, gloves, belt, glasses, watch, bag, umbrella         |
+| occasion                  | Work (`work`), Going out (`date`) or Casual (`relax`)                                                   |
+| status                    | `clean`, `laundry` or `stored`                                                                          |
+| part                      | `day` or `night`. Together with the date it is a **moment**: Today, Tonight, Tomorrow or Tomorrow night |
+| plan                      | The outfit of one moment, with everything chosen for it                                                 |
+| lock                      | Keep an item through Again                                                                              |
+| replace                   | Swap one item, and keep the rest                                                                        |
+| choice                    | Wear or Leave out, set by hand in **Adjust** for a layer or an accessory. Automatic is no choice        |
+| Again, Previous           | Another outfit, and the one before it                                                                   |
+| Suit up with this         | An outfit [around one item](suggestions.md#an-outfit-around-one-item)                                   |
+| Wore it                   | Saves the outfit to **History**                                                                         |
+| package, review           | The file with new clothes, and the list that shows what it would change                                 |
+| backup, restore           | The file with everything, and putting it back                                                           |
+| drawing, photo            | The picture of an item, and how it looks in reality                                                     |
+| figure                    | The person on Today who wears the outfit                                                                |
+| rails                     | The rows of clothes that spin until the outfit is found                                                 |
 
 ## Types
 
-| Bosnian                              | English                               |
-| ------------------------------------ | ------------------------------------- |
-| majica, majica dugih rukava          | `t-shirt`, `long-sleeve`              |
-| polo, košulja, rolka                 | `polo`, `shirt`, `turtleneck`         |
-| džemper, polu-zip, sako              | `sweater`, `half-zip`, `blazer`       |
-| duks, dukserica na zip               | `sweatshirt`, `zip-sweatshirt`        |
-| prsluk, jakna, kaput                 | `vest`, `jacket`, `coat`              |
-| hlače, farmerke, šorts               | `trousers`, `jeans`, `shorts`         |
-| patike, cipele, čizme                | `sneakers`, `shoes`, `boots`          |
-| kapa (i kačket), šal, rukavice, kaiš | `hat`, `scarf`, `gloves`, `belt`      |
-| naočale, sat, torba, kišobran        | `glasses`, `watch`, `bag`, `umbrella` |
+| Layer or place | Types                                                                   |
+| -------------- | ----------------------------------------------------------------------- |
+| Base           | `t-shirt`, `long-sleeve`, `polo`, `shirt`, `turtleneck`                 |
+| Middle         | `sweater`, `half-zip`, `sweatshirt`, `zip-sweatshirt`, `blazer`         |
+| Outer          | `vest`, `jacket`, `coat`                                                |
+| Legs           | `trousers`, `jeans`, `shorts`                                           |
+| Feet           | `sneakers`, `shoes`, `boots`                                            |
+| Accessories    | `hat`, `scarf`, `gloves`, `belt`, `glasses`, `watch`, `bag`, `umbrella` |
 
 ## Properties
 
-| Bosnian                         | English                        | Values                                                                                                                                               |
-| ------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| naziv, vrsta                    | name, type                     | `name`, `type` ([allowed types](#types))                                                                                                             |
-| glavna boja, druga boja         | primary color, secondary color | `primaryColor`, `secondaryColor` ([colors](#colors))                                                                                                 |
-| uzorak                          | pattern                        | jednobojno `solid`, sitni uzorak `fine`, pruge `stripes`, karo `checks`, print `print`                                                               |
-| materijal                       | material                       | pamuk `cotton`, lan `linen`, vuna `wool`, koža `leather`, antilop `suede`, teksas `denim`, sintetika `synthetic`, Gore-Tex `gore-tex`, drugo `other` |
-| toplina                         | warmth                         | lagano `light`, srednje `medium`, toplo `warm`                                                                                                       |
-| formalnost                      | formality                      | 1 to 5                                                                                                                                               |
-| nepromočivost                   | waterproofing                  | ne `none`, djelimično `partial`, da `full`                                                                                                           |
-| može preko sakoa                | fits over a blazer             | `fitsOverBlazer` (da `true`, ne `false`, izostavi ako nisi siguran)                                                                                  |
-| debljina                        | thickness                      | `bulk` (`thin`, `regular`, `bulky`)                                                                                                                  |
-| izrez                           | neckline                       | `neckline` (`crew`, `v-neck`, `buttoned`)                                                                                                            |
-| kroj dukserice na zip           | zip style                      | `zipStyle` (`plain`, `sport`)                                                                                                                        |
-| prostor za slojeve              | room for layers                | `layerRoom` (`slim`, `regular`, `roomy`)                                                                                                             |
-| tekst ili slika naprijed        | text or picture on the front   | `hasGraphic` (`true`, `false`)                                                                                                                       |
-| brend, datum kupovine, napomena | brand, purchase date, notes    | `brand`, `purchaseDate` (YYYY-MM-DD), `notes`                                                                                                        |
-| provjeri                        | needs review                   | `needsReview` (list of property names)                                                                                                               |
+[Items](items.md#properties) explains what they mean and which types have them.
+
+| Property                     | Field                            | Values                                                                                   |
+| ---------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
+| name, type                   | `name`, `type`                   | any text, and one of the [types](#types)                                                 |
+| primary and secondary color  | `primaryColor`, `secondaryColor` | one of the [colors](#colors)                                                             |
+| pattern                      | `pattern`                        | `solid`, `fine`, `stripes`, `checks`, `print`                                            |
+| material                     | `material`                       | `cotton`, `linen`, `wool`, `leather`, `suede`, `denim`, `synthetic`, `gore-tex`, `other` |
+| warmth                       | `warmth`                         | `light`, `medium`, `warm`                                                                |
+| formality                    | `formality`                      | 1 to 5                                                                                   |
+| waterproofing                | `waterproofing`                  | `none`, `partial`, `full`                                                                |
+| fits over a blazer           | `fitsOverBlazer`                 | `true`, `false`. Leave it out when nobody knows                                          |
+| thickness                    | `bulk`                           | `thin`, `regular`, `bulky`                                                               |
+| neckline                     | `neckline`                       | `crew`, `v-neck`, `buttoned`                                                             |
+| zip style                    | `zipStyle`                       | `plain`, `sport`                                                                         |
+| room for layers              | `layerRoom`                      | `slim`, `regular`, `roomy`                                                               |
+| text or picture on the front | `hasGraphic`                     | `true`, `false`                                                                          |
+| occasions                    | `occasions`                      | a list of `work`, `date`, `relax`                                                        |
+| brand, purchase date, notes  | `brand`, `purchaseDate`, `notes` | any text, and the date as YYYY-MM-DD                                                     |
+| needs review                 | `needsReview`                    | a list of field names                                                                    |
 
 ## Colors
 
-crna `black`, bijela `white`, siva `gray`, tamnosiva `dark-gray`, teget `navy`, plava `blue`, svijetloplava
-`light-blue`, zelena `green`, maslinasta `olive`, smeđa `brown`, bež `beige`, bordo `burgundy`, crvena `red`,
-žuta `yellow`, petrol `teal`, svijetlozelena `light-green`, sivosmeđa `taupe`, roza `pink`
+`black`, `white`, `gray`, `dark-gray`, `navy`, `blue`, `light-blue`, `green`, `olive`, `brown`, `beige`, `burgundy`, `red`,
+`yellow`, `teal`, `light-green`, `taupe`, `pink`

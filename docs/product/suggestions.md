@@ -29,7 +29,7 @@ also have open questions. For the complete flow, see [Architecture](../../ARCHIT
 1. Write the outfit that is wrong today as a test that compares it with a better one, in `src/domain/outfit-score.test.ts` for
    points or `src/domain/suggest.test.ts` for the choice. It has to fail.
 2. Change the number, or add a rule with its own named number.
-3. Run the other tests. One that fails now describes an outfit that the owner agreed on: ask before you change it.
+3. Run the other tests. One that fails now describes an outfit that was agreed on: ask before you change it.
 4. A rule that is new or different gets its sentence here. A tuned number needs none.
 
 ## Input
@@ -55,7 +55,7 @@ sky. Pass the forecast and the random number in as arguments to reproduce a choi
    - In cold rain or snow, use an outer layer when one is available unless the wearer left it out.
    - On a warm day (`LAYERS_BELOW`) there is no middle and no outer layer. In warm rain the outer layer is optional, because an
      umbrella covers it.
-   - A locked item is fixed in its slot. A layer that the owner locked or set to Wear is there on a warm day too.
+   - A locked item is fixed in its slot. A layer that is locked or set to Wear is there on a warm day too.
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong patterns (`checks`,
    `print`), or has items too far apart in formality (`FORMALITY_CLASH`). A blazer never goes under a jacket or coat marked No for
    [Fits over a blazer](items.md#properties). All of this holds for locks and replacements too. Wear adds its layer to the
@@ -130,7 +130,7 @@ Then the outfit loses points for each of these. The names are in `LOST_POINTS`:
 | Sneakers with `light` warmth on a cold day (`COLD_FEET_BELOW`)                                                                             | `coldSneakers`               |
 | In rain or snow, an outer layer and footwear that are not fully waterproof, each on its own. No outer layer counts as waterproofing `none` | `wet`                        |
 
-An outfit never has less than 0 points. A turtleneck under a sweater loses so many that it comes only when the owner locks both or
+An outfit never has less than 0 points. A turtleneck under a sweater loses so many that it comes only when both are locked or
 nothing else is left for the cold.
 
 An item that is not in the [history](#history) counts as fresh. The note under the occasion leaves freshness out, because it is
@@ -204,7 +204,7 @@ Warmth is added up in clo, the unit for insulation of clothing. `CLO` has the va
 - In the warmest hour the outer layer is off. What is left must not be far too warm (`TOO_WARM_WITHOUT_OUTER`).
 - Without an outer layer there is nothing to take off, so the warmest hour counts only in part (`WARMEST_HOUR_WITHOUT_OUTER`).
 
-People differ. When the trial shows that the owner is often cold or warm, Settings gets "I get cold easily / normal / I get
+People differ. When the trial shows that the outfits are often too cold or too warm, Settings gets "I get cold easily / normal / I get
 warm easily", which shifts the temperature.
 
 ### Resting days
@@ -229,8 +229,8 @@ alternative and adds nothing. Rotation leaves the outfit score, warnings and sho
 - Each item, including an accessory, counts once per calendar day across all occasions. Its page and the sheet on Today
   show the last day, and from the second time also the days in the last 30 including today. The page adds the days
   overall. All counts come from confirmed outfits, so removing or restoring one changes them too. Again never records wear.
-- There is one outfit for each occasion of a day and one for each occasion of a night. Another one replaces it, because the owner
-  put on something else. A small moon marks the night. Everything saved before the history knew the night counts for the day.
+- There is one outfit for each occasion of a day and one for each occasion of a night. Another one replaces it, because the
+  wearer put on something else. A small moon marks the night. Everything saved before the history knew the night counts for the day.
 - The outfit counts as the same when its main pieces are the same. The accessories follow the weather, so they may change
   after the tap.
 - The plans for tomorrow have no button yet. It comes in the morning, with the same outfit.
@@ -299,7 +299,7 @@ each with its weather and whether an outfit is picked or worn. One tap chooses a
 - Each of the four has its own plan. Again, Previous, locks and Adjust change only that one. There is nothing to confirm: the
   outfit that is on the screen last is the plan.
 - Today opens with the day, and after the hours outside with tomorrow, or with tonight when there is an outfit for it. What
-  the owner chooses stays open until midnight or until that part is over.
+  you choose stays open until midnight or until that part is over.
 - A night starts with Going out. A day starts with the last occasion of a day.
 - [The second outfit of a day](#steps) gets another top.
 
@@ -318,7 +318,7 @@ until the end of the next day, so that the [history](#history) can ask about it.
   over the figure.
 - **The note** below the figure names in two or three words what matters most, such as "Partly waterproof". The whole
   sentence is in the card behind the weather. A warning is bold.
-- **Adjust**, beside the slider, holds the choices and "Unlock all". Its number counts what the owner has locked or chosen.
+- **Adjust**, beside the slider, holds the choices and "Unlock all". Its number counts what you have locked or chosen.
 - **Previous**, the arrow above Adjust, brings back [the one before](#the-previous-outfit).
 - An accessory put in with Replace stays until "Again", unless it is locked. It goes earlier when another main piece ends the
   need for it: no umbrella over a raincoat.

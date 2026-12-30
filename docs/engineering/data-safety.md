@@ -5,12 +5,12 @@ restore it after losing browser data or [moving to another address](#moving-to-a
 
 ## Where the real clothes are
 
-`pnpm dev` serves the current checkout at `http://localhost:5180`. This is the address of the owner's
-personal wardrobe. A code change can affect it as soon as the page reloads.
+`pnpm dev` serves the current checkout at `http://localhost:5180`. This is the address for real
+clothes. A code change can affect them as soon as the page reloads.
 
-- Leave that address and its server to the owner. Use `pnpm agent:start` for development and testing
+- Leave that address and its server to the wearer. Use `pnpm agent:start` for development and testing
   with [mock data](harness.md#real-and-mock-data).
-- Before saving a change to the [database version](#database-versions), ask the owner to save a backup.
+- Before saving a change to the [database version](#database-versions), save a backup there.
   Reloading the app can upgrade the database immediately. There is no downgrade step.
 
 ## Database versions
@@ -41,7 +41,7 @@ show it, and an item whose picture is neither new nor its own from before. Writi
 data.
 
 What waits for an answer, such as the review of a package, holds only what is going to change. The rest comes from the
-item as it is when it is saved, so nothing that the owner did meanwhile is overwritten.
+item as it is when it is saved, so nothing that was changed meanwhile is overwritten.
 
 An item that has lost its picture anyway still opens, with an empty place for it, so that it can get another one.
 
@@ -68,7 +68,8 @@ to cancel without changing anything.
 [The backup code](../../src/data/backup.ts) reads each new zip back before offering it for download.
 If a picture is missing, the message names the item. The current format includes `checksums.json`
 with a checksum for every other file. Starting with version 3, a missing or incomplete list
-makes the backup unreadable. A restore also checks for duplicate IDs and repeated outfits in
+makes the backup unreadable, and so does a file that is not in it. Keep the zip as it was downloaded: a computer
+can add files of its own when it packs a folder again. A restore also checks for duplicate IDs and repeated outfits in
 the history, and verifies each item's wardrobe and picture references before writing.
 
 A wardrobe can contain more than one import package. The package item limit applies only to
@@ -89,7 +90,7 @@ opened after being fully closed. Code never changes under an open screen.
 
 ## Data from outside
 
-An import package and a backup are untrusted, also when the owner made them:
+An import package and a backup are untrusted, also when you made them:
 
 - Parse all of it before writing anything. A file that cannot be read changes nothing in the wardrobe.
 - Limit the number of files, the size of each file and the total size after unpacking.
@@ -122,8 +123,7 @@ can make a wardrobe look empty. First check the address and browser profile.
 2. Check the new address for data you want to keep. [Restore replaces it](#backup).
 3. At the new address, choose **Settings → Restore** and select the backup. Check the item count,
    pictures and History against the original. Select the wardrobe and check **Hours outside**.
-4. Keep the original data until you've checked the move. The [permanent address](../decisions.md#product)
-   still needs the owner's explicit approval.
+4. Keep the original data until you've checked the move. There is [no permanent address](../decisions.md#product) yet.
 
 The browser may reclaim storage when space runs low. SuitUp calls `navigator.storage.persist()`
 after saving items, after restoring a backup and when Settings opens with items present.

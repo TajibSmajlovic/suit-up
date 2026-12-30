@@ -44,8 +44,8 @@ preserves that destination. An item opened directly or added by hand leads back 
 
 ## Rules of the product
 
-**Agreed** means the owner approved the rule. A **proposal** is a starting point that may change.
-Keep each proposed value easy to change.
+An **agreed** rule is settled. A **proposal** is a starting point that the trial may change, so keep each proposed value easy
+to change.
 
 | Topic                                      | Document                                        | Status                                                        |
 | ------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------- |
@@ -54,7 +54,7 @@ Keep each proposed value easy to change.
 | Bringing clothes in from one file          | [Import](import.md)                             | Agreed                                                        |
 | Turning photos into that file              | [Preparing a wardrobe](preparing-a-wardrobe.md) | Agreed                                                        |
 | Drawings on the figure                     | [Avatar](avatar.md)                             | Figure approved. Layering and missing drawings are proposals. |
-| English and Bosnian terms                  | [Glossary](glossary.md)                         | Working list                                                  |
+| One word for each thing                    | [Glossary](glossary.md)                         | Working list                                                  |
 
 ## Not in the first version
 

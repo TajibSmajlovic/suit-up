@@ -1,13 +1,13 @@
 # Design system
 
 Use [the running app](../../README.md#try-it-locally) for built screens and
-[the theme](../../src/app.css) for exact values. The app uses the G1 design direction and the
-English terms in the [glossary](../product/glossary.md).
+[the theme](../../src/app.css) for exact values. Names of things come from the
+[glossary](../product/glossary.md).
 
 ## Screens
 
 [Wardrobe, a piece as photo and drawing, Today and Adjust](screens/suitup.png) show the current app at 384 × 832,
-with some of the owner's real clothes and mock weather.
+with some real clothes and mock weather.
 For live states, see [the mock presets](../engineering/harness.md#real-and-mock-data).
 
 ## Character

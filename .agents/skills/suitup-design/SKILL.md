@@ -8,8 +8,7 @@ description: Design, build or review anything visible in SuitUp. Use for a scree
 ## 1. Look before building
 
 Read [the design system](../../../docs/design/design-system.md) and look at the screen in the running app. When it is not
-built yet, open its drawing from the list there. When it was never drawn either, describe it to the owner in a few sentences
-or show a quick version first.
+built yet, describe it in a few sentences or show a quick version, and wait for the answer.
 
 Done when: you can name the one main action of the screen and what it looks like when empty, loading, full
 and broken.
@@ -26,7 +25,7 @@ and broken.
 
 ## 3. Take away
 
-Go through every text, label, line and box that you added or changed, and ask what the owner would not know without it.
+Go through every text, label, line and box that you added or changed, and ask what the wearer would not know without it.
 Remove what has no answer. "What a screen says" and "Words" in the design system are the rules.
 
 Then open the screen beside one that already exists. Edges, heights of buttons, names and icons match, or the

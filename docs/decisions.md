@@ -7,35 +7,34 @@ Before you change something that a decision covers:
 
 1. Read its reason. While the reason holds, keep the decision.
 2. When it no longer holds, or what stands after "Reopen when" has happened, say so in your report.
-3. **With a date, it is the owner's.** Propose the change and wait for the answer. **Without one, it is technical.** Change it
-   together with the code, as long as the product stays the same.
+3. **With a date, it was weighed and agreed.** Propose the change and wait for the answer. **Without one, it is technical.**
+   Change it together with the code, as long as the product stays the same.
 
 Add a decision when no other document explains the choice, with the reason and what was turned down. Replace it when it
 changes.
 
 ## Product
 
-- **An installable web app, without a server and without an account** (2026-12-27). One person uses it, it works offline,
+- **An installable web app, without a server and without an account** (2026-12-27). It serves one person, it works offline,
   and there is nothing to run or pay for. Reopen when somebody else should see the same clothes, or two devices should.
 - **No AI in the app** (2026-12-27). There is no key to protect, and no clothes leave the phone. Clothes come in one file
-  that Claude prepares outside.
+  that is prepared outside the app.
 - **No prompt in the app either** (2026-12-29). A screen gave a prompt to take to any AI, for one item. Nobody used it with
   real clothes, and its drawing could not stand on the figure. One new item now comes as a package with one item, or is
   entered by hand.
-- **Claude draws the clothes** (2026-12-28). The owner does not want to make drawings with ChatGPT. A drawing of our own also
-  brings its place on the figure, and all of them have one style and one light.
-- **Three layers and automatic accessories from the first version** (2026-12-27). The owner wears a shirt under a half-zip, and
-  wants accessories from the start.
+- **Each drawing is made for the figure, outside the app** (2026-12-28). It brings its place on the figure, and all of them
+  have one style and one light. Pictures from an image generator were turned down.
+- **Three layers and automatic accessories from the first version** (2026-12-27). A shirt under a half-zip is an
+  everyday outfit, and a belt or a scarf is part of getting dressed.
 - **Several wardrobes, one of them open** (2026-12-28). Clothes can be in more than one place, and only those at
   hand can be worn.
-- **"Again" asks for no reason** (2026-12-25). The owner turned down a "Not this" that asks why. The same goes for preferences
-  that the app would learn from such answers.
-- **An import changes nothing unasked** (2026-12-28). The owner corrects an item in the app, and the next package must not undo
-  it.
+- **"Again" asks for no reason** (2026-12-25). The next outfit is one tap away. A "Not this" that asks why was turned down,
+  and so were preferences that the app would learn from such answers.
+- **An import changes nothing unasked** (2026-12-28). The next package must not undo what was corrected in the app.
 - **Text or a picture on the front is a property of its own** (2026-12-28). A printed t-shirt came to work under a blazer,
   because formality alone does not say it.
-- **No permanent address yet** (2026-12-28). The clothes are tied to the address of the app, so it is chosen once, and only
-  after the owner's explicit yes. Reopen when the owner asks for it.
+- **No permanent address yet** (2026-12-28). The clothes are tied to the address of the app, so it is chosen once, and
+  never as a step of another task.
 - **No analytics and no error reporting.** There is one user, and the data is private. Errors show on the screen and in
   `pnpm agent:logs`.
 
@@ -45,32 +44,34 @@ changes.
   together, so a dark theme would need other drawings.
 - **A screen says only what nobody can guess** (2026-12-29). The drawn screens explained every title and showed every
   property of an item, and it read as made by a machine. [The rules](design/design-system.md#what-a-screen-says) came from a
-  check of all screens that the owner approved.
-- **It moves as an Android app** (2026-12-27). The owner wants a web app that looks and behaves as a native one.
+  check of all screens.
+- **It moves as an Android app** (2026-12-27). It stands beside native apps on the phone, and nothing about it should say
+  "web page".
 - **Suit up is one motion, from the key to the dressed figure** (2026-12-28). Separate steps looked like jumps. Refine it,
-  do not replace it: the owner likes it, wants something unusual, and does not want too much of it.
-- **The rails spin like a slot machine** (2026-12-28). It was in design G1, and the owner asked where it went.
-- **The Suit up button looks like a real key** (2026-12-28). The owner asked for depth and an answer to the tap, and then chose the
-  deep one in a well (2026-12-29). One that tilts to the finger and a coat button that turns were turned down.
+  do not replace it. It is what makes the app unusual, so it stays, and it must not become too much.
+- **The rails spin like a slot machine** (2026-12-28). It shows that the outfit comes from the clothes on them, as in
+  design G1.
+- **The Suit up button looks like a real key** (2026-12-29). It lies deep in a well and answers the tap. One that tilts to the
+  finger and a coat button that turns were turned down.
 - **The red key never becomes "Wore it".** A quick second "Again" would write into the history, and the outfit for
   tomorrow cannot be worn yet.
-- **The landing of the key opens the app** (2026-12-29). The owner chose it. Before, the bow tie tied itself while the finished app
+- **The landing of the key opens the app** (2026-12-29). Before, the bow tie tied itself while the finished app
   waited, and the weather showed too early. Going straight in and the doors of a wardrobe were turned down.
-- **The photo of a piece is one tap away in its sheet** (2026-12-28). Very important to the owner: how the piece really looks.
-- **The README image shows some of the owner's real clothes** (2026-12-30). It shows that the drawings come from photos. The owner
-  allowed the photos in this one image, also when the repository becomes public.
-- **Only the short weather on Today, its place and source behind a tap** (2026-12-29). The owner wants the room for the outfit,
-  and the figure grows into it. A row for each hour was turned down.
-- **Today is one screen, with everything around the figure** (2026-12-29). The owner asked for no scrolling. The weather and
-  Settings use the corners beside the head, which the figure leaves empty. Two rows above a smaller figure, and one
+- **The photo of a piece is one tap away in its sheet** (2026-12-28). A drawing does not show how the piece really looks.
+- **The README image shows some real clothes** (2026-12-30). It shows that the drawings come from photos. Their owner allowed
+  the photos in this one image. Everything else in the repository shows mock clothes.
+- **Only the short weather on Today, its place and source behind a tap** (2026-12-29). The outfit needs the room, and the
+  figure grows into it. A row for each hour was turned down.
+- **Today is one screen, with everything around the figure** (2026-12-29). The whole outfit shows without scrolling. The
+  weather and Settings use the corners beside the head, which the figure leaves empty. Two rows above a smaller figure, and one
   sentence with menus in it, were turned down.
-- **Four tiles above the head choose the day or the night** (2026-12-30). The owner wants an outfit for work and another for the
-  evening, today or tomorrow. A list of the four took more room, and a day and a part of the day as two sliders took four
+- **Four tiles above the head choose the day or the night** (2026-12-30). One day can need an outfit for work and another
+  for the evening, and both can be planned a day ahead. A list of the four took more room, and a day and a part of the day as two sliders took four
   taps and looked like a filter. There is no morning: rain in the afternoon has to count when one leaves for work.
 - **No confirming of a plan** (2026-12-30). The last outfit on the screen is the plan. The history asks the next day when
   "Wore it" was forgotten.
-- **No reminder of a backup on Today** (2026-12-29). There is one user, and the row took room from the outfit. Settings has
-  the day of the last one. Reopen when the owner asks for it.
+- **No reminder of a backup on Today** (2026-12-29). The row took room from the outfit. Settings has the day of the last
+  one.
 - **Back replaces the icon that opened Settings or Filters** (2026-12-30). A second tap in the
   same spot returns to the previous page. The arrow signals navigation. The × dismisses a sheet.
   See [Going back](product/overview.md#going-back).
@@ -120,9 +121,11 @@ changes.
 
 ## Code and tools
 
-- **Everything written is in English, talk is in Bosnian** (2026-12-27). One language in code, documents and interface.
-- **The name is SuitUp** (2026-12-28). It says what the app does. The folder still has the old name, klozet.
-- **The whole harness from the start** (2026-12-27). A later feature should take only a few prompts.
+- **Everything written is in English** (2026-12-27). One language in code, documents and interface. The names of items belong to
+  the wearer and can be in any language.
+- **The name is SuitUp** (2026-12-28). It says what the app does.
+- **The whole harness from the start** (2026-12-27). A later feature should be a short request, because the
+  checks and the documents carry the rest.
 - **Separate commands for real and mock clothes** (2026-12-27). It is always clear what is real.
 - **TanStack Router and Query, not React Router** (2026-12-27). Typed routes and search, and one ecosystem for screens and
   data. Query also replaces a store of our own: it caches, loads and invalidates.

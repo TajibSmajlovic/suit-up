@@ -35,7 +35,7 @@ A new end-to-end test needs a risk that the faster kinds cannot cover.
 
 ### Which tests to write
 
-Each test guards one thing that the owner would notice, or one promise about stored data. Before adding one, name the mistake
+Each test guards one thing that the wearer would notice, or one promise about stored data. Before adding one, name the mistake
 that only this test would catch. When another test already fails for that mistake, extend that one.
 
 - **Suggestion rules compare outfits.** "Brown shoes with black trousers cost points" stays true when the numbers are

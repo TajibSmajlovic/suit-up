@@ -64,6 +64,5 @@ drawing.
 
 ## Later
 
-The design sketch includes **Adjust on the figure**
-for moving one drawing by hand. Build it only when the owner asks for it. Today's **Adjust** changes
-which layers and accessories to wear.
+**Adjust on the figure**, for moving one drawing by hand, is an idea on hold. Today's **Adjust** changes which layers and
+accessories to wear.

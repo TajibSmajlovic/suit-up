@@ -1,4 +1,4 @@
-/** Checks that no file is in the repository against .gitignore, which keeps the owner's photos and backups out. */
+/** Checks that no file is in the repository against .gitignore, which keeps real photos and backups out. */
 import { execFileSync } from 'node:child_process'
 
 const files = execFileSync('git', ['ls-files', '--cached', '--ignored', '--exclude-standard'], {

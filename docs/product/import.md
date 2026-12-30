@@ -72,17 +72,17 @@ to at most 1000 px on the longer side.
 
 ## The flow
 
-1. The owner picks the file on Add. If it cannot be read, the app says so and the wardrobe stays as it was.
-2. The review shows what is new or different. What needs the owner comes first and keeps its place afterwards.
+1. You pick the file on Add. If it cannot be read, the app says so and the wardrobe stays as it was.
+2. The review shows what is new or different. What needs an answer comes first and keeps its place afterwards.
 3. The **Save** button shows how many items are ready. It saves those items and leaves the rest in the review.
 
-| On the list                          | What the owner can do                                                      |
-| ------------------------------------ | -------------------------------------------------------------------------- |
-| Complete                             | Save it as is, edit it or leave it out                                     |
-| A question such as "Waterproof?"     | Confirm all its questions with one tap, or open it. Saving counts as a yes |
-| Without a picture or a property      | Fill it in. Until then it is not saved                                     |
-| Looks like one that the owner has    | Compare them, then skip it or add it as another one                        |
-| Different from the one the owner has | Compare them, then keep the old one or take the one from the package       |
+| On the list                      | What you can do                                                            |
+| -------------------------------- | -------------------------------------------------------------------------- |
+| Complete                         | Save it as is, edit it or leave it out                                     |
+| A question such as "Waterproof?" | Confirm all its questions with one tap, or open it. Saving counts as a yes |
+| Without a picture or a property  | Fill it in. Until then it is not saved                                     |
+| Looks like one that you have     | Compare them, then skip it or add it as another one                        |
+| Different from the one you have  | Compare them, then keep the old one or take the one from the package       |
 
 An item that is left out or skipped comes back with Undo.
 
@@ -94,14 +94,14 @@ While the app stays open, **Add → Continue the review** reopens the pending li
 closing the app discards unsaved edits and decisions. Import the package again to restart from
 its original contents. Items you already saved remain in the wardrobe.
 
-What the owner changes in the wardrobe while the review waits stays. Taking an item from the package changes only the
-properties that were different when the owner compared them. When one of those has changed meanwhile, the review asks again.
+What you change in the wardrobe while the review waits stays. Taking an item from the package changes only the
+properties that were different when you compared them. When one of those has changed meanwhile, the review asks again.
 This includes a field or photo cleared in the review and replaced in the wardrobe. The comparison
 shows changed photos and previews each changed placement on the figure.
 
 ## Which wardrobe
 
-A package never names a [wardrobe](items.md#wardrobes), because the owner can rename them.
+A package never names a [wardrobe](items.md#wardrobes), because you can rename them.
 
 - With more than one wardrobe, the review says where the new clothes go. It starts with the open one, and another
   one can be chosen for the whole package, or for one item on its own page.
@@ -114,13 +114,13 @@ A package never names a [wardrobe](items.md#wardrobes), because the owner can re
 
 ## Importing again
 
-| In the package                                            | The app                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| A new item                                                | adds it to the review                                                           |
-| The same `id`, nothing different                          | skips it, and says how many it skipped                                          |
-| The same `id`, something different                        | shows the difference and keeps the owner's version unless the new one is chosen |
-| Another `id`, but the same type, color and a similar name | asks "Is this the same item?"                                                   |
-| Missing, but in the wardrobe                              | leaves it alone                                                                 |
+| In the package                                            | The app                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A new item                                                | adds it to the review                                                    |
+| The same `id`, nothing different                          | skips it, and says how many it skipped                                   |
+| The same `id`, something different                        | shows the difference and keeps your version unless the new one is chosen |
+| Another `id`, but the same type, color and a similar name | asks "Is this the same item?"                                            |
+| Missing, but in the wardrobe                              | leaves it alone                                                          |
 
 For an existing item, send just `id`, `drawing` and `figure` to update its drawing and placement.
 A new drawing without `figure` removes the old placement.

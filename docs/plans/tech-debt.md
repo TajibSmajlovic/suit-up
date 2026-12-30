@@ -17,12 +17,11 @@ These are known gaps. Remove an entry when it's fixed. Work with an owner or a d
 
 | Gap                                                                                                        | Effect                                                                                                            | Revisit when                                                         |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Wore it](../product/suggestions.md#history) records the outfit of the current day or night.               | History asks about a planned outfit for one day only, and an outfit that was never planned cannot be added later. | If the owner misses more during the trial.                           |
+| [Wore it](../product/suggestions.md#history) records the outfit of the current day or night.               | History asks about a planned outfit for one day only, and an outfit that was never planned cannot be added later. | If the trial shows that more is missing.                             |
 | [Importing the same package again](../product/import.md#importing-again) asks about edits made in the app. | Each difference needs another **Keep mine**.                                                                      | If it becomes tedious, consider remembering the last package values. |
 
 ## Development
 
-| Gap                                                                                           | Effect                                     | Revisit when                                                                                 |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Lint can miss React Compiler skips for `?.`, `??` or `? :` inside `try`.                      | A working component can miss memoization.  | When the faster compiler in `@vitejs/plugin-react` is stable, align lint and build versions. |
-| `pnpm check` can exceed the [15-second target](../engineering/harness.md#when-you-change-it). | Screen tests account for most of the wait. | If a run exceeds 30 seconds or the check gets skipped.                                       |
+| Gap                                                                      | Effect                                    | Revisit when                                                                                 |
+| ------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Lint can miss React Compiler skips for `?.`, `??` or `? :` inside `try`. | A working component can miss memoization. | When the faster compiler in `@vitejs/plugin-react` is stable, align lint and build versions. |

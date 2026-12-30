@@ -9,14 +9,14 @@ cannot say.
 Agreed on 2026-12-28. Clothes can be in more than one place, and each place has a wardrobe of its own.
 
 - An item is in exactly one wardrobe. It is moved from its form, or together with others from "Move clothes".
-- One wardrobe is open. The owner chooses it by hand, and the app remembers it. The Wardrobe screen, its filters
+- One wardrobe is open. You choose it by hand, and the app remembers it. The Wardrobe screen, its filters
   and the suggestions use only its clothes.
 - A new item goes into the open wardrobe, unless another one is chosen in the form.
 - The wardrobe says nothing about the occasion: a shirt in the family home can still be for work.
 - A wardrobe has a place, for the [forecast](suggestions.md#forecast). It is optional.
   Type at least two letters to search for a town. Changing the text clears results from the previous search.
 - The app always has at least one wardrobe. The first one is named "My wardrobe" and can be renamed.
-- Deleting a wardrobe never deletes clothes: the owner chooses where they go, and Undo puts everything back.
+- Deleting a wardrobe never deletes clothes: you choose where they go, and Undo puts everything back.
 
 ### Wear in the wardrobe
 
@@ -35,7 +35,7 @@ Agreed on 2026-12-27. The upper body has three layers with at most one item in e
 A shirt under a half-zip has to work in the suggestion and on the figure from the start: the shirt collar
 stays visible, and a jacket or coat can go over both.
 
-Agreed on 2026-12-28, from the owner's real clothes:
+Agreed on 2026-12-28, from real clothes:
 
 - A **turtleneck** is a base layer, usually worn alone or under a blazer. Other middle layers
   [cost points](suggestions.md#score). A mock neck counts as a turtleneck.
@@ -68,7 +68,7 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
   | 4     | Business       | shirt, gray trousers, coat               |
   | 5     | Formal         | black oxford shoes, suit                 |
 
-- **Occasions** are the owner's own choice for each item. Work, Going out and Casual use the stored values `work`, `date` and `relax` in packages, backups and history. [Style and formality](suggestions.md#style-for-the-occasion) then guide the choice of a whole outfit.
+- **Occasions** are your own choice for each item. Work, Going out and Casual use the stored values `work`, `date` and `relax` in packages, backups and history. [Style and formality](suggestions.md#style-for-the-occasion) then guide the choice of a whole outfit.
 - **Fits over a blazer** applies to jackets and coats. Yes allows the pairing and No rules it out.
   The default, Not sure, costs [points](suggestions.md#score) for a jacket. A coat gets no such
   penalty. Only the wearer can judge the fit reliably from the real garment.
