@@ -270,7 +270,7 @@ function isAlike(item: Item, { type, primaryColor, name }: ItemDraft): boolean {
   return shared.length > shorter.length * SHARED_WORDS
 }
 
-/** `Košulja` and `kosulja` are the same word. */
+/** `Crêpe` and `crepe` are the same word. */
 function wordsOf(name: string): string[] {
   const plain = name.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase()
 

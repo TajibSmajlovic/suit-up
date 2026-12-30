@@ -22,7 +22,7 @@ phone renames a file that is downloaded twice.
       "drawing": "images/black-leather-jacket.png",
       "figure": { "x": 35, "y": 74, "width": 170, "height": 221 },
       "photo": "images/black-leather-jacket-photo.jpg",
-      "name": "Crna kožna jakna",
+      "name": "Black leather jacket",
       "type": "jacket",
       "primaryColor": "black",
       "secondaryColor": null,

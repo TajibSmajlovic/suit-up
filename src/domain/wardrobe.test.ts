@@ -13,8 +13,8 @@ import {
 
 test('the wardrobe chosen last is open, or the first one when it is gone', () => {
   const [flat, home] = [
-    { id: '9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824', name: 'Stan' },
-    { id: '1c7e5a90-6b2d-4f38-9e14-a80d3f5b7c26', name: 'Kuća' },
+    { id: '9d2b7c64-0f3a-4e51-8a7d-51c3e0b6f824', name: 'City flat' },
+    { id: '1c7e5a90-6b2d-4f38-9e14-a80d3f5b7c26', name: 'Family home' },
   ]
   const wardrobes = wardrobesSchema.parse([flat, home])
 
@@ -47,14 +47,14 @@ test('items are listed head to toe, and sections without items are left out', ()
 })
 
 test('in a section the same types stand together, by name', () => {
-  const names = ['Čista', 'Bijela', 'Crna'].map((name) =>
+  const names = ['White', 'blue', 'Gray'].map((name) =>
     item({ name, type: 'shirt', warmth: 'light' }),
   )
-  const tShirt = item({ name: 'Žuta', type: 't-shirt', warmth: 'light' })
+  const tShirt = item({ name: 'Yellow', type: 't-shirt', warmth: 'light' })
 
   const [tops] = groupBySection([...names, tShirt])
 
-  expect(tops?.items.map(({ name }) => name)).toEqual(['Žuta', 'Bijela', 'Crna', 'Čista'])
+  expect(tops?.items.map(({ name }) => name)).toEqual(['Yellow', 'blue', 'Gray', 'White'])
 })
 
 const wardrobe = [

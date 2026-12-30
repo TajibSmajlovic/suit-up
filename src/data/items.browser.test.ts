@@ -26,7 +26,7 @@ let database: AppDatabase
 
 beforeEach(async () => {
   database = await openDatabase(DATABASE)
-  await storeWardrobe(database, { id: belt.wardrobeId, name: 'Stan' })
+  await storeWardrobe(database, { id: belt.wardrobeId, name: 'City flat' })
   await storeItems(database, [belt], picturesOf(belt))
 })
 

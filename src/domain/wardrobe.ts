@@ -71,8 +71,7 @@ function byWear({ order, stats }: WearOrder) {
 function byTypeAndName(one: Item, other: Item): number {
   const byType = itemTypes.indexOf(one.type) - itemTypes.indexOf(other.type)
 
-  // Item names follow Bosnian alphabetical order.
-  return byType || one.name.localeCompare(other.name, 'bs')
+  return byType || one.name.localeCompare(other.name)
 }
 
 /** Filters come from the address, so a part that cannot be read is dropped instead of failing. */

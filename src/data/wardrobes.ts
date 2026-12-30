@@ -62,12 +62,12 @@ function refreshWardrobes(client: QueryClient): Promise<void> {
   return client.invalidateQueries({ queryKey: wardrobesQuery.queryKey, refetchType: 'all' })
 }
 
-/** By name, in the order of the Bosnian alphabet. */
+/** By name, in the alphabet of the phone's language. */
 export async function readWardrobes(database: AppDatabase): Promise<Wardrobes> {
   const wardrobes = await database.getAll('wardrobes')
 
   return wardrobesSchema.parse(
-    wardrobes.toSorted((one, other) => one.name.localeCompare(other.name, 'bs')),
+    wardrobes.toSorted((one, other) => one.name.localeCompare(other.name)),
   )
 }
 

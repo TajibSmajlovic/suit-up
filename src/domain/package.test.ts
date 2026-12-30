@@ -6,7 +6,7 @@ const jacket = {
   id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
   drawing: 'images/black-leather-jacket.png',
   photo: 'images/black-leather-jacket-photo.jpg',
-  name: 'Crna kožna jakna',
+  name: 'Black leather jacket',
   type: 'jacket',
   primaryColor: 'black',
   secondaryColor: null,
@@ -26,7 +26,7 @@ test('an import keeps the description and the fields marked for review', () => {
       drawing: 'images/black-leather-jacket.png',
       photo: 'images/black-leather-jacket-photo.jpg',
       properties: {
-        name: 'Crna kožna jakna',
+        name: 'Black leather jacket',
         type: 'jacket',
         primaryColor: 'black',
         pattern: 'solid',
@@ -48,7 +48,7 @@ test('a value that the app does not know is left out and marked, and the rest st
       items: [{ ...jacket, pattern: 'camouflage', occasions: ['work', 'party'], needsReview: 7 }],
     }) ?? []
 
-  expect(item?.properties).toMatchObject({ name: 'Crna kožna jakna', formality: 3 })
+  expect(item?.properties).toMatchObject({ name: 'Black leather jacket', formality: 3 })
   expect(item?.properties).not.toHaveProperty('pattern')
   expect(item?.properties).not.toHaveProperty('occasions')
   expect(item?.unsure).toEqual(['pattern', 'occasions'])

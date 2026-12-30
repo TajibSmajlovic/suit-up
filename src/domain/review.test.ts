@@ -24,7 +24,7 @@ const trousers: Item = itemSchema.parse({
   id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
   wardrobeId: home,
   drawingId: oldDrawing,
-  name: 'Sive hlače',
+  name: 'Gray crêpe',
   type: 'trousers',
   primaryColor: 'gray',
   pattern: 'solid',
@@ -135,11 +135,11 @@ describe('while an accepted change waits to be saved', () => {
   const accepted = acceptItem(changed, trousers)
 
   test('unrelated wardrobe edits survive', () => {
-    const edited: Item = { ...trousers, drawingId: newDrawing, name: 'Hlače', status: 'clean' }
+    const edited: Item = { ...trousers, drawingId: newDrawing, name: 'Crêpe', status: 'clean' }
 
     expect(nextStep(accepted, [edited])).toMatchObject({
       kind: 'ready',
-      item: { drawingId: newDrawing, name: 'Hlače', status: 'clean', warmth: 'warm' },
+      item: { drawingId: newDrawing, name: 'Crêpe', status: 'clean', warmth: 'warm' },
     })
   })
 
@@ -155,16 +155,16 @@ describe('while an accepted change waits to be saved', () => {
 
   test('a deleted item needs a new picture to come back', () => {
     expect(nextStep(accepted, [])).toEqual({ kind: 'incomplete', missing: 'drawingId' })
-    expect(draftToSave(accepted, [])).toMatchObject({ name: 'Sive hlače', warmth: 'warm' })
+    expect(draftToSave(accepted, [])).toMatchObject({ name: 'Gray crêpe', warmth: 'warm' })
   })
 
   test('a correction can clear an optional field', () => {
     const corrected = itemSchema.parse({ ...described, warmth: 'light' })
-    const edited: Item = { ...trousers, name: 'Hlače' }
+    const edited: Item = { ...trousers, name: 'Crêpe' }
 
     expect(nextStep(correctItem(corrected, trousers), [edited])).toEqual({
       kind: 'ready',
-      item: { ...corrected, name: 'Hlače' },
+      item: { ...corrected, name: 'Crêpe' },
       unsure: [],
     })
   })
@@ -190,7 +190,7 @@ describe('while an accepted change waits to be saved', () => {
 const tShirt: Item = itemSchema.parse({
   ...described,
   type: 't-shirt',
-  name: 'Majica',
+  name: 'T-shirt',
   warmth: 'light',
 })
 const printed: Item = { ...tShirt, hasGraphic: true }
@@ -205,7 +205,7 @@ describe('text or a picture on the front', () => {
   test.for([
     { was: tShirt, changes: { hasGraphic: true }, becomes: printed },
     { was: printed, changes: { hasGraphic: false }, becomes: tShirt },
-    { was: printed, changes: { name: 'Bijela' }, becomes: { ...printed, name: 'Bijela' } },
+    { was: printed, changes: { name: 'White' }, becomes: { ...printed, name: 'White' } },
   ])('is changed by $changes, and only by that', ({ was, changes, becomes }) => {
     const accepted = acceptItem(updateOf(was, changes), was)
 
@@ -228,14 +228,14 @@ describe('text or a picture on the front', () => {
 })
 
 test('all changes can be taken at once, and what may be another item still asks', () => {
-  const shirt: Item = itemSchema.parse({ ...described, id: anotherId, name: 'Plave hlače' })
+  const shirt: Item = itemSchema.parse({ ...described, id: anotherId, name: 'Blue crêpe' })
   const owned = [trousers, shirt]
   const review = startReview(
     flat,
     [
       imported({ warmth: 'warm' }),
-      imported({ id: anotherId, name: 'Plave hlače', formality: 3 }),
-      imported({ id: otherId, name: 'sive HLACE' }),
+      imported({ id: anotherId, name: 'Blue crêpe', formality: 3 }),
+      imported({ id: otherId, name: 'gray CREPE' }),
     ],
     owned,
   )
@@ -258,11 +258,11 @@ test('an item that came back with a backup is compared first', () => {
 })
 
 test.for([
-  { name: 'sive vunene HLACE', isAlike: true },
-  { name: 'Hlače', isAlike: true },
-  { name: 'Karirane hlače', isAlike: false },
-  { name: 'Sive hlače', primaryColor: 'navy', isAlike: false },
-  { name: 'Sive hlače', type: 'jeans', isAlike: false },
+  { name: 'gray wool CREPE', isAlike: true },
+  { name: 'Crêpe', isAlike: true },
+  { name: 'Checked crêpe', isAlike: false },
+  { name: 'Gray crêpe', primaryColor: 'navy', isAlike: false },
+  { name: 'Gray crêpe', type: 'jeans', isAlike: false },
 ] as const)('$name $primaryColor $type may be the gray trousers: $isAlike', (example) => {
   const { isAlike, ...changes } = example
   const [item] = startReview(flat, [imported({ id: otherId, ...changes })], [trousers]).items
