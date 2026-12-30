@@ -2,14 +2,14 @@ import * as z from 'zod'
 
 import { MAIN_SLOTS } from './item-types.ts'
 import { itemIdSchema, OCCASIONS, type Item, type ItemId } from './item.ts'
+import { isSameMoment, momentSchema, PARTS, type Moment } from './moment.ts'
 import { differences, pieceIdsOf, pieceIdsSchema, type Outfit, type PieceIds } from './outfit.ts'
 import type { Look } from './plan.ts'
 import { ROTATION } from './suggestion-rules.ts'
 
-/** What the owner wore. There is one for each occasion of a day, so saving another one replaces it. */
+/** What the owner wore. There is one for each occasion of a day and of a night, so saving another one replaces it. */
 export const wornOutfitSchema = z.strictObject({
-  /** On the calendar of the phone, such as `2026-12-28`. */
-  day: z.iso.date(),
+  ...momentSchema.shape,
   occasion: z.enum(OCCASIONS),
   pieces: pieceIdsSchema,
   accessories: z.array(itemIdSchema),
@@ -49,9 +49,13 @@ export function wearByItem(worn: readonly Wear[]): WearByItem {
   return stats
 }
 
-export function wornOutfitOf({ outfit, accessories, situation }: Look, day: string): WornOutfit {
+export function wornOutfitOf(
+  { outfit, accessories, situation }: Look,
+  { day, part }: Moment,
+): WornOutfit {
   return {
     day,
+    part,
     occasion: situation.occasion,
     pieces: pieceIdsOf(outfit),
     accessories: accessories.map(({ id }) => id),
@@ -59,8 +63,14 @@ export function wornOutfitOf({ outfit, accessories, situation }: Look, day: stri
 }
 
 /** Accessories do not count: they follow the weather, which changes through the day. */
-export function isWornOn(day: string, { outfit, situation }: Look, worn: readonly WornOutfit[]) {
-  const saved = worn.find((other) => other.day === day && other.occasion === situation.occasion)
+export function isWornOn(
+  moment: Moment,
+  { outfit, situation }: Look,
+  worn: readonly WornOutfit[],
+): boolean {
+  const saved = worn.find(
+    (other) => isSameMoment(other, moment) && other.occasion === situation.occasion,
+  )
 
   return saved !== undefined && isSameOutfit(outfit, saved.pieces)
 }
@@ -71,6 +81,7 @@ function newestFirst(worn: readonly WornOutfit[]): WornOutfit[] {
   return worn.toSorted(
     (one, other) =>
       other.day.localeCompare(one.day) ||
+      PARTS.indexOf(one.part) - PARTS.indexOf(other.part) ||
       OCCASIONS.indexOf(one.occasion) - OCCASIONS.indexOf(other.occasion),
   )
 }

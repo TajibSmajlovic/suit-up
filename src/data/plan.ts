@@ -1,18 +1,20 @@
-import { mutationOptions, queryOptions } from '@tanstack/react-query'
+import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
 
 import type { MainSlot } from '@/domain/item-types.ts'
 import type { ItemId } from '@/domain/item.ts'
+import type { Moment } from '@/domain/moment.ts'
 import type { PieceIds } from '@/domain/outfit.ts'
-import { EMPTY_PLAN, planSchema, type Plan } from '@/domain/plan.ts'
+import { NO_PLANS, plansSchema, withoutPlan, withPlan, type Plan } from '@/domain/plan.ts'
+import { clockAt } from '@/lib/days.ts'
 
 import { readSaved } from './read-saved.ts'
 
-/** It is worth one day, so it stays on this phone and does not travel with a backup. */
-const PLAN = 'suitup-plan'
+/** They are worth two days, so they stay on this phone and do not travel with a backup. */
+const PLANS = 'suitup-plan'
 
-export const planQuery = queryOptions({
-  queryKey: ['plan'],
-  queryFn: () => readSaved(PLAN, planSchema) ?? EMPTY_PLAN,
+export const plansQuery = queryOptions({
+  queryKey: ['plans'],
+  queryFn: () => readSaved(PLANS, plansSchema) ?? NO_PLANS,
 })
 
 /** What is nearest to the middle of a rail, how far to the right of it, and how low the rail is. In px. */
@@ -33,8 +35,21 @@ export const spinQuery = queryOptions({
   gcTime: Infinity,
 })
 
+/** Today opens with the plan that was saved last. */
 export const savePlanMutation = mutationOptions({
-  mutationFn: async (plan: Plan) => localStorage.setItem(PLAN, JSON.stringify(plan)),
+  mutationFn: async (_plan: Plan, { client }) => storePlans(client),
   // At once, so that the next tap already works with it.
-  onMutate: (plan, { client }) => client.setQueryData(planQuery.queryKey, plan),
+  onMutate: (plan, { client }) =>
+    client.setQueryData(plansQuery.queryKey, (saved = NO_PLANS) =>
+      withPlan(saved, plan, clockAt(Date.now())),
+    ),
 })
+
+export const deletePlanMutation = mutationOptions({
+  mutationFn: async (_moment: Moment, { client }) => storePlans(client),
+  onMutate: (moment, { client }) =>
+    client.setQueryData(plansQuery.queryKey, (saved = NO_PLANS) => withoutPlan(saved, moment)),
+})
+
+const storePlans = (client: QueryClient) =>
+  localStorage.setItem(PLANS, JSON.stringify(client.getQueryData(plansQuery.queryKey)))

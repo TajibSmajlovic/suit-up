@@ -25,7 +25,7 @@ export function PastOutfitSheet(props: PastOutfitSheetProps) {
   return (
     <Sheet
       title={copy.occasions[worn.occasion]}
-      text={copy.history.wornOn(namePastDay(worn.day, today))}
+      text={copy.history.wornOn(namePastDay(worn.day, today), worn.part === 'night')}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >

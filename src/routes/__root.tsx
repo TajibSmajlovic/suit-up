@@ -57,7 +57,7 @@ function Frame({ navigation, children }: { navigation?: ReactNode; children: Rea
 }
 
 /**
- * It sits in the empty space above every title, so the screen below looks as it does for real. A tap saves
+ * It sits in the empty margin beside every screen, so the screen looks as it does for real. A tap saves
  * a package made from the mock clothes, to import it as a real one.
  */
 function MockLabel() {
@@ -66,7 +66,7 @@ function MockLabel() {
       type="button"
       title={copy.mock.savePackage}
       onClick={saveMockPackage}
-      className="pointer-events-auto absolute inset-x-0 top-2 mx-auto w-fit rounded-full bg-primary px-3 text-nav text-primary-foreground"
+      className="pointer-events-auto fixed top-1/2 left-0 grid w-4 place-items-center rounded-r-lg bg-primary py-3 text-nav text-primary-foreground [writing-mode:vertical-rl]"
     >
       {copy.mock.label}
     </button>

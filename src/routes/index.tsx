@@ -9,7 +9,7 @@ import { savePlanMutation } from '@/data/plan.ts'
 import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
-import { goBack, lookFor, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
+import { goBack, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
 import { missingSlots } from '@/domain/suggest.ts'
 import { WearSummary } from '@/features/history/wear-summary.tsx'
 import { ChoicesSheet } from '@/features/outfit/choices-sheet.tsx'
@@ -25,11 +25,12 @@ import { ChoosePlace } from '@/features/wardrobe/choose-place.tsx'
 import { EmptyWardrobe } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
-import { DaySwitch } from '@/features/weather/day-switch.tsx'
+import { nameOf } from '@/features/weather/moments.tsx'
 import { headline } from '@/features/weather/weather-text.ts'
 import { WeatherCorner } from '@/features/weather/weather.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 
+import { MomentPicker } from './-components/moment-picker.tsx'
 import { useDay } from './-hooks/use-day.ts'
 import { useSpin } from './-hooks/use-spin.ts'
 import { useWear } from './-hooks/use-wear.ts'
@@ -44,10 +45,8 @@ function TodayScreen() {
   const { mutate: chooseWardrobe } = useMutation(chooseWardrobeMutation)
   const { mutate: savePlan } = useMutation(savePlanMutation)
   const [isCardOpen, setIsCardOpen] = useState(false)
-  const { plan, conditions, outlook, switched } = day
-  const look = lookFor(plan, conditions)
-  const dayName = copy.weather.days[nameOf(day)]
-  const caption = wardrobes.length > 1 && !switched ? chosen.name : dayName
+  const { moment, plan, conditions, outlook, look } = day
+  const place = chosen.place?.name ?? chosen.name
 
   return (
     <OccasionSwipe
@@ -60,19 +59,14 @@ function TodayScreen() {
       {chosen.place ? (
         <WeatherCorner
           outlook={outlook}
-          caption={caption}
-          day={switched ? undefined : dayName}
-          place={chosen.place.name ?? chosen.name}
+          caption={wardrobes.length > 1 ? chosen.name : place}
+          day={nameOf(moment)}
+          place={place}
           request={request}
           isOpen={isCardOpen}
           onOpenChange={setIsCardOpen}
         >
           {look && <p className="mt-2.5 text-pretty">{noteOn(look, outlook !== undefined)}</p>}
-          {switched && (
-            <div className="mt-3 w-fit rounded-full bg-background">
-              <DaySwitch isTonight={plan.isForTonight} onSwitch={() => savePlan(switched)} />
-            </div>
-          )}
           {wardrobes.length > 1 && (
             <div className="-mx-3 mt-3">
               <WardrobeOptions
@@ -94,7 +88,15 @@ function TodayScreen() {
       )}
       <SettingsLink />
       {conditions.items.length > 0 ? (
-        <Outfit day={day} look={look} onChange={savePlan} />
+        <>
+          {/* On a short phone, the figure makes room, so that its hat stays visible. */}
+          <div
+            className={`relative h-[clamp(0px,(800px-100dvh)*0.7,34px)] shrink-0 ${chosen.place ? '' : 'mt-4 mb-8'}`}
+          >
+            <MomentPicker day={day} />
+          </div>
+          <Outfit day={day} onChange={savePlan} />
+        </>
       ) : (
         <div className="pt-24">
           <EmptyWardrobe />
@@ -102,12 +104,6 @@ function TodayScreen() {
       )}
     </OccasionSwipe>
   )
-}
-
-function nameOf({ plan, outlook }: Day): keyof typeof copy.weather.days {
-  if (plan.isForTonight) return 'tonight'
-
-  return outlook?.isTomorrow ? 'tomorrow' : 'today'
 }
 
 const drawItem: RenderDrawing = (item, className) => (
@@ -121,13 +117,14 @@ const drawSmallItem: RenderDrawing = (item, className) => (
 const showPhoto = ({ photoId }: Item, className: string) =>
   photoId && <ItemPhoto photoId={photoId} className={className} />
 
-type OutfitProps = { day: Day; look: Look | undefined; onChange: (plan: Plan) => void }
+type OutfitProps = { day: Day; onChange: (plan: Plan) => void }
 
 /** The row below the figure is the same before and after Suit up, so the figure stays where it is. */
-function Outfit({ day: { plan, conditions, outlook }, look, onChange }: OutfitProps) {
+function Outfit({ day, onChange }: OutfitProps) {
+  const { moment, plan, conditions, outlook, look } = day
   const [isChoosing, setIsChoosing] = useState(false)
   const { spin } = useSpin(look)
-  const { worn, today } = useWear()
+  const { worn } = useWear()
   const note = look && shortNoteOn(look, outlook !== undefined)
   const previous = look && goBack(plan, look)
 
@@ -166,7 +163,7 @@ function Outfit({ day: { plan, conditions, outlook }, look, onChange }: OutfitPr
                 onChoose={(occasion) => onChange(withOccasion(plan, occasion))}
               />
             </div>
-            {look && !outlook?.isTomorrow && <WearButton look={look} today={today} worn={worn} />}
+            {look && !moment.isTomorrow && <WearButton look={look} moment={moment} worn={worn} />}
           </div>
         </div>
       </BottomActions>
@@ -219,8 +216,8 @@ function SuggestedOutfit({ plan, look, onChange }: SuggestedOutfitProps) {
   return (
     <>
       <OutfitList
-        // Another occasion is another outfit, not a change of this one.
-        key={plan.occasion}
+        // Another time or occasion is another outfit, not a change of this one.
+        key={`${plan.day} ${plan.part} ${plan.occasion}`}
         look={look}
         spin={spin}
         onStopped={stopSpin}

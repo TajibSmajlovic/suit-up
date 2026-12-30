@@ -64,6 +64,11 @@ changes.
 - **Today is one screen, with everything around the figure** (2026-12-29). The owner asked for no scrolling. The weather and
   Settings use the corners beside the head, which the figure leaves empty. Two rows above a smaller figure, and one
   sentence with menus in it, were turned down.
+- **Four tiles above the head choose the day or the night** (2026-12-30). The owner wants an outfit for work and another for the
+  evening, today or tomorrow. A list of the four took more room, and a day and a part of the day as two sliders took four
+  taps and looked like a filter. There is no morning: rain in the afternoon has to count when one leaves for work.
+- **No confirming of a plan** (2026-12-30). The last outfit on the screen is the plan. The history asks the next day when
+  "Wore it" was forgotten.
 - **No reminder of a backup on Today** (2026-12-29). There is one user, and the row took room from the outfit. Settings has
   the day of the last one. Reopen when the owner asks for it.
 - **Back replaces the icon that opened Settings or Filters** (2026-12-30). A second tap in the
@@ -89,6 +94,9 @@ changes.
 - **Recalculate automatic accessories for Today.** They follow the weather, footwear and choices.
   The plan remembers earlier selections for Previous. History records the accessories worn.
 
+- **The second outfit of a day gets another top** (2026-12-30). The top is what people see. A coat, trousers and shoes may
+  come again.
+
 ## Data
 
 - **Pictures have a store of their own.** A list reads the items without loading every picture.
@@ -99,9 +107,9 @@ changes.
 - **A backup is a zip, made with fflate.** It opens on any computer.
 - **The history holds the ids of items, not copies.** A new name or drawing shows there too. The cost: a deleted item is only
   a number.
-- **The history is stored by day and occasion.** A second tap can never save the same outfit twice.
+- **The history is stored by day, part of the day and occasion.** A second tap can never save the same outfit twice.
 - **Keep device settings separate from backups.** The selected wardrobe and hours outside belong
-  to this device. Cached forecasts let Today open immediately, and the plan lasts one day.
+  to this device. Cached forecasts let Today open immediately, and a plan is over the day after it.
   [Where state lives](../ARCHITECTURE.md#where-state-lives) lists what goes where.
 - **Small copies of the pictures are made after each start, not stored.** A new version of the database only for speed is not
   worth the risk to real clothes.

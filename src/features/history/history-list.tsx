@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { NightIcon } from '@/components/icons.tsx'
 import type { Item } from '@/domain/item.ts'
 import type { PastDay, PastOutfit } from '@/domain/worn.ts'
 import { copy } from '@/lib/copy.ts'
@@ -29,7 +30,7 @@ export function HistoryList({ days, today, drawing, onPress }: HistoryListProps)
       </h2>
       <ul className="flex flex-col gap-2">
         {outfits.map((outfit) => (
-          <li key={outfit.worn.occasion}>
+          <li key={`${outfit.worn.part} ${outfit.worn.occasion}`}>
             <OutfitCard outfit={outfit} drawing={drawing} onPress={() => onPress(outfit)} />
           </li>
         ))}
@@ -42,17 +43,21 @@ type OutfitCardProps = { outfit: PastOutfit; drawing: RenderItem; onPress: () =>
 
 function OutfitCard({ outfit, drawing, onPress }: OutfitCardProps) {
   const { worn, pieces, accessories, deleted } = outfit
+  const isNight = worn.part === 'night'
   const names = [...pieces, ...accessories].map(({ name }) => name)
 
   return (
     <button
       type="button"
-      aria-label={copy.history.open(copy.occasions[worn.occasion], names)}
+      aria-label={copy.history.open(copy.occasions[worn.occasion], isNight, names)}
       onClick={onPress}
       className="w-full press rounded-3xl bg-card px-4 pt-3 pb-4 text-left"
     >
-      <span className="flex items-start justify-between gap-4 text-muted-foreground">
-        {copy.occasions[worn.occasion]}
+      <span className="flex items-start justify-between gap-3 text-muted-foreground">
+        <span className="flex shrink-0 items-center gap-1.5">
+          {copy.occasions[worn.occasion]}
+          {isNight && <NightIcon />}
+        </span>
         <span className="flex flex-wrap justify-end gap-2">
           {accessories.map((item) => (
             <span key={item.id}>{drawing(item, 'h-8 w-9')}</span>

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 
 import { imageIdSchema, itemSchema } from '@/domain/item.ts'
 import { wardrobeSchema } from '@/domain/wardrobe.ts'
+import { wornOutfitSchema } from '@/domain/worn.ts'
 
 import { openDatabase } from './database.ts'
 import { readImage, readItems, storeItems } from './items.ts'
@@ -41,6 +42,18 @@ const WORN_FROM_VERSION_2 = {
   },
   accessories: ['4e0c7d3b-9c3f-4f86-8a3b-8c4c6d4f5a44'],
 }
+const MORE_WORN_FROM_VERSION_2 = [
+  {
+    day: '2026-12-28',
+    occasion: 'date',
+    pieces: { base: '0b7f4f0e-6f0c-4c53-9d0e-5f1f3a1c2d11' },
+    accessories: [],
+  },
+  { ...WORN_FROM_VERSION_2, day: '2026-12-27', accessories: [] },
+]
+
+/** Exactly what version 3 wrote. */
+const WORN_FROM_VERSION_3 = { ...WORN_FROM_VERSION_2, part: 'night' }
 
 async function saveWithVersion1(): Promise<void> {
   const old = await openDB(DATABASE, 1, {
@@ -91,14 +104,34 @@ test('a history saved by version 2 opens in the current version', async () => {
       database.createObjectStore('worn', { keyPath: ['day', 'occasion'] })
     },
   })
-  await old.put('worn', WORN_FROM_VERSION_2)
+  const saved = [WORN_FROM_VERSION_2, ...MORE_WORN_FROM_VERSION_2]
+  await Promise.all(saved.map((outfit) => old.put('worn', outfit)))
   old.close()
 
   const current = await openDatabase(DATABASE)
 
-  expect(await readWorn(current)).toEqual([WORN_FROM_VERSION_2])
+  // All of it is there, and counts for the day.
+  const worn = await readWorn(current)
+  expect(worn.map(({ part }) => part)).toEqual(['day', 'day', 'day'])
+  expect(worn).toEqual(
+    expect.arrayContaining(saved.map((outfit) => expect.objectContaining(outfit))),
+  )
 
   current.close()
+})
+
+test('one day can have the same occasion by day and at night', async () => {
+  const database = await openDatabase(DATABASE)
+  const byDay = { ...WORN_FROM_VERSION_3, part: 'day' }
+  await Promise.all(
+    [WORN_FROM_VERSION_3, byDay].map((outfit) =>
+      database.put('worn', wornOutfitSchema.parse(outfit)),
+    ),
+  )
+
+  expect(await readWorn(database)).toEqual([byDay, WORN_FROM_VERSION_3])
+
+  database.close()
 })
 
 test('an upgraded wardrobe has the same shape as a new one', async () => {

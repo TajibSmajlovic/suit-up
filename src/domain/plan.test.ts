@@ -5,9 +5,10 @@ import type { Weather } from './outfit-score.ts'
 import { piecesOf } from './outfit.ts'
 import {
   choose,
-  EMPTY_PLAN,
+  forgottenOn,
   goBack,
   lookFor,
+  NO_PLANS,
   planFor,
   planSchema,
   replace,
@@ -16,6 +17,8 @@ import {
   toggleLock,
   unlockAll,
   withOccasion,
+  withoutPlan,
+  withPlan,
   type Plan,
 } from './plan.ts'
 import {
@@ -31,7 +34,11 @@ import {
   navySweater,
 } from './test-clothes.ts'
 
-const DAY = 24 * 3_600_000
+const today = { day: '2026-12-28', part: 'day' } as const
+const tonight = { day: '2026-12-28', part: 'night' } as const
+const tomorrow = { day: '2026-12-29', part: 'day' } as const
+const monday = { yesterday: '2026-12-27', today: '2026-12-28' }
+const EMPTY_PLAN = planFor(today, NO_PLANS)
 
 const brownBelt = clothes('brown belt', { type: 'belt', primaryColor: 'brown' })
 const oldBelt = clothes('old brown belt', { type: 'belt', primaryColor: 'brown', formality: 2 })
@@ -51,12 +58,12 @@ const items = [
   scarf,
 ]
 const weather: Weather = { coldest: 4, warmest: 7, sky: 'cloudy' }
-const conditions = { items, weather, worn: [] }
+const conditions = { items, weather, worn: [], seenTops: [] }
 
 const suitedUp = (plan: Plan = EMPTY_PLAN) => suitUp(plan, conditions, 0).plan
 
 function lookOf(plan: Plan, clothesNow: readonly Item[] = items) {
-  const look = lookFor(plan, { items: clothesNow, weather, worn: [] })
+  const look = lookFor(plan, { ...conditions, items: clothesNow })
   if (!look) throw new Error('There is no outfit.')
 
   return look
@@ -97,16 +104,52 @@ const back = (plan: Plan, clothesNow?: readonly Item[]) => {
   return previous
 }
 
-test('the plan lasts for one day, and the occasion stays for the next', () => {
-  const plan = withOccasion(suitedUp(planFor(DAY, EMPTY_PLAN)), 'date')
+test('every part of a day has its own plan', () => {
+  const forWork = suitedUp(planFor(today, NO_PLANS))
+  const forNight = suitedUp(planFor(tonight, NO_PLANS))
+  const saved = withPlan(withPlan(NO_PLANS, forWork, monday), forNight, monday)
 
-  expect(planFor(DAY, plan)).toEqual(plan)
-  expect(planFor(2 * DAY, plan)).toEqual({
-    dayEndsAt: 2 * DAY,
-    isForTonight: false,
-    occasion: 'date',
-    suggestions: {},
-  })
+  expect(planFor(today, saved)).toEqual(forWork)
+  expect(planFor(tonight, saved)).toEqual(forNight)
+  expect(planFor(tomorrow, saved).suggestions).toEqual({})
+  expect(saved.opened).toEqual({ ...tonight, on: '2026-12-28' })
+  expect(planFor(tonight, withoutPlan(saved, tonight)).suggestions).toEqual({})
+})
+
+test('a new day starts with the last occasion of a day, and a night with going out', () => {
+  const casual = withPlan(NO_PLANS, withOccasion(EMPTY_PLAN, 'relax'), monday)
+  const saved = withPlan(casual, withOccasion(planFor(tonight, casual), 'work'), monday)
+
+  expect(planFor(tomorrow, saved).occasion).toBe('relax')
+  expect(planFor({ ...tomorrow, part: 'night' }, saved).occasion).toBe('date')
+})
+
+test('a plan stays for one more day, so that the history can ask about it', () => {
+  const saved = withPlan(NO_PLANS, EMPTY_PLAN, monday)
+  const later = planFor({ ...tomorrow, day: '2026-12-30' }, saved)
+
+  expect(withPlan(saved, later, { yesterday: '2026-12-28', today: '2026-12-29' }).plans).toEqual([
+    EMPTY_PLAN,
+    later,
+  ])
+  expect(withPlan(saved, later, { yesterday: '2026-12-29', today: '2026-12-30' }).plans).toEqual([
+    later,
+  ])
+})
+
+test('an outfit is forgotten when nothing was confirmed for that part of the day', () => {
+  const planned = [suitedUp(planFor(tonight, NO_PLANS)), suitedUp()]
+  const saved = { ...NO_PLANS, plans: [...planned, planFor(tomorrow, NO_PLANS)] }
+  const [forDay, forNight] = forgottenOn('2026-12-28', saved, [])
+
+  expect(forDay).toMatchObject({ ...today, occasion: 'work', accessories: [] })
+  expect(forDay?.pieces).toEqual(suitedUp().suggestions.work?.pieces)
+  expect(forNight).toMatchObject({ ...tonight, occasion: 'date' })
+  expect(forgottenOn('2026-12-29', saved, [])).toEqual([])
+
+  if (!forDay) throw new Error('Nothing is forgotten.')
+  const other = { ...forDay, occasion: 'relax', pieces: {} } as const
+  expect(forgottenOn('2026-12-28', saved, [other])).toEqual([forNight])
 })
 
 test('every occasion has its own outfit', () => {
@@ -453,7 +496,7 @@ describe('Previous', () => {
 describe('Replace on an accessory that the day does not ask for', () => {
   const dark = clothes('dark glasses', { type: 'glasses' })
   const round = clothes('round glasses', { type: 'glasses' })
-  const withGlasses = { items: [...items, dark, round], weather, worn: [] }
+  const withGlasses = { items: [...items, dark, round], weather, worn: [], seenTops: [] }
   const accessoriesIn = (plan: Plan, now = withGlasses) =>
     namesOf(lookFor(plan, now)?.accessories ?? [])
 
@@ -490,6 +533,7 @@ test('an umbrella from Previous goes when Replace puts on a raincoat', () => {
     ],
     weather: { ...weather, wet: { kind: 'rain', from: 8, to: 18 } } as const,
     worn: [],
+    seenTops: [],
   }
   const lookNow = (plan: Plan) => {
     const look = lookFor(plan, inRain)
@@ -510,7 +554,12 @@ test('an umbrella from Previous goes when Replace puts on a raincoat', () => {
 })
 
 test('Wear puts a layer on against the weather, and leaving it to Suit up takes it off', () => {
-  const hot = { items, weather: { coldest: 19, warmest: 32, sky: 'cloudy' } as const, worn: [] }
+  const hot = {
+    items,
+    weather: { coldest: 19, warmest: 32, sky: 'cloudy' } as const,
+    worn: [],
+    seenTops: [],
+  }
   const { plan } = suitUp(EMPTY_PLAN, hot, 0)
   const lookNow = (now: Plan) => {
     const look = lookFor(now, hot)

@@ -24,6 +24,15 @@ export const copy = {
     noPlace: (wardrobe: string) => `Choose where “${wardrobe}” is to see the weather there.`,
     choosePlace: 'Choose the place',
   },
+  moments: {
+    title: 'Dress for',
+    today: { day: 'Today', night: 'Tonight' },
+    tomorrow: { day: 'Tomorrow', night: 'Tomorrow night' },
+    parts: { day: 'Day', night: 'Night' },
+    picked: 'Picked',
+    worn: 'Worn',
+    over: 'Over',
+  },
   weather: {
     skies: {
       sunny: 'sunny',
@@ -35,10 +44,8 @@ export const copy = {
     wetFrom: (wet: string, hour: string) => `${wet} from ${hour}`,
     wetUntil: (wet: string, hour: string) => `${wet} until ${hour}`,
     range: (low: string, high: string) => `${low} to ${high}`,
-    days: { today: 'Today', tonight: 'Tonight', tomorrow: 'Tomorrow' },
     details: ({ day, from, to, temperatures }: WeatherDetails) =>
-      `${day ? `${day} ` : ''}${from} to ${to}, feels like ${temperatures}`,
-    dressFor: 'Dress for',
+      `${day} ${from} to ${to}, feels like ${temperatures}`,
     loading: 'Getting the forecast…',
     unknown: 'No forecast',
     failed: 'Couldn’t get the forecast. Check your connection and try again.',
@@ -496,12 +503,19 @@ export const copy = {
       text: 'Tap “Wore it” on Today, and the outfit shows up here.',
       action: 'Go to Today',
     },
-    open: (occasion: string, items: readonly string[]) => `${occasion}: ${joinWords(items)}`,
+    open: (occasion: string, isNight: boolean, items: readonly string[]) =>
+      `${occasion}${isNight ? ' at night' : ''}: ${joinWords(items)}`,
     deleted: (count: number) =>
       count === 1 ? '1 item has been deleted since.' : `${count} items have been deleted since.`,
-    wornOn: (day: string) => `Worn ${day}`,
+    wornOn: (day: string, isNight: boolean) => `Worn ${day}${isNight ? ' at night' : ''}`,
     remove: 'Remove from history',
     removed: 'Removed from history',
+    forgotten: {
+      day: 'Did you wear this yesterday?',
+      night: 'Did you wear this last night?',
+      yes: 'Wore it',
+      no: 'No',
+    },
   },
   settings: { title: 'Settings' },
   backup: {
@@ -545,9 +559,7 @@ export const copy = {
   notFound: { title: 'This screen doesn’t exist', action: 'Go to Today' },
 } as const
 
-type WeatherDetails = Readonly<
-  Record<'from' | 'to' | 'temperatures', string> & { day: string | undefined }
->
+type WeatherDetails = Readonly<Record<'day' | 'from' | 'to' | 'temperatures', string>>
 
 /** What is known about an item, on one line. */
 export const joinFacts = (facts: readonly (string | false | undefined)[]): string =>

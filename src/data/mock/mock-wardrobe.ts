@@ -86,12 +86,13 @@ export async function storeMockHistory(database: AppDatabase, now: number): Prom
 
   await Promise.all(
     mockHistory(now).flatMap(({ day, outfits }) =>
-      outfits.map(({ occasion, names }) => {
+      outfits.map(({ part, occasion, names }) => {
         const worn = names.map((name) => findByName(name, items))
         const pieces = worn.filter((item) => !isAccessory(item))
 
         return database.put('worn', {
           day,
+          part,
           occasion,
           pieces: pieceIdsSchema.parse(
             Object.fromEntries(pieces.map((item) => [slotOf(item), item.id])),

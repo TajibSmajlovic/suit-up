@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 
 import { SuitUpButton } from '@/components/bottom-nav.tsx'
 import { prepareSmallImages } from '@/data/items.ts'
-import { lookFor, situationFor, suitUp } from '@/domain/plan.ts'
+import { situationFor, suitUp } from '@/domain/plan.ts'
 import { messageFor } from '@/features/outfit/outfit-text.ts'
 import { copy } from '@/lib/copy.ts'
 
@@ -25,9 +25,9 @@ export function SuitUp() {
     select: ({ resolvedLocation }) => resolvedLocation?.pathname === '/',
   })
   const client = useQueryClient()
+  const { look } = day
   const { items } = day.conditions
   useEffect(() => void prepareSmallImages(client, items), [client, items])
-  const look = lookFor(day.plan, day.conditions)
   const { spin, stopSpin } = useSpin(look)
   useEffect(() => {
     document.addEventListener('animationend', tugWithRail)

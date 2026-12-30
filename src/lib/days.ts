@@ -6,6 +6,14 @@ const DAY = 86_400_000
 /** The day that the calendar of this phone shows at that time, such as `2026-12-28`. */
 export const dayOn = (time: number): string => new Date(time).toLocaleDateString('sv')
 
+/** The days around that time and its hour, as this phone shows them. */
+export function clockAt(time: number) {
+  const date = new Date(time)
+  const dayIn = (days: number) => dayOn(new Date(time).setDate(date.getDate() + days))
+
+  return { yesterday: dayIn(-1), today: dayIn(0), tomorrow: dayIn(1), hour: date.getHours() }
+}
+
 /** Both days are plain, so a change to summer time between them does not matter. */
 export const daysBetween = (day: string, later: string): number =>
   (Date.parse(later) - Date.parse(day)) / DAY

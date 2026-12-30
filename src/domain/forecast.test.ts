@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { outlookFor, tonight, type Forecast } from './forecast.ts'
+import { outlookFor, type Forecast } from './forecast.ts'
 
 const HOUR = 3_600_000
 /** Midnight at a place that is two hours ahead of UTC. */
@@ -24,7 +24,9 @@ function forecastWith(changes: Record<number, Changes>): Forecast {
   return { utcOffset: 2 * HOUR, hours }
 }
 
-const outside = { from: 8, to: 18 }
+const today = { isTomorrow: false, hours: { from: 8, to: 18 } }
+const tomorrow = { ...today, isTomorrow: true }
+const tonight = { ...today, hours: { from: 18, to: 24 } }
 const rain = { precipitation: 1 }
 const snow = { precipitation: 1, isSnow: true }
 
@@ -36,9 +38,7 @@ describe('the hours that count', () => {
   })
 
   test('in the morning, all of them and nothing around them', () => {
-    expect(outlookFor(forecast, outside, at(6))).toEqual({
-      isTomorrow: false,
-      dayEndsAt: at(24),
+    expect(outlookFor(forecast, today, at(6))).toEqual({
       from: 8,
       to: 18,
       coldest: 3,
@@ -48,35 +48,37 @@ describe('the hours that count', () => {
   })
 
   test('during the day, what is left of them', () => {
-    expect(outlookFor(forecast, outside, at(12, 50))).toMatchObject({ from: 12, coldest: 10 })
+    expect(outlookFor(forecast, today, at(12, 50))).toMatchObject({ from: 12, coldest: 10 })
   })
 
-  test('when they are over, those of tomorrow', () => {
-    expect(outlookFor(forecast, outside, at(18))).toMatchObject({
-      isTomorrow: true,
-      dayEndsAt: at(48),
-      from: 8,
-      coldest: 10,
-      warmest: 10,
+  test('tomorrow, all of them', () => {
+    expect(outlookFor(forecast, tomorrow, at(12))).toMatchObject({ from: 8, coldest: 10 })
+  })
+
+  test('tonight, up to midnight', () => {
+    const evening = forecastWith({
+      17: rain,
+      19: { feelsLike: 2 },
+      23: { feelsLike: -4 },
+      24: rain,
     })
-  })
 
-  test('for going out tonight, from now to midnight', () => {
-    const evening = forecastWith({ 19: { feelsLike: 2 }, 23: { feelsLike: -4 }, 24: rain })
-
-    expect(tonight(evening, at(20, 30))).toEqual({
-      isTomorrow: false,
-      dayEndsAt: at(24),
-      from: 20,
+    expect(outlookFor(evening, tonight, at(12))).toEqual({
+      from: 18,
       to: 24,
       coldest: -4,
       warmest: 10,
       sky: 'cloudy',
     })
+    expect(outlookFor(evening, tonight, at(20, 30))).toMatchObject({ from: 20, coldest: -4 })
+  })
+
+  test('all of them, when they are over at the place but not yet on the phone', () => {
+    expect(outlookFor(forecast, today, at(18, 30))).toMatchObject({ from: 8, to: 18, coldest: 3 })
   })
 
   test('none, when the forecast is too old', () => {
-    expect(outlookFor(forecast, outside, at(48))).toBeUndefined()
+    expect(outlookFor(forecast, tomorrow, at(48))).toBeUndefined()
   })
 })
 
@@ -92,7 +94,7 @@ test.each([
   { falls: 'outside these hours', hours: { 7: rain, 18: rain }, wet: undefined },
   { falls: 'as a few drops', hours: { 10: { precipitation: 0.1 } }, wet: undefined },
 ])('it falls $falls', ({ hours, wet }) => {
-  expect(outlookFor(forecastWith(hours), outside, at(6))?.wet).toEqual(wet)
+  expect(outlookFor(forecastWith(hours), today, at(6))?.wet).toEqual(wet)
 })
 
 test.each([
@@ -102,5 +104,5 @@ test.each([
 ])('$cloudCover % clouds from $from:00 is $sky', ({ cloudCover, from, sky }) => {
   const forecast = forecastWith({ [from]: { cloudCover } })
 
-  expect(outlookFor(forecast, { from, to: from + 1 }, at(6))?.sky).toBe(sky)
+  expect(outlookFor(forecast, { ...today, hours: { from, to: from + 1 } }, at(6))?.sky).toBe(sky)
 })

@@ -1,5 +1,7 @@
 import * as z from 'zod'
 
+import type { MomentAhead } from './moment.ts'
+
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 
@@ -43,9 +45,6 @@ const PARTLY_CLOUDY_UP_TO = 80
 
 /** What the weather brings in the hours outside. */
 export type Outlook = HoursOutside & {
-  isTomorrow: boolean
-  /** The midnight after them. */
-  dayEndsAt: number
   coldest: number
   warmest: number
   sky: 'sunny' | 'clear-night' | 'partly-cloudy' | 'cloudy'
@@ -54,33 +53,35 @@ export type Outlook = HoursOutside & {
 }
 
 /**
- * The weather for what is left of today's hours outside, or for tomorrow's when they are over.
+ * The weather for what is left of these hours, on the clock of the place.
  *
  * @returns nothing when the forecast is too old to say anything about them.
  */
 export function outlookFor(
   { utcOffset, hours }: Forecast,
-  outside: HoursOutside,
+  { isTomorrow, hours: outside }: Pick<MomentAhead, 'isTomorrow' | 'hours'>,
   now: number,
 ): Outlook | undefined {
   const dayOf = (time: number) => Math.floor((time + utcOffset) / DAY)
-  const clock = ({ startsAt }: ForecastHour) => clockAt(startsAt, utcOffset)
+  const clock = ({ startsAt }: ForecastHour) => Math.floor(((startsAt + utcOffset) % DAY) / HOUR)
+  const day = dayOf(now) + Number(isTomorrow)
 
-  const ahead = hours.filter(
-    (hour) => hour.startsAt + HOUR > now && clock(hour) >= outside.from && clock(hour) < outside.to,
+  const all = hours.filter(
+    (hour) =>
+      dayOf(hour.startsAt) === day && clock(hour) >= outside.from && clock(hour) < outside.to,
   )
-  const [first] = ahead
+  const ahead = all.filter(({ startsAt }) => startsAt + HOUR > now)
+  // In another time zone these hours can be over at the place, but not yet on the phone.
+  const spent = ahead.length > 0 ? ahead : all
+  const [first] = spent
   if (!first) return undefined
 
-  const spent = ahead.filter(({ startsAt }) => dayOf(startsAt) === dayOf(first.startsAt))
   const temperatures = spent.map(({ feelsLike }) => feelsLike)
   const wet = wetHours(spent)
   const [firstWet] = wet
   const lastWet = wet.at(-1)
 
   return {
-    isTomorrow: dayOf(first.startsAt) > dayOf(now),
-    dayEndsAt: (dayOf(first.startsAt) + 1) * DAY - utcOffset,
     from: clock(first),
     to: outside.to,
     coldest: Math.min(...temperatures),
@@ -92,14 +93,6 @@ export function outlookFor(
       }),
   }
 }
-
-/** From now to midnight, for going out when the hours outside are over. */
-export function tonight(forecast: Forecast, now: number): Outlook | undefined {
-  return outlookFor(forecast, { from: clockAt(now, forecast.utcOffset), to: 24 }, now)
-}
-
-/** The hour that a clock there shows. */
-const clockAt = (time: number, utcOffset: number) => Math.floor(((time + utcOffset) % DAY) / HOUR)
 
 function wetHours(hours: readonly ForecastHour[]): ForecastHour[] {
   return hours.filter(({ precipitation }) => precipitation >= WET_FROM)

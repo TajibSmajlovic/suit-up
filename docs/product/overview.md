@@ -11,11 +11,11 @@ SuitUp runs on one person's phone. It uses [local rules](suggestions.md#steps) t
 
 | Screen   | What you can do                                                                                                                                       |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today    | Pick Work, Going out or Casual. Tap the weather for the forecast, hours outside and wardrobe.                                                         |
+| Today    | Pick [a day or a night](suggestions.md#day-and-night), and Work, Going out or Casual. Tap the weather for the forecast, hours outside and wardrobe.   |
 | Wardrobe | Browse by section, [filter or sort by wear](items.md#filters), and tap the wardrobe name to switch wardrobes or move clothes.                         |
 | Item     | Check the photo, properties and last wear. Edit the item, change its status or [build an outfit around it](suggestions.md#an-outfit-around-one-item). |
 | Add      | [Import a package](import.md#the-flow) or [enter an item by hand](items.md#entering-by-hand).                                                         |
-| History  | See [what you wore](suggestions.md#history) on each day, open an item or remove an outfit.                                                            |
+| History  | See [what you wore](suggestions.md#history) on each day, open an item, remove an outfit or answer for one that was not confirmed.                     |
 | Settings | Set the usual hours outside and [save or restore a backup](../engineering/data-safety.md#backup).                                                     |
 
 ### Choosing an outfit
@@ -26,7 +26,8 @@ an [earlier outfit](suggestions.md#the-previous-outfit).
 
 - Tap a piece to **Lock** or **Replace** it. Optional layers and accessories also offer **Leave it out**.
 - Open **Adjust** to see why SuitUp added or left out a layer or accessory and change that choice.
-- Tap **Wore it** to save today's outfit to History. Tomorrow's outfit can be recorded once the day arrives.
+- Tap the button above the head to dress for today, tonight, tomorrow or tomorrow night. Each has its own outfit.
+- Tap **Wore it** to save an outfit for today or tonight to History. Tomorrow's outfit can be recorded once the day arrives.
 
 The [figure](avatar.md) wears the outfit when every main piece has a drawing with a place on it.
 Otherwise the pieces stay on [rails](avatar.md#when-a-drawing-is-missing). An accessory without a

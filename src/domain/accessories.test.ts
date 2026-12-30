@@ -56,6 +56,7 @@ function accessoriesFor(changes: Partial<Situation> = {}, worn = outfit) {
     occasion: 'work',
     weather: cloudy,
     worn: [],
+    seenTops: [],
     choices: {},
     locked: [],
     ...changes,
@@ -81,7 +82,7 @@ describe('without a word from the owner', () => {
     expect(
       chooseAccessories(
         coat,
-        { ...cold, choices: {}, locked: [], worn: [], occasion: 'work' },
+        { ...cold, choices: {}, locked: [], worn: [], seenTops: [], occasion: 'work' },
         idsOf(checked),
       ),
     ).toEqual([checked])
@@ -368,6 +369,7 @@ test('a fourth suggestion still remembers the scarf paired with this coat, unles
     choices: {},
     locked: [],
     worn: [],
+    seenTops: [],
   }
   const [first] = chooseAccessories(coat, situation, [])
   if (!first) throw new Error('No scarf on a cold day.')

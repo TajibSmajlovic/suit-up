@@ -3,6 +3,7 @@ import * as z from 'zod'
 import { accessoryOptions, chooseAccessories, needFor } from './accessories.ts'
 import { isAccessorySlot } from './item-types.ts'
 import { itemIdSchema, OCCASIONS, type Item, type ItemId, type Occasion } from './item.ts'
+import { isSameMoment, momentSchema, PARTS, type Clock, type Moment } from './moment.ts'
 import type { Weather } from './outfit-score.ts'
 import {
   differences,
@@ -13,11 +14,12 @@ import {
   slotOf,
   withPiece,
   type Outfit,
+  type PieceIds,
 } from './outfit.ts'
 import { choicesSchema, type Choices, type OptionalSlot, type Situation } from './situation.ts'
 import { layerFor, replacementsFor, suggest, type Answer } from './suggest.ts'
 import { RECENT_WEIGHTS } from './suggestion-rules.ts'
-import type { Wear } from './worn.ts'
+import type { Wear, WornOutfit } from './worn.ts'
 
 const shownSchema = z.strictObject({
   pieces: pieceIdsSchema,
@@ -41,46 +43,91 @@ const suggestionSchema = z.strictObject({
   picked: z.array(itemIdSchema),
 })
 
-/** The day's plan remembers past scarves. The current accessories still follow the weather. */
+/** The plan for one moment remembers past scarves. The current accessories still follow the weather. */
 export const planSchema = z.strictObject({
-  /** The midnight after the day it is for. */
-  dayEndsAt: z.number(),
-  /** In the evening, whether it is for going out tonight instead of for tomorrow. */
-  isForTonight: z.boolean(),
+  ...momentSchema.shape,
   occasion: z.enum(OCCASIONS),
   suggestions: z.partialRecord(z.enum(OCCASIONS), suggestionSchema),
 })
 
 export type Plan = z.infer<typeof planSchema>
+
+/** Everything that is planned, and what Today opens with. */
+export const plansSchema = z.strictObject({
+  /** It holds until midnight, so the next morning starts with its own day. */
+  opened: z.strictObject({ ...momentSchema.shape, on: z.iso.date() }).optional(),
+  /** What a new day starts with. */
+  dayOccasion: z.enum(OCCASIONS),
+  plans: z.array(planSchema),
+})
+
+export type Plans = z.infer<typeof plansSchema>
 type Suggestion = z.infer<typeof suggestionSchema>
 /** What the owner decided. It holds for the next outfit too. */
 type Decisions = Pick<Suggestion, 'choices' | 'locked'>
 
-export const EMPTY_PLAN: Plan = {
-  dayEndsAt: 0,
-  isForTonight: false,
-  occasion: 'work',
-  suggestions: {},
+export const NO_PLANS: Plans = { dayOccasion: 'work', plans: [] }
+
+/** The saved plan for this moment. A new day starts with the last occasion of a day, and a night with going out. */
+export function planFor({ day, part }: Moment, { dayOccasion, plans }: Plans): Plan {
+  return (
+    plans.find((plan) => isSameMoment(plan, { day, part })) ?? {
+      day,
+      part,
+      occasion: part === 'night' ? 'date' : dayOccasion,
+      suggestions: {},
+    }
+  )
 }
 
-/** The saved plan when it is for this day. A new day starts empty, with the same occasion. */
-export function planFor(dayEndsAt: number, saved: Plan): Plan {
-  return isSameDay(saved.dayEndsAt, dayEndsAt)
-    ? { ...saved, dayEndsAt }
-    : { ...EMPTY_PLAN, dayEndsAt, occasion: saved.occasion }
+/** Saves a plan and opens Today with it. Yesterday's plans stay, because the history can still ask about them. */
+export function withPlan(
+  saved: Plans,
+  plan: Plan,
+  { yesterday, today }: Pick<Clock, 'yesterday' | 'today'>,
+): Plans {
+  const { day, part, occasion } = plan
+  const others = withoutPlan(saved, plan).plans.filter((other) => other.day >= yesterday)
+
+  return {
+    opened: { day, part, on: today },
+    dayOccasion: part === 'day' ? occasion : saved.dayOccasion,
+    plans: [...others, plan],
+  }
 }
 
-/** When the clocks change, the same midnight comes an hour earlier or later in the next forecast. */
-export const isSameDay = (dayEndsAt: number, other: number) =>
-  Math.abs(dayEndsAt - other) <= CLOCK_CHANGE
+export function withoutPlan(saved: Plans, moment: Moment): Plans {
+  return { ...saved, plans: saved.plans.filter((plan) => !isSameMoment(plan, moment)) }
+}
 
-const CLOCK_CHANGE = 3_600_000
+/** The pieces that are planned, when Suit up has made an outfit for the chosen occasion. */
+export const plannedPieces = ({ suggestions, occasion }: Plan): PieceIds | undefined =>
+  suggestions[occasion]?.pieces
 
-/** What a plan is made from: the clothes of the open wardrobe, the weather of the day, and what was worn lately. */
+/** What was planned for that day and never confirmed. Nothing for a part of the day with another outfit in the history. */
+export function forgottenOn(
+  day: string,
+  { plans }: Plans,
+  worn: readonly WornOutfit[],
+): WornOutfit[] {
+  return PARTS.flatMap((part) => {
+    const isThen = (other: Moment) => isSameMoment(other, { day, part })
+    const plan = plans.find(isThen)
+    const suggestion = plan?.suggestions[plan.occasion]
+    if (!suggestion || worn.some(isThen)) return []
+    const { pieces, picked } = suggestion
+
+    // The other accessories followed a forecast that is gone.
+    return [{ day, part, occasion: plan.occasion, pieces, accessories: picked }]
+  })
+}
+
+/** What a plan is made from: the clothes of the open wardrobe, the weather, and what was worn lately. */
 export type Conditions = Readonly<{
   items: readonly Item[]
   weather: Weather
   worn: readonly Wear[]
+  seenTops: readonly ItemId[]
 }>
 
 export type Look = Readonly<{

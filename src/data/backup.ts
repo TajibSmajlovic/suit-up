@@ -5,7 +5,7 @@ import * as z from 'zod'
 import { imageIdSchema, imageIdsOf, itemSchema, type ImageId } from '@/domain/item.ts'
 import { MOST_ITEMS } from '@/domain/package.ts'
 import { wardrobesSchema } from '@/domain/wardrobe.ts'
-import { wornOutfitSchema } from '@/domain/worn.ts'
+import { wornOutfitSchema, type WornOutfit } from '@/domain/worn.ts'
 
 import { connect, type AppDatabase } from './database.ts'
 import { LostPictureError, readItems, refreshImages, type Pictures } from './items.ts'
@@ -46,7 +46,7 @@ const version1Schema = z.strictObject({
 
 const version2Schema = version1Schema.extend({
   version: z.literal(2),
-  worn: z.array(wornOutfitSchema),
+  worn: z.array(wornOutfitSchema.omit({ part: true })),
 })
 
 /** Since this version there are checksums beside it. */
@@ -67,7 +67,14 @@ const version7Schema = version6Schema.extend({ version: z.literal(7) })
 // Layering details are optional. Older backups keep their original items.
 const version8Schema = version7Schema.extend({ version: z.literal(8) })
 
+/** The history knows the day from the night. */
+const version9Schema = version8Schema.extend({
+  version: z.literal(9),
+  worn: z.array(wornOutfitSchema),
+})
+
 const contentsSchema = z.discriminatedUnion('version', [
+  version9Schema,
   version8Schema,
   version7Schema,
   version6Schema,
@@ -78,8 +85,8 @@ const contentsSchema = z.discriminatedUnion('version', [
   version1Schema,
 ])
 
-type Contents = z.infer<typeof version8Schema>
-const CURRENT_VERSION: Contents['version'] = 8
+type Contents = z.infer<typeof version9Schema>
+const CURRENT_VERSION: Contents['version'] = 9
 
 /** All that this app can know about a backup from a newer one. */
 const newerSchema = z.looseObject({ version: z.int().gt(CURRENT_VERSION) })
@@ -205,7 +212,7 @@ export async function readBackup(file: Blob): Promise<Backup | 'newer' | undefin
   const isOlder = version < 3 && !files.has(CHECKSUMS_FILE)
   if (!isOlder && !(await matchesChecksums(files))) return undefined
 
-  const worn = contents.data.version === 1 ? [] : contents.data.worn
+  const worn = wornIn(contents.data)
   const pictures = new Map<ImageId, Blob>()
   for (const entry of entries) {
     const bytes = files.get(fileOf(entry))
@@ -214,6 +221,14 @@ export async function readBackup(file: Blob): Promise<Backup | 'newer' | undefin
   const backup = { createdAt, wardrobes, items, worn, pictures }
 
   return isWhole(backup) ? backup : undefined
+}
+
+/** Until version 9, every outfit was for the day. */
+function wornIn(contents: z.infer<typeof contentsSchema>): WornOutfit[] {
+  if (contents.version === 1) return []
+  if (contents.version === 9) return contents.worn
+
+  return contents.worn.map((outfit) => ({ ...outfit, part: 'day' }))
 }
 
 async function matchesChecksums(files: ZipContents): Promise<boolean> {
@@ -242,7 +257,7 @@ function isWhole({ wardrobes, items, worn, pictures }: Backup): boolean {
     isUnique(imageIds) &&
     isUnique(wardrobeIds) &&
     isUnique(items.map(({ id }) => id)) &&
-    isUnique(worn.map(({ day, occasion }) => `${day} ${occasion}`))
+    isUnique(worn.map(({ day, part, occasion }) => `${day} ${part} ${occasion}`))
   )
 }
 

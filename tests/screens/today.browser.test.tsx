@@ -136,26 +136,57 @@ test.for([
   expect(overflow()).toBeLessThanOrEqual(0)
 })
 
-test('in the evening, Suit up is for tomorrow or for going out tonight', async () => {
+test('every time has its own outfit, and Again changes only that one', async () => {
+  const app = await openApp('/')
+  const shown = () => namesOf(app.getByRole('button', pieces))
+  const again = app.getByRole('button', { name: 'Again' })
+  const wear = app.getByRole('button', { name: 'Wore it' })
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await expect.element(wear).toBeVisible()
+  const forToday = shown()
+
+  await app.getByRole('button', { name: 'Today', exact: true }).click()
+  const today = app.getByRole('region', { name: 'Today' })
+  const tomorrow = app.getByRole('region', { name: 'Tomorrow' })
+  await expect
+    .element(today.getByRole('button', { name: /^Day ?Picked/ }))
+    .toHaveAttribute('aria-pressed', 'true')
+  await today.getByRole('button', { name: /^Night/ }).click()
+  await expect.element(app.getByRole('button', { name: 'Tonight' })).toBeVisible()
+  await expect
+    .element(app.getByRole('button', { name: 'Going out' }))
+    .toHaveAttribute('aria-pressed', 'true')
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await expect.element(wear).toBeVisible()
+  const forTonight = shown()
+  await again.click()
+  await expect.poll(shown).not.toEqual(forTonight)
+
+  await app.getByRole('button', { name: 'Tonight' }).click()
+  await tomorrow.getByRole('button', { name: /^Night/ }).click()
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await expect.element(again).toBeVisible()
+  await expect.element(wear).not.toBeInTheDocument()
+
+  await app.getByRole('button', { name: 'Tomorrow night' }).click()
+  await today.getByRole('button', { name: /^Day/ }).click()
+  await expect.poll(shown).toEqual(forToday)
+})
+
+test('in the evening, the day is over and Today is about tomorrow', async () => {
   vi.setSystemTime(new Date(2026, 3, 10, 19, 30))
   const app = await openApp('/')
-  const weather = app.getByRole('button', { name: /^2°/ })
-  const tomorrow = app.getByRole('button', { name: 'Tomorrow', exact: true })
-  await weather.click()
-  await expect.element(tomorrow).toHaveAttribute('aria-pressed', 'true')
-  await expect.element(app.getByText(/^8:00 to 18:00/)).toBeVisible()
-
-  await app.getByRole('button', { name: 'Tonight', exact: true }).click()
-  await expect.element(app.getByText(/^19:00 to 24:00/)).toBeVisible()
+  await app.getByRole('button', { name: /^2°/ }).click()
+  await expect.element(app.getByText(/^Tomorrow 8:00 to 18:00/)).toBeVisible()
   await userEvent.keyboard('{Escape}')
-  await app.getByRole('button', { name: 'Going out' }).click()
-  await app.getByRole('button', { name: 'Suit up' }).click()
-  await expect.element(app.getByRole('button', { name: 'Again' })).toBeVisible()
 
-  await app.getByRole('button', { name: /° .*Tonight/ }).click()
-  await tomorrow.click()
-  await expect.element(app.getByText(/^8:00 to 18:00/)).toBeVisible()
-  await expect.element(app.getByRole('button', { name: 'Suit up' })).toBeVisible()
+  await app.getByRole('button', { name: 'Tomorrow', exact: true }).click()
+  const today = app.getByRole('region', { name: 'Today' })
+  await expect.element(today.getByRole('button', { name: /^Day ?Over/ })).toBeDisabled()
+  await today.getByRole('button', { name: /^Night/ }).click()
+
+  await app.getByRole('button', { name: /^1°/ }).click()
+  await expect.element(app.getByText(/^Tonight 19:00 to 24:00/)).toBeVisible()
 })
 
 test('what changes while Suit up waits for the forecast is not lost', async () => {

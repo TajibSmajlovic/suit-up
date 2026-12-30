@@ -9,19 +9,20 @@ are Open-Meteo's town search and forecast.
 
 ```mermaid
 flowchart TD
-  wardrobe["Open wardrobe and wear history"] --> day["Plan for the hours outside"]
+  wardrobe["Open wardrobe and wear history"] --> day["Plan for each day and night"]
   weather["Forecast or dry-day estimate"] --> day
   day --> choose["Choose an outfit for the occasion"]
   choose --> today["Show it on Today"]
   today -->|Again| choose
-  today -->|Wore it| worn[("History by day and occasion")]
+  today -->|Wore it| worn[("History by day, part of the day and occasion")]
 ```
 
 1. [The root route](src/routes/__root.tsx) calls `loadDay` before the first screen opens. It loads
-   wardrobes, items, wear history, hours outside and the saved plan. The forecast can arrive later.
+   wardrobes, items, wear history, hours outside and the saved plans. The forecast can arrive later.
 2. [useDay](src/routes/-hooks/use-day.ts) combines those queries. If the first forecast is still
    pending when you tap **Suit up**, [useMakeOutfit](src/routes/-hooks/use-make-outfit.ts) waits for
-   it to succeed or fail. [dayFor](src/domain/day.ts) supplies the fallback when there's no forecast.
+   it to succeed or fail. [dayFor](src/domain/day.ts) makes a plan with its weather for each
+   [day and night](docs/product/suggestions.md#day-and-night) ahead, and says which one Today shows.
 3. [Suit up](src/routes/-components/suit-up.tsx) passes a random number into the
    [plan](src/domain/plan.ts). [The suggestion code](src/domain/suggest.ts) scores combinations and
    draws from the best candidates. The same inputs reproduce a choice in a test.
@@ -35,11 +36,11 @@ flowchart TD
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | React and TanStack Query          | Open sheets, the [package review](src/data/package.ts) and the [spin](src/data/plan.ts). Reloading clears them.                          |
 | URL                               | [Filters](src/routes/wardrobe/filters.tsx) and the [screen that opened an item](src/routes/wardrobe/$itemId/route.tsx) survive a reload. |
-| `localStorage`                    | Open wardrobe ID, hours outside, forecasts, plan and last backup date. These stay in this browser.                                       |
+| `localStorage`                    | Open wardrobe ID, hours outside, forecasts, plans and last backup date. These stay in this browser.                                      |
 | [IndexedDB](src/data/database.ts) | Wardrobes, places, items, pictures and wear history. A backup includes all four stores.                                                  |
 
 The `items` and `wardrobes` stores use IDs. The `images` store keeps blobs separate so a list can
-open before every picture loads. The `worn` store uses the day and occasion as a compound key.
+open before every picture loads. The `worn` store uses the day, its part and the occasion as a compound key.
 [Data safety](docs/engineering/data-safety.md) covers upgrades, backups and moving to a new address.
 
 ## Where to make a change

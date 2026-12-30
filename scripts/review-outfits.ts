@@ -48,9 +48,15 @@ async function prepare(page: Page, file: string) {
   await expect(page.getByText(/items are back/)).toBeVisible({ timeout: 30_000 })
   await page.goto('/')
 
-  await page.getByRole('button', { name: 'Tonight', exact: true }).click()
-  await expect(page.getByRole('main')).toContainText('20:00 to 24:00')
+  await page.getByRole('button', { name: 'Tomorrow', exact: true }).click()
+  await page
+    .getByRole('region', { name: 'Today' })
+    .getByRole('button', { name: /^Night/ })
+    .click()
+  await page.getByRole('button', { name: /^−2°/ }).click()
+  await expect(page.getByRole('main')).toContainText('Tonight 20:00 to 24:00')
   await expect(page.getByRole('main')).toContainText('−2 to −1°')
+  await page.keyboard.press('Escape')
 }
 
 async function review(page: Page, occasion: string, directory: string) {

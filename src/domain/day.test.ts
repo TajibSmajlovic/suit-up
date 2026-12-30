@@ -1,19 +1,28 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
-import { dayFor } from './day.ts'
+import { dayFor, type Day } from './day.ts'
 import type { Forecast } from './forecast.ts'
-import { EMPTY_PLAN, suitUp, withOccasion } from './plan.ts'
-import { beigeChinos, blackShoes, lightBlueShirt, navySweater } from './test-clothes.ts'
+import type { Part } from './moment.ts'
+import { NO_PLANS, suitUp, withOccasion, withPlan, type Plans } from './plan.ts'
+import {
+  beigeChinos,
+  blackShoes,
+  burgundySweater,
+  clothes,
+  idsOf,
+  lightBlueShirt,
+  navySweater,
+} from './test-clothes.ts'
 
 const HOUR = 3_600_000
-const midnight = 20_552 * 24 * HOUR
-const at = (hour: number) => midnight + hour * HOUR
+/** The first one of a day on UTC. */
+const midnight = 20_815 * 24 * HOUR
 
 /** 10° today and 20° tomorrow, dry, at a place on UTC. */
 const forecast: Forecast = {
   utcOffset: 0,
   hours: Array.from({ length: 48 }, (_, hour) => ({
-    startsAt: at(hour),
+    startsAt: midnight + hour * HOUR,
     feelsLike: hour < 24 ? 10 : 20,
     precipitation: 0,
     isSnow: false,
@@ -22,82 +31,124 @@ const forecast: Forecast = {
   })),
 }
 
-const dayAt = (hour: number, saved = EMPTY_PLAN) =>
+const whiteShirt = clothes('white shirt', { type: 'shirt', warmth: 'light', formality: 4 })
+const items = [lightBlueShirt, whiteShirt, navySweater, burgundySweater, beigeChinos, blackShoes]
+
+const monday = { yesterday: '2026-12-27', today: '2026-12-28', tomorrow: '2026-12-29' }
+const tuesday = { yesterday: '2026-12-28', today: '2026-12-29', tomorrow: '2026-12-30' }
+
+type Known = Parameters<typeof dayFor>[0]
+
+/** Hour 31 is seven in the morning of 29 December. */
+const dayAt = (hour: number, saved: Plans = NO_PLANS, changes: Partial<Known> = {}) =>
   dayFor({
-    items: [],
-    worn: [{ pieces: {}, accessories: [], daysAgo: 0 }],
+    items: items,
+    worn: [],
     saved,
     forecast,
     outside: { from: 8, to: 18 },
-    now: at(hour),
-    midnight: at(24),
+    clock: { ...(hour < 24 ? monday : tuesday), hour: hour % 24 },
+    now: midnight + hour * HOUR,
+    ...changes,
   })
 
-test('in the evening, the day is tomorrow, or tonight when the owner goes out', () => {
-  const evening = dayAt(20)
-  expect(evening.outlook).toMatchObject({ isTomorrow: true, coldest: 20 })
+const nameOf = ({ moment }: Pick<Day, 'moment'>) =>
+  `${moment.isTomorrow ? 'tomorrow' : 'today'} ${moment.part}`
 
-  const goingOut = dayAt(20, evening.switched)
-  expect(goingOut.outlook).toMatchObject({ isTomorrow: false, from: 20, to: 24, coldest: 10 })
-  expect(goingOut.plan).toMatchObject({ dayEndsAt: at(24), isForTonight: true })
+function find({ ahead }: Day, name: string) {
+  const planned = ahead.find((other) => nameOf(other) === name)
+  if (!planned) throw new Error(`Nothing can be planned for ${name}.`)
 
-  expect(dayAt(20, goingOut.switched).outlook).toMatchObject({ isTomorrow: true })
+  return planned
+}
+
+/** Opens a part of a day at that hour and taps Suit up. */
+function suitUpFor(name: string, hour: number, saved: Plans = NO_PLANS): Plans {
+  const { plan, conditions } = find(dayAt(hour, saved), name)
+
+  return withPlan(saved, suitUp(plan, conditions, 0).plan, monday)
+}
+
+describe('Today opens', () => {
+  test('with today while the hours outside last, and with tomorrow after them', () => {
+    expect(nameOf(dayAt(7))).toBe('today day')
+    expect(nameOf(dayAt(17))).toBe('today day')
+    expect(nameOf(dayAt(18))).toBe('tomorrow day')
+    expect(dayAt(18).outlook).toMatchObject({ coldest: 20 })
+  })
+
+  test('with what the owner chose, until midnight', () => {
+    const saved = withPlan(NO_PLANS, find(dayAt(9), 'tomorrow night').plan, monday)
+
+    expect(nameOf(dayAt(9, saved))).toBe('tomorrow night')
+    expect(nameOf(dayAt(20, saved))).toBe('tomorrow night')
+    expect(nameOf(dayAt(31, saved))).toBe('today day')
+  })
+
+  test('with tonight in the evening, when there is an outfit for it', () => {
+    const saved = suitUpFor('today day', 9, suitUpFor('today night', 9))
+
+    expect(nameOf(dayAt(9, saved))).toBe('today day')
+    expect(nameOf(dayAt(18, saved))).toBe('today night')
+  })
+})
+
+test('the outfit for tomorrow is there in the morning', () => {
+  const saved = suitUpFor('tomorrow day', 20)
+  const evening = dayAt(20, saved)
+  const morning = dayAt(31, saved)
+
+  expect(evening.look).toBeDefined()
+  expect(nameOf(morning)).toBe('today day')
+  expect(morning.look?.outfit).toEqual(evening.look?.outfit)
+})
+
+const wearIn = (part: Part, daysAgo: number, pieces = {}) => ({
+  part,
+  daysAgo,
+  pieces,
+  accessories: [],
 })
 
 test('for tomorrow, what was worn today is a day old', () => {
-  const evening = dayAt(20)
+  const day = dayAt(9, NO_PLANS, { worn: [wearIn('day', 0)] })
 
-  expect(dayAt(9).conditions.worn).toEqual([{ pieces: {}, accessories: [], daysAgo: 0 }])
-  expect(evening.conditions.worn).toEqual([{ pieces: {}, accessories: [], daysAgo: 1 }])
-  expect(dayAt(20, evening.switched).conditions.worn).toEqual([
-    { pieces: {}, accessories: [], daysAgo: 0 },
+  expect(find(day, 'today day').conditions.worn).toMatchObject([{ daysAgo: 0 }])
+  expect(find(day, 'today night').conditions.worn).toMatchObject([{ daysAgo: 0 }])
+  expect(find(day, 'tomorrow day').conditions.worn).toMatchObject([{ daysAgo: 1 }])
+})
+
+test('a plan counts as worn for what comes after it, until something else is confirmed', () => {
+  const saved = suitUpFor('today day', 9)
+  const { pieces } = saved.plans[0]?.suggestions.work ?? {}
+  const other = { base: whiteShirt.id }
+
+  expect(find(dayAt(9, saved), 'today day').conditions.worn).toEqual([])
+  expect(find(dayAt(20, saved), 'today night').conditions.worn).toMatchObject([
+    { pieces, daysAgo: 0 },
   ])
+  expect(find(dayAt(20, saved), 'tomorrow day').conditions.worn).toMatchObject([
+    { pieces, daysAgo: 1 },
+  ])
+  const confirmed = dayAt(20, saved, { worn: [wearIn('day', 0, other)] })
+  expect(find(confirmed, 'today night').conditions.worn).toMatchObject([{ pieces: other }])
+  expect(find(dayAt(31, saved), 'today day').conditions.worn).toEqual([])
 })
 
-test('the plan for tonight is over in the morning', () => {
-  const tonight = dayAt(20).switched
-  const morning = dayAt(32, tonight)
+test('the tops of the other outfit on the same day are seen already', () => {
+  const pieces = { base: lightBlueShirt.id, middle: navySweater.id, bottom: beigeChinos.id }
+  const day = dayAt(9, NO_PLANS, { worn: [wearIn('day', 0, pieces), wearIn('night', 1, pieces)] })
 
-  expect(morning.plan).toMatchObject({ dayEndsAt: at(48), isForTonight: false })
-  expect(morning.switched).toBeUndefined()
-})
-
-test('the plan for tomorrow is still there after the clocks change overnight', () => {
-  const items = [lightBlueShirt, navySweater, beigeChinos, blackShoes]
-  const dayIn = (utcOffset: number, hour: number, saved = EMPTY_PLAN) =>
-    dayFor({
-      items,
-      worn: [],
-      saved,
-      forecast: { ...forecast, utcOffset },
-      outside: { from: 8, to: 18 },
-      now: at(hour),
-      midnight: at(24),
-    })
-  const evening = dayIn(2 * HOUR, 18)
-  const { plan } = suitUp(evening.plan, evening.conditions, 0)
-  const morning = dayIn(HOUR, 31, plan)
-
-  expect(plan.suggestions.work?.pieces.base).toBe(lightBlueShirt.id)
-  expect(morning.plan.suggestions).toEqual(plan.suggestions)
-  expect(dayIn(HOUR, 18 + 24, morning.plan).plan.suggestions).toEqual({})
+  expect(find(day, 'today night').conditions.seenTops).toEqual(idsOf(lightBlueShirt, navySweater))
+  expect(find(day, 'today day').conditions.seenTops).toEqual([])
+  expect(find(day, 'tomorrow night').conditions.seenTops).toEqual([])
 })
 
 test('without a forecast, the plan is for a dry day at 15°', () => {
-  const day = dayFor({
-    items: [],
-    worn: [],
-    saved: withOccasion(EMPTY_PLAN, 'date'),
-    forecast: undefined,
-    outside: { from: 8, to: 18 },
-    now: at(9),
-    midnight: at(24),
-  })
+  const saved = withPlan(NO_PLANS, withOccasion(dayAt(9).plan, 'relax'), monday)
+  const { outlook, conditions, plan } = dayAt(9, saved, { forecast: undefined })
 
-  expect(day).toEqual({
-    plan: { dayEndsAt: at(24), isForTonight: false, occasion: 'date', suggestions: {} },
-    conditions: { items: [], weather: { coldest: 15, warmest: 15, sky: 'cloudy' }, worn: [] },
-    outlook: undefined,
-    switched: undefined,
-  })
+  expect(outlook).toBeUndefined()
+  expect(conditions.weather).toEqual({ coldest: 15, warmest: 15, sky: 'cloudy' })
+  expect(plan).toMatchObject({ day: '2026-12-28', part: 'day', occasion: 'relax' })
 })

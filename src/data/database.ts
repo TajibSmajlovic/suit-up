@@ -12,7 +12,7 @@ export const MOCK_DATABASE_NAME = 'suitup-mock'
 const DATABASE_NAME = IS_MOCK ? MOCK_DATABASE_NAME : 'suitup'
 
 /** Raise this together with a new step in `upgrade`. See docs/engineering/data-safety.md. */
-const DATABASE_VERSION = 2
+const DATABASE_VERSION = 3
 
 /** Only its first name. It can be renamed as any other. */
 const FIRST_WARDROBE = 'My wardrobe'
@@ -22,7 +22,7 @@ interface AppSchema extends DBSchema {
   items: { key: string; value: Item }
   images: { key: string; value: Blob }
   wardrobes: { key: string; value: Wardrobe }
-  worn: { key: [day: string, occasion: string]; value: WornOutfit }
+  worn: { key: [day: string, part: string, occasion: string]; value: WornOutfit }
 }
 
 export type AppDatabase = IDBPDatabase<AppSchema>
@@ -45,7 +45,7 @@ function forgetConnection(): void {
 
 export async function openDatabase(name: string, onClosed?: () => void): Promise<AppDatabase> {
   const database = await openDB<AppSchema>(name, DATABASE_VERSION, {
-    upgrade(upgrading, oldVersion) {
+    async upgrade(upgrading, oldVersion, _newVersion, transaction) {
       if (oldVersion < 1) {
         upgrading.createObjectStore('items', { keyPath: 'id' })
         upgrading.createObjectStore('images')
@@ -55,6 +55,13 @@ export async function openDatabase(name: string, onClosed?: () => void): Promise
         void wardrobes.add({ id, name: FIRST_WARDROBE })
       }
       if (oldVersion < 2) upgrading.createObjectStore('worn', { keyPath: ['day', 'occasion'] })
+      if (oldVersion < 3) {
+        // The key of a store cannot change, so another one takes its place. What was worn before counts for the day.
+        const outfits = await transaction.objectStore('worn').getAll()
+        upgrading.deleteObjectStore('worn')
+        const worn = upgrading.createObjectStore('worn', { keyPath: ['day', 'part', 'occasion'] })
+        await Promise.all(outfits.map((outfit) => worn.add({ ...outfit, part: 'day' })))
+      }
     },
     // A newer version of the app is waiting in another tab, so make room for its upgrade.
     blocking() {

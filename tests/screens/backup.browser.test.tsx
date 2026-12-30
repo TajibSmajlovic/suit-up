@@ -10,7 +10,10 @@ import { shrinkPicture } from '@/data/picture-file.ts'
 
 import { openApp } from './open-app.tsx'
 
-const newerBackup = new File([zipSync({ 'backup.json': strToU8('{ "version": 9 }') })], 'newer.zip')
+const newerBackup = new File(
+  [zipSync({ 'backup.json': strToU8('{ "version": 10 }') })],
+  'newer.zip',
+)
 
 test('an item that lost its picture stops the backup, until it gets a new one', async () => {
   const database = await connect()
@@ -92,7 +95,13 @@ test('a backup brings everything back when no screen opens', async () => {
   const [item] = await readItems(database)
   if (!item) throw new Error('The wardrobe is empty.')
   const pieces = JSON.parse(`{ "belt": "${item.id}" }`)
-  await database.put('worn', { day: '2026-12-27', occasion: 'work', pieces, accessories: [] })
+  await database.put('worn', {
+    day: '2026-12-27',
+    part: 'day',
+    occasion: 'work',
+    pieces,
+    accessories: [],
+  })
 
   const app = await openApp('/wardrobe')
   await expect.element(app.getByText('This screen didn’t load')).toBeVisible()

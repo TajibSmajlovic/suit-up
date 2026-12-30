@@ -45,6 +45,7 @@ const at = (changes: Partial<Situation> = {}): Situation => ({
   occasion: 'work',
   weather: dry,
   worn: [],
+  seenTops: [],
   choices: {},
   locked: [],
   ...changes,
@@ -742,3 +743,54 @@ describe('rotation over a month', () => {
     expect(mornings.filter((outfit) => outfit.footwear === spare)).toHaveLength(15)
   })
 })
+
+describe('for the second outfit of a day', () => {
+  test('the top of the first one stays at home, while the rest may come again', () => {
+    const seenTops = idsOf(lightBlueShirt, burgundySweater)
+    const outfits = outfitsFor({ occasion: 'relax', items: everyday, seenTops })
+
+    expect(outfits.flatMap(topsOf)).not.toContain('light blue shirt')
+    expect(outfits.flatMap(topsOf)).not.toContain('burgundy sweater')
+    expect(outfits.flatMap(({ bottom }) => bottom.name)).toContain('beige chinos')
+  })
+
+  test('it comes again when there is no other, or when nothing else would do', () => {
+    const [shirt, , , ...others] = everyday
+    if (!shirt) throw new Error('There is no shirt.')
+    const onlyShirt = { items: [shirt, ...others], seenTops: idsOf(shirt) }
+    expect(outfitFor({ occasion: 'relax', ...onlyShirt }).base.name).toBe('light blue shirt')
+
+    const locked = { items: everyday, seenTops: idsOf(shirt), locked: idsOf(shirt) }
+    expect(outfitFor({ occasion: 'relax', ...locked }).base.name).toBe('light blue shirt')
+  })
+
+  test('it comes again when only it is warm enough', () => {
+    const thin = clothes('thin sweater', { type: 'sweater', warmth: 'light' })
+    const thick = clothes('thick sweater', { type: 'sweater', warmth: 'warm' })
+    const frost = { coldest: -12, warmest: -8, sky: 'cloudy' } as const
+    const items = [lightBlueShirt, thin, thick, beigeChinos, brownBoots, blackRaincoat]
+
+    expect(
+      suggest(at({ items: items.filter((item) => item !== thick), weather: frost }), [], 0),
+    ).toEqual({
+      kind: 'nothing-fits',
+      because: 'too-cold',
+    })
+    expect(outfitFor({ items, weather: frost, seenTops: idsOf(thick) }).middle?.name).toBe(
+      'thick sweater',
+    )
+  })
+})
+
+const topsOf = ({ base, middle }: Outfit) => namesOf([base, ...(middle ? [middle] : [])])
+
+const everyday = [
+  lightBlueShirt,
+  burgundySweater,
+  whiteTShirt,
+  navySweater,
+  beigeChinos,
+  grayTrousers,
+  brownBoots,
+  blackRaincoat,
+]

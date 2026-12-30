@@ -22,6 +22,8 @@ export type Situation = Readonly<{
   weather: Weather
   /** What was worn lately, in any order. */
   worn: readonly Wear[]
+  /** The tops of the other outfit on the same day. People have seen them, so they stay at home when there is a choice. */
+  seenTops: readonly ItemId[]
   choices: Choices
   /** They stay, whatever else changes. */
   locked: readonly ItemId[]

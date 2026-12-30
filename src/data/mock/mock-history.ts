@@ -1,20 +1,27 @@
 import type { Occasion } from '@/domain/item.ts'
+import type { Part } from '@/domain/moment.ts'
 import { dayOn } from '@/lib/days.ts'
 
 import type { MockItem } from './mock-items.ts'
 
-type MockOutfit = Readonly<{ occasion: Occasion; names: readonly MockItem['name'][] }>
+type MockOutfit = Readonly<{
+  part: Part
+  occasion: Occasion
+  names: readonly MockItem['name'][]
+}>
 
 /** What the owner of the mock clothes wears in a week. Some days they forget to save it. */
 const WEEK: readonly (readonly MockOutfit[])[] = [
   [
     {
+      part: 'day',
       occasion: 'work',
       names: ['Black coat', 'Burgundy sweater', 'Light blue shirt', 'Gray trousers', 'Brown shoes'],
     },
   ],
   [
     {
+      part: 'day',
       occasion: 'work',
       names: [
         'Black coat',
@@ -26,6 +33,7 @@ const WEEK: readonly (readonly MockOutfit[])[] = [
       ],
     },
     {
+      part: 'night',
       occasion: 'relax',
       names: ['Gray sweatshirt', 'White T-shirt', 'Blue jeans', 'White sneakers'],
     },
@@ -33,6 +41,7 @@ const WEEK: readonly (readonly MockOutfit[])[] = [
   [],
   [
     {
+      part: 'night',
       occasion: 'date',
       names: [
         'Black coat',
@@ -46,12 +55,14 @@ const WEEK: readonly (readonly MockOutfit[])[] = [
   ],
   [
     {
+      part: 'day',
       occasion: 'work',
       names: ['Burgundy sweater', 'Blue shirt', 'Gray trousers', 'Brown shoes', 'Navy umbrella'],
     },
   ],
   [
     {
+      part: 'day',
       occasion: 'relax',
       names: ['Green half-zip', 'White T-shirt', 'Blue jeans', 'White sneakers'],
     },

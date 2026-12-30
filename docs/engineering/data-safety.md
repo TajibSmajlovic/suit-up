@@ -57,7 +57,7 @@ whether the downloaded copy still exists.
 | Backup with `backup.json`                                         | Settings → Restore     | Replace all wardrobes, items, pictures and wear history in one transaction. |
 
 The backup includes each wardrobe's place. The [browser's local settings](../../ARCHITECTURE.md#where-state-lives),
-including hours outside, the open wardrobe selection, forecasts and the day's plan, stay on that device.
+including hours outside, the open wardrobe selection, forecasts and the plans, stay on that device.
 
 **Check the destination before choosing a file.** When there are no items, Settings disables
 **Save a backup** and restores a valid file immediately. Existing wardrobe names, places and history
@@ -69,7 +69,7 @@ also asks because it cannot tell what the restore would replace.
 [The backup code](../../src/data/backup.ts) reads each new zip back before offering it for download.
 If a picture is missing, the message names the item. The current format includes `checksums.json`
 with a checksum for each other file. A restore checks the recorded checksums, duplicate IDs and
-day/occasion pairs, and each item's wardrobe and picture references before writing.
+repeated outfits in the history, and each item's wardrobe and picture references before writing.
 
 A backup has a version of its own. When a stored shape changes, there is a new property or a new value, or there is something new to keep, raise it, and keep reading every
 older version: the file may be the only copy left. `src/data/old-backups/` holds a backup of every version before the

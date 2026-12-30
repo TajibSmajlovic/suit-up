@@ -63,7 +63,9 @@ export function suggest(situation: Situation, shown: readonly PieceIds[], random
   if (slots.length > 0) return { kind: 'missing', slots }
 
   const answer = suggestFrom(poolsFor(situation), situation, shown, random)
-  if (answer.kind !== 'nothing-fits' || !situation.weather.wet) return answer
+  if (answer.kind !== 'nothing-fits') return answer
+  if (situation.seenTops.length > 0) return suggest({ ...situation, seenTops: [] }, shown, random)
+  if (!situation.weather.wet) return answer
 
   const inAnyOuter = suggestFrom(poolsFor(situation, 'any'), situation, shown, random)
 
@@ -200,11 +202,13 @@ function cleanFor(
   situation: Situation,
   outerInRain: OuterInRain = 'dry',
 ): readonly Item[] {
-  const { occasion, weather } = situation
+  const { occasion, weather, seenTops } = situation
+  const isUnseen = ({ id }: Item) => !seenTops.includes(id)
   const clean = cleanIn(slot, situation).filter(
     (item) => item.occasions.includes(occasion) && isInSeason(item, weather),
   )
-  if (slot === 'base') return coolEnough(clean, weather)
+  if (slot === 'base') return preferring(coolEnough(clean, weather), isUnseen)
+  if (slot === 'middle') return preferring(clean, isUnseen)
 
   const mayGetWet = slot === 'outer' && outerInRain === 'any'
   const forWeather = weather.wet && !mayGetWet ? forRain(clean) : clean

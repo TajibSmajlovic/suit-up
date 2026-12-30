@@ -1,6 +1,9 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
+import type { Part } from '@/domain/moment.ts'
+import type { WornOutfit } from '@/domain/worn.ts'
+
 import { BrokenBackupError, createBackup, readBackup, restoreBackup } from './backup.ts'
 import { openDatabase } from './database.ts'
 import { readImage, readItems } from './items.ts'
@@ -13,6 +16,7 @@ import version4 from './old-backups/version-4.zip?url'
 import version5 from './old-backups/version-5.zip?url'
 import version6 from './old-backups/version-6.zip?url'
 import version7 from './old-backups/version-7.zip?url'
+import version8 from './old-backups/version-8.zip?url'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 import { readWorn } from './worn.ts'
 
@@ -73,7 +77,7 @@ test('what older versions did not know comes back too, from a backup that they r
   oldPhone.close()
 
   const contents = strFromU8(unzipSync(await file.bytes())['backup.json'] ?? new Uint8Array())
-  expect(JSON.parse(contents)).toHaveProperty('version', 8)
+  expect(JSON.parse(contents)).toHaveProperty('version', 9)
 
   const newPhone = await openDatabase(NEW_PHONE)
   const backup = await readBackup(file)
@@ -107,8 +111,28 @@ const fromVersion = (version: number) =>
   readBackup(zip({ 'backup.json': strToU8(JSON.stringify({ version, shoes: [] })) }))
 
 test('a backup from a newer app is told apart, whatever else is in it', async () => {
-  expect(await fromVersion(9)).toBe('newer')
-  expect(await fromVersion(8)).toBeUndefined()
+  expect(await fromVersion(10)).toBe('newer')
+  expect(await fromVersion(9)).toBeUndefined()
+})
+
+const wornIn = (part: Part): WornOutfit => ({
+  day: '2026-12-28',
+  part,
+  occasion: 'work',
+  pieces: {},
+  accessories: [],
+})
+
+test('an outfit for the day and one for the night of the same occasion are both in a backup', async () => {
+  const phone = await openDatabase(OLD_PHONE)
+  await storeMockItems(phone, MOCK_ITEMS.slice(0, 1))
+  await phone.put('worn', wornIn('day'))
+  await phone.put('worn', wornIn('night'))
+
+  const file = await createBackup(phone, '2026-12-28T09:00:00.000Z')
+
+  expect(await readBackup(file)).toMatchObject({ worn: [wornIn('day'), wornIn('night')] })
+  phone.close()
 })
 
 test('one damaged byte in any file of a backup is enough to refuse it', async () => {
@@ -132,6 +156,7 @@ test('one damaged byte in any file of a backup is enough to refuse it', async ()
 const WORN_IN_OLD_BACKUPS = [
   {
     day: '2026-12-27',
+    part: 'day',
     occasion: 'work',
     pieces: {
       outer: '00000000-0000-4000-a000-000000000001',
@@ -143,7 +168,7 @@ const WORN_IN_OLD_BACKUPS = [
   },
 ]
 
-// They stand for files that may be the only copy left, so never edit them. The app made versions 2 to 7, and
+// They stand for files that may be the only copy left, so never edit them. The app made versions 2 to 8, and
 // version 1 is the same file as that version wrote it, without the history.
 test.for([
   { version: 1, url: version1, worn: [] },
@@ -153,6 +178,7 @@ test.for([
   { version: 5, url: version5, worn: WORN_IN_OLD_BACKUPS },
   { version: 6, url: version6, worn: WORN_IN_OLD_BACKUPS },
   { version: 7, url: version7, worn: WORN_IN_OLD_BACKUPS },
+  { version: 8, url: version8, worn: WORN_IN_OLD_BACKUPS },
 ])('a backup from version $version still brings everything back', async ({ url, worn }) => {
   const phone = await openDatabase(NEW_PHONE)
 

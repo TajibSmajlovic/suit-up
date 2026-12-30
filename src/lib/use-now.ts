@@ -16,5 +16,3 @@ function subscribe(onChange: () => void): () => void {
     document.removeEventListener('visibilitychange', onChange)
   }
 }
-
-export const midnightAfter = (time: number): number => new Date(time).setHours(24, 0, 0, 0)

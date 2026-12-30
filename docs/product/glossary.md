@@ -20,8 +20,9 @@ and the interface. The [package format](import.md#the-file) uses the values in b
 | stanje: čisto, na pranju, spremljeno | status: `clean`, `laundry`, `stored`                          |
 | zaključaj, zamijeni, bez ovoga       | lock, replace, leave out                                      |
 | automatski, nosim, bez               | automatic, wear, leave out (`without`)                        |
-| plan dana, izbor, zaključano         | plan, choice, locked                                          |
-| večerašnji izlazak                   | going out tonight                                             |
+| plan, izbor, zaključano              | plan, choice, locked                                          |
+| dan, noć                             | day, night (`part`), together with the date a moment          |
+| danas, večeras, sutra, sutra navečer | Today, Tonight, Tomorrow, Tomorrow night                      |
 | ponovo                               | Again                                                         |
 | nazad, zatvori                       | Back, Close                                                   |
 | postavke, filteri, historija         | Settings, Filters, History                                    |

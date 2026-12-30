@@ -123,6 +123,12 @@ export const CheckIcon = () => (
   </Icon>
 )
 
+export const NightIcon = () => (
+  <Icon size={16}>
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+  </Icon>
+)
+
 /** Stands before a text about something that the owner has to look at. */
 export const AttentionIcon = () => (
   <Icon size={16}>

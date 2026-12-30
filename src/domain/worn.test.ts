@@ -26,6 +26,7 @@ const outfit = {
 
 const wornOn = (day: string, changes: Partial<WornOutfit> = {}): WornOutfit => ({
   day,
+  part: 'day',
   occasion: 'work',
   pieces: pieceIdsOf(outfit),
   accessories: [],
@@ -35,12 +36,17 @@ const wornOn = (day: string, changes: Partial<WornOutfit> = {}): WornOutfit => (
 test('the history starts with the newest day, and dresses from the outside in', () => {
   const withScarf = wornOn('2026-12-28', { accessories: idsOf(scarf) })
   const date = wornOn('2026-12-28', { occasion: 'date' })
+  const workAtNight = wornOn('2026-12-28', { part: 'night' })
   const items = [scarf, brownBoots, beigeChinos, lightBlueShirt, blackRaincoat]
 
-  const days = pastDays([wornOn('2026-12-09'), date, withScarf], items)
+  const days = pastDays([wornOn('2026-12-09'), workAtNight, date, withScarf], items)
 
   expect(days.map(({ day }) => day)).toEqual(['2026-12-28', '2026-12-09'])
-  expect(days[0]?.outfits.map(({ worn }) => worn.occasion)).toEqual(['work', 'date'])
+  expect(days[0]?.outfits.map(({ worn }) => [worn.part, worn.occasion])).toEqual([
+    ['day', 'work'],
+    ['day', 'date'],
+    ['night', 'work'],
+  ])
   expect(namesOf(days[0]?.outfits[0]?.pieces ?? [])).toEqual([
     'black raincoat',
     'light blue shirt',
@@ -81,15 +87,16 @@ test('an outfit stays worn when the weather changes its accessories, and not wit
       occasion: 'work',
       weather: { coldest: 4, warmest: 8, sky: 'cloudy' },
       worn: [],
+      seenTops: [],
       choices: {},
       locked: [],
     },
   }
-  const worn = [wornOutfitOf(look, '2026-12-28')]
+  const day = { day: '2026-12-28', part: 'day' } as const
+  const worn = [wornOutfitOf(look, day)]
 
-  expect(isWornOn('2026-12-28', { ...look, accessories: [] }, worn)).toBe(true)
-  expect(isWornOn('2026-12-29', look, worn)).toBe(false)
-  expect(
-    isWornOn('2026-12-28', { ...look, outfit: { ...outfit, bottom: grayTrousers } }, worn),
-  ).toBe(false)
+  expect(isWornOn(day, { ...look, accessories: [] }, worn)).toBe(true)
+  expect(isWornOn({ ...day, day: '2026-12-29' }, look, worn)).toBe(false)
+  expect(isWornOn({ ...day, part: 'night' }, look, worn)).toBe(false)
+  expect(isWornOn(day, { ...look, outfit: { ...outfit, bottom: grayTrousers } }, worn)).toBe(false)
 })

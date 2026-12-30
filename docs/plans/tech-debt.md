@@ -15,10 +15,10 @@ These are known gaps. Remove an entry when it's fixed. Work with an owner or a d
 
 ## During the trial
 
-| Gap                                                                                                        | Effect                                                                                                                                    | Revisit when                                                         |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Wore it](../product/suggestions.md#history) records today's outfit only.                                  | A missed day cannot be filled in later. In the evening, check [Tonight](../product/suggestions.md#forecast) if Today is showing tomorrow. | If the owner misses a day during the trial.                          |
-| [Importing the same package again](../product/import.md#importing-again) asks about edits made in the app. | Each difference needs another **Keep mine**.                                                                                              | If it becomes tedious, consider remembering the last package values. |
+| Gap                                                                                                        | Effect                                                                                                            | Revisit when                                                         |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Wore it](../product/suggestions.md#history) records the outfit of the current day or night.               | History asks about a planned outfit for one day only, and an outfit that was never planned cannot be added later. | If the owner misses more during the trial.                           |
+| [Importing the same package again](../product/import.md#importing-again) asks about edits made in the app. | Each difference needs another **Keep mine**.                                                                      | If it becomes tedious, consider remembering the last package values. |
 
 ## Development
 

@@ -12,15 +12,15 @@ export const wornQuery = queryOptions({
   queryFn: async () => readWorn(await connect()),
 })
 
-/** Takes the place of what was saved for the same day and occasion. */
+/** Takes the place of what was saved for the same part of the day and occasion. */
 export const saveWornMutation = mutationOptions({
   mutationFn: async (outfit: WornOutfit) => (await connect()).put('worn', outfit),
   onSuccess: (_result, _outfit, _context, { client }) => refreshWorn(client),
 })
 
 export const deleteWornMutation = mutationOptions({
-  mutationFn: async ({ day, occasion }: WornOutfit) =>
-    (await connect()).delete('worn', [day, occasion]),
+  mutationFn: async ({ day, part, occasion }: WornOutfit) =>
+    (await connect()).delete('worn', [day, part, occasion]),
   onSuccess: (_result, _outfit, _context, { client }) => refreshWorn(client),
 })
 

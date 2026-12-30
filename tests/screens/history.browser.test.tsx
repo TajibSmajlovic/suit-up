@@ -42,7 +42,9 @@ test('a worn outfit leads to its items, and can be removed and brought back', as
   const app = await openApp('/history')
   const yesterday = app.getByRole('region', { name: 'yesterday' })
 
-  await expect.element(app.getByRole('button', { name: /^Going out: / }).first()).toBeVisible()
+  await expect
+    .element(app.getByRole('button', { name: /^Going out at night: / }).first())
+    .toBeVisible()
   await expect.element(app.getByRole('button', { name: /^Casual: / }).first()).toBeVisible()
   await yesterday.getByRole('button', { name: /^Work: Black coat/ }).click()
   await app.getByRole('button', { name: 'Remove from history' }).click()
@@ -58,6 +60,74 @@ test('a worn outfit leads to its items, and can be removed and brought back', as
 
   await app.getByRole('main').getByRole('link', { name: 'History' }).click()
   await expect.element(yesterday.getByRole('button', { name: /^Work: Black coat/ })).toBeVisible()
+})
+
+test('work and an evening out on one day are both in the history', async () => {
+  const app = await openApp('/')
+  const wear = app.getByRole('button', { name: 'Wore it' })
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await wear.click()
+  await app.getByRole('button', { name: 'Today', exact: true }).click()
+  await app
+    .getByRole('region', { name: 'Today' })
+    .getByRole('button', { name: /^Night/ })
+    .click()
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await wear.click()
+  await expect.element(app.getByRole('button', { name: 'Worn today. Undo' })).toBeVisible()
+
+  await app.getByRole('link', { name: 'History' }).click()
+  const today = app.getByRole('region', { name: 'today' })
+  await expect.element(today.getByRole('button', { name: /^Work: / })).toBeVisible()
+  await today.getByRole('button', { name: /^Going out at night: / }).click()
+  await expect.element(app.getByText('Worn today at night')).toBeVisible()
+})
+
+/** Plans an outfit for the day and one for the night, without wearing either, and opens the history a day later. */
+async function forgetBoth() {
+  const app = await openApp('/')
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await app.getByRole('button', { name: 'Today', exact: true }).click()
+  await app
+    .getByRole('region', { name: 'Today' })
+    .getByRole('button', { name: /^Night/ })
+    .click()
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await expect.element(app.getByRole('button', { name: 'Wore it' })).toBeVisible()
+  await app.unmount()
+  vi.setSystemTime(new Date(2026, 3, 11, 9))
+
+  return openApp('/history')
+}
+
+test('the next day, the history asks about each outfit that was not confirmed', async () => {
+  const app = await forgetBoth()
+  const forDay = app.getByRole('region', { name: 'Did you wear this yesterday?' })
+  const forNight = app.getByRole('region', { name: 'Did you wear this last night?' })
+  const yesterday = app.getByRole('region', { name: 'yesterday', exact: true })
+
+  await forNight.getByRole('button', { name: 'Wore it' }).click()
+  await expect.element(forNight).not.toBeInTheDocument()
+  await forDay.getByRole('button', { name: 'No' }).click()
+  await expect.element(forDay).not.toBeInTheDocument()
+  await expect.element(yesterday.getByRole('button', { name: /^Work/ })).not.toBeInTheDocument()
+
+  await yesterday.getByRole('button', { name: /^Going out at night: / }).click()
+  await app.getByRole('button', { name: 'Remove from history' }).click()
+  await expect.element(app.getByRole('heading', { name: 'No outfits yet' })).toBeVisible()
+  await app.unmount()
+
+  const reopened = await openApp('/history')
+  await expect.element(reopened.getByRole('heading', { name: 'No outfits yet' })).toBeVisible()
+  await expect.element(forDay).not.toBeInTheDocument()
+})
+
+test('two days later, the history does not ask any more', async () => {
+  await (await forgetBoth()).unmount()
+  vi.setSystemTime(new Date(2026, 3, 12, 9))
+  const app = await openApp('/history')
+
+  await expect.element(app.getByRole('heading', { name: 'No outfits yet' })).toBeVisible()
 })
 
 test('the wardrobe can show least or most worn footwear first and keeps the sort on Back', async () => {

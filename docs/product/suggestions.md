@@ -22,6 +22,7 @@ also have open questions. For the complete flow, see [Architecture](../../ARCHIT
 | Drawing from complete outfits        | [outfit-draw.ts](../../src/domain/outfit-draw.ts)                         |
 | Accessories                          | [accessories.ts](../../src/domain/accessories.ts)                         |
 | The plan and the actions on Today    | [plan.ts](../../src/domain/plan.ts) and [day.ts](../../src/domain/day.ts) |
+| Day and night                        | [moment.ts](../../src/domain/moment.ts)                                   |
 
 ## To change a rule or a number
 
@@ -46,6 +47,8 @@ sky. Pass the forecast and the random number in as arguments to reproduce a choi
      when there is a choice.
    - In rain or snow, so do vests, and then outerwear and footwear with waterproofing `none`: wet shoes are better than no
      shoes. When no outfit passes that way, every clean jacket, coat and vest may come: a wet coat is better than none.
+   - The top and the middle layer of the other outfit on the same day stay at home too, when there is a choice. People have
+     seen them, while a coat, trousers or shoes may come again. They also come back when nothing else fits the weather.
    - For work, so do items with [text or a picture on the front](items.md#properties). The weather goes first: on a hot day, a
      t-shirt with text comes before a plain turtleneck.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer.
@@ -207,8 +210,8 @@ warm easily", which shifts the temperature.
 ### Resting days
 
 Freshness grows from `LEAST_FRESH` to full over the `REST_DAYS` of the slot: what is closer to the skin rests longer. The outfit
-gets the average of its main pieces. The days count up to the day that the plan is for, so in the evening they count up to
-tomorrow.
+gets the average of its main pieces. The days count up to the day that the plan is for. A plan for today counts as worn for
+what comes after it, until another outfit is confirmed for that part of the day.
 
 An outfit from today or the day before (`NO_REPEAT_DAYS`) does not come again, unless nothing else passes. This also holds when the round starts over.
 
@@ -221,15 +224,19 @@ alternative and adds nothing. Rotation leaves the outfit score, warnings and sho
 
 ## History
 
-"Wore it" saves the outfit with its accessories under today's date. The circle on the button fills with a check, and a second tap takes the outfit out again.
+"Wore it" saves the outfit with its accessories under today's date, for the day or for the night. The circle on the button fills with a check, and a second tap takes the outfit out again.
 
 - Each item, including an accessory, counts once per calendar day across all occasions. Its page and the sheet on Today
   show the last day, and from the second time also the days in the last 30 including today. The page adds the days
   overall. All counts come from confirmed outfits, so removing or restoring one changes them too. Again never records wear.
-- There is one outfit for each occasion of a day. Another one replaces it, because the owner put on something else.
+- There is one outfit for each occasion of a day and one for each occasion of a night. Another one replaces it, because the owner
+  put on something else. A small moon marks the night. Everything saved before the history knew the night counts for the day.
 - The outfit counts as the same when its main pieces are the same. The accessories follow the weather, so they may change
   after the tap.
-- The plan for tomorrow has no button yet. It comes in the morning, with the same outfit.
+- The plans for tomorrow have no button yet. It comes in the morning, with the same outfit.
+- When an outfit was planned and nothing was confirmed for that part of the day, the history asks the next day: "Did you wear
+  this last night?" **Wore it** saves it and **No** drops the plan. It asks for one day only. The outfit comes without
+  automatic accessories, because they followed a forecast that is gone. Those put in with Replace or Previous are there.
 - The history can remove an outfit, with undo. A deleted item stays counted in its old outfits ("1 item has been deleted
   since"), and an outfit is hidden when all of its items are deleted.
 
@@ -261,7 +268,7 @@ Among close accessory choices, pieces worn on more recent days take fewer turns.
 the plan count here so tapping "Wore it" leaves the current accessories in place.
 
 **Scarves.** A scarf paired with the same outer layer in the last five outfits of the round also waits.
-An automatic scarf that was there in one of the last three suggestions waits. The plan of the day remembers those
+An automatic scarf that was there in one of the last three suggestions waits. Each plan remembers those
 three for each occasion, including gaps. Over a patterned outer layer, a solid or fine scarf goes first. A lock or a manual choice
 still wins.
 
@@ -282,16 +289,30 @@ the same tile again returns it to Automatic.
 - A locked belt favors matching shoes or boots. Sneakers work with any belt color. If no
   compatible footwear is available, the lock stays and the remaining pairs are considered.
 
-## One day
+## Day and night
 
-Today keeps one plan, in `localStorage`. It holds an outfit for each occasion, what is locked, and the choices. The next
-day starts empty, with the same occasion.
+The button above the head says what the outfit is for. It opens four tiles: the day and the night of today and of tomorrow,
+each with its weather and whether an outfit is picked or worn. One tap chooses and closes.
+
+- **The day** is the [hours outside](#forecast). **The night** is what follows them until midnight. When the hours outside last
+  until midnight, there is no night.
+- Each of the four has its own plan. Again, Previous, locks and Adjust change only that one. There is nothing to confirm: the
+  outfit that is on the screen last is the plan.
+- Today opens with the day, and after the hours outside with tomorrow, or with tonight when there is an outfit for it. What
+  the owner chooses stays open until midnight or until that part is over.
+- A night starts with Going out. A day starts with the last occasion of a day.
+- [The second outfit of a day](#steps) gets another top.
+
+## One plan
+
+The plans are in `localStorage`. Each one holds an outfit for each occasion, what is locked, and the choices. A plan is kept
+until the end of the next day, so that the [history](#history) can ask about it.
 
 - **Lock** keeps a piece through **Again**. A locked accessory can stay even when the weather changes.
   Main pieces still have to pass the [combination checks](#steps).
 - **Replace** releases the lock on that item and cycles through alternatives. Replacing one main
   piece can change the accessories. The other main pieces stay.
-- **Leave it out** removes an optional layer or accessory until the choice changes or a new day starts.
+- **Leave it out** removes an optional layer or accessory until the choice changes or another plan starts.
 - **Suit up with this**, on the page of an item, makes an [outfit around it](#an-outfit-around-one-item).
 - **The occasion** is a slider below the outfit. A tap or a drag on it changes the occasion, and so does a swipe to the side
   over the figure.
@@ -346,8 +367,7 @@ location**. If the wardrobe has no place yet, Today offers to set one.
 **Hours outside** default to 08:00–18:00. Change them in Settings. SuitUp uses the local time at
 the wardrobe's place.
 
-- During the day, only the remaining hours outside count. After those hours, the weather card
-  defaults to **Tomorrow**. Choose **Tonight** to plan from the current hour to midnight.
+- Only the remaining hours of the chosen [day or night](#day-and-night) count.
 - Today shows the lowest apparent temperature in that window. Rain and snow count once they
   reach `WET_FROM`. “From” marks the first wet hour and “until” the end of the last.
 - Without precipitation, the sky depends on average cloud cover and daylight. A clear sky can

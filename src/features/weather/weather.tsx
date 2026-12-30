@@ -17,8 +17,8 @@ type WeatherCornerProps = {
   outlook: Outlook | undefined
   /** Below the weather, such as the open wardrobe. */
   caption: string
-  /** Only when nothing else in the card says it. */
-  day: string | undefined
+  /** What the hours belong to, such as `Tonight`. */
+  day: string
   place: string
   /** How the last request went. */
   request: { receivedAt: number; isFetching: boolean; hasFailed: boolean; retry: () => void }
