@@ -14,11 +14,15 @@ export const SMALLEST_FIGURE = 460
 /** What the names need on each side of the figure. */
 const NAMES_WIDTH = 88
 
-/** The figure fills the room, for as long as the names still fit beside it. */
+/** What the button for the day needs above the figure, so that it never covers a hat. */
+export const SPACE_ABOVE = 34
+
+/** The figure fills the room below that button, for as long as the names still fit beside it. */
 export function figureHeightIn(width: number, height: number): number {
   const widest = width - 2 * NAMES_WIDTH
+  const tallest = Math.min(height - SPACE_ABOVE, widest * (FIGURE.height / FIGURE.width))
 
-  return Math.max(SMALLEST_FIGURE, Math.min(height, widest * (FIGURE.height / FIGURE.width)))
+  return Math.max(SMALLEST_FIGURE, tallest)
 }
 
 /** The middle column of the rails, as wide as `rail-cell` in src/motion.css. */

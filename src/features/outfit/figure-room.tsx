@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
 
-import { figureHeightIn, SMALLEST_FIGURE } from './stage.ts'
+import { figureHeightIn, SMALLEST_FIGURE, SPACE_ABOVE } from './stage.ts'
 
 /**
- * Takes the free room of the screen and says how tall the figure can be in it. The room does not depend on what stands
- * in it, so the bare figure and the dressed one are equally tall.
+ * Takes the free room of the screen and says how tall the figure can be in it. The figure stands in the middle, or
+ * lower when the button above it needs the space. The room does not depend on what stands in it, so the bare figure
+ * and the dressed one are equally tall.
  */
 export function FigureRoom({ children }: { children: (figureHeight: number) => ReactNode }) {
   const [figureHeight, setFigureHeight] = useState<number>()
@@ -22,10 +23,13 @@ export function FigureRoom({ children }: { children: (figureHeight: number) => R
   return (
     <div
       ref={follow}
-      className="isolate -mx-6 grid grow content-center contain-size"
-      style={{ minHeight: SMALLEST_FIGURE }}
+      className="isolate -mx-6 grid grow contain-size"
+      style={{
+        minHeight: SPACE_ABOVE + SMALLEST_FIGURE,
+        gridTemplateRows: `minmax(${SPACE_ABOVE}px, 1fr) auto 1fr`,
+      }}
     >
-      {figureHeight !== undefined && children(figureHeight)}
+      <div className="row-start-2 grid">{figureHeight !== undefined && children(figureHeight)}</div>
     </div>
   )
 }

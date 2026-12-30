@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { page } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
 import { readItems, storeItems } from '@/data/items.ts'
@@ -78,6 +79,23 @@ test('an outfit with a piece that is only a photo stays on its rails', async () 
 
   await expect.element(app.getByRole('button', { name: 'Brown shoes' })).toBeVisible()
   expect(figure()).toBeNull()
+})
+
+test.for([
+  { width: 384, height: 832 },
+  { width: 384, height: 744 },
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+])('a hat fits below the button for the day on $width × $height', async (size) => {
+  onTestFinished(() => page.viewport(384, 832))
+  await page.viewport(size.width, size.height)
+  const app = await suitUp(MOCK_ITEMS)
+  const label = app.getByRole('main').getByText('Today', { exact: true })
+  const button = label.element().getBoundingClientRect()
+  const head = figure()?.querySelector('.mannequin path')?.getBoundingClientRect()
+
+  // A hat stands up to 10 px above the head.
+  expect(head?.top).toBeGreaterThan(button.bottom + 10)
 })
 
 test('long names stay on the phone and never cover each other', async () => {

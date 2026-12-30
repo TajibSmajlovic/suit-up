@@ -47,7 +47,8 @@ From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat,
 
 ## Its size
 
-The figure takes the free height of the screen, from 460 px up to where the names beside it would get less than 88 px.
+The figure takes the free height of the screen, from 460 px up to where the names beside it would get less than 88 px. The
+button for the day has its own room above, so a hat never touches it.
 Today then fits on a phone from 384 × 712 without scrolling, and only a smaller one scrolls. The names begin below the
 weather on the left and below Settings on the right. `figureHeightIn` in `src/features/outfit/stage.ts` holds this.
 

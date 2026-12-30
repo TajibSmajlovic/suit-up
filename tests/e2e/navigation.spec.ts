@@ -29,7 +29,9 @@ test('Today fits above the navigation bar of Android', async ({ page }) => {
     .setInputFiles('src/data/old-backups/version-6.zip')
   await page.getByRole('button', { name: 'Replace' }).tap()
   await expect(page.getByText('items are back')).toBeVisible()
-  await page.getByRole('link', { name: 'Today' }).tap()
+  // Opened from the home screen, because the opening moves it into place.
+  await page.goto('/')
+  await expect(page.locator('#opening')).not.toBeAttached()
   await expect(page.getByRole('button', { name: 'Suit up' })).toBeVisible()
 
   const client = await page.context().newCDPSession(page)

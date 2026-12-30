@@ -89,10 +89,7 @@ function TodayScreen() {
       <SettingsLink />
       {conditions.items.length > 0 ? (
         <>
-          {/* On a short phone, the figure makes room, so that its hat stays visible. */}
-          <div
-            className={`relative h-[clamp(0px,(800px-100dvh)*0.7,34px)] shrink-0 ${chosen.place ? '' : 'mt-4 mb-8'}`}
-          >
+          <div className={`relative ${chosen.place ? '' : 'mt-4'}`}>
             <MomentPicker />
           </div>
           <Outfit onChange={savePlan} />
@@ -270,7 +267,7 @@ function BeforeSuitUp({ plan, conditions }: Pick<Day, 'plan' | 'conditions'>) {
         )}
       </FigureRoom>
       {!isReady && (
-        <div className="mt-2 flex flex-col items-center gap-2 text-center">
+        <div className="flex flex-col items-center gap-2 text-center">
           <p className="text-pretty">
             {copy.today.missing(
               missing.map((slot) => copy.outfit.parts[slot]),

@@ -4,8 +4,8 @@ import type { MainSlot } from '@/domain/item-types.ts'
 
 import { figureHeightIn, moveToFigure, placeRails, RAIL_HEIGHTS, sizeOnRail } from './stage.ts'
 
-test('the figure fills the room, for as long as the names fit beside it', () => {
-  expect(figureHeightIn(440, 550)).toBe(550)
+test('the figure fills the room below the button for the day, for as long as the names fit beside it', () => {
+  expect(figureHeightIn(440, 584)).toBe(550)
   expect(figureHeightIn(440, 900)).toBe(figureHeightIn(440, 800))
   // On a small screen the page scrolls instead.
   expect(figureHeightIn(384, 420)).toBeGreaterThan(420)

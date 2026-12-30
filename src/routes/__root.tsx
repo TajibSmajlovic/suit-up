@@ -46,7 +46,8 @@ function Frame({ navigation, children }: { navigation?: ReactNode; children: Rea
   return (
     <>
       <HeadContent />
-      <div className="mx-auto max-w-md overflow-x-clip">
+      {/* The opening moves the screen up from below. Unclipped, that room would stay, and the page would scroll. */}
+      <div className="mx-auto max-w-md overflow-clip">
         <main className="screen flex flex-col px-6 pt-8.5 pb-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+1.5rem)]">
           {children}
         </main>
@@ -70,7 +71,7 @@ function MockLabel() {
       type="button"
       title={copy.mock.savePackage}
       onClick={saveMockPackage}
-      className="pointer-events-auto fixed top-1/2 left-0 grid w-4 place-items-center rounded-r-lg bg-primary py-3 text-nav text-primary-foreground [writing-mode:vertical-rl]"
+      className="pointer-events-auto fixed top-1/2 left-0 grid w-5 place-items-center rounded-r-lg bg-primary px-3 text-nav leading-none text-primary-foreground [writing-mode:vertical-rl]"
     >
       {copy.mock.label}
     </button>
