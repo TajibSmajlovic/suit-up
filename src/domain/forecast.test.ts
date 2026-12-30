@@ -80,6 +80,20 @@ describe('the hours that count', () => {
   test('none, when the forecast is too old', () => {
     expect(outlookFor(forecast, tomorrow, at(48))).toBeUndefined()
   })
+
+  test('a missing hour matters only while it is still ahead', () => {
+    const gap = { ...forecast, hours: forecast.hours.filter(({ startsAt }) => startsAt !== at(11)) }
+
+    expect(outlookFor(gap, today, at(9))).toBeUndefined()
+    expect(outlookFor(gap, today, at(12))).toMatchObject({ from: 12, to: 18 })
+  })
+
+  test('a saved forecast ending at 23:00 cannot cover a night until midnight', () => {
+    const short = { ...forecast, hours: forecast.hours.slice(0, -1) }
+
+    expect(outlookFor(short, tonight, at(44))).toBeUndefined()
+    expect(outlookFor(short, today, at(33))).toMatchObject({ from: 9, to: 18 })
+  })
 })
 
 test.each([

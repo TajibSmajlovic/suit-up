@@ -380,7 +380,8 @@ The defaults and thresholds are proposals. [outlookFor](../../src/domain/forecas
 The phone keeps the last forecast for each place. [The forecast query](../../src/data/forecast.ts)
 requests three days and treats the result as fresh for an hour. If a refresh fails and the saved
 forecast still covers the hours outside, Today shows **Old forecast**. Tap it to see when it
-arrived and retry. If it no longer covers those hours, SuitUp uses the dry-day estimate.
+arrived and retry. If even one remaining hour is missing, SuitUp uses the dry-day estimate.
+For a night that ends at midnight, the last hour needs the precipitation reading at midnight.
 
 ### Open-Meteo
 

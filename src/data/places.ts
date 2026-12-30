@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import * as z from 'zod'
 
 import { placeSchema, type Place } from '@/domain/place.ts'
@@ -27,7 +27,6 @@ export function placesQuery(name: string) {
       return searchPlaces(name, signal)
     },
     enabled: name.length >= SHORTEST_NAME,
-    placeholderData: keepPreviousData,
   })
 }
 
@@ -60,7 +59,7 @@ async function searchPlaces(name: string, signal: AbortSignal): Promise<FoundPla
 }
 
 /**
- * Asks the phone where it is. The phone asks the owner the first time.
+ * The browser asks for permission on the first request.
  *
  * @returns nothing when it may not say, or does not know.
  */

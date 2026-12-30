@@ -14,6 +14,7 @@ Agreed on 2026-12-28. Clothes can be in more than one place, and each place has 
 - A new item goes into the open wardrobe, unless another one is chosen in the form.
 - The wardrobe says nothing about the occasion: a shirt in the family home can still be for work.
 - A wardrobe has a place, for the [forecast](suggestions.md#forecast). It is optional.
+  Type at least two letters to search for a town. Changing the text clears results from the previous search.
 - The app always has at least one wardrobe. The first one is named "My wardrobe" and can be renamed.
 - Deleting a wardrobe never deletes clothes: the owner chooses where they go, and Undo puts everything back.
 

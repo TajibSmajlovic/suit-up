@@ -12,7 +12,6 @@ export const hoursOutsideSchema = z
 
 export type HoursOutside = z.infer<typeof hoursOutsideSchema>
 
-/** Until the owner sets others. */
 export const USUAL_HOURS: HoursOutside = { from: 8, to: 18 }
 
 /** The weather at one place. Times are in milliseconds since 1970, as `Date.now()` gives them. */
@@ -55,7 +54,7 @@ export type Outlook = HoursOutside & {
 /**
  * The weather for what is left of these hours, on the clock of the place.
  *
- * @returns nothing when the forecast is too old to say anything about them.
+ * @returns nothing unless the forecast covers every remaining hour.
  */
 export function outlookFor(
   { utcOffset, hours }: Forecast,
@@ -63,18 +62,22 @@ export function outlookFor(
   now: number,
 ): Outlook | undefined {
   const dayOf = (time: number) => Math.floor((time + utcOffset) / DAY)
-  const clock = ({ startsAt }: ForecastHour) => Math.floor(((startsAt + utcOffset) % DAY) / HOUR)
+  const hourOf = (time: number) => Math.floor(((time + utcOffset) % DAY) / HOUR)
   const day = dayOf(now) + Number(isTomorrow)
-
-  const all = hours.filter(
-    (hour) =>
-      dayOf(hour.startsAt) === day && clock(hour) >= outside.from && clock(hour) < outside.to,
+  const currentHour = hourOf(now)
+  // In another time zone the window can be over there but still open on the phone.
+  const from =
+    isTomorrow || currentHour >= outside.to ? outside.from : Math.max(outside.from, currentHour)
+  const spent = hours.filter(
+    ({ startsAt }) =>
+      dayOf(startsAt) === day && hourOf(startsAt) >= from && hourOf(startsAt) < outside.to,
   )
-  const ahead = all.filter(({ startsAt }) => startsAt + HOUR > now)
-  // In another time zone these hours can be over at the place, but not yet on the phone.
-  const spent = ahead.length > 0 ? ahead : all
-  const [first] = spent
-  if (!first) return undefined
+  if (
+    spent.length !== outside.to - from ||
+    spent.some(({ startsAt }, index) => hourOf(startsAt) !== from + index)
+  ) {
+    return undefined
+  }
 
   const temperatures = spent.map(({ feelsLike }) => feelsLike)
   const wet = wetHours(spent)
@@ -82,14 +85,18 @@ export function outlookFor(
   const lastWet = wet.at(-1)
 
   return {
-    from: clock(first),
+    from,
     to: outside.to,
     coldest: Math.min(...temperatures),
     warmest: Math.max(...temperatures),
     sky: skyOf(spent),
     ...(firstWet &&
       lastWet && {
-        wet: { kind: kindOf(wet), from: clock(firstWet), to: clock(lastWet) + 1 },
+        wet: {
+          kind: kindOf(wet),
+          from: hourOf(firstWet.startsAt),
+          to: hourOf(lastWet.startsAt) + 1,
+        },
       }),
   }
 }

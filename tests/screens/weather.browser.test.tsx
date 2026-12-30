@@ -25,8 +25,14 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   const app = await openApp('/')
 
   await app.getByRole('button', { name: 'Choose the place' }).click()
-  await app.getByRole('searchbox', { name: 'Town' }).fill('sankt')
-  await app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' }).click()
+  const town = app.getByRole('searchbox', { name: 'Town' })
+  const result = app.getByRole('button', { name: 'Sankt Georgen Burgenland, Austria' })
+  await town.fill('sankt')
+  await expect.element(result).toBeVisible()
+  await town.fill('s')
+  await expect.element(result).not.toBeInTheDocument()
+  await town.fill('sankt')
+  await result.click()
   await expect.element(app.getByRole('heading', { name: '3°, rain from 15:00' })).toBeVisible()
 
   await app.getByRole('button', { name: /^3°/ }).click()
