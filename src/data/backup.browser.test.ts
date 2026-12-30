@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
+import { imageIdSchema, itemIdSchema } from '@/domain/item.ts'
 import type { Part } from '@/domain/moment.ts'
 import type { WornOutfit } from '@/domain/worn.ts'
 
@@ -105,6 +106,34 @@ test('a file that is not a whole backup is refused', async () => {
   expect(await readBackup(new Blob(['not a zip']))).toBeUndefined()
   expect(await readBackup(zip(withoutOnePicture))).toBeUndefined()
   expect(await readBackup(zip(withoutChecksums))).toBeUndefined()
+  expect(await readBackup(zip({ ...whole, 'checksums.json': strToU8('{}') }))).toBeUndefined()
+  expect(await readBackup(zip({ ...whole, 'extra.png': strToU8('unchecked') }))).toBeUndefined()
+})
+
+test('a wardrobe larger than one import package can still be backed up', async () => {
+  const phone = await openDatabase(OLD_PHONE)
+  await storeMockItems(phone, MOCK_ITEMS.slice(0, 1))
+  const [shirt] = await readItems(phone)
+  if (!shirt) throw new Error('The wardrobe is empty.')
+  const picture = await readImage(phone, shirt.drawingId)
+  if (!picture) throw new Error('The shirt has no picture.')
+  const items = Array.from({ length: 2001 }, () => ({
+    ...shirt,
+    id: itemIdSchema.parse(crypto.randomUUID()),
+    drawingId: imageIdSchema.parse(crypto.randomUUID()),
+  }))
+  const createdAt = '2026-12-27T09:00:00.000Z'
+  await restoreBackup(phone, {
+    createdAt,
+    wardrobes: await readWardrobes(phone),
+    items,
+    worn: [],
+    pictures: new Map(items.map(({ drawingId }) => [drawingId, picture])),
+  })
+
+  const file = await createBackup(phone, createdAt)
+  expect(await readBackup(file)).toHaveProperty('items.length', 2001)
+  phone.close()
 })
 
 const fromVersion = (version: number) =>

@@ -48,8 +48,8 @@ An item that has lost its picture anyway still opens, with an empty place for it
 ## Backup
 
 Use **Settings → Save a backup** to download a zip. Move it off the phone. The date in Settings
-records when SuitUp created the file, or when the last restored file was created. It cannot tell
-whether the downloaded copy still exists.
+records when SuitUp started the download, or when the last restored file was created.
+Check that the file reached your device. The browser does not report whether the download finished.
 
 | File                                                              | Open it from           | Effect                                                                      |
 | ----------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------- |
@@ -59,17 +59,21 @@ whether the downloaded copy still exists.
 The backup includes each wardrobe's place. The [browser's local settings](../../ARCHITECTURE.md#where-state-lives),
 including hours outside, the open wardrobe selection, forecasts and the plans, stay on that device.
 
-**Check the destination before choosing a file.** When there are no items, Settings disables
-**Save a backup** and restores a valid file immediately. Existing wardrobe names, places and history
-can still be replaced. With any items present, Restore asks for confirmation. The error screen
-also asks because it cannot tell what the restore would replace.
+**Restore always asks before replacing data.** Even with no items, a phone can hold wardrobe
+names, places and wear history. You can save a backup of those too. Choose **Keep what I have**
+to cancel without changing anything.
 
 ### File checks and versions
 
 [The backup code](../../src/data/backup.ts) reads each new zip back before offering it for download.
 If a picture is missing, the message names the item. The current format includes `checksums.json`
-with a checksum for each other file. A restore checks the recorded checksums, duplicate IDs and
-repeated outfits in the history, and each item's wardrobe and picture references before writing.
+with a checksum for every other file. Starting with version 3, a missing or incomplete list
+makes the backup unreadable. A restore also checks for duplicate IDs and repeated outfits in
+the history, and verifies each item's wardrobe and picture references before writing.
+
+A wardrobe can contain more than one import package. The package item limit applies only to
+imports. Both formats use the [zip limits](../../src/data/zip-file.ts) of 6,000 entries,
+20 MiB per file and 500 MiB for the archive and its unpacked contents.
 
 A backup has a version of its own. When a stored shape changes, there is a new property or a new value, or there is something new to keep, raise it, and keep reading every
 older version: the file may be the only copy left. `src/data/old-backups/` holds a backup of every version before the

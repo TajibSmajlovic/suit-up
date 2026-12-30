@@ -45,6 +45,7 @@ async function prepare(page: Page, file: string) {
   await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ json: winter() }))
   await page.goto('/settings')
   await page.locator('input[type=file]').setInputFiles(file)
+  await page.getByRole('button', { name: 'Replace', exact: true }).click({ timeout: 30_000 })
   await expect(page.getByText(/items are back/)).toBeVisible({ timeout: 30_000 })
   await page.goto('/')
 
@@ -54,8 +55,9 @@ async function prepare(page: Page, file: string) {
     .getByRole('button', { name: /^Night/ })
     .click()
   await page.getByRole('button', { name: /^−2°/ }).click()
-  await expect(page.getByRole('main')).toContainText('Tonight 20:00 to 24:00')
-  await expect(page.getByRole('main')).toContainText('−2 to −1°')
+  await expect(page.getByRole('dialog')).toContainText(
+    'Tonight 20:00 to 24:00, feels like −2 to −1°',
+  )
   await page.keyboard.press('Escape')
 }
 

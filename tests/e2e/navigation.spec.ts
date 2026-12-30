@@ -27,6 +27,7 @@ test('Today fits above the navigation bar of Android', async ({ page }) => {
     .getByLabel('Restore')
     .and(page.locator('input'))
     .setInputFiles('src/data/old-backups/version-6.zip')
+  await page.getByRole('button', { name: 'Replace' }).tap()
   await expect(page.getByText('items are back')).toBeVisible()
   await page.getByRole('link', { name: 'Today' }).tap()
   await expect(page.getByRole('button', { name: 'Suit up' })).toBeVisible()

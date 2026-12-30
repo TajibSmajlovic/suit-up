@@ -7,25 +7,14 @@ import { createBackupMutation, lastBackupQuery } from '@/data/backup.ts'
 import { isKeptQuery } from '@/data/kept-data.ts'
 import { copy } from '@/lib/copy.ts'
 import { formatDay } from '@/lib/format-day.ts'
-import { saveFile } from '@/lib/save-file.ts'
 
 import { RestoreBackup } from './restore-backup.tsx'
 
 export function BackupSection({ itemCount }: { itemCount: number }) {
   const { data: lastBackup } = useSuspenseQuery(lastBackupQuery)
   const { data: isKept } = useQuery({ ...isKeptQuery, enabled: itemCount > 0 })
-  const { mutate } = useMutation(createBackupMutation)
+  const { mutate: create } = useMutation(createBackupMutation)
   const isBusy = useIsMutating() > 0
-
-  function create() {
-    const now = new Date()
-    mutate(now.toISOString(), {
-      onSuccess: (file) => {
-        saveFile(file, `suitup-backup-${now.toLocaleDateString('sv')}.zip`)
-        showToast(copy.backup.created)
-      },
-    })
-  }
 
   return (
     <section aria-labelledby="backup" className="-mx-2 mt-3 rounded-[28px] bg-card p-5 pb-3">
@@ -47,7 +36,10 @@ export function BackupSection({ itemCount }: { itemCount: number }) {
       </p>
 
       <div className="mt-4 flex flex-col gap-2">
-        <Button disabled={isBusy || itemCount === 0} onClick={create}>
+        <Button
+          disabled={isBusy}
+          onClick={() => create(undefined, { onSuccess: () => showToast(copy.backup.created) })}
+        >
           {copy.backup.create}
         </Button>
         <RestoreBackup

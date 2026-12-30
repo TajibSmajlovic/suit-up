@@ -47,6 +47,38 @@ test('an item that lost its picture stops the backup, until it gets a new one', 
   await expect.element(app.getByText(/^Last backup:/)).toBeVisible()
 })
 
+test('leaving Settings while a backup is being made still starts the download', async () => {
+  await storeMockItems(await connect(), MOCK_ITEMS.slice(0, 1))
+  const app = await openApp('/settings')
+  const held = Promise.withResolvers<Uint8Array<ArrayBuffer>>()
+  const bytes = vi.spyOn(Blob.prototype, 'bytes').mockImplementationOnce(() => held.promise)
+  const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  onTestFinished(() => {
+    bytes.mockRestore()
+    download.mockRestore()
+  })
+
+  await app.getByRole('button', { name: 'Save a backup' }).click()
+  await expect.poll(() => bytes.mock.calls.length).toBeGreaterThan(0)
+  await app.getByRole('link', { name: 'Wardrobe' }).click()
+  await expect.element(app.getByRole('link', { name: 'White T-shirt' })).toBeVisible()
+  held.resolve(await mockDrawing('white-t-shirt').bytes())
+
+  await expect.poll(() => download.mock.calls.length).toBe(1)
+})
+
+test('a wardrobe with no items can be backed up and a restore can be cancelled', async () => {
+  const database = await connect()
+  const backup = await createBackup(database, '2026-12-01T09:00:00.000Z')
+  const app = await openApp('/settings')
+
+  await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
+  await app.getByRole('button', { name: 'Keep what I have' }).click()
+  await expect.element(app.getByText('No backup yet')).toBeVisible()
+  await app.getByRole('button', { name: 'Save a backup' }).click()
+  await expect.element(app.getByText(/^Last backup:/)).toBeVisible()
+})
+
 test('a restore also brings back a picture that was lost', async () => {
   const database = await connect()
   await storeMockItems(database, MOCK_ITEMS)
@@ -108,7 +140,7 @@ test('a backup brings everything back when no screen opens', async () => {
   await app.getByLabelText('Restore').upload(new File(['not a backup'], 'other.zip'))
   await expect.element(app.getByText(/^This isn’t a complete SuitUp backup/)).toBeVisible()
   await app.getByLabelText('Restore').upload(new File([backup], 'backup.zip'))
-  const question = app.getByRole('dialog', { name: 'Replace all your clothes?' })
+  const question = app.getByRole('dialog', { name: 'Replace all wardrobes?' })
   await expect
     .element(question.getByText(/^The backup from 1 December 2026 has 30 items/))
     .toBeVisible()

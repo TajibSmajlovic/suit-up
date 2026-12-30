@@ -19,6 +19,7 @@ test('an item entered by hand comes back from a backup in another browser', asyn
   const otherPage = await otherContext.newPage()
   await otherPage.goto('/settings')
   await otherPage.locator('input[type=file]').setInputFiles(backup)
+  await otherPage.getByRole('button', { name: 'Replace' }).click()
   await expect(otherPage.getByText('1 item is back')).toBeVisible()
 
   await otherPage.getByRole('link', { name: 'Wardrobe' }).click()

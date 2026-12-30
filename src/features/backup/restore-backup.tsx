@@ -19,7 +19,7 @@ type RestoreBackupProps = {
 const scrollIntoSight = (message: HTMLElement | null) =>
   message?.scrollIntoView({ block: 'nearest' })
 
-/** The button and everything after it. It asks first, unless there is surely nothing to lose. */
+/** Even an empty wardrobe can have a place and a wear history. */
 export function RestoreBackup({ variant, itemCount, onRestored }: RestoreBackupProps) {
   const { mutate } = useMutation(restoreBackupMutation)
   const isBusy = useIsMutating() > 0
@@ -41,8 +41,7 @@ export function RestoreBackup({ variant, itemCount, onRestored }: RestoreBackupP
       return
     }
 
-    if (itemCount === 0) restore(backup)
-    else setWaiting(backup)
+    setWaiting(backup)
   }
 
   return (
@@ -79,7 +78,7 @@ export function RestoreBackup({ variant, itemCount, onRestored }: RestoreBackupP
         >
           <div className="flex flex-col gap-3">
             <Button onClick={() => setWaiting(undefined)}>{copy.backup.replace.cancel}</Button>
-            <Button variant="secondary" onClick={() => restore(waiting)}>
+            <Button variant="secondary" disabled={isBusy} onClick={() => restore(waiting)}>
               {copy.backup.replace.confirm}
             </Button>
           </div>

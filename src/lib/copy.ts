@@ -525,7 +525,7 @@ export const copy = {
     textNotKept:
       'Your clothes are only on this phone, and it may delete them when it’s full. Keep a copy on Drive or a computer.',
     create: 'Save a backup',
-    created: 'Backup saved to Downloads. Move it to Drive or a computer.',
+    created: 'Backup download started. Keep a copy off this phone.',
     broken: 'The backup came out broken, so it wasn’t saved. Try again.',
     restore: 'Restore',
     none: 'No backup yet',
@@ -535,12 +535,16 @@ export const copy = {
       'This backup is from a newer SuitUp. Close the app fully and open it again to update it, then try once more. Nothing has changed.',
     lostPicture: (name: string) =>
       `“${name}” has lost its picture, so the backup wasn’t saved. Give it a new one and try again.`,
-    restored: (count: number) => (count === 1 ? '1 item is back' : `${count} items are back`),
+    restored: (count: number) => {
+      if (count === 0) return 'Wardrobes and history restored'
+
+      return count === 1 ? '1 item is back' : `${count} items are back`
+    },
     replace: {
-      title: 'Replace all your clothes?',
+      title: 'Replace all wardrobes?',
       /** Without the first number when the clothes on the phone cannot be read. */
       text: (current: number | undefined, day: string, restored: number) =>
-        `${current === undefined ? '' : `You have ${countItems(current)} now. `}The backup from ${day} has ${countItems(restored)}. It replaces everything, wardrobes and history too, and this can’t be undone.`,
+        `${current === undefined ? '' : `You have ${countItems(current)} now. `}The backup from ${day} has ${countItems(restored)}. It replaces your wardrobes, clothes and history. You can’t undo this.`,
       confirm: 'Replace',
       cancel: 'Keep what I have',
     },

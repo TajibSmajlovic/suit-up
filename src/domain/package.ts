@@ -10,7 +10,7 @@ import {
 } from './item.ts'
 
 /** Far above any real wardrobe, and low enough that a broken file cannot stop the phone. */
-export const MOST_ITEMS = 2000
+const MOST_ITEMS = 2000
 
 const rules = everyProperty.shape
 

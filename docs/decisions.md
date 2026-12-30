@@ -103,7 +103,8 @@ changes.
 - **A drawing brings its own place on the figure.** We draw it, so we know where it goes. Fitting it by type would be
   guesswork, with a table to keep.
 - **Restore replaces the wardrobe data in one transaction.** This keeps the result faithful to the
-  [backup](engineering/data-safety.md#backup). Device settings stay local.
+  [backup](engineering/data-safety.md#backup). Device settings stay local. A phone with no items
+  can still hold places and history, so every restore requires confirmation.
 - **A backup is a zip, made with fflate.** It opens on any computer.
 - **The history holds the ids of items, not copies.** A new name or drawing shows there too. The cost: a deleted item is only
   a number.

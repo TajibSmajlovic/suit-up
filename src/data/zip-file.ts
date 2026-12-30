@@ -1,13 +1,12 @@
 import { strFromU8, unzipSync } from 'fflate'
 
-import { MOST_ITEMS } from '@/domain/package.ts'
 import { parseJson } from '@/domain/parse-json.ts'
 
 /** Far above any real wardrobe, and low enough that a broken file cannot fill the phone's memory. */
 const LARGEST_FILE = 20 * 1024 ** 2
 const LARGEST_ZIP = 500 * 1024 ** 2
-/** Two pictures for every item, with room for the folders and what else a computer puts in a zip. */
-const MOST_FILES = 3 * MOST_ITEMS
+/** Keep the number of entries bounded even for archives of tiny files. */
+const MOST_FILES = 6000
 
 /** The files in a zip by their names. The names come from outside, so they only find a file in here. */
 export type ZipContents = ReadonlyMap<string, Uint8Array<ArrayBuffer>>

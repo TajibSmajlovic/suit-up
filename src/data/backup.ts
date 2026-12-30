@@ -3,9 +3,9 @@ import { strToU8, zipSync } from 'fflate'
 import * as z from 'zod'
 
 import { imageIdSchema, imageIdsOf, itemSchema, type ImageId } from '@/domain/item.ts'
-import { MOST_ITEMS } from '@/domain/package.ts'
 import { wardrobesSchema } from '@/domain/wardrobe.ts'
 import { wornOutfitSchema, type WornOutfit } from '@/domain/worn.ts'
+import { saveFile } from '@/lib/save-file.ts'
 
 import { connect, type AppDatabase } from './database.ts'
 import { LostPictureError, readItems, refreshImages, type Pictures } from './items.ts'
@@ -40,53 +40,29 @@ const version1Schema = z.strictObject({
   version: z.literal(1),
   createdAt: z.iso.datetime(),
   wardrobes: wardrobesSchema,
-  items: z.array(itemSchema).max(MOST_ITEMS),
+  items: z.array(itemSchema),
   pictures: z.array(z.strictObject({ id: imageIdSchema, type: z.enum(pictureTypes) })),
 })
 
-const version2Schema = version1Schema.extend({
-  version: z.literal(2),
+// Versions 2–8 share a history format. New item properties were optional.
+const beforeDayAndNight = version1Schema.extend({
+  version: z.literal([2, 3, 4, 5, 6, 7, 8]),
   worn: z.array(wornOutfitSchema.omit({ part: true })),
 })
 
-/** Since this version there are checksums beside it. */
-const version3Schema = version2Schema.extend({ version: z.literal(3) })
-
-/** Items can have types, colors and a pattern that version 3 does not know. */
-const version4Schema = version3Schema.extend({ version: z.literal(4) })
-
-/** Items can have a graphic. */
-const version5Schema = version4Schema.extend({ version: z.literal(5) })
-
-/** Items can have a drawing for the figure. */
-const version6Schema = version5Schema.extend({ version: z.literal(6) })
-
-/** Jackets and coats can say whether they fit over a blazer. */
-const version7Schema = version6Schema.extend({ version: z.literal(7) })
-
-// Layering details are optional. Older backups keep their original items.
-const version8Schema = version7Schema.extend({ version: z.literal(8) })
-
-/** The history knows the day from the night. */
-const version9Schema = version8Schema.extend({
-  version: z.literal(9),
+const CURRENT_VERSION = 9
+const currentSchema = version1Schema.extend({
+  version: z.literal(CURRENT_VERSION),
   worn: z.array(wornOutfitSchema),
 })
 
 const contentsSchema = z.discriminatedUnion('version', [
-  version9Schema,
-  version8Schema,
-  version7Schema,
-  version6Schema,
-  version5Schema,
-  version4Schema,
-  version3Schema,
-  version2Schema,
+  currentSchema,
+  beforeDayAndNight,
   version1Schema,
 ])
 
-type Contents = z.infer<typeof version9Schema>
-const CURRENT_VERSION: Contents['version'] = 9
+type Contents = z.infer<typeof currentSchema>
 
 /** All that this app can know about a backup from a newer one. */
 const newerSchema = z.looseObject({ version: z.int().gt(CURRENT_VERSION) })
@@ -106,8 +82,15 @@ export const lastBackupQuery = queryOptions({
 })
 
 export const createBackupMutation = mutationOptions({
-  mutationFn: async (createdAt: string) => createBackup(await connect(), createdAt),
-  onSuccess: (_file, createdAt, _context, { client }) => {
+  mutationFn: async () => {
+    const now = new Date()
+    const createdAt = now.toISOString()
+    const file = await createBackup(await connect(), createdAt)
+    saveFile(file, `suitup-backup-${now.toLocaleDateString('sv')}.zip`)
+
+    return createdAt
+  },
+  onSuccess: (createdAt, _variables, _context, { client }) => {
     localStorage.setItem(LAST_BACKUP, createdAt)
 
     return client.invalidateQueries({ queryKey: lastBackupQuery.queryKey })
@@ -226,19 +209,19 @@ export async function readBackup(file: Blob): Promise<Backup | 'newer' | undefin
 /** Until version 9, every outfit was for the day. */
 function wornIn(contents: z.infer<typeof contentsSchema>): WornOutfit[] {
   if (contents.version === 1) return []
-  if (contents.version === 9) return contents.worn
+  if (contents.version === CURRENT_VERSION) return contents.worn
 
   return contents.worn.map((outfit) => ({ ...outfit, part: 'day' }))
 }
 
 async function matchesChecksums(files: ZipContents): Promise<boolean> {
   const checksums = checksumsSchema.safeParse(readJson(files, CHECKSUMS_FILE)).data
-  if (!checksums) return false
+  if (!checksums || Object.keys(checksums).length !== files.size - 1) return false
 
   const matches = Object.entries(checksums).map(async ([name, checksum]) => {
     const bytes = files.get(name)
 
-    return bytes !== undefined && (await checksumOf(bytes)) === checksum
+    return name !== CHECKSUMS_FILE && bytes !== undefined && (await checksumOf(bytes)) === checksum
   })
 
   return (await Promise.all(matches)).every(Boolean)
