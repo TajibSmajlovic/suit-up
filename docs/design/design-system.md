@@ -6,7 +6,8 @@ English terms in the [glossary](../product/glossary.md).
 
 ## Screens
 
-[Today, Adjust and History](screens/suitup.png) show the current app with mock data at 384 × 832.
+[Wardrobe, a piece as photo and drawing, Today and Adjust](screens/suitup.png) show the current app at 384 × 832,
+with some of the owner's real clothes and mock weather.
 For live states, see [the mock presets](../engineering/harness.md#real-and-mock-data).
 
 ## Character

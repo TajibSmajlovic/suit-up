@@ -6,7 +6,7 @@ shoes and accessories.
 
 [Try it locally](#try-it-locally) · [Your wardrobe](#your-own-wardrobe) · [Project guides](#project-guides)
 
-![A rainy workday in SuitUp. Today suggests a coat and umbrella, Adjust explains each choice, and History shows the outfit alongside earlier ones.](docs/design/screens/suitup.png)
+![Five SuitUp screens. A wardrobe with photos of real clothes, a burgundy blazer as a photo, the outfit for a 2° workday with that blazer under a camel coat, the same blazer as a drawing, and Adjust, which explains each choice.](docs/design/screens/suitup.png)
 
 To keep the shirt, tap it and choose **Lock**. Close the sheet and tap **Again** to find
 another outfit around the same shirt. Only **Wore it** adds an outfit to History.

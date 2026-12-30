@@ -57,6 +57,8 @@ changes.
 - **The landing of the key opens the app** (2026-12-29). The owner chose it. Before, the bow tie tied itself while the finished app
   waited, and the weather showed too early. Going straight in and the doors of a wardrobe were turned down.
 - **The photo of a piece is one tap away in its sheet** (2026-12-28). Very important to the owner: how the piece really looks.
+- **The README image shows some of the owner's real clothes** (2026-12-30). It shows that the drawings come from photos. The owner
+  allowed the photos in this one image, also when the repository becomes public.
 - **Only the short weather on Today, its place and source behind a tap** (2026-12-29). The owner wants the room for the outfit,
   and the figure grows into it. A row for each hour was turned down.
 - **Today is one screen, with everything around the figure** (2026-12-29). The owner asked for no scrolling. The weather and

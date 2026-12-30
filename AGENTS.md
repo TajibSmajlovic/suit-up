@@ -63,7 +63,8 @@ Share the exact address after each start, so the owner can follow along.
 
 - [Principles](docs/engineering/principles.md) hold for every change.
 - http://localhost:5180 holds the owner's real clothes. Work with `pnpm agent:start`, and leave that address and its server alone.
-- Photos, backups and packages of real clothes stay out of the repository, in tests too.
+- Photos, backups and packages of real clothes stay out of the repository, in tests too. The one exception is
+  [the README image](docs/decisions.md).
 - Finish with `pnpm verify`, and look at the changed screen at 384 × 832.
 - A product rule that is marked as a proposal is not decided. Build it so that it is one value to
   change, and say in your report that it is still a proposal.
