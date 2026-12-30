@@ -65,7 +65,7 @@ function accessoriesFor(changes: Partial<Situation> = {}, worn = outfit) {
   return namesOf(chooseAccessories(worn, situation, []))
 }
 
-describe('without a word from the owner', () => {
+describe('automatic accessories', () => {
   test('a striped coat gets a plain scarf, unless there is no choice or a scarf is locked', () => {
     const checked = clothes('checked scarf', {
       type: 'scarf',
@@ -328,7 +328,7 @@ describe('the belt', () => {
   })
 })
 
-test('what the owner decided is stronger than the weather', () => {
+test('manual choices override the weather', () => {
   const choices = { scarf: 'wear', bag: 'without' } as const
 
   expect(accessoriesFor({ choices })).toEqual(['scarf', 'brown belt', 'brown watch'])

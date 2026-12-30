@@ -10,7 +10,7 @@ export const OPTIONAL_SLOTS = ['middle', 'outer', ...ACCESSORY_SLOTS] as const
 
 export type OptionalSlot = (typeof OPTIONAL_SLOTS)[number]
 
-/** What the owner decided. Suit up decides about every slot that is not here. */
+/** Suit up chooses automatically for slots without an explicit choice. */
 export const choicesSchema = z.partialRecord(z.enum(OPTIONAL_SLOTS), z.enum(['wear', 'without']))
 
 export type Choices = z.infer<typeof choicesSchema>

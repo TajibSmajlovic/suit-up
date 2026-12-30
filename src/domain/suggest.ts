@@ -256,7 +256,7 @@ export function replacementsFor(slot: MainSlot, outfit: Outfit, situation: Situa
   )
 }
 
-/** The best layer for this outfit, or nothing when it is better without one or the owner wants none. */
+/** Leave the layer out when requested or when no layer improves the outfit. */
 export function layerFor(
   slot: 'middle' | 'outer',
   outfit: Outfit,

@@ -77,7 +77,7 @@ describe('Today opens', () => {
     expect(dayAt(18).outlook).toMatchObject({ coldest: 20 })
   })
 
-  test('with what the owner chose, until midnight', () => {
+  test('with the chosen day or night until midnight', () => {
     const saved = withPlan(NO_PLANS, find(dayAt(9), 'tomorrow night').plan, monday)
 
     expect(nameOf(dayAt(9, saved))).toBe('tomorrow night')

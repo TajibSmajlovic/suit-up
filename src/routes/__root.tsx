@@ -12,7 +12,7 @@ import { saveFile } from '@/lib/save-file.ts'
 
 import { ScreenError } from './-components/screen-error.tsx'
 import { SuitUp } from './-components/suit-up.tsx'
-import { loadDay } from './-hooks/use-day.ts'
+import { DayContext, loadDay, useCurrentDay } from './-hooks/use-day.ts'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: loadDay,
@@ -22,10 +22,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 })
 
 function AppShell() {
+  const day = useCurrentDay()
+
   return (
-    <Frame navigation={<BottomNav suitUp={<SuitUp />} />}>
-      <Outlet />
-    </Frame>
+    <DayContext value={day}>
+      <Frame navigation={<BottomNav suitUp={<SuitUp />} />}>
+        <Outlet />
+      </Frame>
+    </DayContext>
   )
 }
 

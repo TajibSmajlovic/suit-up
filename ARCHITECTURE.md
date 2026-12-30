@@ -19,7 +19,8 @@ flowchart TD
 
 1. [The root route](src/routes/__root.tsx) calls `loadDay` before the first screen opens. It loads
    wardrobes, items, wear history, hours outside and the saved plans. The forecast can arrive later.
-2. [useDay](src/routes/-hooks/use-day.ts) combines those queries. If the first forecast is still
+2. The app shell combines those queries once. [useDay](src/routes/-hooks/use-day.ts) shares the
+   clock, plans and history between Today, the item page and the navigation. If the first forecast is still
    pending when you tap **Suit up**, [useMakeOutfit](src/routes/-hooks/use-make-outfit.ts) waits for
    it to succeed or fail. [dayFor](src/domain/day.ts) makes a plan with its weather for each
    [day and night](docs/product/suggestions.md#day-and-night) ahead, and says which one Today shows.

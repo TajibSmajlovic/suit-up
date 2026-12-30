@@ -1,22 +1,9 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { wearByItem } from '@/domain/worn.ts'
 
-import { wornQuery } from '@/data/worn.ts'
-import { wearByItem, type WornOutfit } from '@/domain/worn.ts'
-import { dayOn, daysBetween } from '@/lib/days.ts'
-import { useNow } from '@/lib/use-now.ts'
-
-export function wearUntil(now: number, worn: readonly WornOutfit[]) {
-  const today = dayOn(now)
-
-  return worn.flatMap(({ day, part, pieces, accessories }) =>
-    day > today ? [] : [{ part, pieces, accessories, daysAgo: daysBetween(day, today) }],
-  )
-}
+import { useDay } from './use-day.ts'
 
 export function useWear() {
-  const { data: worn } = useSuspenseQuery(wornQuery)
-  const now = useNow()
-  const stats = wearByItem(wearUntil(now, worn))
+  const { history, today } = useDay()
 
-  return { worn, today: dayOn(now), stats }
+  return { today, stats: wearByItem(history) }
 }

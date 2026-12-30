@@ -29,7 +29,6 @@ const shownSchema = z.strictObject({
 
 type Shown = z.infer<typeof shownSchema>
 
-/** What Suit up suggested for one occasion, and what the owner changed about it. */
 const suggestionSchema = z.strictObject({
   pieces: pieceIdsSchema,
   /** The outfits before this one, oldest first. */
@@ -39,7 +38,7 @@ const suggestionSchema = z.strictObject({
   choices: choicesSchema,
   /** They stay when the next outfit comes. */
   locked: z.array(itemIdSchema),
-  /** Accessories that the owner put in place of the chosen ones. The next outfit gets its own. */
+  /** Manually replaced accessories apply only to this outfit. */
   picked: z.array(itemIdSchema),
 })
 
@@ -63,7 +62,7 @@ export const plansSchema = z.strictObject({
 
 export type Plans = z.infer<typeof plansSchema>
 type Suggestion = z.infer<typeof suggestionSchema>
-/** What the owner decided. It holds for the next outfit too. */
+/** Choices and locks carry over to the next outfit. */
 type Decisions = Pick<Suggestion, 'choices' | 'locked'>
 
 export const NO_PLANS: Plans = { dayOccasion: 'work', plans: [] }

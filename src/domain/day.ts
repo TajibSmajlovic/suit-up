@@ -57,7 +57,7 @@ export function dayFor({ items, saved, worn, forecast, outside, clock, now }: Kn
   const { opened } = saved
   const chosen =
     ahead.find(({ moment }) => opened?.on === clock.today && isSameMoment(moment, opened)) ??
-    // An evening is for tomorrow, unless the owner already has an outfit to go out in.
+    // After daytime hours, open tomorrow unless tonight already has an outfit.
     ahead.find(({ moment, look }) => moment.part === 'day' || look)
   if (!chosen) throw new Error('Tomorrow always has a day.')
 

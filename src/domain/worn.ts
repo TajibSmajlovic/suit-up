@@ -7,7 +7,7 @@ import { differences, pieceIdsOf, pieceIdsSchema, type Outfit, type PieceIds } f
 import type { Look } from './plan.ts'
 import { ROTATION } from './suggestion-rules.ts'
 
-/** What the owner wore. There is one for each occasion of a day and of a night, so saving another one replaces it. */
+/** One entry per date, part of the day and occasion. Saving again replaces it. */
 export const wornOutfitSchema = z.strictObject({
   ...momentSchema.shape,
   occasion: z.enum(OCCASIONS),

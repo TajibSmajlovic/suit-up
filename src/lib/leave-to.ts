@@ -21,6 +21,7 @@ export function leaveTo(
 }
 
 function stepsBackTo(pathname: string): number | undefined {
+  if (!window.navigation) return undefined
   const here = navigation.currentEntry?.index ?? 0
   const step = navigation
     .entries()

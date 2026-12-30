@@ -9,6 +9,8 @@ type Navigation = Readonly<{ from: string; to: string }>
  * @param replace puts the new screen in the page, and resolves when it is there.
  */
 export function replaceScreen(navigation: Navigation, replace: () => Promise<void>): Promise<void> {
+  if (!document.startViewTransition) return replace()
+
   const type = navigationType(navigation.from, navigation.to)
 
   markScreen('leaving', type)

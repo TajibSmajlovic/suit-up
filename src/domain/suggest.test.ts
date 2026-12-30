@@ -142,7 +142,7 @@ describe('in the rain', () => {
   })
 })
 
-/** The middle layers of many outfits, when the owner wants one and has only these. */
+/** Middle layers drawn when a layer is required and only these are available. */
 const middlesFrom = (...middles: Item[]) =>
   outfitsFor({
     items: [lightBlueShirt, beigeChinos, brownBoots, blackRaincoat, ...middles],
@@ -163,14 +163,14 @@ describe('text or a picture on the front', () => {
     expect(suggestedNames({ items, occasion: 'date' })).toContain('printed shirt')
   })
 
-  test('comes to work when there is nothing else, or when the owner locks it', () => {
+  test('comes to work when locked or when there is no alternative', () => {
     const [, , , ...others] = items
 
     expect(outfitFor({ items: [printed, ...others] }).base).toBe(printed)
     expect(outfitFor({ items, locked: idsOf(printed) }).base).toBe(printed)
   })
 
-  test('is not worth a sweater with it, when the owner wants a middle layer', () => {
+  test('avoids a printed sweater when a middle layer is required', () => {
     const printedSweater: Item = { ...burgundySweater, hasGraphic: true }
 
     expect(new Set(middlesFrom(printedSweater, navySweater))).toEqual(new Set([navySweater]))
@@ -228,7 +228,7 @@ describe('on a warm day', () => {
     )
   })
 
-  test('unless the owner wants it', () => {
+  test('unless explicitly requested', () => {
     const weather = upTo19From(18)
 
     expect(outfitFor({ items, weather, choices: { middle: 'wear' } }).middle).toBe(lightSweater)
@@ -307,7 +307,7 @@ describe('a turtleneck in the cold', () => {
     expect(tops).not.toContainEqual([turtleneck, navySweater])
   })
 
-  test('is under a sweater when the owner locks both, or has no other top', () => {
+  test('goes under a sweater if both are locked or no other top is available', () => {
     const locked = idsOf(turtleneck, navySweater)
     const others = items.filter((item) => item !== lightBlueShirt)
 
@@ -319,7 +319,7 @@ describe('a turtleneck in the cold', () => {
   })
 })
 
-describe('what the owner decided', () => {
+describe('manual choices', () => {
   test('stays: a locked item is in every outfit', () => {
     const locked = idsOf(navySweater, blackShoes)
     const first = outfitFor({ locked })

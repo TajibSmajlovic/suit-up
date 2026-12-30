@@ -2,8 +2,8 @@ import type { AccessorySlot, ItemType, MainSlot } from './item-types.ts'
 import type { Color, Occasion, WARMTHS, WATERPROOFINGS } from './item.ts'
 
 /*
- * Every number that decides what Suit up suggests. All of them are proposals until the owner has used them on
- * real clothes. What they mean together is in docs/product/suggestions.md.
+ * These weights and thresholds are proposals until tested with real clothes.
+ * See docs/product/suggestions.md for how they work together.
  */
 
 /** The most points that each part can bring. Together they are 100. */

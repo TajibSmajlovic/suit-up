@@ -99,7 +99,7 @@ type ScarfHistory = Readonly<{
 /**
  * Chooses what goes with an outfit, from head to toe. Each one sees the colors of those before it.
  *
- * @param picked Items that the owner put in place of others. They stay until the next suggestion.
+ * @param picked Manually chosen replacements, kept until the next suggestion.
  */
 export function chooseAccessories(
   outfit: Outfit,
@@ -160,7 +160,7 @@ export function accessoryOptions(
   )
 }
 
-/** Those for the occasion, or the others when the owner wants one and none is for it. */
+/** An explicit request allows a fallback outside the occasion. */
 function suitableIn(
   slot: AccessorySlot,
   outfit: Outfit,
@@ -187,7 +187,7 @@ function suitableIn(
   return preferring(suitable, isForToday)
 }
 
-/** Warm hats against the cold and caps for the sun. The other kind comes only on a day for both, or when the owner wants a hat. */
+/** A requested hat may fall back to a cap and vice versa. */
 function hatsFor(hats: readonly Item[], weather: Weather, isWanted: boolean): readonly Item[] {
   const isCold = isHatCold(weather)
   if (!isCold && !isCapDay(weather)) return hats

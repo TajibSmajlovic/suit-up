@@ -93,9 +93,9 @@ function TodayScreen() {
           <div
             className={`relative h-[clamp(0px,(800px-100dvh)*0.7,34px)] shrink-0 ${chosen.place ? '' : 'mt-4 mb-8'}`}
           >
-            <MomentPicker day={day} />
+            <MomentPicker />
           </div>
-          <Outfit day={day} onChange={savePlan} />
+          <Outfit onChange={savePlan} />
         </>
       ) : (
         <div className="pt-24">
@@ -117,14 +117,12 @@ const drawSmallItem: RenderDrawing = (item, className) => (
 const showPhoto = ({ photoId }: Item, className: string) =>
   photoId && <ItemPhoto photoId={photoId} className={className} />
 
-type OutfitProps = { day: Day; onChange: (plan: Plan) => void }
-
 /** The row below the figure is the same before and after Suit up, so the figure stays where it is. */
-function Outfit({ day, onChange }: OutfitProps) {
+function Outfit({ onChange }: { onChange: (plan: Plan) => void }) {
+  const { day, worn } = useDay()
   const { moment, plan, conditions, outlook, look } = day
   const [isChoosing, setIsChoosing] = useState(false)
   const { spin } = useSpin(look)
-  const { worn } = useWear()
   const note = look && shortNoteOn(look, outlook !== undefined)
   const previous = look && goBack(plan, look)
 

@@ -212,7 +212,7 @@ export function rate(inside: Inside, outer: Traits, demands: Demands, occasion: 
     styleCost[occasion](inside.pieces, outer) -
     lostWithOuter(inside, outer, demands)
 
-  // Clothes that the owner locked can lose more than they have, and still are an answer.
+  // A lock can force a combination whose penalties exceed its score.
   return Math.max(0, points)
 }
 

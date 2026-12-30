@@ -36,7 +36,11 @@ for the wardrobe resets its contents.
 
 ## Your own wardrobe
 
-SuitUp is an installable web app for one person. It chooses outfits with
+SuitUp is an installable web app for one person. The phone layout and offline behavior are
+tested in Chromium. Other browsers may skip screen transitions or lose the previous scroll
+position when returning to a list.
+
+SuitUp chooses outfits with
 [local rules](docs/product/suggestions.md#steps). You don't need an account or an AI service.
 Clothes, pictures and history stay in the browser. [Open-Meteo](https://open-meteo.com/) receives
 town searches and rounded coordinates for the forecast.
