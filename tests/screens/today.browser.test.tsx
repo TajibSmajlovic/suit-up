@@ -64,9 +64,9 @@ test('a locked item stays, and the others are replaced or left out', async () =>
   await app.getByRole('button', { name: 'Close' }).click()
   await expect.element(app.getByRole('button', { name: 'Brown belt Locked' })).toBeVisible()
 
-  await app.getByRole('button', { name: 'Steel watch' }).click()
+  await app.getByRole('button', { name: 'Leather watch' }).click()
   await app.getByRole('button', { name: 'Leave it out' }).click()
-  await expect.element(app.getByRole('button', { name: 'Steel watch' })).not.toBeInTheDocument()
+  await expect.element(app.getByRole('button', { name: 'Leather watch' })).not.toBeInTheDocument()
 
   await app.getByRole('button', { name: 'Adjust, 2 set by you' }).click()
   await app.getByRole('button', { name: 'Watch Your choice', pressed: false }).click()
@@ -77,7 +77,7 @@ test('a locked item stays, and the others are replaced or left out', async () =>
   await app.getByRole('button', { name: 'Unlock all' }).click()
   await app.getByRole('button', { name: 'Done' }).click()
 
-  await expect.element(app.getByRole('button', { name: 'Steel watch' })).toBeVisible()
+  await expect.element(app.getByRole('button', { name: 'Leather watch' })).toBeVisible()
   await expect.element(app.getByRole('button', { name: 'Black sunglasses' })).toBeVisible()
   await expect
     .element(app.getByRole('button', { name: 'Brown belt Locked' }))

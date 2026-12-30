@@ -49,7 +49,7 @@ const WEEK: readonly (readonly MockOutfit[])[] = [
         'Navy chinos',
         'Brown shoes',
         'Brown belt',
-        'Steel watch',
+        'Leather watch',
       ],
     },
   ],

@@ -51,8 +51,8 @@ test('the real photo of a piece is one tap away, and stays chosen for the next p
   await app.getByRole('button', { name: 'Close' }).click()
   await expect.element(app.getByRole('dialog')).not.toBeInTheDocument()
 
-  await app.getByRole('button', { name: 'Steel watch' }).click()
-  await expect.element(app.getByRole('dialog', { name: 'Steel watch' })).toBeVisible()
+  await app.getByRole('button', { name: 'Leather watch' }).click()
+  await expect.element(app.getByRole('dialog', { name: 'Leather watch' })).toBeVisible()
   await expect.element(photo).not.toBeInTheDocument()
 })
 

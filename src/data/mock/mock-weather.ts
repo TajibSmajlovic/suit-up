@@ -15,7 +15,7 @@ type Weather = {
 
 const WEATHERS = {
   rain: { coldest: 1, warmest: 7, cloudCover: 90, falling: { from: 15, to: 21, code: 61 } },
-  snow: { coldest: -7, warmest: -1, cloudCover: 95, falling: { from: 5, to: 11, code: 73 } },
+  snow: { coldest: -7, warmest: -1, cloudCover: 95, falling: { from: 0, to: 24, code: 73 } },
   cold: { coldest: -16, warmest: -6, cloudCover: 10 },
   mild: { coldest: 9, warmest: 17, cloudCover: 60 },
   heat: { coldest: 20, warmest: 37, cloudCover: 5 },

@@ -296,7 +296,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
   },
   {
     drawing: 'watch',
-    name: 'Steel watch',
+    name: 'Leather watch',
     type: 'watch',
     primaryColor: 'brown',
     pattern: 'solid',
