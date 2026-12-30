@@ -737,12 +737,13 @@ describe('layering in a winter wardrobe', () => {
     expect(score(tee, zip)).toBeGreaterThan(score(polo, piece('half-zip', 'gray', 'medium', 2)))
   })
 
-  test('a plain zip can dress up, while fleece and a hood stay casual', () => {
+  test('a plain zip can dress up, while a sporty one stays casual', () => {
     const fleece = { ...zip, zipStyle: 'sport' } as const
     for (const occasion of ['work', 'date'] as const) {
       const forToday = (middle: Item) => pointsOf({ ...plain, middle }, { weather, occasion })
       expect(forToday(zip)).toBeGreaterThan(forToday(fleece))
-      expect(forToday(zip)).toBeGreaterThan(forToday({ ...zip, name: 'Fleece' }))
+      expect(forToday({ ...zip, hasGraphic: true })).toBe(forToday(fleece))
+      expect(forToday({ ...zip, name: 'Fleece hoodie' })).toBe(forToday(zip))
     }
   })
 

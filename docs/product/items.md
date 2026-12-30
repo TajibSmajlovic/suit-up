@@ -76,11 +76,9 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
   from light, medium or warm respectively. A manual choice never changes warmth.
 - **Room for layers** describes a jacket or coat. Automatic assumes a slim fit if Fits over a blazer is No.
   Choosing Regular or Roomy can make space for a thick knit, but cannot override No for a blazer.
-- **Neckline** applies to sweaters. Automatic recognizes a V-neck or button neck from the name, including
-  “V-izrez”, “Henley” and “dugmad”. Otherwise it treats the opening as a crew neck.
-- **Zip style** applies to full-zip sweatshirts. Automatic treats a graphic, visible pattern, formality level 1
-  or a name indicating fleece or a hood as sporty. Otherwise it assumes a plain zip. A half-zip has its own type.
-
+- **Neckline** applies to sweaters. Automatic is a crew neck, so choose a V-neck or a button neck by hand.
+- **Zip style** applies to full-zip sweatshirts. Automatic treats a graphic, visible pattern or formality level 1 as sporty,
+  and everything else as plain. Choose Sporty by hand for a fleece or a hood. A half-zip has its own type.
 - **Pattern** `fine` is for tiny dots or lines that look plain from a distance. It goes with everything, as `solid` does.
 - **Text or picture on the front** exists only on tops. It means lettering, a logo larger than a small emblem, or a
   picture that people notice. Such an item stays at home for work when there is another one, and it loses points under a

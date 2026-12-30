@@ -369,6 +369,7 @@ export const MOCK_ITEMS: readonly MockItem[] = [
     drawing: 'teal-zip-sweatshirt',
     name: 'Teal fleece',
     type: 'zip-sweatshirt',
+    zipStyle: 'sport',
     primaryColor: 'teal',
     pattern: 'solid',
     material: 'synthetic',

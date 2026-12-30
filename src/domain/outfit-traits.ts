@@ -93,8 +93,8 @@ export function traitsOf(item: Item | undefined, wear?: WearByItem): Traits {
     color,
     bulk: bulk ?? (warmth && AUTO_BULK[warmth]),
     layerRoom,
-    neckline: sweaterNeck(item),
-    zipStyle: zipStyle(item),
+    neckline: necklineOf(item),
+    zipStyle: zipStyleOf(item),
     hasGraphic: item.hasGraphic === true,
     fitsOverBlazer,
     pieces: 1,
@@ -119,24 +119,16 @@ function colorBits(item: Item): Pick<Traits, 'bright' | 'muted'> {
   return { bright: strength === 'bright' ? bit : 0, muted: strength === 'muted' ? bit : 0 }
 }
 
-// Explicit choices win. For older wardrobes recognise only garment terms, never a specific item.
-function sweaterNeck(item: Item) {
-  if (item.type !== 'sweater') return undefined
-  if (item.neckline) return item.neckline
-  if (/\bhenley\b|\bdugmad|\bbutton[ -]neck\b/iu.test(item.name)) return 'buttoned'
-  if (/\bv[ -]?(?:neck|izrez)\b/iu.test(item.name)) return 'v-neck'
-  return 'crew'
+/** Most sweaters have a crew neck, so that is what one without a choice counts as. */
+function necklineOf(item: Item): Traits['neckline'] {
+  return item.type === 'sweater' ? (item.neckline ?? 'crew') : undefined
 }
 
-function zipStyle(item: Item) {
+function zipStyleOf(item: Item): Traits['zipStyle'] {
   if (item.type !== 'zip-sweatshirt') return undefined
-  if (item.zipStyle) return item.zipStyle
-  const sporty =
-    item.hasGraphic ||
-    item.formality === 1 ||
-    hasVisiblePattern(item) ||
-    /\b(?:flis|fleece|hoodie|hooded|kapuljač)/iu.test(item.name)
-  return sporty ? 'sport' : 'plain'
+  const looksSporty = item.hasGraphic || item.formality === 1 || hasVisiblePattern(item)
+
+  return item.zipStyle ?? (looksSporty ? 'sport' : 'plain')
 }
 
 /** Grows evenly while the item rests. */
