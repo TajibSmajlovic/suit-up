@@ -193,6 +193,8 @@ export const copy = {
   wardrobes: {
     title: 'Wardrobes',
     text: 'Suit up only uses the open one.',
+    /** What the first one is called until it is renamed. */
+    first: 'My wardrobe',
     switch: (name: string) => `${name}, choose another wardrobe`,
     add: 'New wardrobe',
     move: 'Move clothes',
@@ -212,8 +214,7 @@ export const copy = {
     none: 'Choose what to move',
     choose: (count: number) => `Move ${countItems(count)}`,
     where: 'Where to?',
-    moved: (count: number, to: string) =>
-      count === 1 ? `1 item is now in ${to}` : `${count} items are now in ${to}`,
+    moved: (count: number, to: string) => `${itemsAre(count)} now in ${to}`,
   },
   filters: {
     title: 'Filters',
@@ -222,11 +223,10 @@ export const copy = {
     everyOccasion: 'All',
     wearPeriod: (days: number) => `Wear in the last ${days} days`,
     wearOrder: { least: 'Least worn first', most: 'Most worn first' },
-    wearDays: (days: number) => (days === 1 ? '1 day' : `${days} days`),
     color: 'Color',
     status: 'Status',
     remove: (name: string) => `Remove the filter ${name}`,
-    show: (count: number) => (count === 1 ? 'Show 1 item' : `Show ${count} items`),
+    show: (count: number) => `Show ${countItems(count)}`,
     clear: 'Clear filters',
   },
   item: {
@@ -321,7 +321,7 @@ export const copy = {
   neckline: { crew: 'Crew neck', 'v-neck': 'V-neck', buttoned: 'Button neck' },
   zipStyle: { plain: 'Plain', sport: 'Sporty' },
   layerRoom: { slim: 'Slim', regular: 'Regular', roomy: 'Roomy' },
-  /** Only where the right answer cannot be guessed from the name and the values. */
+  /** Only where the values of the item do not already give the right answer. */
   automaticLayer: 'Automatic',
   propertyTexts: {
     bulk: 'How much space it takes up under another layer.',
@@ -435,9 +435,7 @@ export const copy = {
     waiting: {
       title: 'Your review isn’t finished',
       text: (count: number) =>
-        count === 1
-          ? '1 item from the package isn’t saved yet.'
-          : `${count} items from the package aren’t saved yet.`,
+        `${countItems(count)} from the package ${count === 1 ? 'isn’t' : 'aren’t'} saved yet.`,
       open: 'Continue the review',
       choose: 'Import another package',
     },
@@ -467,7 +465,7 @@ export const copy = {
     takeAll: 'Use all from the package',
     noGraphic: 'No text or picture on the front',
     save: (count: number) => `Save ${countItems(count)}`,
-    saved: (count: number) => (count === 1 ? '1 item is saved' : `${count} items are saved`),
+    saved: (count: number) => `${itemsAre(count)} saved`,
     done: {
       title: 'The review is finished',
       action: 'Go to the wardrobe',
@@ -503,7 +501,7 @@ export const copy = {
     open: (occasion: string, isNight: boolean, items: readonly string[]) =>
       `${occasion}${isNight ? ' at night' : ''}: ${joinWords(items)}`,
     deleted: (count: number) =>
-      count === 1 ? '1 item has been deleted since.' : `${count} items have been deleted since.`,
+      `${countItems(count)} ${count === 1 ? 'has' : 'have'} been deleted since.`,
     wornOn: (day: string, isNight: boolean) => `Worn ${day}${isNight ? ' at night' : ''}`,
     remove: 'Remove from history',
     removed: 'Removed from history',
@@ -532,11 +530,8 @@ export const copy = {
       'This backup is from a newer SuitUp. Close the app fully and open it again to update it, then try once more. Nothing has changed.',
     lostPicture: (name: string) =>
       `“${name}” has lost its picture, so the backup wasn’t saved. Give it a new one and try again.`,
-    restored: (count: number) => {
-      if (count === 0) return 'Wardrobes and history restored'
-
-      return count === 1 ? '1 item is back' : `${count} items are back`
-    },
+    restored: (count: number) =>
+      count === 0 ? 'Wardrobes and history restored' : `${itemsAre(count)} back`,
     replace: {
       title: 'Replace all wardrobes?',
       /** Without the first number when the clothes on the phone cannot be read. */
@@ -569,6 +564,8 @@ export const joinFacts = (facts: readonly (string | false | undefined)[]): strin
 export const pageTitle = (screen: string): string => `${screen} · ${copy.appName}`
 
 const countItems = (count: number) => (count === 1 ? '1 item' : `${count} items`)
+
+const itemsAre = (count: number) => `${countItems(count)} ${count === 1 ? 'is' : 'are'}`
 
 /** `Work, going out and casual wear` */
 function joinWords(words: readonly string[], last: 'and' | 'or' = 'and'): string {

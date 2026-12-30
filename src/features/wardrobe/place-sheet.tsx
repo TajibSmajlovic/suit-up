@@ -7,6 +7,8 @@ import { findThisPlace, placesQuery, type FoundPlace } from '@/data/places.ts'
 import type { Place } from '@/domain/place.ts'
 import { copy } from '@/lib/copy.ts'
 
+const NOTE = 'mt-4 block text-pretty'
+
 type PlaceSheetProps = {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
@@ -89,7 +91,7 @@ function ThisPlace({ onChoose }: Pick<PlaceSheetProps, 'onChoose'>) {
       >
         {state === 'asking' ? copy.places.asking : copy.places.here}
       </Button>
-      {state === 'refused' && <Note>{copy.places.refused}</Note>}
+      {state === 'refused' && <Problem>{copy.places.refused}</Problem>}
     </>
   )
 }
@@ -102,7 +104,7 @@ function Results({ name, onChoose }: ResultsProps) {
   if (isError) {
     return (
       <>
-        <Note>{copy.places.failed}</Note>
+        <Problem>{copy.places.failed}</Problem>
         <Button variant="secondary" onClick={() => void refetch()} className="mt-3">
           {copy.error.action}
         </Button>
@@ -137,8 +139,12 @@ function Result({ place, region, onChoose }: FoundPlace & Pick<PlaceSheetProps, 
 }
 
 function Note({ children }: { children: ReactNode }) {
+  return <output className={NOTE}>{children}</output>
+}
+
+function Problem({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="mt-4 text-pretty">
+    <p role="alert" className={NOTE}>
       {children}
     </p>
   )

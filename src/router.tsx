@@ -7,8 +7,7 @@ import {
 } from '@tanstack/react-router'
 
 import { showToast } from '@/components/ui/toaster.tsx'
-import { BrokenBackupError } from '@/data/backup.ts'
-import { LostPictureError } from '@/data/items.ts'
+import { BrokenBackupError, LostPictureError } from '@/data/backup.ts'
 import { copy } from '@/lib/copy.ts'
 import { replaceScreen } from '@/lib/replace-screen.ts'
 

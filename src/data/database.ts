@@ -3,6 +3,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { wardrobeIdSchema, type Item } from '@/domain/item.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
 import type { WornOutfit } from '@/domain/worn.ts'
+import { copy } from '@/lib/copy.ts'
 
 /** `pnpm dev:mock` shows made-up clothes. A production build never does. */
 export const IS_MOCK = import.meta.env.DEV && import.meta.env.MODE === 'mock'
@@ -13,9 +14,6 @@ const DATABASE_NAME = IS_MOCK ? MOCK_DATABASE_NAME : 'suitup'
 
 /** Raise this together with a new step in `upgrade`. See docs/engineering/data-safety.md. */
 const DATABASE_VERSION = 3
-
-/** Only its first name. It can be renamed as any other. */
-const FIRST_WARDROBE = 'My wardrobe'
 
 interface AppSchema extends DBSchema {
   /** Readers still parse with `itemSchema`: an older app version may have written the record. */
@@ -52,7 +50,7 @@ export async function openDatabase(name: string, onClosed?: () => void): Promise
 
         const wardrobes = upgrading.createObjectStore('wardrobes', { keyPath: 'id' })
         const id = wardrobeIdSchema.parse(crypto.randomUUID())
-        void wardrobes.add({ id, name: FIRST_WARDROBE })
+        void wardrobes.add({ id, name: copy.wardrobes.first })
       }
       if (oldVersion < 2) upgrading.createObjectStore('worn', { keyPath: ['day', 'occasion'] })
       if (oldVersion < 3) {

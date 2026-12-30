@@ -6,7 +6,7 @@ import type { PastOutfit } from '@/domain/worn.ts'
 import { copy } from '@/lib/copy.ts'
 import { namePastDay } from '@/lib/days.ts'
 
-import type { RenderItem } from './history-list.tsx'
+import type { RenderDrawing } from './history-list.tsx'
 
 type PastOutfitSheetProps = {
   /** It stays while the sheet closes, so that the sheet does not empty before it is gone. */
@@ -14,7 +14,7 @@ type PastOutfitSheetProps = {
   today: string
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
-  drawing: RenderItem
+  drawing: RenderDrawing
   onRemove: () => void
 }
 

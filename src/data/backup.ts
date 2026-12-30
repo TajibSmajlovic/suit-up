@@ -2,13 +2,13 @@ import { mutationOptions, queryOptions } from '@tanstack/react-query'
 import { strToU8, zipSync } from 'fflate'
 import * as z from 'zod'
 
-import { imageIdSchema, imageIdsOf, itemSchema, type ImageId } from '@/domain/item.ts'
+import { imageIdSchema, imageIdsOf, itemSchema, type ImageId, type Item } from '@/domain/item.ts'
 import { wardrobesSchema } from '@/domain/wardrobe.ts'
 import { wornOutfitSchema, type WornOutfit } from '@/domain/worn.ts'
 import { saveFile } from '@/lib/save-file.ts'
 
 import { connect, type AppDatabase } from './database.ts'
-import { LostPictureError, readItems, refreshImages, type Pictures } from './items.ts'
+import { readItems, refreshImages, type Pictures } from './items.ts'
 import { askToKeepData } from './kept-data.ts'
 import { readWardrobes, refreshAll } from './wardrobes.ts'
 import { readWorn, refreshWorn } from './worn.ts'
@@ -118,6 +118,15 @@ export const restoreBackupMutation = mutationOptions({
 /** It was made, but it could not be restored. */
 export class BrokenBackupError extends Error {}
 
+export class LostPictureError extends Error {
+  readonly itemName: string
+
+  constructor({ id, name }: Item) {
+    super(`A picture of item ${id} is missing from the database.`)
+    this.itemName = name
+  }
+}
+
 export async function createBackup(database: AppDatabase, createdAt: string): Promise<Blob> {
   const [items, wardrobes, worn] = await Promise.all([
     readItems(database),
@@ -150,7 +159,7 @@ export async function createBackup(database: AppDatabase, createdAt: string): Pr
 
   // Pictures are compressed already, so the zip only holds them together.
   const file = new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' })
-  // Now there is still something to make another one from.
+  // Read back while the clothes are still here, so that a broken backup can be made again.
   if (!(await readBackup(file))) throw new BrokenBackupError('The backup cannot be read back.')
 
   return file

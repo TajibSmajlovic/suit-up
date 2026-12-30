@@ -10,7 +10,7 @@ import { deleteWornMutation, saveWornMutation, wornQuery } from '@/data/worn.ts'
 import { forgottenOn } from '@/domain/plan.ts'
 import { pastDays, type PastOutfit } from '@/domain/worn.ts'
 import { ForgottenOutfit } from '@/features/history/forgotten-outfit.tsx'
-import { HistoryList, type RenderItem } from '@/features/history/history-list.tsx'
+import { HistoryList, type RenderDrawing } from '@/features/history/history-list.tsx'
 import { PastOutfitSheet } from '@/features/history/past-outfit-sheet.tsx'
 import { FadedClothes } from '@/features/wardrobe/empty-wardrobe.tsx'
 import { ItemDrawing } from '@/features/wardrobe/item-picture.tsx'
@@ -69,7 +69,9 @@ function HistoryScreen() {
   )
 }
 
-const drawItem: RenderItem = (item, className) => <ItemDrawing item={item} className={className} />
+const drawItem: RenderDrawing = (item, className) => (
+  <ItemDrawing item={item} className={className} />
+)
 
 function History({ days }: { days: ReturnType<typeof pastDays> }) {
   const [opened, setOpened] = useState<PastOutfit>()

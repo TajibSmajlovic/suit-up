@@ -7,12 +7,12 @@ import { copy } from '@/lib/copy.ts'
 import { namePastDay } from '@/lib/days.ts'
 
 /** The route gives the drawing, because the wardrobe owns it. */
-export type RenderItem = (item: Item, className: string) => ReactNode
+export type RenderDrawing = (item: Item, className: string) => ReactNode
 
 type HistoryListProps = {
   days: readonly PastDay[]
   today: string
-  drawing: RenderItem
+  drawing: RenderDrawing
   onPress: (outfit: PastOutfit) => void
 }
 
@@ -39,7 +39,7 @@ export function HistoryList({ days, today, drawing, onPress }: HistoryListProps)
   ))
 }
 
-type OutfitCardProps = { outfit: PastOutfit; drawing: RenderItem; onPress: () => void }
+type OutfitCardProps = { outfit: PastOutfit; drawing: RenderDrawing; onPress: () => void }
 
 function OutfitCard({ outfit, drawing, onPress }: OutfitCardProps) {
   const { worn, pieces, accessories, deleted } = outfit

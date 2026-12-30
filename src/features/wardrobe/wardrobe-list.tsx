@@ -35,7 +35,7 @@ export function WardrobeList({
           <Tile item={item} section={section} />
           {sort && (
             <span className="text-muted-foreground">
-              {copy.filters.wearDays(sort.stats.get(item.id)?.recent ?? 0)}
+              {copy.item.days(sort.stats.get(item.id)?.recent ?? 0)}
             </span>
           )}
         </Link>

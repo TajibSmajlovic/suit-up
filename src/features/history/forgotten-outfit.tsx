@@ -2,11 +2,11 @@ import { Button } from '@/components/ui/button.tsx'
 import type { PastOutfit } from '@/domain/worn.ts'
 import { copy } from '@/lib/copy.ts'
 
-import type { RenderItem } from './history-list.tsx'
+import type { RenderDrawing } from './history-list.tsx'
 
 type ForgottenOutfitProps = {
   outfit: PastOutfit
-  drawing: RenderItem
+  drawing: RenderDrawing
   onAnswer: (wasWorn: boolean) => void
 }
 
