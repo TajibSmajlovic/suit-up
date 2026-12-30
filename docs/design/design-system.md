@@ -7,7 +7,7 @@ Use [the running app](../../README.md#try-it-locally) for built screens and
 ## Screens
 
 [Wardrobe, a piece as photo and drawing, Today and Adjust](screens/suitup.png) show the current app at 384 × 832,
-with some real clothes and mock weather.
+with some real clothes and mock weather. [Suit up](screens/suit-up.webp) shows the motion with mock clothes.
 For live states, see [the mock presets](../engineering/harness.md#real-and-mock-data).
 
 ## Character

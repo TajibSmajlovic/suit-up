@@ -8,6 +8,12 @@ shoes and accessories.
 
 ![Five SuitUp screens. A wardrobe with photos of real clothes, a burgundy blazer as a photo, the outfit for a 2° workday with that blazer under a camel coat, the same blazer as a drawing, and Adjust, which explains each choice.](docs/design/screens/suitup.png)
 
+**Suit up** spins the rails, and the outfit they stop on dresses the figure. **Again** finds another one.
+
+<p align="center">
+  <img src="docs/design/screens/suit-up.webp" width="300" alt="A recording with sample clothes. A tap on Suit up spins five rows of clothes. They stop one after another, and the figure puts on a coat, a blazer, a shirt, chinos and shoes, then a hat, gloves and an umbrella. A tap on Again brings another outfit.">
+</p>
+
 To keep the shirt, tap it and choose **Lock**. Close the sheet and tap **Again** to find
 another outfit around the same shirt. Only **Wore it** adds an outfit to History.
 
