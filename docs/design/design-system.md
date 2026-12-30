@@ -1,9 +1,13 @@
 # Design system
 
-The owner chose direction G1. `src/app.css` is the source for values, and this page holds the rules that it does not show. The
-drawn screens are the source for a screen that is not built yet. For the others the app is, because it has moved on: the
-drawings still have a gray sentence below every title, "Yes, it is cold" in Adjust and a list of types without groups.
-They are in Bosnian; the app is in English with words from the [glossary](../product/glossary.md).
+Use [the running app](../../README.md#try-it-locally) for built screens and
+[the theme](../../src/app.css) for exact values. The app uses the G1 design direction and the
+English terms in the [glossary](../product/glossary.md).
+
+## Screens
+
+[Today, Adjust and History](screens/suitup.png) show the current app with mock data at 384 × 832.
+For live states, see [the mock presets](../engineering/harness.md#real-and-mock-data).
 
 ## Character
 
@@ -65,7 +69,8 @@ Every text answers a question that the rest of the screen leaves open.
 
 The app moves as an Android app does. The values are in `src/motion.css`.
 
-Changing the screen needs no work: `src/router.tsx` animates every navigation by its addresses.
+[The router](../../src/router.tsx) chooses the transition from the two paths.
+[Navigation type](../../src/lib/navigation-type.ts) also decides which tab stays selected.
 
 | Navigation                                            | Motion                                                                  |
 | ----------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -73,7 +78,7 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
 | Into a screen that lies on another, as Settings       | It slides in from the right, with the times and curve of Android        |
 | Out of it, with Back or its own link                  | The same in reverse                                                     |
 | After a Back gesture that Android has animated itself | Nothing more                                                            |
-| Into an item and out of it                            | The same slide, while its drawing grows into the page or shrinks back   |
+| Between the Wardrobe list and an item                 | The same slide, while its drawing grows into the page or shrinks back   |
 
 `/wardrobe/42` lies on `/wardrobe` by its address. A screen outside the other tabs lies on Today.
 The tab beneath the screen stays selected in the bottom navigation.
@@ -88,9 +93,10 @@ The tab beneath the screen stays selected in the bottom navigation.
   stay still. It takes less than 300 ms with ease-out, on `transform`, `scale`, `translate` and `opacity`
   only.
 - With reduced motion, a fade replaces every movement.
-- A drawing grows when it has `data-grows` with the id of its item, and that id is in one of the two
-  addresses. `src/lib/replace-screen.ts` names it only for that navigation, because two equal names on a
-  screen cancel the animation.
+- On a slide, [replaceScreen](../../src/lib/replace-screen.ts) matches a drawing's `data-grows`
+  to an item ID in either path. It skips this step when switching tabs. Opening an item from
+  Today or History switches to Wardrobe, while [Back](../product/overview.md#going-back)
+  remembers which screen opened it.
 
 Two motions are outside these rules: Suit up and the opening of the app. They share the key, its bow tie and one curve,
 `--ease-sheet`.
@@ -165,8 +171,10 @@ causes the next one. `index.html` draws the key before anything else has loaded,
 
 ## Asking and answering
 
-- **A choice** opens a sheet from the bottom: `src/components/ui/sheet.tsx`. One value closes it at once, and
-  several values have "Done". A swipe down, Back, Escape and a tap beside it close it.
+- **A choice** usually opens a [bottom sheet](../../src/components/ui/sheet.tsx). One value closes
+  it at once. Several values have **Done**. The ×, a swipe down, Back, Escape or a tap beside it
+  dismisses the sheet. [Hours outside](../../src/features/weather/hours-section.tsx) uses the
+  phone's own picker.
 - **A detail that is seldom needed**, such as the source of the weather, opens in a small card at the place of the tap:
   `src/components/ui/popover.tsx`. A small arrow shows that it is there.
 - **The result of an action** that is not visible by itself is a toast: `showToast`. It holds at most one
@@ -175,11 +183,10 @@ causes the next one. `index.html` draws the key before anything else has loaded,
 - **One of a few values that change often**, such as the occasion, is a slider with a stop for each. Every stop also takes a
   tap.
 - **The main action of a long screen** stays above the navigation: `BottomActions`.
-- **A way back** uses `BackLink` with the destination at the top left. When an icon at the top right
-  opens a screen, put the Back arrow in its place beside the title. It stays under the finger as the screen
-  slides in. Both forms stay at the top as the page scrolls. They use the browser history when they can,
-  so the list keeps its filters and its place.
-  The × dismisses a sheet.
+- **A way back** uses [BackLink](../../src/components/back-link.tsx). Put the named destination
+  at the top left. When an icon at the top right opens the screen, put a ← in its place beside the
+  title. Keep the target under the finger during the slide and at the top during scrolling.
+  [leaveTo](../../src/lib/leave-to.ts) uses browser history when possible to preserve filters and scroll position.
 
 ## States to design and check
 

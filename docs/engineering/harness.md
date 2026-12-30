@@ -1,20 +1,18 @@
 # The harness
 
-The harness is everything that lets an agent build a feature from a short prompt and prove that it works:
-the map, the checks, the running app and the plans. Read this when you change one of those parts.
+Start with the [project guide](../../AGENTS.md) for a task or the [README](../../README.md#try-it-locally)
+for a new checkout. This page explains how to maintain the checks, reproduce a screen and keep
+the documentation in sync.
 
-| Part           | Where                                                                                       | What proves it                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Map            | `AGENTS.md`, at most 120 lines, with links to everything else                               | `pnpm docs:check`                                                                                                 |
-| Knowledge      | `docs/`, each fact in one place                                                             | `pnpm docs:check` finds dead links, dead paths, unknown commands and documents nobody links                       |
-| Boundaries     | `tools/lint/architecture.ts`, `.oxlintrc.json`                                              | `tests/architecture/architecture.test.ts`                                                                         |
-| Design tokens  | `tools/lint/design-tokens.ts`                                                               | `tests/theme/design-tokens.test.ts`                                                                               |
-| Fast checks    | `scripts/verify.ts`, in parallel, every problem in one run                                  | `pnpm check`                                                                                                      |
-| Pull requests  | `.github/workflows/ci.yml`, the same checks in three parts at once                          | `CI passed` on the pull request                                                                                   |
-| Running app    | `scripts/agent.ts`: a port of its own per checkout, mock clothes, browser errors in the log | `pnpm agent:start`                                                                                                |
-| Mock data      | `src/data/mock/`, shown by `pnpm dev:mock`                                                  | its tests: every item type, never in the real wardrobe, never in a production build                               |
-| Procedures     | `.agents/skills/`. `.claude/skills` is one link to that folder, so nothing is written twice | `pnpm docs:check` reads them too                                                                                  |
-| Plans and debt | `docs/plans/`                                                                               | `pnpm agent:gc` reports old plans and a server left running, and changes nothing. `pnpm unused` finds unused code |
+| Task                                       | Source                                                                                    | Check                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Update the guide, docs or project skills   | [Documentation checks](../../scripts/lib/docs.ts)                                         | `pnpm docs:check`                                 |
+| Change import boundaries or file placement | [Architecture rules](../../tools/lint/architecture.ts)                                    | `tests/architecture/architecture.test.ts`         |
+| Change design tokens                       | [Token rules](../../tools/lint/design-tokens.ts)                                          | `tests/theme/design-tokens.test.ts`               |
+| Change a check                             | [Local runner](../../scripts/verify.ts) and [CI workflow](../../.github/workflows/ci.yml) | `pnpm check` and `pnpm verify`                    |
+| Reproduce a screen with mock clothes       | [Agent server](../../scripts/agent.ts)                                                    | `pnpm agent:start` and `pnpm agent:logs`          |
+| Look for stale plans or a running server   | [Cleanup report](../../scripts/agent-gc.ts)                                               | `pnpm agent:gc` reports without deleting anything |
+| Check for unused code or private files     | [Project scripts](../../package.json)                                                     | `pnpm unused` and `pnpm private:check`            |
 
 ## When you change it
 
@@ -29,7 +27,14 @@ the map, the checks, the running app and the plans. Read this when you change on
 
 ## How to write the documents
 
-The reader is an agent who has never seen the project and has one task.
+The [README](../../README.md) should let someone try the app without reading the code.
+[AGENTS.md](../../AGENTS.md) maps engineering tasks to the relevant guide. Keep it within 120 lines.
+Project skills live in `.agents/skills/`. The `.claude/skills` symlink points there.
+
+`pnpm docs:check` checks root Markdown files, pages under `docs/` and project skills. It checks
+relative links, heading targets, known commands, paths in backticks and reachability from
+`AGENTS.md`. Review the rendered result and try the instructions too. The check cannot tell
+whether the app still behaves as described.
 
 - **Each fact has one place.** The others link to it. A number that the code has as a named value stays in the code, and the
   document names it.
@@ -42,36 +47,49 @@ The reader is an agent who has never seen the project and has one task.
 
 ## Pull requests
 
-CI runs `pnpm verify` in three parts, on a machine each: `code`, `screens` and `production`. A new step goes into one of
-them in `scripts/verify.ts`, so it runs here and there. More parts would not be faster: each one installs everything first.
+The [CI workflow](../../.github/workflows/ci.yml) runs on pull requests and pushes to `master`.
+It splits `pnpm verify` across three jobs. Add new checks to the matching group in
+[scripts/verify.ts](../../scripts/verify.ts) so local and CI runs agree. Each job checks the generated route tree first.
 
-- `CI passed` is the only check that GitHub requires. It passes when every part does.
-- The repository needs a ruleset for `master`: changes come in only through a pull request that is up to date with `master`
-  and has `CI passed`, and nobody can bypass it. It asks for no approval, because an agent works with the owner's account and GitHub lets nobody
-  approve their own pull request. The owner merges.
-- A failed part keeps its screenshots and traces for 7 days, at the bottom of the run's page.
-- CI runs the checks as the pull request leaves them, so a weakened check passes too. That is why the template asks for
-  changes to the checks.
-- The repository is public, and CI looks only after a push. `.gitignore` therefore keeps out every picture and zip that it
-  does not name, and `scripts/check-private.ts` finds one that was added by force.
+| Job          | Runs                                                                     |
+| ------------ | ------------------------------------------------------------------------ |
+| `code`       | Formatting, lint, types, unused code, docs, private files and Node tests |
+| `screens`    | Vitest browser tests in Chromium                                         |
+| `production` | Production build followed by Playwright tests, including offline use     |
+
+- The workflow reports `CI passed` when all three jobs pass. A failed screens or production job
+  uploads available test artifacts for seven days.
+- The intended ruleset for `master` requires an up-to-date pull request and `CI passed`, with no
+  bypass. The owner merges. No separate approval is required because the author cannot approve their
+  own pull request.
+- Each pull request runs its own version of the checks. Explain any change to them in the
+  [pull request template](../../.github/pull_request_template.md) so a reviewer can tell what passed.
+- Keep private files out before a push. [The ignore list](../../.gitignore) names the permitted
+  pictures and archives. [The private file check](../../scripts/check-private.ts) flags tracked
+  files that match ignore rules.
 
 ## Real and mock data
 
-`pnpm dev` shows real data and `pnpm dev:mock` shows made-up data. `IS_MOCK` in `src/data/database.ts` is the
-only switch, and only `src/data/`, `src/main.tsx` and the "Mock data" label read it. Screens and features never
-know which one they show.
+Use `pnpm agent:start` for an isolated port per checkout, or [the README demo](../../README.md#try-it-locally)
+for a fixed mock address. Both use `IS_MOCK` in [database.ts](../../src/data/database.ts).
+Leave the [personal wardrobe](data-safety.md#where-the-real-clothes-are) to the owner.
 
-When a feature reads something from outside, give it a mock in `src/data/mock/` in the
-same change. Mock mode then works without a network and reaches the states that are rare for real.
+Append a preset to the printed address. The first visit in a fresh tab starts with `full` and
+`rain` unless you specify otherwise. Reloading the tab keeps edits. Changing the wardrobe preset
+rebuilds the sample database at that origin. For independent sessions use separate browser contexts.
 
-The forecast is the example: `src/data/mock/mock-weather.ts` answers in place of Open-Meteo, so the code that reads the
-answer runs in mock mode and in the tests too. `?weather=` takes `rain`, `snow`, `cold`, `mild`, `heat`, `failed`
-(there was never a forecast) and `outdated` (only yesterday's).
+| Parameter   | Presets                                                                                                                     | Source                                                |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `?mock=`    | `full` for sample clothes, `empty` for a new wardrobe, `many` for a long list, `photos` for pieces without figure placement | [Mock wardrobe](../../src/data/mock/mock-wardrobe.ts) |
+| `?weather=` | `rain`, `snow`, `cold`, `mild`, `heat`, `failed` for no forecast, `outdated` for a stale forecast and a failed refresh      | [Mock weather](../../src/data/mock/mock-weather.ts)   |
 
-The mock clothes come with eight weeks of history, up to yesterday: `src/data/mock/mock-history.ts`.
+For example, `/?mock=photos&weather=mild` shows the rails after **Suit up**. Nonempty presets
+include [eight weeks of wear](../../src/data/mock/mock-history.ts). Tap **Mock data** to
+[try an import](../product/import.md).
 
-A tap on the "Mock data" label saves a package with every case that an import can meet. Import it on Add as a real
-one: with `?mock=full` most of it is already there, and with `?mock=empty` all of it is new.
+When a feature reads from outside, add its mock in `src/data/mock/` in the same change.
+Mock weather answers in place of Open-Meteo so the real response parser still runs. Keep
+mock-specific behavior out of features.
 
 ## Reviewing outfits
 

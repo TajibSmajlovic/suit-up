@@ -1,50 +1,61 @@
 # Product overview
 
-In the morning the owner opens the phone in front of the wardrobe and decides what to wear in under half a
-minute. SuitUp knows the clothes, the weather for the hours outside and the occasion, and shows one
-outfit with the reason for it.
+The morning goal is to decide what to wear in under half a minute. SuitUp suggests one outfit
+from the open wardrobe for the occasion and the hours outside. It explains the choice and lets
+you keep the pieces you like.
 
-The app is for one person. It has no account and no AI inside.
-
-**Agreed** in these documents means that the owner said yes. **Proposal** means that it is our starting
-point, and the owner may still change it. Build a proposal so that it is one value to change.
-
-## Rules of the product
-
-| Topic                                      | Document                                        | Status                                  |
-| ------------------------------------------ | ----------------------------------------------- | --------------------------------------- |
-| Clothes, wardrobes, layers and accessories | [Items](items.md)                               | Agreed                                  |
-| How an outfit is chosen                    | [Suggestions](suggestions.md)                   | Approach agreed, numbers are a proposal |
-| Bringing clothes in from one file          | [Import](import.md)                             | Agreed                                  |
-| Turning photos into that file              | [Preparing a wardrobe](preparing-a-wardrobe.md) | Agreed                                  |
-| Drawings on the figure                     | [Avatar](avatar.md)                             | Figure approved, details are a proposal |
-| The words we use, in English and Bosnian   | [Glossary](glossary.md)                         | Working list                            |
+SuitUp runs on one person's phone. It uses [local rules](suggestions.md#steps) to choose outfits.
+[Preparing a wardrobe from photos](preparing-a-wardrobe.md) happens outside the app.
 
 ## Screens
 
-| Screen   | What it does                                                                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Today    | Weather, wardrobe, occasion (Work, Going out, Casual), the suggested outfit with the reason, the way back to the previous one, and "Wore it". Everything fits on one screen |
-| Suit up  | The middle button, on every screen. It leads to the suggestion, "Again" makes the next one, and "Stop" ends the spin of the clothes                                         |
-| Wardrobe | The clothes of the open wardrobe, by section, with filters and sorting by wear. Its title leads to the other wardrobes, and there clothes are moved                         |
-| Item     | Drawing, photo, when it was last worn, and the properties worth knowing at a glance. From here an outfit is made around it, or it is edited, sent to the laundry or stored  |
-| Add      | Import a package, or enter one item by hand                                                                                                                                 |
-| History  | What was worn and when                                                                                                                                                      |
-| Settings | The hours usually spent outside, and backup                                                                                                                                 |
+| Screen   | What you can do                                                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Today    | Pick Work, Going out or Casual. Tap the weather for the forecast, hours outside and wardrobe.                                                         |
+| Wardrobe | Browse by section, [filter or sort by wear](items.md#filters), and tap the wardrobe name to switch wardrobes or move clothes.                         |
+| Item     | Check the photo, properties and last wear. Edit the item, change its status or [build an outfit around it](suggestions.md#an-outfit-around-one-item). |
+| Add      | [Import a package](import.md#the-flow) or [enter an item by hand](items.md#entering-by-hand).                                                         |
+| History  | See [what you wore](suggestions.md#history) on each day, open an item or remove an outfit.                                                            |
+| Settings | Set the usual hours outside and [save or restore a backup](../engineering/data-safety.md#backup).                                                     |
 
-On Today, a tap on an item opens a sheet with Lock, Replace and "Leave it out". "Adjust" below the outfit shows what was decided about
-layers and accessories, and why. The outfit stands on the [figure](avatar.md) when every
-piece has a real drawing, and otherwise on [rails](../design/design-system.md#motion) from head to toe.
+### Choosing an outfit
 
-The [weather and the occasion](suggestions.md#one-day) stand around the figure, and Settings is always in the top right
-corner. On Settings and Filters, the Back arrow takes the place of the icon that opened the screen.
-Today stays selected in Settings. Settings saves changes as you make them. Going back from Filters leaves
-the wardrobe as it was.
+The middle button, **Suit up**, opens Today. It makes a suggestion if the occasion has none yet.
+On Today, **Again** asks for another outfit. **Stop** ends the spin early. **Previous** brings back
+an [earlier outfit](suggestions.md#the-previous-outfit).
 
-Back stays in reach while scrolling. From an item it returns to the screen that opened it, even after
-editing the item. An item opened directly or just added by hand leads back to Wardrobe.
+- Tap a piece to **Lock** or **Replace** it. Optional layers and accessories also offer **Leave it out**.
+- Open **Adjust** to see why SuitUp added or left out a layer or accessory and change that choice.
+- Tap **Wore it** to save today's outfit to History. Tomorrow's outfit can be recorded once the day arrives.
+
+The [figure](avatar.md) wears the outfit when every main piece has a drawing with a place on it.
+Otherwise the pieces stay on [rails](avatar.md#when-a-drawing-is-missing). An accessory without a
+place appears separately.
+
+### Going back
+
+The Back arrow takes the place of the icon that opened Settings or Filters. It stays in reach as
+you scroll. Today stays selected in Settings, where changes take effect immediately. Wardrobe stays
+selected in Filters, where Back discards pending changes.
+
+From an item, Back returns to Today, History or Wardrobe, whichever opened it. Editing the item
+preserves that destination. An item opened directly or added by hand leads back to Wardrobe.
+
+## Rules of the product
+
+**Agreed** means the owner approved the rule. A **proposal** is a starting point that may change.
+Keep each proposed value easy to change.
+
+| Topic                                      | Document                                        | Status                                                        |
+| ------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------- |
+| Clothes, wardrobes, layers and accessories | [Items](items.md)                               | Agreed                                                        |
+| Choosing an outfit                         | [Suggestions](suggestions.md)                   | Approach agreed. Weights and marked behaviors are proposals.  |
+| Bringing clothes in from one file          | [Import](import.md)                             | Agreed                                                        |
+| Turning photos into that file              | [Preparing a wardrobe](preparing-a-wardrobe.md) | Agreed                                                        |
+| Drawings on the figure                     | [Avatar](avatar.md)                             | Figure approved. Layering and missing drawings are proposals. |
+| English and Bosnian terms                  | [Glossary](glossary.md)                         | Working list                                                  |
 
 ## Not in the first version
 
-Age of clothes, advice on arranging the wardrobe, packing for a trip,
-sharing with other people, generating drawings through an API, and a server.
+Clothing age, advice on arranging the wardrobe, packing for a trip, sharing with other people,
+generating drawings through an API and running a backend are outside the [version 1 plan](../plans/active/v1.md).

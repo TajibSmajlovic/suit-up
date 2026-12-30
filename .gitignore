@@ -19,6 +19,7 @@ playwright-report/
 *.png
 *.webp
 *.zip
+!/docs/design/screens/suitup.png
 !/public/icon-192.png
 !/public/icon-512.png
 !/src/data/old-backups/version-*.zip

@@ -1,66 +1,59 @@
 # Architecture
 
-SuitUp is a static web app. The browser downloads it once, a service worker keeps it for offline use,
-and all data stays in IndexedDB on the phone.
+SuitUp is a static React app. TanStack Router loads screens, TanStack Query shares data between
+them, and the browser runs the [outfit rules](docs/product/suggestions.md). The production build
+uses a service worker to cache the app for offline use. The only external services the app calls
+are Open-Meteo's town search and forecast.
+
+## From Suit up to History
 
 ```mermaid
 flowchart TD
-  routes["routes: screens"] --> features
-  routes --> data
-  features["features: capabilities"] --> components
-  features --> data["data: queries and writes"]
-  data --> domain["domain: pure rules and schemas"]
-  features --> domain
-  data --> idb[("IndexedDB")]
-  data --> weather["Open-Meteo"]
+  wardrobe["Open wardrobe and wear history"] --> day["Plan for the hours outside"]
+  weather["Forecast or dry-day estimate"] --> day
+  day --> choose["Choose an outfit for the occasion"]
+  choose --> today["Show it on Today"]
+  today -->|Again| choose
+  today -->|Wore it| worn[("History by day and occasion")]
 ```
 
-Dependencies point down only. [Boundaries](docs/engineering/boundaries.md) has the exact rules.
+1. [The root route](src/routes/__root.tsx) calls `loadDay` before the first screen opens. It loads
+   wardrobes, items, wear history, hours outside and the saved plan. The forecast can arrive later.
+2. [useDay](src/routes/-hooks/use-day.ts) combines those queries. If the first forecast is still
+   pending when you tap **Suit up**, [useMakeOutfit](src/routes/-hooks/use-make-outfit.ts) waits for
+   it to succeed or fail. [dayFor](src/domain/day.ts) supplies the fallback when there's no forecast.
+3. [Suit up](src/routes/-components/suit-up.tsx) passes a random number into the
+   [plan](src/domain/plan.ts). [The suggestion code](src/domain/suggest.ts) scores combinations and
+   draws from the best candidates. The same inputs reproduce a choice in a test.
+4. [Today](src/routes/index.tsx) shows the result on the [figure](docs/product/avatar.md) or on
+   rails. **Again** updates the plan. [Wore it](src/features/outfit/wear-button.tsx) writes the
+   outfit to [History](src/data/worn.ts).
 
-## How a screen gets its data
+## Where state lives
 
-1. A `loader` asks TanStack Query for the data, so the screen opens complete. Suit up is on every screen, so the loader
-   of `src/routes/__root.tsx` gets the wardrobes, the items, the hours outside and the plan of the day. A screen that needs more has its own.
-2. The query in `src/data/` reads IndexedDB and parses the records with the schema from `src/domain/`.
-3. The screen reads the same query with `useSuspenseQuery` and gives plain values to a feature. A picture is
-   the exception: `ItemDrawing` loads its own, so a list never waits for all of them.
-4. A write goes through a function in `src/data/`, and the mutation then invalidates the query.
+| Where                             | What it remembers                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| React and TanStack Query          | Open sheets, the [package review](src/data/package.ts) and the [spin](src/data/plan.ts). Reloading clears them.                          |
+| URL                               | [Filters](src/routes/wardrobe/filters.tsx) and the [screen that opened an item](src/routes/wardrobe/$itemId/route.tsx) survive a reload. |
+| `localStorage`                    | Open wardrobe ID, hours outside, forecasts, plan and last backup date. These stay in this browser.                                       |
+| [IndexedDB](src/data/database.ts) | Wardrobes, places, items, pictures and wear history. A backup includes all four stores.                                                  |
 
-`src/routes/add/index.tsx` is the example for steps 1 to 3. `src/routes/wardrobe/move.tsx` writes.
+The `items` and `wardrobes` stores use IDs. The `images` store keeps blobs separate so a list can
+open before every picture loads. The `worn` store uses the day and occasion as a compound key.
+[Data safety](docs/engineering/data-safety.md) covers upgrades, backups and moving to a new address.
 
-Query holds what comes from the database, and two things in memory that
-several parts of the app share: the open review of a package, and the spin of the rails. The
-address holds what the back button should undo, such as filters. React state holds the rest. There is no other store.
+## Where to make a change
 
-## Entry points
+- **Startup.** [main.tsx](src/main.tsx) loads sample data in mock mode.
+  [router.tsx](src/router.tsx) creates the router and query client for both the app and screen tests.
+- **A screen.** [Add](src/routes/add/index.tsx) loads the review in its route loader and reads it
+  through a hook. [Move clothes](src/routes/wardrobe/move.tsx) calls a mutation that refreshes
+  the affected queries. Keep storage and network calls in `src/data/`.
+- **A clothing type.** Start with its slot, section and weather properties in
+  [item-types.ts](src/domain/item-types.ts). Check the [item schema](src/domain/item.ts) for
+  properties specific to the type and the [backup rules](docs/engineering/data-safety.md#backup)
+  before changing what the app accepts.
+- **A route.** Add it in `src/routes/`. Run `pnpm routes:generate` to rebuild `src/routeTree.gen.ts`.
 
-- `src/main.tsx` starts the app. Under `pnpm dev:mock` it first fills the mock wardrobe.
-- `src/router.tsx` creates the router and the query client. Tests use the same function.
-- `src/routes/__root.tsx` holds the frame: the page column and the bottom navigation.
-- `src/routes/-components/suit-up.tsx` is the middle button, and `src/routes/-hooks/use-day.ts` puts together what it and Today need.
-- `src/routeTree.gen.ts` is generated from `src/routes/`. `pnpm routes:generate` rebuilds it.
-
-## The model
-
-`src/domain/item-types.ts` has one row per clothing type: its slot in an outfit, its section in the
-wardrobe and the weather properties it must have. The schema in `src/domain/item.ts` is built from that
-table, so a belt with warmth or a coat without waterproofing cannot exist. A new type is one new row.
-
-## The suggestion
-
-`dayFor` in `src/domain/day.ts` turns the clothes, the forecast, the time and the saved plan into one `Day`. Everything
-that Today can do is a function in `src/domain/plan.ts` from one plan to the next, and `src/data/plan.ts` saves it. The
-time and the random number come from outside, so every rule is tested without a browser. What was worn comes in as
-a number of days ago, so the domain needs no calendar. The rules are in
-[Suggestions](docs/product/suggestions.md).
-
-`OutfitList` in `src/features/outfit/` shows the outfit on rails, and `reel.ts` beside it
-puts the clothes on each of them. When `dress` in `src/domain/figure.ts` can dress the whole outfit, `OutfitFigure` takes
-the middle of the rails once they have stopped.
-`src/routes/-hooks/use-spin.ts` connects the button with the rails.
-
-## Stored data
-
-The database has four stores: `items` and `wardrobes`, by id, `images`, which holds the picture files by their own id,
-and `worn`, the history, by day and occasion. Pictures are apart so that a list never loads them all. [Data safety](docs/engineering/data-safety.md)
-covers versions, updates and backup.
+[Boundaries](docs/engineering/boundaries.md) lists the allowed imports.
+[The project guide](AGENTS.md) maps the rest of the repository.

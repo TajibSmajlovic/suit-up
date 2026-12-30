@@ -32,7 +32,7 @@ From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat,
 - Under a sweater, a blazer, a jacket or a coat, the sleeves and the shoulders of what is below are hidden. Otherwise they
   show between the arm and the body, or as a thin edge above the shoulder.
 - A vest has no sleeves, so those of the top below it show.
-- A top is tucked into the trousers. A turtleneck falls over them, unless a sweater or a blazer is over it.
+- A top tucks into the trousers. A turtleneck covers the waistband and belt unless it has a middle layer over it.
 - The cuffs of the gloves go into the sleeve of a jacket or a coat, and over the narrow one of a shirt or a sweater.
 - A scarf goes behind the neck, and a boot goes into the trousers.
 - The arms of the figure are slimmer than every sleeve and lie inside it, so no skin shows beside one. Compare them when a
@@ -40,7 +40,7 @@ From the back: footwear, base, bottom, belt, middle, outer, scarf, glasses, hat,
 
 ## When a drawing is missing
 
-- A piece without a real drawing keeps the whole outfit on the [rails](../design/design-system.md#motion). A half-dressed
+- A main piece without a real drawing keeps the whole outfit on the [rails](../design/design-system.md#motion). A half-dressed
   figure would look like a wrong suggestion. The rails and the accessories below them may scroll, and
   the occasion stays in view.
 - An accessory without one stays below the figure, and the figure wears the rest.
@@ -54,8 +54,8 @@ weather on the left and below Settings on the right. `figureHeightIn` in `src/fe
 ## A tap on a piece
 
 The names stand beside the figure, clothes on the right and accessories mostly on the left. A tap on a name or on the
-piece itself opens the sheet with Lock, Replace and "Leave it out". On the figure behind it, the piece is sharp and whole, also
-when a coat covers it, and the rest is blurred.
+piece itself opens the [item sheet](overview.md#choosing-an-outfit). The selected piece stays
+sharp and visible behind it, even under a coat. The rest of the figure blurs.
 
 The sheet shows the piece alone. "Drawing" and "Photo" change between the drawing and how it looks in reality, and so does
 a tap on the picture. The choice also holds for the next piece, until Today is left. An item without a photo has only its
@@ -63,5 +63,6 @@ drawing.
 
 ## Later
 
-The design also has a screen "Adjust on the figure", for moving one piece by hand. Build it only when the owner asks for it. The
-history shows drawings in a row.
+The design sketch includes **Adjust on the figure**
+for moving one drawing by hand. Build it only when the owner asks for it. Today's **Adjust** changes
+which layers and accessories to wear.

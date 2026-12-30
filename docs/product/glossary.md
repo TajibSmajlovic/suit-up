@@ -1,7 +1,8 @@
 # Glossary
 
 The owner talks in Bosnian, and everything official is in English. Use the same English word in code, documents
-and the interface. The import package uses exactly these values.
+and the interface. The [package format](import.md#the-file) uses the values in backticks.
+[Stored items](../../src/domain/item.ts) also have a status and wardrobe ID.
 
 ## Product
 
@@ -21,7 +22,10 @@ and the interface. The import package uses exactly these values.
 | automatski, nosim, bez               | automatic, wear, leave out (`without`)                        |
 | plan dana, izbor, zaključano         | plan, choice, locked                                          |
 | večerašnji izlazak                   | going out tonight                                             |
-| ponovo                               | again                                                         |
+| ponovo                               | Again                                                         |
+| nazad, zatvori                       | Back, Close                                                   |
+| postavke, filteri, historija         | Settings, Filters, History                                    |
+| prilagodi outfit                     | Adjust                                                        |
 | prethodni prijedlog                  | previous outfit                                               |
 | outfit oko komada                    | suit up with this                                             |
 | obukao sam ovo                       | Wore it                                                       |
@@ -29,7 +33,7 @@ and the interface. The import package uses exactly these values.
 | uzmi sve iz paketa, zadrži moje      | use all from the package, keep mine                           |
 | rezervna kopija, vrati               | backup, restore                                               |
 | crtež, fotografija                   | drawing, photo                                                |
-| namjesti na avataru                  | adjust on the figure                                          |
+| namjesti na avataru                  | [Adjust on the figure](avatar.md#later) (design sketch)       |
 
 ## Types
 
@@ -49,21 +53,21 @@ and the interface. The import package uses exactly these values.
 
 | Bosnian                         | English                        | Values                                                                                                                                               |
 | ------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| naziv, vrsta                    | name, type                     |                                                                                                                                                      |
-| glavna boja, druga boja         | primary color, secondary color | see below                                                                                                                                            |
+| naziv, vrsta                    | name, type                     | `name`, `type` ([allowed types](#types))                                                                                                             |
+| glavna boja, druga boja         | primary color, secondary color | `primaryColor`, `secondaryColor` ([colors](#colors))                                                                                                 |
 | uzorak                          | pattern                        | jednobojno `solid`, sitni uzorak `fine`, pruge `stripes`, karo `checks`, print `print`                                                               |
 | materijal                       | material                       | pamuk `cotton`, lan `linen`, vuna `wool`, koža `leather`, antilop `suede`, teksas `denim`, sintetika `synthetic`, Gore-Tex `gore-tex`, drugo `other` |
 | toplina                         | warmth                         | lagano `light`, srednje `medium`, toplo `warm`                                                                                                       |
 | formalnost                      | formality                      | 1 to 5                                                                                                                                               |
 | nepromočivost                   | waterproofing                  | ne `none`, djelimično `partial`, da `full`                                                                                                           |
-| može preko sakoa                | fits over a blazer             | da `true`, ne `false`, nisam siguran (izostavljeno)                                                                                                  |
-| debljina                        | thickness                      | `bulk`                                                                                                                                               |
-| izrez                           | neckline                       | `neckline`                                                                                                                                           |
-| kroj dukserice na zip           | zip style                      | `zipStyle`                                                                                                                                           |
-| prostor za slojeve              | room for layers                | `layerRoom`                                                                                                                                          |
-| tekst ili slika naprijed        | text or picture on the front   | `hasGraphic`: `true`, `false`                                                                                                                        |
-| brend, datum kupovine, napomena | brand, purchase date, notes    |                                                                                                                                                      |
-| provjeri                        | needs review                   |                                                                                                                                                      |
+| može preko sakoa                | fits over a blazer             | `fitsOverBlazer` (da `true`, ne `false`, izostavi ako nisi siguran)                                                                                  |
+| debljina                        | thickness                      | `bulk` (`thin`, `regular`, `bulky`)                                                                                                                  |
+| izrez                           | neckline                       | `neckline` (`crew`, `v-neck`, `buttoned`)                                                                                                            |
+| kroj dukserice na zip           | zip style                      | `zipStyle` (`plain`, `sport`)                                                                                                                        |
+| prostor za slojeve              | room for layers                | `layerRoom` (`slim`, `regular`, `roomy`)                                                                                                             |
+| tekst ili slika naprijed        | text or picture on the front   | `hasGraphic` (`true`, `false`)                                                                                                                       |
+| brend, datum kupovine, napomena | brand, purchase date, notes    | `brand`, `purchaseDate` (YYYY-MM-DD), `notes`                                                                                                        |
+| provjeri                        | needs review                   | `needsReview` (list of property names)                                                                                                               |
 
 ## Colors
 

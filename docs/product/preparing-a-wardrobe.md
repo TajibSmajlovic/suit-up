@@ -1,8 +1,9 @@
 # Preparing a wardrobe
 
-How Claude turns photos into clothes in the app, for a whole wardrobe or for one new item. The app only
-[imports the result](import.md). Photos, packages and scripts with real clothes stay out of this repository: they are in the
-files of the owner's project in Claude, in the folder `import-format/`, one folder for each wardrobe.
+Claude prepares an [import package](import.md#the-file) outside SuitUp. Use this process for a
+whole wardrobe or [one new item](#one-new-item). Keep photos, packages and scripts that contain
+real clothes outside this repository, in `import-format/` in the owner's Claude project. Use one
+folder per wardrobe.
 
 ## 1. Make a numbered inventory
 
@@ -16,7 +17,7 @@ from the [glossary](glossary.md). Number the rows, and give the owner the list w
   ask for daylight when there are many.
 - The same item in two photos is one row.
 
-Done when: the owner has answered every marked row, by number.
+Before preparing the package, get the owner's answer for each marked row by item number.
 
 ## 2. Make the package with photos
 
@@ -27,7 +28,8 @@ cut out from its background, without `figure`.
   the same ids, and the next package changes the items instead of adding them twice. Each wardrobe has a text of its own in
   front.
 - Clothes from two places come in two packages.
-- `needsReview` holds only what the owner has not answered. Each entry is a question in the app.
+- Use `needsReview` for uncertain property names, such as `warmth`. The review shows each
+  question. A required property with no value still needs an answer before saving.
 
 ## 3. Draw a few and show them
 
@@ -50,10 +52,12 @@ Done when: the owner says that the first ones look like the real clothes.
 A package of drawings needs only `id`, `drawing` and `figure` for each item. Everything else stays as the owner has it.
 
 1. Look at every drawing on the figure, alone and in a whole outfit with a coat over it.
-2. Import the package with photos, and then the one with drawings, into the mock app: `pnpm agent:start`, `/add?mock=empty`.
-   Every item has to come out as complete or with a question that is meant, and the second import as "Different in the package".
-3. Send the owner the package. Before the import, the owner saves a backup in Settings. "Use all from the package" then takes all
-   drawings at once.
+2. Use an isolated browser context on the mock server from `pnpm agent:start`. Open `/add?mock=empty`
+   at its printed address. Import the photo package and save the items, then open the drawing
+   package in the same tab. Matching IDs should appear as **Different in the package**.
+   Close the isolated context after checking. Keep real wardrobe files and screenshots private.
+3. Give the owner the package. Before updating an existing wardrobe, save a [backup](../engineering/data-safety.md#backup).
+   **Use all from the package** selects the changes for review. Check them before tapping **Save**.
 
 Done when: the review in the mock app shows no "Missing", and the owner has the file.
 

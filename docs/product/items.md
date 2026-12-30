@@ -36,13 +36,14 @@ stays visible, and a jacket or coat can go over both.
 
 Agreed on 2026-12-28, from the owner's real clothes:
 
-- A **turtleneck** is worn alone or under a blazer, never over a shirt. A mock neck is one too.
+- A **turtleneck** is a base layer, usually worn alone or under a blazer. Other middle layers
+  [cost points](suggestions.md#score). A mock neck counts as a turtleneck.
 - A **polo** has a collar. One with long sleeves is a polo with more warmth.
 - A **long-sleeve top** is a t-shirt with long sleeves, without a collar.
 - A **zip sweatshirt** opens all the way. A fleece with a full zip is one too: it is worn like a jacket in mild weather
   and under a winter jacket in the cold, and the middle layer allows both.
 - A **blazer** goes over a t-shirt too. The jacket or coat above it needs room at the shoulders and enough length to cover it.
-- A **vest** is outerwear without sleeves, for dry days and not with a blazer.
+- A **vest** is outerwear without sleeves. SuitUp prefers it on dry days and [penalizes a vest over a blazer](suggestions.md#score).
 
 For work and going out, a **half-zip** goes best over a shirt. A polo or a t-shirt can still work, especially for casual wear.
 
@@ -67,9 +68,9 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
   | 5     | Formal         | black oxford shoes, suit                 |
 
 - **Occasions** are the owner's own choice for each item. Work, Going out and Casual use the stored values `work`, `date` and `relax` in packages, backups and history. [Style and formality](suggestions.md#style-for-the-occasion) then guide the choice of a whole outfit.
-- **Fits over a blazer** applies to jackets and coats. Yes allows the pairing without a penalty, No rules it out.
-  Not sure leaves the answer open. This is the starting value for existing items too. Only the wearer can judge
-  the fit reliably, since the drawing on the figure can look longer or roomier than the real jacket.
+- **Fits over a blazer** applies to jackets and coats. Yes allows the pairing and No rules it out.
+  The default, Not sure, costs [points](suggestions.md#score) for a jacket. A coat gets no such
+  penalty. Only the wearer can judge the fit reliably from the real garment.
 - **Thickness** describes how much space a turtleneck or middle layer needs. Automatic estimates thin, regular or bulky
   from light, medium or warm respectively. A manual choice never changes warmth.
 - **Room for layers** describes a jacket or coat. Automatic assumes a slim fit if Fits over a blazer is No.
@@ -90,7 +91,7 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 - **Picture** is required and shows the item everywhere. A drawing looks best, and a photo works until there
   is one. Only a real drawing has a [place on the figure](avatar.md).
 - When a picture is lost, the item shows a dashed box with a camera, and "Edit" gives it another one.
-- **Photo** is optional and shows how the item looks in reality. On the item page a tap swaps the two.
+- **Photo** is optional and shows how the item looks in reality. Tap the thumbnail on the item page to switch pictures.
 
 Before a picture is stored it is made smaller, up to 1000 px, and loses its hidden data such as the place
 where it was taken.
@@ -103,8 +104,12 @@ their values in case the type is changed back.
 
 ## Filters
 
-An item has to match the occasion, one of the chosen colors and one of the chosen statuses. The second color
-counts too. Only colors that are in the open wardrobe are offered.
+Pick the occasion on Wardrobe. In Filters, choose colors, statuses and a [wear order](#wear-in-the-wardrobe).
+An item must match every active filter. Either color can match, and any selected status counts.
+The color list comes from the open wardrobe.
+
+**Show** applies the choices. **Clear filters** on the Filters screen keeps the occasion and
+clears colors, statuses and sorting. **Back** keeps the previous settings.
 
 ## Status
 

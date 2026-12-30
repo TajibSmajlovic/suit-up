@@ -1,16 +1,17 @@
 # Data safety
 
-The browser holds the only copy of the wardrobe. There is no server to restore it from, only the backups that the owner saves.
+The browser holds the working copy of the wardrobe. A [backup](#backup) is the only way to
+restore it after losing browser data or [moving to another address](#moving-to-another-address).
 
 ## Where the real clothes are
 
-The owner's clothes are at http://localhost:5180, in the browser on the owner's computer: 125 items with photos and drawings. That
-address is `pnpm dev`, and it runs the code of this folder as it is at that moment.
+`pnpm dev` serves the current checkout at `http://localhost:5180`. This is the address of the owner's
+personal wardrobe. A code change can affect it as soon as the page reloads.
 
-- Never open, clear, import into or test on that address, and never start another server on that port. Everything that needs
-  clothes works with the mock ones, on another port: `pnpm agent:start`.
-- A change of [the database version](#database-versions) upgrades those clothes as soon as the page reloads, and there is no
-  way back. Ask the owner for a backup first, before you save the file.
+- Leave that address and its server to the owner. Use `pnpm agent:start` for development and testing
+  with [mock data](harness.md#real-and-mock-data).
+- Before saving a change to the [database version](#database-versions), ask the owner to save a backup.
+  Reloading the app can upgrade the database immediately. There is no downgrade step.
 
 ## Database versions
 
@@ -46,13 +47,29 @@ An item that has lost its picture anyway still opens, with an empty place for it
 
 ## Backup
 
-`src/data/backup.ts` writes a zip with `backup.json` and the pictures, so it can be opened on any computer. It
-holds every wardrobe, which item is in which, and the history. A restore replaces all of it in one transaction, or changes nothing.
-When the picture of an item is missing, there is no backup, and the message names the item.
+Use **Settings → Save a backup** to download a zip. Move it off the phone. The date in Settings
+records when SuitUp created the file, or when the last restored file was created. It cannot tell
+whether the downloaded copy still exists.
 
-`checksums.json` in the zip holds a checksum of every other file, because one wrong byte in a picture would otherwise go
-unnoticed. The app reads each new backup back before it hands it over, with the same code as a restore. A restore refuses
-a backup with a wrong checksum, with the same id twice, or with an item that points to something that is not in it.
+| File                                                              | Open it from           | Effect                                                                      |
+| ----------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------- |
+| [Import package](../product/import.md#the-file) with `items.json` | Add → Import a package | Review new items and changes before saving.                                 |
+| Backup with `backup.json`                                         | Settings → Restore     | Replace all wardrobes, items, pictures and wear history in one transaction. |
+
+The backup includes each wardrobe's place. The [browser's local settings](../../ARCHITECTURE.md#where-state-lives),
+including hours outside, the open wardrobe selection, forecasts and the day's plan, stay on that device.
+
+**Check the destination before choosing a file.** When there are no items, Settings disables
+**Save a backup** and restores a valid file immediately. Existing wardrobe names, places and history
+can still be replaced. With any items present, Restore asks for confirmation. The error screen
+also asks because it cannot tell what the restore would replace.
+
+### File checks and versions
+
+[The backup code](../../src/data/backup.ts) reads each new zip back before offering it for download.
+If a picture is missing, the message names the item. The current format includes `checksums.json`
+with a checksum for each other file. A restore checks the recorded checksums, duplicate IDs and
+day/occasion pairs, and each item's wardrobe and picture references before writing.
 
 A backup has a version of its own. When a stored shape changes, there is a new property or a new value, or there is something new to keep, raise it, and keep reading every
 older version: the file may be the only copy left. `src/data/old-backups/` holds a backup of every version before the
@@ -60,11 +77,6 @@ current one. Never edit them. When you raise the version, first add a backup mad
 
 An app that meets a backup with a version above its own says that the app has to be updated first, and changes nothing. It
 looks only at the version, because it cannot know the rest. Any other file that it cannot read is not a whole backup.
-
-When stored data cannot be read, no screen opens. The error screen therefore offers a restore too, and always asks first,
-because it cannot say what would be replaced.
-
-Settings shows the day of the last backup, and nothing else reminds of one. After a restore, the last backup is the one that was restored.
 
 ## App updates
 
@@ -89,18 +101,26 @@ feature needs another host, add exactly that host to `connect-src`.
 
 ## Private data
 
-- Photos and clothes never leave the phone, unless the owner exports them.
-- The phone is asked where it is only after a tap on "Use my location". `placeSchema` rounds every position to about
-  1 km, so nothing more exact is stored or sent.
-- Open-Meteo gets that position, and what is typed into the search for a town. Nothing else leaves the phone.
-- Errors and logs hold ids, never names, notes or coordinates.
+- Clothes, pictures and history stay in the browser unless the user exports a backup. Keep real
+  wardrobe files out of the repository, including test fixtures and screenshots.
+- The browser asks for the phone's location only after **Use my location**. [placeSchema](../../src/domain/place.ts)
+  rounds coordinates to two decimal places before storage or a forecast request.
+- [Open-Meteo](../product/suggestions.md#open-meteo) receives the town search text and the rounded
+  position in separate requests. A saved wardrobe's place is sufficient for later forecasts.
+- Keep names, notes and coordinates out of errors and logs. Use IDs.
 
 ## Moving to another address
 
-The clothes belong to one address in one browser, so the app at another address starts empty. The move goes through a backup:
-save it at the old address, restore it at the new one, and compare the number of items before the old one is left.
+A browser profile keeps separate storage for each origin. Changing the protocol, host or port
+can make a wardrobe look empty. First check the address and browser profile.
 
-- The permanent address is not chosen. It waits for the owner's explicit yes, see [Decisions](../decisions.md#product).
-- The browser may clear the data of a page when the phone runs out of space. The app asks it not to, with
-  `navigator.storage.persist()`: with every saved item, after a restore and when Settings opens, because Chrome says yes only to
-  an app that is used or installed. Until then, Settings warns about it.
+1. At the old address, save a backup in Settings and keep a copy outside the browser.
+2. Check the new address for data you want to keep. [Restore replaces it](#backup).
+3. At the new address, choose **Settings → Restore** and select the backup. Check the item count,
+   pictures and History against the original. Select the wardrobe and check **Hours outside**.
+4. Keep the original data until you've checked the move. The [permanent address](../decisions.md#product)
+   still needs the owner's explicit approval.
+
+The browser may reclaim storage when space runs low. SuitUp calls `navigator.storage.persist()`
+after saving items, after restoring a backup and when Settings opens with items present.
+Settings warns if the browser declines. Keep a backup even if the browser grants the request.

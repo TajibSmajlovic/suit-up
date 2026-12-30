@@ -1,7 +1,12 @@
 # Import
 
-Clothes come in one file, a package, and are imported at once. Claude prepares it outside the app:
-[Preparing a wardrobe](preparing-a-wardrobe.md). The app itself never talks to an AI.
+Use **Add → Import a package** to bring in new clothes or review changes to existing items.
+Claude [prepares the package](preparing-a-wardrobe.md) outside the app. To move a whole wardrobe
+with its history, use [Settings → Restore](../engineering/data-safety.md#backup).
+
+To try a review with sample clothes, open the [mock app](../../README.md#try-it-locally),
+tap **Mock data** and choose the downloaded zip on **Add**. The review shows new items,
+possible duplicates and changes to existing items.
 
 ## The file
 
@@ -33,7 +38,8 @@ phone renames a file that is downloaded twice.
 }
 ```
 
-The values are those of `src/domain/item.ts`. The file differs from a stored item in this:
+[The package parser](../../src/domain/package.ts) accepts partial items. Use the
+[glossary](glossary.md) for field values and [Items](items.md#properties) for their meaning.
 
 - `drawing` and `photo` are paths inside the zip. The app stores the pictures under its own ids, made smaller.
 - `figure`, beside `drawing`, is the [place of the drawing on the figure](avatar.md#a-real-drawing-has-a-place-on-the-figure).
@@ -43,34 +49,36 @@ The values are those of `src/domain/item.ts`. The file differs from a stored ite
 - `hasGraphic` is `true` or `false` and says whether a top has
   [text or a picture on the front](items.md#properties). `false` takes it away from an item that has it. Missing leaves it
   as it is.
-- Optional [layering properties](items.md#properties) keep their previous values when omitted.
-  - `bulk` for turtlenecks and middle layers accepts `thin`, `regular` or `bulky`.
-  - `neckline` for sweaters accepts `crew`, `v-neck` or `buttoned`.
-  - `zipStyle` for zip sweatshirts accepts `plain` or `sport`.
-  - `layerRoom` for jackets and coats accepts `slim`, `regular` or `roomy`. Use the wearer's judgment.
+- For optional [layering properties](items.md#properties), use the
+  [field names and values](glossary.md#properties) for that type. Omit a field to keep the existing value.
 - `fitsOverBlazer` is an optional boolean for jackets and coats. Only include an answer from the wearer.
   A missing answer keeps the existing one. A photo cannot establish how much room the jacket leaves over a blazer.
 - `needsReview` lists the properties that Claude was not sure of. The app shows them as questions.
-- `id` is a UUID that stays the same in every package. Without one the app can only see that two items are alike, so
-  every import asks again.
-- There is no status, no wardrobe and no history. A backup is a separate file that holds everything.
+- Use a stable UUID for `id`. If it is missing or invalid, the app generates one. If the package
+  repeats an ID, only the first occurrence keeps it. Later rows get new IDs.
+- The app assigns new items to a wardrobe and sets their status to clean. A package cannot set
+  status, wardrobe or wear history.
 
-A value that the app does not know, such as a new material, is left out and marked for a check. A picture that cannot be
-opened is the same as no picture. Only a file without `items.json`, with another `version` or with no items is
-refused as a whole.
+### When an import fails
 
-Pictures need at most 1000 px on the longer side, because the app makes them that small anyway. The limits against a
-broken or hostile file are in `src/data/zip-file.ts`.
+The zip needs a readable `items.json` with `version` set to `1` and a nonempty array of item
+objects. [The parser](../../src/domain/package.ts) limits the number of items to `MOST_ITEMS`.
+[The zip reader](../../src/data/zip-file.ts) limits the file count, individual file size and total
+size. SuitUp rejects a broken or oversized package before changing the wardrobe.
+
+A bad field affects only its own item. For example, an unknown material becomes a question in the review.
+An unreadable picture counts as missing. The app [resizes pictures](../../src/data/picture-file.ts)
+to at most 1000 px on the longer side.
 
 ## The flow
 
 1. The owner picks the file on Add. If it cannot be read, the app says so and the wardrobe stays as it was.
 2. The review shows what is new or different. What needs the owner comes first and keeps its place afterwards.
-3. "Save 18 items" saves everything that is complete, at any moment. The rest stays on the list.
+3. The **Save** button shows how many items are ready. It saves those items and leaves the rest in the review.
 
 | On the list                          | What the owner can do                                                      |
 | ------------------------------------ | -------------------------------------------------------------------------- |
-| Complete                             | Nothing. A tap opens it to change something or leave it out                |
+| Complete                             | Save it as is, edit it or leave it out                                     |
 | "Waterproof?": Claude was not sure   | Confirm all its questions with one tap, or open it. Saving counts as a yes |
 | Without a picture or a property      | Fill it in. Until then it is not saved                                     |
 | Looks like one that the owner has    | Compare them, then skip it or add it as another one                        |
@@ -82,8 +90,9 @@ An item that is left out or skipped comes back with Undo.
 those items opens it, and "Keep mine" there leaves that one as it was. Items that only look alike still ask, because the
 package may mean another one.
 
-The review is only in memory. The owner can look around the app and continue it from Add, and closing the app ends it.
-Nothing is lost then: the same package brings back everything that was not saved.
+While the app stays open, **Add → Continue the review** reopens the pending list. Reloading or
+closing the app discards unsaved edits and decisions. Import the package again to restart from
+its original contents. Items you already saved remain in the wardrobe.
 
 What the owner changes in the wardrobe while the review waits stays. Taking an item from the package changes only the
 properties that were different when the owner compared them. When one of those has changed meanwhile, the review asks again.
@@ -111,11 +120,13 @@ A package never names a [wardrobe](items.md#wardrobes), because the owner can re
 | Another `id`, but the same type, color and a similar name | asks "Is this the same item?"                                                   |
 | Missing, but in the wardrobe                              | leaves it alone                                                                 |
 
-A package can hold items with only `id`, `drawing` and `figure`. It changes the pictures and nothing else.
+For an existing item, send just `id`, `drawing` and `figure` to update its drawing and placement.
+A new drawing without `figure` removes the old placement.
 
-Names are similar when they share more than half of the words of the shorter one. A picture is different only when
-it looks different. An import never changes the history or the status of an item, and never empties a property: what
-the package says nothing about stays as the owner has it.
+The [review](../../src/domain/review.ts) compares type, primary color and name. Names match when
+they share more than half the words in the shorter name, ignoring case and accents. Pictures are
+compared by appearance. An update keeps the item's history, status and any descriptive properties
+the package omits.
 
 ## One item
 

@@ -64,6 +64,9 @@ changes.
   sentence with menus in it, were turned down.
 - **No reminder of a backup on Today** (2026-12-29). There is one user, and the row took room from the outfit. Settings has
   the day of the last one. Reopen when the owner asks for it.
+- **Back replaces the icon that opened Settings or Filters** (2026-12-30). A second tap in the
+  same spot returns to the previous page. The arrow signals navigation. The × dismisses a sheet.
+  See [Going back](product/overview.md#going-back).
 - **Previous goes round, without a way forward.** One button reaches every outfit shown, and none is lost.
 - **The main button of the form is never disabled.** A gray button does not say what is missing. This one says it and opens
   it.
@@ -81,22 +84,23 @@ changes.
   alone.
 - **Equally good accessories take turns by a hash of the clothes.** At random, the scarf would change at every look at the
   screen. Stored, it would get old.
-- **Accessories are worked out again, not stored.** They follow the weather, the footwear and the choices. Previous only
-  prefers the ones it had.
+- **Recalculate automatic accessories for Today.** They follow the weather, footwear and choices.
+  The plan remembers earlier selections for Previous. History records the accessories worn.
 
 ## Data
 
 - **Pictures have a store of their own.** A list reads the items without loading every picture.
 - **A drawing brings its own place on the figure.** We draw it, so we know where it goes. Fitting it by type would be
   guesswork, with a table to keep.
-- **A restore replaces everything instead of merging.** The result is exactly what is in the file.
+- **Restore replaces the wardrobe data in one transaction.** This keeps the result faithful to the
+  [backup](engineering/data-safety.md#backup). Device settings stay local.
 - **A backup is a zip, made with fflate.** It opens on any computer.
 - **The history holds the ids of items, not copies.** A new name or drawing shows there too. The cost: a deleted item is only
   a number.
 - **The history is stored by day and occasion.** A second tap can never save the same outfit twice.
-- **In `localStorage`:** the last backup, the open wardrobe and the hours outside, because they describe the phone and must
-  not travel with a backup. The forecast, because it is there before the first screen shows. The plan, because it is worth one
-  day.
+- **Keep device settings separate from backups.** The selected wardrobe and hours outside belong
+  to this device. Cached forecasts let Today open immediately, and the plan lasts one day.
+  [Where state lives](../ARCHITECTURE.md#where-state-lives) lists what goes where.
 - **Small copies of the pictures are made after each start, not stored.** A new version of the database only for speed is not
   worth the risk to real clothes.
 - **The review of a package lives in memory.** The file is still on the phone, and a stored review would need versions of its
@@ -118,11 +122,11 @@ changes.
   names the fix.
 - **Ten rules of React Doctor inside oxlint, not its own command** (2026-12-29). Each catches a mistake that no other check
   saw. The whole tool gave 34 reports, and 31 were not worth a change.
-- **React Compiler, so no `useMemo` or `useCallback` for speed.** It silently skips a component it cannot read, and lint
-  reports those.
+- **React Compiler handles memoization.** It can skip a component. Lint reports many of these
+  cases, with a [known gap](plans/tech-debt.md).
 - **shadcn components on Base UI, copied in when first used.** We own the code, and unused components do not pile up.
-- **Item types are one table, and the schema is built from it.** A new type is one row, and a wrong combination of properties
-  cannot be stored.
+- **One table defines each type's slot, section and weather properties.** The [item schema](../src/domain/item.ts)
+  uses it alongside type-specific rules, so a belt cannot have warmth and a coat must have waterproofing.
 - **What screens share sits in `-hooks/` and `-components/`, without exceptions** (2026-12-29). Loose files with a dash hid the
   screens among them. One rule for every level is easier to follow and to check.
 - **Tests of whole screens are in `tests/screens/`, the others beside the code** (2026-12-29). A screen has no single file to

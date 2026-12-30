@@ -1,19 +1,27 @@
 # Suggestions
 
-Suit up chooses with rules and points, without AI. The rules here are agreed. Every number is a proposal until the
-[trial](../plans/active/v1.md) ends, and has a name in `src/domain/suggestion-rules.ts`. This page says what a number is for
-and names it, so tuning changes only that file.
+Suit up checks which outfits work, scores them and draws from the strongest candidates.
+[Again](#steps) can give a different answer with the same weather and wardrobe. Only
+[Wore it](#history) records wear.
 
-| Part                                                                | Where                                        |
-| ------------------------------------------------------------------- | -------------------------------------------- |
-| The numbers                                                         | `src/domain/suggestion-rules.ts`             |
-| Points of one outfit                                                | `src/domain/outfit-score.ts`                 |
-| What an outfit loses points for                                     | `src/domain/outfit-costs.ts`                 |
-| What counts about one piece                                         | `src/domain/outfit-traits.ts`                |
-| Choosing an outfit, and other pieces                                | `src/domain/suggest.ts`                      |
-| Drawing from complete outfits                                       | `src/domain/outfit-draw.ts`                  |
-| Accessories                                                         | `src/domain/accessories.ts`                  |
-| Again, previous, around one item, lock, replace, without, one's day | `src/domain/plan.ts` and `src/domain/day.ts` |
+The approach is agreed. The weights and thresholds remain proposals until the [trial](../plans/active/v1.md)
+ends. [An outfit around one item](#an-outfit-around-one-item) and [Previous](#the-previous-outfit)
+also have open questions. For the complete flow, see [Architecture](../../ARCHITECTURE.md#from-suit-up-to-history).
+
+## Where to look
+
+| Part                                 | Where                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| Scoring weights and thresholds       | [suggestion-rules.ts](../../src/domain/suggestion-rules.ts)               |
+| Forecast and hours outside           | [forecast.ts](../../src/domain/forecast.ts)                               |
+| Days worn and history                | [worn.ts](../../src/domain/worn.ts)                                       |
+| Points of one outfit                 | [outfit-score.ts](../../src/domain/outfit-score.ts)                       |
+| What an outfit loses points for      | [outfit-costs.ts](../../src/domain/outfit-costs.ts)                       |
+| What counts about one piece          | [outfit-traits.ts](../../src/domain/outfit-traits.ts)                     |
+| Choosing an outfit, and other pieces | [suggest.ts](../../src/domain/suggest.ts)                                 |
+| Drawing from complete outfits        | [outfit-draw.ts](../../src/domain/outfit-draw.ts)                         |
+| Accessories                          | [accessories.ts](../../src/domain/accessories.ts)                         |
+| The plan and the actions on Today    | [plan.ts](../../src/domain/plan.ts) and [day.ts](../../src/domain/day.ts) |
 
 ## To change a rule or a number
 
@@ -27,7 +35,7 @@ and names it, so tuning changes only that file.
 
 The clothes of the open [wardrobe](items.md#wardrobes), the occasion, the locked items, the choice for each layer and accessory,
 what was worn lately, and the forecast for the hours outside: the lowest and highest apparent temperature, rain or snow, and the
-sky. The forecast and the random number are arguments, so the same input always gives the same outfit.
+sky. Pass the forecast and the random number in as arguments to reproduce a choice.
 
 ## Steps
 
@@ -41,7 +49,7 @@ sky. The forecast and the random number are arguments, so the same input always 
    - For work, so do items with [text or a picture on the front](items.md#properties). The weather goes first: on a hot day, a
      t-shirt with text comes before a plain turtleneck.
 2. **Combine.** One base, one bottom and one pair of footwear, with an optional middle and outer layer.
-   - In rain or snow the outer layer is required.
+   - In cold rain or snow, use an outer layer when one is available unless the wearer left it out.
    - On a warm day (`LAYERS_BELOW`) there is no middle and no outer layer. In warm rain the outer layer is optional, because an
      umbrella covers it.
    - A locked item is fixed in its slot. A layer that the owner locked or set to Wear is there on a warm day too.
@@ -265,17 +273,25 @@ matches goes before one that does not, and without a match any belt is fine.
 
 ### Automatic, Wear, Leave out
 
-Each accessory, the middle layer and the outer layer have three modes: Automatic follows the rules, Wear always adds
-one, and Leave out never does. Wear prefers an item for this occasion, and takes any clean one when there is none.
-A locked black belt means that leather footwear must be black.
+In **Adjust**, a white tile means the item is worn. A tap reverses the automatic choice. Tapping
+the same tile again returns it to Automatic.
+
+- **Wear** requests a clean item. It prefers the selected occasion and can fall back to another
+  one. Fit over a blazer, belt color and clashes between strong accessory patterns still apply.
+- **Leave out** removes the layer or accessory. Changing a choice releases the lock on that slot.
+- A locked belt favors matching shoes or boots. Sneakers work with any belt color. If no
+  compatible footwear is available, the lock stays and the remaining pairs are considered.
 
 ## One day
 
 Today keeps one plan, in `localStorage`. It holds an outfit for each occasion, what is locked, and the choices. The next
 day starts empty, with the same occasion.
 
-- **Lock** keeps an item through every "Again", and goes before every rule: a locked accessory stays although the day
-  does not ask for it or it does not suit the outfit. **Replace** puts the next best item in its place and goes round, while the other clothes stay. The accessories may follow it. **Leave it out** takes off a layer or an accessory until the next day.
+- **Lock** keeps a piece through **Again**. A locked accessory can stay even when the weather changes.
+  Main pieces still have to pass the [combination checks](#steps).
+- **Replace** releases the lock on that item and cycles through alternatives. Replacing one main
+  piece can change the accessories. The other main pieces stay.
+- **Leave it out** removes an optional layer or accessory until the choice changes or a new day starts.
 - **Suit up with this**, on the page of an item, makes an [outfit around it](#an-outfit-around-one-item).
 - **The occasion** is a slider below the outfit. A tap or a drag on it changes the occasion, and so does a swipe to the side
   over the figure.
@@ -285,8 +301,9 @@ day starts empty, with the same occasion.
 - **Previous**, the arrow above Adjust, brings back [the one before](#the-previous-outfit).
 - An accessory put in with Replace stays until "Again", unless it is locked. It goes earlier when another main piece ends the
   need for it: no umbrella over a raincoat.
-- An outfit disappears when one of its items is not clean any more, or when another wardrobe is open.
-- Suit up on another screen leads to the outfit that is there. Only on Today does it make the next one.
+- Today hides an outfit when a main piece is no longer clean or in the open wardrobe.
+  Accessories are chosen again from the available items.
+- [Suit up](overview.md#choosing-an-outfit) opens the current suggestion from another screen, or makes the first one.
 
 ### An outfit around one item
 
@@ -323,37 +340,41 @@ accessories. The details are a proposal.
 
 ## Forecast
 
-Every [wardrobe](items.md#wardrobes) has its own place. The owner finds the town by name or lets the phone say where it is.
-Without a place there is no forecast, and Today asks for it.
+Each [wardrobe](items.md#wardrobes) can have its own place. Search for a town or tap **Use my
+location**. If the wardrobe has no place yet, Today offers to set one.
 
-**Hours outside** are 8:00 to 18:00 until the owner changes them in Settings. Only their weather counts:
+**Hours outside** default to 08:00–18:00. Change them in Settings. SuitUp uses the local time at
+the wardrobe's place.
 
-- During the day, what is left of them. When they are over, those of tomorrow.
-- In the evening, the card behind the weather has a switch. "Tomorrow" is chosen, and "Tonight" changes to the hours from now to midnight.
-- Without a forecast, Suit up dresses for a dry day that is neither warm nor cold (`ASSUMED_TEMPERATURE`) and says so.
-- The large temperature on Today is the coldest of them, because that is what one dresses for: "3°, rain from 15:00".
-- Rain and snow count when they are enough to wet somebody (`WET_FROM`). "From" is the first such hour and "until" is the end of the last one.
-- Without rain or snow, the title says how the sky is, from the average cloud cover: sunny, partly cloudy or cloudy.
+- During the day, only the remaining hours outside count. After those hours, the weather card
+  defaults to **Tomorrow**. Choose **Tonight** to plan from the current hour to midnight.
+- Today shows the lowest apparent temperature in that window. Rain and snow count once they
+  reach `WET_FROM`. “From” marks the first wet hour and “until” the end of the last.
+- Without precipitation, the sky depends on average cloud cover and daylight. A clear sky can
+  mean sunny during the day or clear at night.
+- Without a usable forecast, Today explains that the suggestion assumes a dry day at
+  `ASSUMED_TEMPERATURE` from [the suggestion rules](../../src/domain/suggestion-rules.ts).
 
-These numbers are proposals too. They are in `src/domain/forecast.ts`, with `outlookFor`, which holds the rules.
+The defaults and thresholds are proposals. [outlookFor](../../src/domain/forecast.ts) selects the hours.
 
-The last known forecast stays on the phone. A new one is asked for when it is older than an hour. When that fails, Today
-says "Old forecast", and the card behind the weather says from when it is and offers to try again. It covers three days.
+The phone keeps the last forecast for each place. [The forecast query](../../src/data/forecast.ts)
+requests three days and treats the result as fresh for an hour. If a refresh fails and the saved
+forecast still covers the hours outside, Today shows **Old forecast**. Tap it to see when it
+arrived and retry. If it no longer covers those hours, SuitUp uses the dry-day estimate.
 
 ### Open-Meteo
 
-[Open-Meteo](https://open-meteo.com/en/docs) gives hourly `apparent_temperature`, `precipitation`,
-`weather_code`, `cloud_cover` and `is_day` without a key. Checked on 2026-12-28:
+[The forecast request](../../src/data/forecast.ts) uses the [hourly API](https://open-meteo.com/en/docs)
+for apparent temperature, precipitation, weather code, cloud cover and daylight. Precipitation at
+16:00 covers 15:00 to 16:00, so SuitUp pairs that value with the hour starting at 15:00.
 
-- Precipitation is the sum of the hour **before** the given time, so the rain from 15:00 to 16:00 is at 16:00.
-  `src/data/forecast.ts` moves it to the hour in which it falls.
-- Next to the weather there must be a link "Weather data by Open-Meteo.com" to `https://open-meteo.com/`,
-  and somewhere a link to its [CC BY 4.0 licence](https://open-meteo.com/en/licence). The names of towns come from
-  [GeoNames](https://www.geonames.org/). On Today, a tap on the weather opens a small card with the place, the
-  hours, the choice of the wardrobe and all three links. The licence asks for the first link next
-  to the data, so look at this again before anybody else uses the app.
-- It is free for non-commercial use, up to 10,000 calls a day.
-- Its server logs may hold coordinates for 90 days, so send them rounded to two decimals (about 1 km).
+- The [weather card](../../src/features/weather/weather.tsx) links to Open-Meteo, its
+  [licence](https://open-meteo.com/en/licence) and [GeoNames](https://www.geonames.org/) for town names.
+  Open-Meteo asks for a credit beside the displayed data. Check the placement before wider use,
+  since Today shows those links only after a tap.
+- The [free service terms](https://open-meteo.com/en/terms) cover non-commercial use, request
+  limits and log retention. Coordinates can appear in server logs for up to 90 days. See
+  [Private data](../engineering/data-safety.md#private-data) for what SuitUp sends.
 
 ## Examples
 

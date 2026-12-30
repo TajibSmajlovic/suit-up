@@ -1,11 +1,12 @@
 # Boundaries
 
-`tools/lint/architecture.ts` and `.oxlintrc.json` enforce these rules on every file and import. Each message has
-the rule's name, what is wrong, how to fix it and a link to the section here.
+[The architecture rule](../../tools/lint/architecture.ts) and [lint configuration](../../.oxlintrc.json)
+check file placement and imports in `src/`. Each diagnostic links to the matching rule below.
+For a worked example, follow [an outfit from Suit up to History](../../ARCHITECTURE.md#from-suit-up-to-history).
 
 | Folder            | May import from                                        |
 | ----------------- | ------------------------------------------------------ |
-| `src/routes/`     | everything below                                       |
+| `src/routes/`     | routes and all folders below                           |
 | `src/features/`   | its own feature, components, data, domain, lib, assets |
 | `src/components/` | components, lib, assets                                |
 | `src/data/`       | data, domain, lib, assets                              |
@@ -64,4 +65,4 @@ Only `src/data/` opens IndexedDB, calls `fetch` or touches other browser storage
 
 `src/domain/` gives the same result for the same input. The time, the forecast and random numbers come
 in as arguments, and `window`, `globalThis` and `self` are off limits, so every rule can be tested with one plain call and a surprising outfit can be repeated.
-It uses no package except zod.
+Production domain code can import Zod. Tests beside it can also import Vitest.
