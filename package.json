@@ -1,6 +1,5 @@
 {
   "name": "suitup",
-  "version": "0.0.0",
   "private": true,
   "description": "A phone-first wardrobe app that suggests what to wear.",
   "type": "module",
@@ -23,10 +22,8 @@
     "check": "node scripts/verify.ts check",
     "verify": "node scripts/verify.ts full",
     "agent:start": "node scripts/agent.ts start",
-    "review:outfits": "pnpm build && node scripts/review-outfits.ts",
     "agent:logs": "node scripts/agent.ts logs",
-    "agent:stop": "node scripts/agent.ts stop",
-    "agent:gc": "node scripts/agent-gc.ts"
+    "agent:stop": "node scripts/agent.ts stop"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

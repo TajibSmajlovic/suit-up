@@ -57,5 +57,5 @@ Each check prints what is wrong and how to fix it. Read the first problem and fi
 - [ ] `pnpm verify` passes, and you say so with its result
 - [ ] You used the change in the running app, with mock clothes and with an empty wardrobe
 - [ ] There are no errors in `pnpm agent:logs`
-- [ ] The server is stopped, and `pnpm agent:gc` shows nothing you left behind
+- [ ] The server is stopped with `pnpm agent:stop`
 - [ ] The report names what you did not check

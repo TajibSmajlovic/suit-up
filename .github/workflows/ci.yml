@@ -49,7 +49,7 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  # The only check that the ruleset for `master` requires, so every other job belongs in `needs`.
+  # The one check for a ruleset on `master` to require, so every other job belongs in `needs`.
   # GitHub counts a skipped required job as passed, so this one always runs.
   passed:
     name: CI passed
