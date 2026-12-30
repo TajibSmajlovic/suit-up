@@ -68,6 +68,12 @@ export const BackIcon = () => (
   </Icon>
 )
 
+export const ArrowLeftIcon = () => (
+  <Icon>
+    <path d="M20 12H4m7-7-7 7 7 7" />
+  </Icon>
+)
+
 export const PreviousIcon = () => (
   <Icon>
     <path d="M8.5 5 4 9.5 8.5 14M4 9.5h10.5a5 5 0 0 1 0 10H9.5" />

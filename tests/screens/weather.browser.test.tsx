@@ -46,7 +46,7 @@ test('after the place is chosen, Today shows the weather for the hours outside',
   await app.getByRole('link', { name: 'Settings' }).click()
   await app.getByRole('combobox', { name: 'From' }).selectOptions('20:00')
   await expect.element(app.getByRole('combobox', { name: 'To' })).toHaveValue('21')
-  await app.getByRole('link', { name: 'Today' }).first().click()
+  await app.getByRole('link', { name: 'Back' }).click()
   await expect.element(app.getByRole('heading', { name: '4°, rain' })).toBeVisible()
 })
 

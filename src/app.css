@@ -2,6 +2,10 @@
 @import '@fontsource-variable/figtree';
 @import './motion.css';
 
+@utility back-header {
+  @apply sticky top-0 z-1 -mx-6 -mt-8.5 bg-background px-6 pt-8.5;
+}
+
 /*
  * Design direction G1. The app has one light theme on purpose: docs/design/design-system.md.
  * tests/theme/contrast.test.ts checks every text and control pair below.
@@ -133,6 +137,10 @@
   html {
     overscroll-behavior: contain;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html:has(.back-header) {
+    scroll-padding-top: 5rem;
   }
 
   a,

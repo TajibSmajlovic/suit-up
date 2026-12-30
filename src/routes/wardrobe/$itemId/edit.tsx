@@ -24,7 +24,7 @@ function EditItemScreen() {
   const router = useRouter()
   const saving = useMutation(saveItemsMutation)
   const deleting = useMutation(deleteItemMutation)
-  const itemScreen = { to: '/wardrobe/$itemId', params: { itemId: item.id } } as const
+  const itemScreen = { to: '/wardrobe/$itemId', params: { itemId: item.id }, search: true } as const
 
   function save(changed: Item, newPictures: Pictures) {
     saving.mutate(

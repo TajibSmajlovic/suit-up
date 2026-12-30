@@ -1,8 +1,8 @@
-import { Link, useRouter } from '@tanstack/react-router'
+import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import type { MouseEvent, ReactNode } from 'react'
 
 import { copy } from '@/lib/copy.ts'
-import type { TabPath } from '@/lib/navigation-type.ts'
+import { tabFor, type TabPath } from '@/lib/navigation-type.ts'
 
 import { AddIcon, BowTieIcon, HistoryIcon, TodayIcon, WardrobeIcon } from './icons.tsx'
 
@@ -32,6 +32,7 @@ type TabProps = { to: TabPath; icon: ReactNode; label: string }
 
 function Tab({ to, icon, label }: TabProps) {
   const router = useRouter()
+  const selected = useLocation({ select: ({ pathname }) => tabFor(pathname) === to })
 
   /** On a phone, a tap on the tab you are on leads back to the top of it. */
   function scrollUpIfHere(event: MouseEvent) {
@@ -46,7 +47,8 @@ function Tab({ to, icon, label }: TabProps) {
   return (
     <Link
       to={to}
-      activeOptions={{ exact: to === '/', includeSearch: false }}
+      activeOptions={{ exact: true }}
+      aria-current={selected ? 'page' : undefined}
       onClick={scrollUpIfHere}
       className="flex press flex-col items-center justify-end gap-[6px] pb-[17px] text-nav font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-brand"
     >

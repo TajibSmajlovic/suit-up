@@ -540,6 +540,8 @@
 
 /* Its picture has to hide the next screen, so a screen covers the phone and is not transparent. */
 @utility screen {
+  /* Sticky controls stay below sheets and the navigation. */
+  isolation: isolate;
   min-height: 100dvh;
   background-color: var(--background);
 }
@@ -614,6 +616,8 @@
       shift-out 118ms cubic-bezier(0.8, 0.05, 0.5, 0.8) both,
       fade-out 83ms 35ms linear both;
   }
+  /* Keep Back under the finger while the page slides in from the right. */
+  .screen[data-arriving='open'] .back-arrow,
   .screen[data-arriving='close'] {
     --shift: -96px;
     animation: shift-in 450ms var(--ease-screen);

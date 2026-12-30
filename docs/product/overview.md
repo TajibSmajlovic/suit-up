@@ -37,7 +37,12 @@ layers and accessories, and why. The outfit stands on the [figure](avatar.md) wh
 piece has a real drawing, and otherwise on [rails](../design/design-system.md#motion) from head to toe.
 
 The [weather and the occasion](suggestions.md#one-day) stand around the figure, and Settings is always in the top right
-corner.
+corner. On Settings and Filters, the Back arrow takes the place of the icon that opened the screen.
+Today stays selected in Settings. Settings saves changes as you make them. Going back from Filters leaves
+the wardrobe as it was.
+
+Back stays in reach while scrolling. From an item it returns to the screen that opened it, even after
+editing the item. An item opened directly or just added by hand leads back to Wardrobe.
 
 ## Not in the first version
 

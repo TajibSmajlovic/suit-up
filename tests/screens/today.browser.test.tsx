@@ -43,6 +43,19 @@ test('Suit up leads to an outfit from any screen, and Again to another one', asy
   await expect.poll(() => namesOf(reopened.getByRole('button', pieces))).toEqual(second)
 })
 
+test('an item opened from Today leads back to the same outfit after editing', async () => {
+  const app = await openApp('/')
+  await app.getByRole('button', { name: 'Suit up' }).click()
+  await app.getByRole('button', { name: 'Brown belt' }).click()
+  await app.getByRole('link', { name: 'Open in the wardrobe' }).click()
+  await app.getByRole('link', { name: 'Edit' }).click()
+  await app.getByRole('textbox', { name: 'Name' }).fill('My brown belt')
+  await app.getByRole('button', { name: 'Save' }).click()
+  await app.getByRole('main').getByRole('link', { name: 'Today' }).click()
+
+  await expect.element(app.getByRole('button', { name: 'My brown belt' })).toBeVisible()
+})
+
 test('a locked item stays, and the others are replaced or left out', async () => {
   const app = await openApp('/')
   await app.getByRole('button', { name: 'Suit up' }).click()

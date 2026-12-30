@@ -245,6 +245,7 @@ function SuggestedOutfit({ plan, look, onChange }: SuggestedOutfitProps) {
           <Link
             to="/wardrobe/$itemId"
             params={{ itemId: shown.id }}
+            search={{ from: 'today' }}
             className={buttonVariants({ variant: 'ghost' })}
           >
             {copy.outfit.openItem}

@@ -118,7 +118,7 @@ test('Settings warns while the phone does not promise to keep the clothes', asyn
   await expect.element(warning).toBeVisible()
 
   asking.mockResolvedValue(true)
-  await app.getByRole('link', { name: 'Today' }).first().click()
+  await app.getByRole('link', { name: 'Back' }).click()
   await app.getByRole('link', { name: 'Settings' }).click()
 
   await expect.element(app.getByRole('heading', { name: 'Backup' })).toBeVisible()

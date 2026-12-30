@@ -28,7 +28,7 @@ test('Today fits above the navigation bar of Android', async ({ page }) => {
     .and(page.locator('input'))
     .setInputFiles('src/data/old-backups/version-6.zip')
   await expect(page.getByText('items are back')).toBeVisible()
-  await page.getByRole('link', { name: 'Today' }).last().tap()
+  await page.getByRole('link', { name: 'Today' }).tap()
   await expect(page.getByRole('button', { name: 'Suit up' })).toBeVisible()
 
   const client = await page.context().newCDPSession(page)
@@ -49,15 +49,18 @@ test('a screen takes taps while it is still moving in', async ({ page }) => {
   await expect
     .poll(() => page.getByRole('main').evaluate((main) => main.getAnimations().length))
     .toBe(0)
-  await page.getByRole('link', { name: 'Settings' }).tap()
+  const gear = page.getByRole('link', { name: 'Settings' })
+  const target = await gear.boundingBox()
+  await gear.tap()
   await expectScreen(page, 'Settings')
 
   const settings = page.getByRole('main')
   await page.evaluate(() => document.activeViewTransition?.finished)
   expect(await settings.evaluate((main) => main.getAnimations().length)).toBe(1)
 
-  // A forced tap does not wait for the screen to stop.
-  await settings.getByRole('link', { name: 'Today' }).tap({ force: true })
+  const back = settings.getByRole('link', { name: 'Back' })
+  expect(await back.boundingBox()).toEqual(target)
+  await back.tap({ force: true })
   await expectScreen(page, 'Today')
 })
 
@@ -99,7 +102,7 @@ async function holdAnimations(page: Page, selector: string) {
   await page.addInitScript((held) => {
     document.addEventListener('animationstart', ({ target }) => {
       if (!(target instanceof Element) || !target.matches(held)) return
-      for (const animation of target.getAnimations()) animation.pause()
+      for (const animation of target.getAnimations({ subtree: true })) animation.pause()
     })
   }, selector)
 }

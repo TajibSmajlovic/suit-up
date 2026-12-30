@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { BackLink } from '@/components/back-link.tsx'
-import { BottomActions } from '@/components/screen.tsx'
+import { BottomActions, Screen } from '@/components/screen.tsx'
 import { buttonVariants } from '@/components/ui/button.tsx'
 import { filterItems, wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { FilterChoices } from '@/features/wardrobe/filter-choices.tsx'
@@ -22,9 +22,11 @@ function FiltersScreen() {
   const navigate = Route.useNavigate()
 
   return (
-    <>
-      <BackLink to="/wardrobe">{copy.nav.wardrobe}</BackLink>
-      <h1 className="text-title">{copy.filters.title}</h1>
+    <Screen
+      title={copy.filters.title}
+      action={<BackLink to="/wardrobe" />}
+      headerClassName="back-header"
+    >
       <FilterChoices
         items={items}
         filters={filters}
@@ -48,6 +50,6 @@ function FiltersScreen() {
           {copy.filters.show(filterItems(items, filters).length)}
         </Link>
       </BottomActions>
-    </>
+    </Screen>
   )
 }

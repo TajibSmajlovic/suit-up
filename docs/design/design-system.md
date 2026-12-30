@@ -75,7 +75,8 @@ Changing the screen needs no work: `src/router.tsx` animates every navigation by
 | After a Back gesture that Android has animated itself | Nothing more                                                            |
 | Into an item and out of it                            | The same slide, while its drawing grows into the page or shrinks back   |
 
-`/wardrobe/42` lies on `/wardrobe` by its address. A screen outside the tabs lies on Today.
+`/wardrobe/42` lies on `/wardrobe` by its address. A screen outside the other tabs lies on Today.
+The tab beneath the screen stays selected in the bottom navigation.
 
 - **The new screen is live at once.** Only the leaving screen is a picture. A picture takes no taps, so
   everything with a `view-transition-name` is dead until the transition ends: keep names few and
@@ -174,8 +175,11 @@ causes the next one. `index.html` draws the key before anything else has loaded,
 - **One of a few values that change often**, such as the occasion, is a slider with a stop for each. Every stop also takes a
   tap.
 - **The main action of a long screen** stays above the navigation: `BottomActions`.
-- **A way back** is a `BackLink`. It goes back in the history when it can, so the list keeps its filters and
-  its place.
+- **A way back** uses `BackLink` with the destination at the top left. When an icon at the top right
+  opens a screen, put the Back arrow in its place beside the title. It stays under the finger as the screen
+  slides in. Both forms stay at the top as the page scrolls. They use the browser history when they can,
+  so the list keeps its filters and its place.
+  The × dismisses a sheet.
 
 ## States to design and check
 

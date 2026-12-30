@@ -87,6 +87,7 @@ export function ItemDetails(props: ItemDetailsProps) {
         <Link
           to="/wardrobe/$itemId/edit"
           params={{ itemId: item.id }}
+          search
           className={buttonVariants({ variant: 'secondary', className: 'grow px-5' })}
         >
           {copy.item.edit}

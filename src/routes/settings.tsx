@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { BackLink } from '@/components/back-link.tsx'
+import { Screen } from '@/components/screen.tsx'
 import { lastBackupQuery } from '@/data/backup.ts'
 import { itemsQuery } from '@/data/items.ts'
 import { BackupSection } from '@/features/backup/backup-section.tsx'
@@ -18,11 +19,13 @@ function SettingsScreen() {
   const { data: items } = useSuspenseQuery(itemsQuery)
 
   return (
-    <>
-      <BackLink to="/">{copy.nav.today}</BackLink>
-      <h1 className="text-title">{copy.settings.title}</h1>
+    <Screen
+      title={copy.settings.title}
+      action={<BackLink to="/" />}
+      headerClassName="back-header pt-4.5"
+    >
       <HoursSection />
       <BackupSection itemCount={items.length} />
-    </>
+    </Screen>
   )
 }

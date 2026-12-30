@@ -55,6 +55,9 @@ test('a worn outfit leads to its items, and can be removed and brought back', as
   await expect.element(app.getByRole('heading', { name: 'Burgundy sweater' })).toBeVisible()
   await expect.element(app.getByText('Last worn yesterday, on 9 of the last 30 days')).toBeVisible()
   await expect.element(app.getByText('16 days', { exact: true })).toBeVisible()
+
+  await app.getByRole('main').getByRole('link', { name: 'History' }).click()
+  await expect.element(yesterday.getByRole('button', { name: /^Work: Black coat/ })).toBeVisible()
 })
 
 test('the wardrobe can show least or most worn footwear first and keeps the sort on Back', async () => {

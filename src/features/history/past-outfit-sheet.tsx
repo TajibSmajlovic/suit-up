@@ -35,6 +35,7 @@ export function PastOutfitSheet(props: PastOutfitSheetProps) {
             <Link
               to="/wardrobe/$itemId"
               params={{ itemId: item.id }}
+              search={{ from: 'history' }}
               className="flex min-h-16 press items-center gap-4 py-1.5"
             >
               {drawing(item, 'h-14 w-14 shrink-0')}

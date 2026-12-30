@@ -18,11 +18,7 @@ export function FiltersLink({ filters }: FiltersProps) {
       to="/wardrobe/filters"
       search={filters}
       aria-label={copy.filters.open(count)}
-      className={buttonVariants({
-        variant: 'ghost',
-        size: 'icon',
-        className: 'relative -mt-1.5 -mr-3',
-      })}
+      className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'relative' })}
     >
       <SlidersIcon />
       {count > 0 && (

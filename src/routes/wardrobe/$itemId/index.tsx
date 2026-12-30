@@ -5,7 +5,6 @@ import { BackLink } from '@/components/back-link.tsx'
 import { saveItemsMutation } from '@/data/items.ts'
 import { withGraphic } from '@/domain/item.ts'
 import { hasOutfit, suitUpWith } from '@/domain/plan.ts'
-import { wardrobeFiltersSchema } from '@/domain/wardrobe.ts'
 import { WearSummary } from '@/features/history/wear-summary.tsx'
 import { messageAround } from '@/features/outfit/outfit-text.ts'
 import { ItemDetails } from '@/features/wardrobe/item-details.tsx'
@@ -17,13 +16,14 @@ import { useWear } from '../../-hooks/use-wear.ts'
 import { useItem } from './-hooks/use-item.ts'
 
 export const Route = createFileRoute('/wardrobe/$itemId/')({
-  validateSearch: wardrobeFiltersSchema,
   component: ItemScreen,
 })
 
+const ORIGINS = { today: '/', history: '/history', wardrobe: '/wardrobe' } as const
+
 function ItemScreen() {
   const item = useItem()
-  const filters = Route.useSearch()
+  const { from = 'wardrobe', ...filters } = Route.useSearch()
   const { wardrobes, chosen } = useWardrobe()
   const { makeOutfit } = useMakeOutfit()
   const navigate = useNavigate()
@@ -43,8 +43,8 @@ function ItemScreen() {
 
   return (
     <>
-      <BackLink to="/wardrobe" search={filters}>
-        {copy.nav.wardrobe}
+      <BackLink to={ORIGINS[from]} search={from === 'wardrobe' ? filters : {}}>
+        {copy.nav[from]}
       </BackLink>
       <ItemDetails
         item={item}
