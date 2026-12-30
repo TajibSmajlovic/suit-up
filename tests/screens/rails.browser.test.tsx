@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test } from 'vitest'
 import { cdp } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
 import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 
+import { startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
 /** Every other browser test runs with reduced motion, where the rails never spin. */
@@ -13,9 +14,10 @@ const setMotion = (value: 'reduce' | 'no-preference') =>
     features: [{ name: 'prefers-reduced-motion', value }],
   })
 
+startInTheMorning()
+
 beforeEach(async () => {
   await storeMockItems(await connect(), MOCK_ITEMS)
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) })
   await setMotion('no-preference')
   document.addEventListener('animationstart', holdRail)
 })
@@ -23,7 +25,6 @@ beforeEach(async () => {
 afterEach(async () => {
   document.removeEventListener('animationstart', holdRail)
   await setMotion('reduce')
-  vi.useRealTimers()
 })
 
 test('the rails bring the outfit, and the figure wears it once the last rail has stopped', async () => {

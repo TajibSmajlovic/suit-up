@@ -1,18 +1,15 @@
-import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
 import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 
+import { startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
-beforeEach(async () => {
-  await storeMockItems(await connect(), MOCK_ITEMS)
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) })
-})
-
-afterEach(() => vi.useRealTimers())
+startInTheMorning()
+beforeEach(async () => storeMockItems(await connect(), MOCK_ITEMS))
 
 const pieces = {
   name: /shirt|chinos|trousers|boots|shoes|half-zip|sweater|polo|turtleneck|vest|blazer|coat|jacket/i,

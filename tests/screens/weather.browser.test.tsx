@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 import type { RenderResult } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 
@@ -6,13 +6,10 @@ import { connect } from '@/data/database.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
 import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 
+import { startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) })
-})
-
-afterEach(() => vi.useRealTimers())
+startInTheMorning()
 
 /** The card behind the weather, which names its place. */
 async function placeOf(app: RenderResult, name: string) {

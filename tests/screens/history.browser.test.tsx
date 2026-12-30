@@ -1,19 +1,14 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 
 import { connect } from '@/data/database.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
 import { storeMockHistory, storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 
+import { MORNING, startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
-const now = new Date(2026, 3, 10, 7, 30)
-
-beforeEach(async () => {
-  await storeMockItems(await connect(), MOCK_ITEMS)
-  vi.useFakeTimers({ toFake: ['Date'], now })
-})
-
-afterEach(() => vi.useRealTimers())
+startInTheMorning()
+beforeEach(async () => storeMockItems(await connect(), MOCK_ITEMS))
 
 test('an outfit that was worn is in the history, until that is undone', async () => {
   const app = await openApp('/')
@@ -38,7 +33,7 @@ test('an outfit that was worn is in the history, until that is undone', async ()
 })
 
 test('a worn outfit leads to its items, and can be removed and brought back', async () => {
-  await storeMockHistory(await connect(), now.getTime())
+  await storeMockHistory(await connect(), MORNING.getTime())
   const app = await openApp('/history')
   const yesterday = app.getByRole('region', { name: 'yesterday' })
 
@@ -131,7 +126,7 @@ test('two days later, the history does not ask any more', async () => {
 })
 
 test('the wardrobe can show least or most worn footwear first and keeps the sort on Back', async () => {
-  await storeMockHistory(await connect(), now.getTime())
+  await storeMockHistory(await connect(), MORNING.getTime())
   const app = await openApp('/wardrobe')
   const shoes = app.getByRole('region', { name: 'Footwear' }).getByRole('link')
   await app.getByRole('link', { name: 'Filters' }).click()

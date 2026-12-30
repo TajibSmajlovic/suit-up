@@ -1,17 +1,14 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { connect } from '@/data/database.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
 import { mockId, storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 
+import { startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
-beforeEach(async () => {
-  await storeMockItems(await connect(), MOCK_ITEMS)
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) })
-})
-
-afterEach(() => vi.useRealTimers())
+startInTheMorning()
+beforeEach(async () => storeMockItems(await connect(), MOCK_ITEMS))
 
 test('an item gets an outfit around it, and Previous leads back', async () => {
   const app = await openApp('/')

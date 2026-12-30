@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
@@ -8,9 +8,10 @@ import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 import { ITEM_TYPES } from '@/domain/item-types.ts'
 import { itemSchema, type ImageId, type Item } from '@/domain/item.ts'
 
+import { LONG_NAME, startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
-const LONG_NAME = 'Extraordinarilylongword coat with geometric stripes and a hood'
+startInTheMorning()
 
 beforeEach(async () => {
   const db = await connect()
@@ -23,13 +24,9 @@ beforeEach(async () => {
     items.map(async (item) => [item.drawingId, await cutOutOf(item)] as const),
   )
   await storeItems(db, items, new Map<ImageId, Blob>(pictures))
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) })
 })
 
-afterEach(async () => {
-  vi.useRealTimers()
-  await page.viewport(384, 832)
-})
+afterEach(() => page.viewport(384, 832))
 
 test.for([
   { width: 384, height: 832 },

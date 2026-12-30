@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
@@ -7,12 +7,10 @@ import { MOCK_ITEMS, type MockItem } from '@/data/mock/mock-items.ts'
 import { storeMockItems } from '@/data/mock/mock-wardrobe.ts'
 import { itemSchema } from '@/domain/item.ts'
 
+import { LONG_NAME, startInTheMorning } from './fixtures.ts'
 import { openApp } from './open-app.tsx'
 
-const LONG_NAME = 'Extraordinarilylongword coat with geometric stripes and a hood'
-
-beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 3, 10, 7, 30) }))
-afterEach(() => vi.useRealTimers())
+startInTheMorning()
 
 test('the figure wears the whole outfit, and a tap on a piece opens it', async () => {
   const app = await suitUp(MOCK_ITEMS)

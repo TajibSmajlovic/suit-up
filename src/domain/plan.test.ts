@@ -19,6 +19,8 @@ import {
   withOccasion,
   withoutPlan,
   withPlan,
+  type Conditions,
+  type Look,
   type Plan,
 } from './plan.ts'
 import {
@@ -62,8 +64,11 @@ const conditions = { items, weather, worn: [], seenTops: [] }
 
 const suitedUp = (plan: Plan = EMPTY_PLAN) => suitUp(plan, conditions, 0).plan
 
-function lookOf(plan: Plan, clothesNow: readonly Item[] = items) {
-  const look = lookFor(plan, { ...conditions, items: clothesNow })
+const lookOf = (plan: Plan, clothesNow: readonly Item[] = items) =>
+  lookIn({ ...conditions, items: clothesNow }, plan)
+
+function lookIn(now: Conditions, plan: Plan): Look {
+  const look = lookFor(plan, now)
   if (!look) throw new Error('There is no outfit.')
 
   return look
@@ -535,22 +540,16 @@ test('an umbrella from Previous goes when Replace puts on a raincoat', () => {
     worn: [],
     seenTops: [],
   }
-  const lookNow = (plan: Plan) => {
-    const look = lookFor(plan, inRain)
-    if (!look) throw new Error('There is no outfit.')
-
-    return look
-  }
   let plan = suitUpWith(partly, EMPTY_PLAN, inRain, 0).plan
   plan = suitUp(plan, inRain, 0).plan
-  const before = goBack(plan, lookNow(plan))
+  const before = goBack(plan, lookIn(inRain, plan))
   if (!before) throw new Error('There is no way back.')
-  const dry = replace(before, lookNow(before), partly)
+  const dry = replace(before, lookIn(inRain, before), partly)
   if (!dry) throw new Error('Nothing replaces it.')
 
-  expect(namesOf(lookNow(before).accessories)).toContain('umbrella')
+  expect(namesOf(lookIn(inRain, before).accessories)).toContain('umbrella')
   expect(dry.next).toEqual(blackRaincoat)
-  expect(namesOf(lookNow(dry.plan).accessories)).not.toContain('umbrella')
+  expect(namesOf(lookIn(inRain, dry.plan).accessories)).not.toContain('umbrella')
 })
 
 test('Wear puts a layer on against the weather, and leaving it to Suit up takes it off', () => {
@@ -561,17 +560,11 @@ test('Wear puts a layer on against the weather, and leaving it to Suit up takes 
     seenTops: [],
   }
   const { plan } = suitUp(EMPTY_PLAN, hot, 0)
-  const lookNow = (now: Plan) => {
-    const look = lookFor(now, hot)
-    if (!look) throw new Error('There is no outfit.')
+  const wearing = choose(plan, lookIn(hot, plan), 'middle', 'wear')
 
-    return look
-  }
-  const wearing = choose(plan, lookNow(plan), 'middle', 'wear')
-
-  expect(lookNow(plan).outfit.middle).toBeUndefined()
-  expect(lookNow(wearing).outfit.middle?.type).toBe('sweater')
+  expect(lookIn(hot, plan).outfit.middle).toBeUndefined()
+  expect(lookIn(hot, wearing).outfit.middle?.type).toBe('sweater')
   expect(
-    lookNow(choose(wearing, lookNow(wearing), 'middle', undefined)).outfit.middle,
+    lookIn(hot, choose(wearing, lookIn(hot, wearing), 'middle', undefined)).outfit.middle,
   ).toBeUndefined()
 })
