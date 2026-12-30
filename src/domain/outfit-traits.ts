@@ -1,4 +1,4 @@
-import { isAccessorySlot, type ItemType, type MainSlot } from './item-types.ts'
+import { isAccessorySlot, isMainType, type ItemType, type MainSlot } from './item-types.ts'
 import { COLORS, type Color, type Item, type ItemProperties } from './item.ts'
 import { hasVisiblePattern, isPlainDenim, isStrongPattern, slotOf } from './outfit.ts'
 import {
@@ -149,12 +149,10 @@ function freshnessOf(item: Item, wear: WearByItem | undefined): number {
   return LEAST_FRESH + (1 - LEAST_FRESH) * rested
 }
 
-/** The accessories have warmth too, but they are chosen by the temperature alone. */
+/** Some accessories have warmth too, but they are chosen by the temperature alone. */
 function cloOf(item: Item): number {
-  return 'warmth' in item && hasClo(item.type) ? CLO[item.type][item.warmth] : 0
+  return 'warmth' in item && isMainType(item.type) ? CLO[item.type][item.warmth] : 0
 }
-
-const hasClo = (type: ItemType): type is keyof typeof CLO => Object.hasOwn(CLO, type)
 
 export const isAlikeInLightness = (one: Traits, other: Traits): boolean =>
   Math.abs(one.lightness - other.lightness) < SAME_LIGHTNESS

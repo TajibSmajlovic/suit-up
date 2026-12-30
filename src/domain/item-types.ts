@@ -31,7 +31,7 @@ type WeatherProperties = 'none' | 'warmth' | 'warmth-and-waterproofing'
 
 type ItemTypeTraits = Readonly<{ slot: Slot; section: Section; weather: WeatherProperties }>
 
-/** Everything the app knows about a type. Adding a type means adding one row here. */
+/** What each type is. After a new row here, the compiler names the other tables that need one too. */
 export const ITEM_TYPES = {
   't-shirt': { slot: 'base', section: 'tops', weather: 'warmth' },
   'long-sleeve': { slot: 'base', section: 'tops', weather: 'warmth' },
@@ -63,6 +63,14 @@ export const ITEM_TYPES = {
 } as const satisfies Record<string, ItemTypeTraits>
 
 export type ItemType = keyof typeof ITEM_TYPES
+
+/** The types that an outfit is made of, without the accessories. */
+export type MainType = {
+  [Type in ItemType]: (typeof ITEM_TYPES)[Type]['slot'] extends MainSlot ? Type : never
+}[ItemType]
+
+export const isMainType = (type: ItemType): type is MainType =>
+  !isAccessorySlot(ITEM_TYPES[type].slot)
 
 type TypeWithWeather<W extends WeatherProperties> = {
   [Type in ItemType]: (typeof ITEM_TYPES)[Type]['weather'] extends W ? Type : never

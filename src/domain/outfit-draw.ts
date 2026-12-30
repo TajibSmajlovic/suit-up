@@ -17,10 +17,12 @@ export type Rated = Readonly<{ outfit: Outfit; points: number }>
 
 type Draw = Readonly<{
   rated: readonly Rated[]
+  /** From 0 to 1. The same number gives the same outfit. */
   random: number
   situation: Pick<Situation, 'items' | 'locked'>
+  /** What was suggested already, oldest first. */
   shown: readonly PieceIds[]
-  /** Only good, warm outfits take part in rotation. */
+  /** Only good, warm outfits take part in rotation. Without this, nothing rotates. */
   wear: WearByItem | undefined
 }>
 
@@ -29,95 +31,110 @@ export function pickOne({ rated, random, situation, shown, wear }: Draw): Outfit
   if (rated.length < 2) return rated[0]?.outfit
 
   const best = rated.reduce((most, { points }) => Math.max(most, points), 0)
-  const repeatCost = repeatsIn(shown, situation)
-  const rotationCost = rotationIn(rated, wear)
+  const costOfPieces = repeatedPiecesIn(shown, situation)
+  const costOfLook = repeatedLooksIn(shown, situation)
+  const costOfRotation = rotationIn(rated, wear)
   const balance = balanceIn(rated, best, wear !== undefined)
-  const chances = rated.map(({ outfit, points }) => {
-    const cost = repeatCost(outfit) + rotationCost(outfit)
-    return Math.exp((points - best - cost) / LESS_LIKELY_AFTER) * balance(outfit, points)
+
+  const chances = rated.map((one) => {
+    const { outfit, points } = one
+    const cost = costOfPieces(outfit) + costOfLook(outfit) + costOfRotation(outfit)
+
+    return Math.exp((points - best - cost) / LESS_LIKELY_AFTER) * balance(one)
   })
+
   let left = random * chances.reduce((sum, chance) => sum + chance, 0)
   const index = chances.findIndex((chance) => {
     left -= chance
+
     return left <= 0
   })
 
-  // If rounding leaves a little over, at(-1) picks the last outfit.
+  // When rounding leaves a little over, no index is found, and at(-1) is the last outfit.
   return rated.at(index)?.outfit
 }
 
-const balancedSlots = ['outer', 'middle', 'footwear'] as const
+const BALANCED_SLOTS = ['outer', 'middle', 'footwear'] as const
 
-/** A base shares its chance across all its outfits. Only near the best can a piece
- * with few good combinations gain weight, and the combined advantage is bounded. */
-function balanceIn(rated: readonly Rated[], best: number, warm: boolean) {
-  const bases = new Map<ItemId, number>()
-  const counts = new Map<ItemId, number>()
-  const most = { outer: 0, footwear: 0, middle: 0 }
-  const close = best - BALANCE.within
-  for (const { outfit, points } of rated) {
-    const id = outfit.base.id
-    bases.set(id, (bases.get(id) ?? 0) + 1)
-    if (!warm || points < close) continue
-    for (const slot of balancedSlots) {
-      const piece = outfit[slot]
-      if (!piece) continue
-      const count = (counts.get(piece.id) ?? 0) + 1
-      counts.set(piece.id, count)
-      most[slot] = Math.max(most[slot], count)
+/**
+ * A base shares its chance among all its outfits. Near the best outfit, a piece with few good combinations gets more
+ * weight, up to a limit for each slot and for all of them together.
+ */
+function balanceIn(rated: readonly Rated[], best: number, isWarm: boolean) {
+  const isClose = ({ points }: Rated) => isWarm && points >= best - BALANCE.within
+  const outfitsWithBase = new Map<ItemId, number>()
+  const closeOutfitsWith = new Map<ItemId, number>()
+  const most = { outer: 0, middle: 0, footwear: 0 }
+
+  for (const one of rated) {
+    countOne(outfitsWithBase, one.outfit.base.id)
+    if (!isClose(one)) continue
+
+    for (const slot of BALANCED_SLOTS) {
+      const piece = one.outfit[slot]
+      if (piece) most[slot] = Math.max(most[slot], countOne(closeOutfitsWith, piece.id))
     }
   }
 
-  return (outfit: Outfit, points: number) => {
-    let lift = 1
-    if (warm && points >= close) {
-      for (const slot of balancedSlots) {
-        const piece = outfit[slot]
-        if (!piece) continue
-        const count = counts.get(piece.id) ?? 1
-        lift *= Math.min(BALANCE[slot], Math.sqrt(most[slot] / count))
-      }
-    }
-    return Math.min(lift, BALANCE.total) / (bases.get(outfit.base.id) ?? 1)
+  const liftOf = (outfit: Outfit) =>
+    BALANCED_SLOTS.reduce((lift, slot) => {
+      const piece = outfit[slot]
+      if (!piece) return lift
+      const rarity = most[slot] / (closeOutfitsWith.get(piece.id) ?? 1)
+
+      return lift * Math.min(BALANCE[slot], Math.sqrt(rarity))
+    }, 1)
+
+  return (one: Rated) => {
+    const lift = isClose(one) ? Math.min(liftOf(one.outfit), BALANCE.total) : 1
+
+    return lift / (outfitsWithBase.get(one.outfit.base.id) ?? 1)
   }
 }
 
-/** Compare each piece with its least worn alternative. A lock or the only pair of
- * winter boots therefore uses none of the rotation allowance. */
+/** @returns how many there are now. */
+function countOne(counts: Map<ItemId, number>, id: ItemId): number {
+  const count = (counts.get(id) ?? 0) + 1
+  counts.set(id, count)
+
+  return count
+}
+
+/**
+ * Compares each piece with the least worn one in its slot. A locked piece or the only pair of winter boots therefore
+ * costs nothing.
+ */
 function rotationIn(rated: readonly Rated[], wear: WearByItem | undefined) {
   if (!wear?.size) return () => 0
+  const daysWorn = ({ id }: Item) => wear.get(id)?.recent ?? 0
 
   const least = new Map<MainSlot, number>()
   for (const { outfit } of rated) {
     for (const slot of MAIN_SLOTS) {
       const item = outfit[slot]
-      if (!item) continue
-      const days = wear.get(item.id)?.recent ?? 0
-      least.set(slot, Math.min(least.get(slot) ?? Infinity, days))
+      if (item) least.set(slot, Math.min(least.get(slot) ?? Infinity, daysWorn(item)))
     }
   }
 
   return (outfit: Outfit) => {
-    let extra = 0
-    for (const slot of MAIN_SLOTS) {
-      const item = outfit[slot]
-      if (item) extra += (wear.get(item.id)?.recent ?? 0) - (least.get(slot) ?? 0)
-    }
-    return ROTATION.maxCost * Math.min(1, extra / ROTATION.fullAfter)
+    const extraDays = sumOver(outfit, (item, slot) => daysWorn(item) - (least.get(slot) ?? 0))
+
+    return ROTATION.maxCost * Math.min(1, extraDays / ROTATION.fullAfter)
   }
 }
 
-function repeatsIn(shown: readonly PieceIds[], { items, locked }: Draw['situation']) {
-  if (!shown.length) return () => 0
+/** The same pieces again cost less the longer ago they were shown. A locked one is there on purpose. */
+function repeatedPiecesIn(shown: readonly PieceIds[], { locked }: Draw['situation']) {
   const costs = new Map<ItemId, number>()
-  const pair = shown.at(-1)?.footwear
-  if (pair && pair === shown.at(-2)?.footwear && !locked.includes(pair)) {
-    costs.set(pair, REPEATED_FOOTWEAR_COST)
+  const footwear = shown.at(-1)?.footwear
+  if (footwear && footwear === shown.at(-2)?.footwear && !locked.includes(footwear)) {
+    costs.set(footwear, REPEATED_FOOTWEAR_COST)
   }
 
   for (const [index, weight] of RECENT_WEIGHTS.entries()) {
     const previous = shown.at(-1 - index)
     if (!previous) break
+
     for (const slot of MAIN_SLOTS) {
       const id = previous[slot]
       if (!id || locked.includes(id)) continue
@@ -125,49 +142,65 @@ function repeatsIn(shown: readonly PieceIds[], { items, locked }: Draw['situatio
     }
   }
 
+  return (outfit: Outfit) => sumOver(outfit, ({ id }) => costs.get(id) ?? 0)
+}
+
+/** What people see of an outfit: the top is the middle layer, or the base without one. */
+type VisiblePieces = Readonly<Record<'outer' | 'top' | 'bottom' | 'footwear', Item | undefined>>
+
+/** Another shirt under the same sweater still looks like the outfit before. */
+function repeatedLooksIn(shown: readonly PieceIds[], { items }: Draw['situation']) {
   const byId = new Map(items.map((item) => [item.id, item]))
+  const find = (id: ItemId | undefined) => (id ? byId.get(id) : undefined)
   const recent = shown
     .slice(-REPEATED_LOOK.window)
-    .map(({ outer, middle, base, bottom, footwear }) => {
-      const top = middle ?? base
-      return {
-        outer: outer && byId.get(outer),
-        top: top && byId.get(top),
-        bottom: bottom && byId.get(bottom),
-        footwear: footwear && byId.get(footwear),
-      }
-    })
+    .map(({ outer, middle, base, bottom, footwear }) => ({
+      outer: find(outer),
+      top: find(middle ?? base),
+      bottom: find(bottom),
+      footwear: find(footwear),
+    }))
 
-  return (outfit: Outfit) => {
-    let cost = 0
-    for (const slot of MAIN_SLOTS) {
-      const item = outfit[slot]
-      if (item) cost += costs.get(item.id) ?? 0
-    }
-    const { outer, middle, base, bottom, footwear } = outfit
-    if (recent.some((look) => look.bottom?.id === bottom.id && look.footwear?.id === footwear.id)) {
-      cost += REPEATED_LOOK.bottomAndShoes
-    }
-    // A coat can hide the whole top. Indoors, changing only the coat changes nothing.
-    let indoors = false
-    let outdoors = false
-    for (const look of recent) {
-      if (!looksLike(look.bottom, bottom)) continue
-      const sameOuter = looksLike(look.outer, outer)
-      const sameFootwear = looksLike(look.footwear, footwear)
-      if ((sameOuter || sameFootwear) && looksLike(look.top, middle ?? base)) indoors = true
-      if (outer && sameOuter && sameFootwear) outdoors = true
-    }
-    if (indoors) cost += REPEATED_LOOK.indoors
-    if (outdoors) cost += REPEATED_LOOK.outdoors
-    return cost
+  return ({ outer, middle, base, bottom, footwear }: Outfit) => {
+    const look = { outer, top: middle ?? base, bottom, footwear }
+    const has = (isRepeated: (one: VisiblePieces, other: VisiblePieces) => boolean) =>
+      recent.some((other) => isRepeated(look, other))
+
+    return (
+      (has(isSameBelow) ? REPEATED_LOOK.bottomAndShoes : 0) +
+      (has(isSameIndoors) ? REPEATED_LOOK.indoors : 0) +
+      (has(isSameOutdoors) ? REPEATED_LOOK.outdoors : 0)
+    )
   }
 }
 
-function looksLike(one: Item | undefined, other: Item | undefined) {
-  return (
-    one?.type === other?.type &&
-    one?.primaryColor === other?.primaryColor &&
-    one?.pattern === other?.pattern
-  )
+const isSameBelow = (one: VisiblePieces, other: VisiblePieces) =>
+  one.bottom?.id === other.bottom?.id && one.footwear?.id === other.footwear?.id
+
+/** Changing only the coat changes nothing once it is off. */
+const isSameIndoors = (one: VisiblePieces, other: VisiblePieces) =>
+  looksLike(one.bottom, other.bottom) &&
+  looksLike(one.top, other.top) &&
+  (looksLike(one.outer, other.outer) || looksLike(one.footwear, other.footwear))
+
+/** A coat can hide the whole top. */
+const isSameOutdoors = (one: VisiblePieces, other: VisiblePieces) =>
+  one.outer !== undefined &&
+  looksLike(one.outer, other.outer) &&
+  looksLike(one.bottom, other.bottom) &&
+  looksLike(one.footwear, other.footwear)
+
+const looksLike = (one: Item | undefined, other: Item | undefined) =>
+  one?.type === other?.type &&
+  one?.primaryColor === other?.primaryColor &&
+  one?.pattern === other?.pattern
+
+function sumOver(outfit: Outfit, costOf: (item: Item, slot: MainSlot) => number): number {
+  let sum = 0
+  for (const slot of MAIN_SLOTS) {
+    const item = outfit[slot]
+    if (item) sum += costOf(item, slot)
+  }
+
+  return sum
 }

@@ -1,4 +1,4 @@
-import type { AccessorySlot, ItemType, MainSlot } from './item-types.ts'
+import type { AccessorySlot, MainSlot, MainType } from './item-types.ts'
 import type { Color, Occasion, WARMTHS, WATERPROOFINGS } from './item.ts'
 
 /*
@@ -81,7 +81,7 @@ export const REPEATED_LOOK = {
 
 /** Only the draw among good, warm outfits changes. */
 export const ROTATION = { days: 30, maxCost: 3, fullAfter: 10 } as const
-// Only among close, warm choices. A piece with few good combinations still gets a turn.
+/** Only among close, warm choices. A piece with few good combinations still gets a turn. */
 export const BALANCE = { within: 3, outer: 2.5, footwear: 2, middle: 1.5, total: 4 } as const
 
 /** For how many days an item rests after it was worn, until it counts as fresh again. */
@@ -140,7 +140,7 @@ export const CLO = {
   sneakers: { light: 0.02, medium: 0.04, warm: 0.06 },
   shoes: { light: 0.02, medium: 0.04, warm: 0.06 },
   boots: { light: 0.08, medium: 0.1, warm: 0.15 },
-} as const satisfies Partial<Record<ItemType, Clo>>
+} as const satisfies Record<MainType, Clo>
 
 export const UNDERWEAR_CLO = 0.06
 

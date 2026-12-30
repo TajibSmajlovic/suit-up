@@ -66,7 +66,7 @@ test('Again remembers the visible layers even when the shirt changed, and the bo
   }
 })
 
-test('Again recognises the same indoor look under another jacket and the same outdoor look over another sweater', () => {
+test('Again recognizes the same indoor look under another jacket and the same outdoor look over another sweater', () => {
   const recent = [pieceIdsOf(first), {}, {}, {}]
   const indoor = { ...first, outer: oliveJacket }
   const outdoor = { ...first, middle: navySweater }

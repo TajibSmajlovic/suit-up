@@ -162,44 +162,25 @@ function frostCost(bottom: Traits, footwear: Traits): number {
   )
 }
 
+/** Style only separates outfits that are close to each other. */
 export const styleCost = {
-  work(pieces, outer) {
-    const cost = STYLE_COST.work
-    const { bottom, footwear } = pieces
-    const sneakers = footwear.type === 'sneakers'
-    const casualBottom = bottom.type === 'shorts' || (bottom.type === 'jeans' && sneakers)
-    return (
-      workTopCost(pieces, outer) +
-      (casualBottom ? cost.casualBottom : 0) +
-      (sneakers ? cost.sneakers : 0)
-    )
-  },
-  date({ base, middle, footwear }) {
-    const cost = STYLE_COST.date
-    const top = middle.type === 'none' ? base : middle
-    const hasDetail =
-      top.patterns > 0 ||
-      top.muted !== 0 ||
-      top.bright !== 0 ||
-      top.type === 'blazer' ||
-      base.type === 'turtleneck'
-    return (
-      goingOutTopCost(base, middle) +
-      (hasDetail ? 0 : cost.noAccent) +
-      (footwear.type === 'boots' ? 0 : cost.otherFootwear)
-    )
-  },
-  relax({ base, middle, bottom, footwear }, outer) {
-    const cost = STYLE_COST.relax
-    const visibleShirt = middle.type === 'none' && base.type === 'shirt'
-    return (
-      (middle.type === 'blazer' ? cost.blazer : visibleShirt ? cost.shirt : 0) +
-      (bottom.type === 'trousers' ? cost.trousers : 0) +
-      (footwear.type === 'sneakers' ? 0 : cost.otherFootwear) +
-      (outer.type === 'coat' ? cost.coat : 0)
-    )
-  },
+  work: workCost,
+  date: goingOutCost,
+  relax: casualCost,
 } satisfies Record<Occasion, (pieces: InsidePieces, outer: Traits) => number>
+
+function workCost(pieces: InsidePieces, outer: Traits): number {
+  const cost = STYLE_COST.work
+  const { bottom, footwear } = pieces
+  const areSneakers = footwear.type === 'sneakers'
+  const isCasualBottom = bottom.type === 'shorts' || (bottom.type === 'jeans' && areSneakers)
+
+  return (
+    workTopCost(pieces, outer) +
+    (isCasualBottom ? cost.casualBottom : 0) +
+    (areSneakers ? cost.sneakers : 0)
+  )
+}
 
 function workTopCost({ base, middle }: InsidePieces, outer: Traits): number {
   const cost = STYLE_COST.work
@@ -210,11 +191,43 @@ function workTopCost({ base, middle }: InsidePieces, outer: Traits): number {
   return base.type === 'turtleneck' && isTailored ? cost.poloOrRollNeck : 0
 }
 
+function goingOutCost({ base, middle, footwear }: InsidePieces): number {
+  const cost = STYLE_COST.date
+  const top = middle.type === 'none' ? base : middle
+  const hasColor = top.muted !== 0 || top.bright !== 0
+  const hasAccent =
+    hasColor || top.patterns > 0 || top.type === 'blazer' || base.type === 'turtleneck'
+
+  return (
+    goingOutTopCost(base, middle) +
+    (hasAccent ? 0 : cost.noAccent) +
+    (footwear.type === 'boots' ? 0 : cost.otherFootwear)
+  )
+}
+
 function goingOutTopCost(base: Traits, middle: Traits): number {
   const cost = STYLE_COST.date
   if (middle.zipStyle === 'plain') return cost.plainTop
   if (isSweatshirt(middle)) return cost.sportswear
   if (middle.type === 'half-zip' || base.type === 'shirt') return cost.officeTop
-  if (base.type === 'turtleneck' || base.type === 'polo') return 0
-  return cost.plainTop
+
+  return base.type === 'turtleneck' || base.type === 'polo' ? 0 : cost.plainTop
+}
+
+function casualCost({ base, middle, bottom, footwear }: InsidePieces, outer: Traits): number {
+  const cost = STYLE_COST.relax
+
+  return (
+    casualTopCost(base, middle) +
+    (bottom.type === 'trousers' ? cost.trousers : 0) +
+    (footwear.type === 'sneakers' ? 0 : cost.otherFootwear) +
+    (outer.type === 'coat' ? cost.coat : 0)
+  )
+}
+
+function casualTopCost(base: Traits, middle: Traits): number {
+  const cost = STYLE_COST.relax
+  if (middle.type === 'blazer') return cost.blazer
+
+  return middle.type === 'none' && base.type === 'shirt' ? cost.shirt : 0
 }

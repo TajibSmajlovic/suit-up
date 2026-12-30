@@ -54,15 +54,17 @@ export function groupBySection(items: readonly Item[], sort?: WearOrder): Wardro
   })
 }
 
+/** By the days worn lately, and then by all of them. */
 function byWear({ order, stats }: WearOrder) {
   const direction = order === 'least' ? 1 : -1
-  return (one: Item, other: Item) => {
-    const a = stats.get(one.id)
-    const b = stats.get(other.id)
-    const recent = (a?.recent ?? 0) - (b?.recent ?? 0)
-    const total = (a?.total ?? 0) - (b?.total ?? 0)
 
-    return direction * (recent || total) || byTypeAndName(one, other)
+  return (one: Item, other: Item) => {
+    const wear = stats.get(one.id)
+    const otherWear = stats.get(other.id)
+    const byRecent = (wear?.recent ?? 0) - (otherWear?.recent ?? 0)
+    const byTotal = (wear?.total ?? 0) - (otherWear?.total ?? 0)
+
+    return direction * (byRecent || byTotal) || byTypeAndName(one, other)
   }
 }
 
