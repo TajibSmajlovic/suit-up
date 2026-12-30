@@ -59,7 +59,7 @@ Every text answers a question that the rest of the screen leaves open.
 ## Words
 
 - Write as people talk, with "isn't", "couldn't" and "you": "None of your clean clothes go together."
-- Say what happened, in the fewest words: "Removed from history", "Backup saved to Downloads".
+- Say what happened, in the fewest words: "Removed from history", "Backup download started".
 - A button starts with a verb and says what happens: "Save 18 items", "Leave it out".
 - One thing has one name everywhere.
 - An error says what to do next, and that nothing was lost when that is true.
@@ -179,7 +179,8 @@ causes the next one. `index.html` draws the key before anything else has loaded,
 - **A detail that is seldom needed**, such as the source of the weather, opens in a small card at the place of the tap:
   `src/components/ui/popover.tsx`. A small arrow shows that it is there.
 - **The result of an action** that is not visible by itself is a toast: `showToast`. It holds at most one
-  button, stays for 7 seconds, and a new one replaces the old one. It never covers the main action.
+  button, stays for 7 seconds, and a new one replaces the old one. Set `stacked` on `BottomActions`
+  when the buttons take two rows so the message clears both.
 - **A screen that fails** shows `src/routes/-components/screen-error.tsx`: "Try again", and below it a restore of a backup.
 - **One of a few values that change often**, such as the occasion, is a slider with a stop for each. Every stop also takes a
   tap.

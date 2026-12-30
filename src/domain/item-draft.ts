@@ -1,7 +1,6 @@
-import { ITEM_TYPES, type ItemType } from './item-types.ts'
 import {
-  canFitBlazer,
-  canSetBulk,
+  canHave,
+  everyProperty,
   itemSchema,
   type Item,
   type ItemId,
@@ -36,58 +35,26 @@ export function newItemDraft(id: ItemId, wardrobeId: WardrobeId): ItemDraft {
   return { id, wardrobeId, status: 'clean', pattern: 'solid' }
 }
 
-/** Which properties make sense for this type of item. */
-export function canHave(type: ItemType | undefined, property: keyof ItemProperties): boolean {
-  const weather = type === undefined ? 'none' : ITEM_TYPES[type].weather
-
-  if (property === 'warmth') return weather !== 'none'
-  if (property === 'waterproofing') return weather === 'warmth-and-waterproofing'
-  if (property === 'fitsOverBlazer' || property === 'layerRoom') return canFitBlazer(type)
-  if (property === 'bulk') return canSetBulk(type)
-  if (property === 'neckline') return type === 'sweater'
-  if (property === 'zipStyle') return type === 'zip-sweatshirt'
-  if (property === 'hasGraphic') return type !== undefined && ITEM_TYPES[type].section === 'tops'
-
-  return true
-}
+const properties = everyProperty.keyof().options
 
 /** The finished item, or the first property that still has to be filled in. */
 export function finishItem(draft: ItemDraft): { item: Item } | { missing: RequiredProperty } {
-  const {
-    type,
-    warmth,
-    waterproofing,
-    brand,
-    notes,
-    hasGraphic,
-    fitsOverBlazer,
-    bulk,
-    neckline,
-    zipStyle,
-    layerRoom,
-    ...shared
-  } = draft
   const missing = REQUIRED.find(
-    (property) => canHave(type, property) && !isFilledIn(draft[property]),
+    (property) => canHave(draft.type, property) && !isFilledIn(draft[property]),
   )
   if (missing) return { missing }
 
-  return {
-    item: itemSchema.parse({
-      ...shared,
-      type,
-      brand: brand?.trim() || undefined,
-      notes: notes?.trim() || undefined,
-      ...(canHave(type, 'warmth') && { warmth }),
-      ...(canHave(type, 'waterproofing') && { waterproofing }),
-      ...(canFitBlazer(type) && fitsOverBlazer !== undefined && { fitsOverBlazer }),
-      ...(canSetBulk(type) && bulk && { bulk }),
-      ...(type === 'sweater' && neckline && { neckline }),
-      ...(type === 'zip-sweatshirt' && zipStyle && { zipStyle }),
-      ...(canFitBlazer(type) && layerRoom && { layerRoom }),
-      ...(canHave(type, 'hasGraphic') && hasGraphic && { hasGraphic }),
-    }),
+  const item = { ...draft, brand: draft.brand?.trim(), notes: draft.notes?.trim() }
+  if (item.secondaryColor === item.primaryColor) delete item.secondaryColor
+  if (!item.hasGraphic) delete item.hasGraphic
+
+  for (const property of properties) {
+    if (!canHave(item.type, property) || item[property] === undefined || item[property] === '') {
+      delete item[property]
+    }
   }
+
+  return { item: itemSchema.parse(item) }
 }
 
 function isFilledIn(value: ItemProperties[RequiredProperty] | undefined): boolean {

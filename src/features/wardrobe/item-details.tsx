@@ -3,8 +3,7 @@ import { useState, type ReactNode } from 'react'
 
 import { BottomActions } from '@/components/screen.tsx'
 import { Button, buttonVariants } from '@/components/ui/button.tsx'
-import { canHave } from '@/domain/item-draft.ts'
-import { OCCASIONS, type Item, type ItemStatus } from '@/domain/item.ts'
+import { canHave, ITEM_STATUSES, OCCASIONS, type Item, type ItemStatus } from '@/domain/item.ts'
 import { copy } from '@/lib/copy.ts'
 import { valueText } from '@/lib/value-text.ts'
 
@@ -77,7 +76,7 @@ export function ItemDetails(props: ItemDetailsProps) {
         </div>
       )}
 
-      <BottomActions>
+      <BottomActions stacked={onSuitUp !== undefined}>
         {onSuitUp && (
           <Button onClick={onSuitUp} className="w-full">
             {copy.item.suitUp}
@@ -156,11 +155,9 @@ function StatusButtons({ status, onChange }: StatusButtonsProps) {
     stored: copy.item.store,
   } as const satisfies Record<ItemStatus, string>
 
-  return (['clean', 'laundry', 'stored'] as const)
-    .filter((other) => other !== status)
-    .map((other) => (
-      <Button key={other} variant="secondary" className="grow px-5" onClick={() => onChange(other)}>
-        {labels[other]}
-      </Button>
-    ))
+  return ITEM_STATUSES.filter((other) => other !== status).map((other) => (
+    <Button key={other} variant="secondary" className="grow px-5" onClick={() => onChange(other)}>
+      {labels[other]}
+    </Button>
+  ))
 }

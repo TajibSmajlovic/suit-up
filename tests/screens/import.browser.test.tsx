@@ -1,7 +1,9 @@
+import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 import type { Locator } from 'vitest/browser'
 
 import { connect } from '@/data/database.ts'
+import { readItems } from '@/data/items.ts'
 import { MOCK_ITEMS } from '@/data/mock/mock-items.ts'
 import { createMockPackage } from '@/data/mock/mock-package.ts'
 import { mockDrawing, storeMockItems } from '@/data/mock/mock-wardrobe.ts'
@@ -23,6 +25,11 @@ test('a package is reviewed, and everything from it goes to the chosen wardrobe'
   await app.getByRole('link', { name: /^Navy umbrella/ }).click()
   await app.getByRole('button', { name: 'Keep mine' }).click()
   await app.getByRole('link', { name: /^Camel coat/ }).click()
+  const kept = app.getByText('“Navy umbrella” stays as it was')
+  const keep = app.getByRole('button', { name: 'Keep mine' })
+  await expect.element(kept).toBeVisible()
+  await expect.element(keep).toBeVisible()
+  expect(edgesOf(kept).bottom).toBeLessThan(edgesOf(keep).top)
   await app.getByRole('button', { name: 'Use the one from the package' }).click()
 
   await app.getByRole('link', { name: /^Navy half-zip/ }).click()
@@ -110,6 +117,29 @@ test('all changes are taken at once, and one of them can still be turned down', 
   await app.getByRole('link', { name: 'Wardrobe' }).first().click()
   await app.getByRole('link', { name: 'Navy umbrella' }).click()
   await expect.element(app.getByText('Synthetic')).toBeVisible()
+})
+
+test('a photo update shows the actual photo beside the empty space for the old one', async () => {
+  const database = await connect()
+  await storeMockItems(database, MOCK_ITEMS.slice(0, 1))
+  const [shirt] = await readItems(database)
+  const photo = await shrinkPicture(mockDrawing('black-coat'))
+  if (!shirt || !photo) throw new Error('The shirt or its photo is missing.')
+  const items = [{ id: shirt.id, photo: 'new.webp' }]
+  const file = zipSync({
+    'items.json': strToU8(JSON.stringify({ version: 1, items })),
+    'new.webp': await photo.bytes(),
+  })
+
+  const app = await openApp('/add')
+  await pickPackage(app, new Blob([file]))
+  await app.getByRole('link', { name: /^White T-shirt/ }).click()
+
+  const photos = app.getByRole('row', { name: /Photo/ })
+  await expect.element(photos.getByText('None')).toBeVisible()
+  await expect
+    .element(photos.getByRole('img', { name: 'Photo' }))
+    .toHaveProperty('naturalWidth', await widthOf(photo))
 })
 
 test('Undo brings an item back to the review', async () => {

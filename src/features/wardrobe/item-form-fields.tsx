@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button.tsx'
-import { canHave, type ItemDraft } from '@/domain/item-draft.ts'
-import { COLORS, OCCASIONS } from '@/domain/item.ts'
+import type { ItemDraft } from '@/domain/item-draft.ts'
+import { canHave, COLORS, OCCASIONS } from '@/domain/item.ts'
 import { toggle, type Wardrobe } from '@/domain/wardrobe.ts'
 import { copy } from '@/lib/copy.ts'
 import { blazerFit } from '@/lib/value-text.ts'

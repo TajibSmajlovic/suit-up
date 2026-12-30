@@ -109,9 +109,10 @@ describe('the place on the figure belongs to the drawing', () => {
   test('a photo instead of the drawing takes it away', () => {
     const item = imported({ drawingId: newDrawing, figure: undefined })
 
-    expect(nextStep(acceptItem(item, drawn), [drawn])).toMatchObject({
+    expect(nextStep(acceptItem(item, drawn), [drawn])).toEqual({
       kind: 'ready',
-      item: { drawingId: newDrawing, figure: undefined },
+      item: { ...trousers, drawingId: newDrawing },
+      unsure: [],
     })
   })
 
@@ -122,7 +123,7 @@ describe('the place on the figure belongs to the drawing', () => {
     expect(nextStep(moved, [drawn])).toMatchObject({ kind: 'changed', differences: ['figure'] })
   })
 
-  test('it goes with the drawing of an item that the owner deletes', () => {
+  test('deleting an item also discards its placement', () => {
     const accepted = acceptItem(imported({ warmth: 'warm' }), drawn)
 
     expect(draftToSave(accepted, [])).not.toHaveProperty('figure')
@@ -133,7 +134,7 @@ describe('while an accepted change waits to be saved', () => {
   const changed = imported({ warmth: 'warm', brand: 'Mango' })
   const accepted = acceptItem(changed, trousers)
 
-  test('what the owner changes in the wardrobe stays', () => {
+  test('unrelated wardrobe edits survive', () => {
     const edited: Item = { ...trousers, drawingId: newDrawing, name: 'Hlače', status: 'clean' }
 
     expect(nextStep(accepted, [edited])).toMatchObject({
@@ -142,7 +143,7 @@ describe('while an accepted change waits to be saved', () => {
     })
   })
 
-  test('it asks again when the owner changes the same property', () => {
+  test('editing the same property in the wardrobe requires a new decision', () => {
     const edited: Item = { ...trousers, brand: 'Hugo' }
 
     expect(nextStep(accepted, [edited])).toMatchObject({
@@ -152,18 +153,36 @@ describe('while an accepted change waits to be saved', () => {
     })
   })
 
-  test('an item that the owner deletes needs a picture to come back', () => {
+  test('a deleted item needs a new picture to come back', () => {
     expect(nextStep(accepted, [])).toEqual({ kind: 'incomplete', missing: 'drawingId' })
     expect(draftToSave(accepted, [])).toMatchObject({ name: 'Sive hlače', warmth: 'warm' })
   })
 
-  test('what the owner corrects or empties in the review counts', () => {
+  test('a correction can clear an optional field', () => {
     const corrected = itemSchema.parse({ ...described, warmth: 'light' })
     const edited: Item = { ...trousers, name: 'Hlače' }
 
-    expect(nextStep(correctItem(corrected, trousers), [edited])).toMatchObject({
+    expect(nextStep(correctItem(corrected, trousers), [edited])).toEqual({
       kind: 'ready',
-      item: { name: 'Hlače', warmth: 'light', brand: undefined },
+      item: { ...corrected, name: 'Hlače' },
+      unsure: [],
+    })
+  })
+
+  test('removing a photo in the review cannot silently remove its replacement', () => {
+    const before = { ...trousers, photoId: newDrawing }
+    const replacement = imageIdSchema.parse('38408f77-474e-460a-8282-26684ca0d4ba')
+    const edited = { ...before, photoId: replacement }
+    const removal = correctItem(trousers, before)
+
+    expect(nextStep(removal, [edited])).toMatchObject({
+      kind: 'changed',
+      differences: ['photoId'],
+    })
+    expect(nextStep(acceptItem(removal, edited), [edited])).toEqual({
+      kind: 'ready',
+      item: trousers,
+      unsure: [],
     })
   })
 })

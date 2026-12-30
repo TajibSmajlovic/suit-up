@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button.tsx'
 import { showToast } from '@/components/ui/toaster.tsx'
 import type { Pictures } from '@/data/items.ts'
 import type { OpenReview } from '@/data/package.ts'
-import type { ImageId } from '@/domain/item.ts'
+import type { ItemDraft } from '@/domain/item-draft.ts'
 import {
   acceptItem,
   correctItem,
@@ -18,8 +18,9 @@ import {
   type ReviewedItem,
 } from '@/domain/review.ts'
 import { ItemComparison } from '@/features/import/item-comparison.tsx'
+import { Placement } from '@/features/outfit/figure.tsx'
 import { ItemForm } from '@/features/wardrobe/item-form.tsx'
-import { DraftDrawing } from '@/features/wardrobe/item-picture.tsx'
+import { DraftDrawing, DraftPicture } from '@/features/wardrobe/item-picture.tsx'
 import { copy, pageTitle } from '@/lib/copy.ts'
 import { leaveTo } from '@/lib/leave-to.ts'
 
@@ -74,10 +75,36 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
     })
   }
 
-  const picture = (imageId: ImageId | undefined, growsWith?: string) =>
-    imageId && (
-      <DraftDrawing imageId={imageId} newPictures={review.pictures} growsWith={growsWith} />
+  function picture(side: ItemDraft, property: 'drawingId' | 'photoId' | 'figure') {
+    const { drawingId, photoId, figure, type } = side
+    const { pictures } = review
+    if (property === 'photoId') {
+      if (!photoId) return null
+
+      return (
+        <DraftPicture
+          imageId={photoId}
+          newPictures={pictures}
+          alt={copy.properties.photoId}
+          className="mx-auto max-h-28 rounded-2xl"
+        />
+      )
+    }
+    if (!drawingId) return null
+    if (property === 'figure') {
+      return (
+        figure && <Placement item={{ drawingId, figure, type }} picture={pictures.get(drawingId)} />
+      )
+    }
+
+    return (
+      <DraftDrawing
+        imageId={drawingId}
+        newPictures={pictures}
+        growsWith={side === draft ? draft.id : undefined}
+      />
     )
+  }
 
   if (step.kind === 'alike' || step.kind === 'changed') {
     const { current } = step
@@ -90,10 +117,7 @@ function OpenItem({ review, item }: { review: OpenReview; item: ReviewedItem }) 
           step={step}
           packaged={draft}
           place={wardrobes.length > 1 && place ? copy.item.wardrobe(place) : undefined}
-          pictures={{
-            yours: picture(current.drawingId),
-            packaged: picture(draft.drawingId ?? current.drawingId, draft.id),
-          }}
+          picture={picture}
           onKeep={() =>
             leaveOut(
               step.kind === 'alike'

@@ -1,21 +1,21 @@
-import { canHave, finishItem, type ItemDraft, type RequiredProperty } from './item-draft.ts'
-import type { Item, ItemId, WardrobeId } from './item.ts'
+import { finishItem, type ItemDraft, type RequiredProperty } from './item-draft.ts'
+import { canHave, type Item, type ItemId, type WardrobeId } from './item.ts'
 import { DESCRIBED_PROPERTIES, type DescribedProperty } from './package.ts'
 import type { Wardrobe } from './wardrobe.ts'
 
 /** An item from a package, before it is in a wardrobe. */
 export type ImportedItem = Readonly<{
-  /** Of an item that the owner has, it can hold only what is going to change. See `draftToSave`. */
+  /** For an existing item, only changed fields are needed. See `draftToSave`. */
   draft: ItemDraft
-  /** What the AI was not sure of. Empty as soon as the owner has looked at it. */
+  /** Unconfirmed fields from the package. */
   unsure: readonly DescribedProperty[]
 }>
 
 export type ReviewedItem = ImportedItem &
   Readonly<{
-    /** Another item that this one may be, until the owner answers. */
+    /** Possible duplicate, until the comparison is resolved. */
     alike?: ItemId
-    /** The item with the same id, as it was when the owner chose the changes over it. */
+    /** Snapshot of the item when the changes were accepted. */
     accepted?: Item
   }>
 
@@ -27,7 +27,6 @@ export type Review = Readonly<{
   skipped: number
 }>
 
-/** What the owner can do with an item in a review. */
 export type ReviewStep =
   | { kind: 'ready'; item: Item; unsure: readonly DescribedProperty[] }
   | { kind: 'incomplete'; missing: RequiredProperty }
@@ -38,33 +37,42 @@ const COMPARED_PROPERTIES = ['drawingId', 'figure', 'photoId', ...DESCRIBED_PROP
 
 type ComparedProperty = (typeof COMPARED_PROPERTIES)[number]
 
-/** Items that need the owner come first. They keep their places afterwards, so nothing jumps on the screen. */
+/** Put items needing attention first. Keep that order as questions are answered. */
 export function startReview(
   wardrobeId: WardrobeId,
   imported: readonly ImportedItem[],
   owned: readonly Item[],
 ): Review {
-  const items = imported.flatMap((item): ReviewedItem[] => {
-    const current = findById(item.draft.id, owned)
-    if (current) return findDifferences(current, item.draft).length > 0 ? [item] : []
+  const byId = new Map(owned.map((item) => [item.id, item]))
+  const attention: ReviewedItem[] = []
+  const ready: ReviewedItem[] = []
+
+  for (const item of imported) {
+    const current = byId.get(item.draft.id)
+    if (current) {
+      if (findDifferences(current, item.draft).length > 0) attention.push(item)
+      continue
+    }
+
     const alike = owned.find((other) => isAlike(other, item.draft))
+    if (alike) {
+      attention.push({ ...item, alike: alike.id })
+      continue
+    }
 
-    return [alike ? { ...item, alike: alike.id } : item]
-  })
-  const isClear = (item: ReviewedItem) => {
-    const step = nextStep(item, owned)
-
-    return step.kind === 'ready' && step.unsure.length === 0
+    const step = checkDraft(item)
+    if (step.kind === 'ready' && step.unsure.length === 0) ready.push(item)
+    else attention.push(item)
   }
 
   return {
     wardrobeId,
-    items: items.toSorted((one, other) => Number(isClear(one)) - Number(isClear(other))),
-    skipped: imported.length - items.length,
+    items: [...attention, ...ready],
+    skipped: imported.length - attention.length - ready.length,
   }
 }
 
-/** What the owner has can change while the review waits, so every step starts from the items as they are now. */
+/** The wardrobe can change while a review is open. Compare against the latest saved item. */
 export function nextStep(item: ReviewedItem, owned: readonly Item[]): ReviewStep {
   const { draft, unsure, accepted } = item
 
@@ -80,14 +88,17 @@ export function nextStep(item: ReviewedItem, owned: readonly Item[]): ReviewStep
   const alike = item.alike && findById(item.alike, owned)
   if (alike) return { kind: 'alike', current: alike, differences: findDifferences(alike, draft) }
 
-  const whole = draftToSave(item, owned)
-  const result = finishItem(whole)
-  if ('missing' in result) return { kind: 'incomplete', missing: result.missing }
-
-  return { kind: 'ready', item: result.item, unsure: openQuestions({ draft: whole, unsure }) }
+  return checkDraft({ draft: draftToSave(item, owned), unsure })
 }
 
-/** All of the item as it would be saved now. One that the owner has stays where it is, and in its status. */
+function checkDraft(item: ImportedItem): ReviewStep {
+  const result = finishItem(item.draft)
+  if ('missing' in result) return { kind: 'incomplete', missing: result.missing }
+
+  return { kind: 'ready', item: result.item, unsure: openQuestions(item) }
+}
+
+/** An update keeps the current wardrobe and status. */
 export function draftToSave({ draft, accepted }: ReviewedItem, owned: readonly Item[]): ItemDraft {
   const current = findById(draft.id, owned)
   if (current) {
@@ -98,13 +109,13 @@ export function draftToSave({ draft, accepted }: ReviewedItem, owned: readonly I
 
   if (!accepted) return draft
 
-  // The owner deleted it meanwhile, and its pictures are gone with it.
+  // Deleting an item also deletes its pictures.
   const { drawingId: _drawingId, figure: _figure, photoId: _photoId, ...described } = accepted
 
   return { ...described, ...draft }
 }
 
-/** What the owner should look at. A property that the type does not have is no question. */
+/** Ignore questions about properties that do not apply to this type. */
 export function openQuestions({ draft, unsure }: ImportedItem): DescribedProperty[] {
   return unsure.filter((property) => canHave(draft.type, property))
 }
@@ -131,12 +142,11 @@ export function acceptChanges<AnyReview extends Review>(
   }
 }
 
-/** Takes the item as the owner has corrected it, with nothing left to ask. */
 export function correctItem(corrected: Item, current: Item | undefined): ReviewedItem {
   return { ...(current ? changesTo(current, corrected) : { draft: corrected }), unsure: [] }
 }
 
-/** Keeps only what becomes different, so that whatever else the owner changes until it is saved stays. */
+/** Keep only changes so unrelated wardrobe edits survive the review. */
 function changesTo(accepted: Item, draft: ItemDraft): Pick<ReviewedItem, 'draft' | 'accepted'> {
   const { id, wardrobeId, status } = draft
   const changes: ItemDraft = { id, wardrobeId, status }
@@ -156,10 +166,7 @@ function copyProperty<Property extends ComparedProperty>(
   to[property] = from[property]
 }
 
-/**
- * Sends the new items to another wardrobe. An item that was already sent somewhere else on its own goes
- * there, and one that the owner owns stays where it is.
- */
+/** Changing the destination leaves existing items and individual wardrobe choices alone. */
 export function sendTo<AnyReview extends Review>(
   wardrobeId: WardrobeId,
   review: AnyReview,
@@ -221,10 +228,10 @@ export function undoItem<AnyReview extends Review>(
   return { ...review, items }
 }
 
-/** What the package says otherwise. A property that it does not have is not a difference. */
+/** An omitted key leaves the saved value alone. An explicit undefined clears it. */
 function findDifferences(current: Item, draft: ItemDraft): ComparedProperty[] {
   return COMPARED_PROPERTIES.filter((property) => {
-    if (draft[property] === undefined || !canHave(draft.type ?? current.type, property))
+    if (!Object.hasOwn(draft, property) || !canHave(draft.type ?? current.type, property))
       return false
 
     return !isSame(property, current, draft)

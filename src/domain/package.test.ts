@@ -19,7 +19,7 @@ const jacket = {
   needsReview: ['warmth', 'waterproofing'],
 }
 
-test('a package tells what it knows about every item, and what the AI was not sure of', () => {
+test('an import keeps the description and the fields marked for review', () => {
   expect(parsePackage({ version: 1, items: [jacket] })).toEqual([
     {
       id: '3f0c9a52-7d1e-4b86-9c1f-2a6e58d4b713',
@@ -76,6 +76,12 @@ test('a jacket can explicitly rule out blazers in a package', () => {
 
   expect(short?.properties.fitsOverBlazer).toBe(false)
   expect(unsure?.unsure).toContain('fitsOverBlazer')
+})
+
+test('spaces in a package do not become a change on the next import', () => {
+  const [item] = parsePackage({ version: 1, items: [{ brand: '  Zara ', notes: '   ' }] }) ?? []
+
+  expect(item?.properties).toEqual({ brand: 'Zara' })
 })
 
 test('a second color that repeats the first one is left out', () => {

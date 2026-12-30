@@ -37,10 +37,16 @@ export function EmptyState({ art, title, text, action }: EmptyStateProps) {
  * Keeps the actions of a screen above the navigation, where the thumb is, also when the content is short. Long content
  * fades out under them. Anything that follows them on the screen has to be `relative`, or they cover it.
  */
-export function BottomActions({ children }: { children: ReactNode }) {
+export function BottomActions({
+  children,
+  stacked = false,
+}: {
+  children: ReactNode
+  stacked?: boolean
+}) {
   return (
     <div
-      data-bottom-actions
+      data-bottom-actions={stacked ? 'stacked' : 'single'}
       className="pointer-events-none sticky bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] -mx-6 mt-auto flex flex-wrap gap-2 bg-linear-to-t from-background from-75% px-6 pt-6 pb-2 *:pointer-events-auto after:absolute after:inset-x-0 after:top-full after:h-[calc(var(--spacing-nav)+env(safe-area-inset-bottom))] after:bg-background"
     >
       {children}

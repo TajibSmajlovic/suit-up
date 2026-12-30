@@ -1,6 +1,6 @@
 import * as z from 'zod'
 
-import { itemTypes, typesWithWeather } from './item-types.ts'
+import { ITEM_TYPES, itemTypes, typesWithWeather, type ItemType } from './item-types.ts'
 
 // Zod would build faster parsers out of text, which the security policy of the app forbids. Every other
 // schema is made after this one.
@@ -123,7 +123,7 @@ const sharedProperties = {
   status: z.enum(ITEM_STATUSES),
 }
 
-export const itemSchema = z.discriminatedUnion('type', [
+const itemByType = z.discriminatedUnion('type', [
   z.strictObject({
     ...sharedProperties,
     type: z.enum(typesWithWeather('none')),
@@ -141,14 +141,14 @@ export const itemSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     ...sharedProperties,
-    type: z.literal('sweater'),
+    type: z.enum(['sweater']),
     warmth,
     bulk,
     neckline,
   }),
   z.strictObject({
     ...sharedProperties,
-    type: z.literal('zip-sweatshirt'),
+    type: z.enum(['zip-sweatshirt']),
     warmth,
     bulk,
     zipStyle,
@@ -169,7 +169,12 @@ export const itemSchema = z.discriminatedUnion('type', [
   }),
 ])
 
-export type Item = z.infer<typeof itemSchema>
+// Older files can carry a graphic on a non-top. Keep the item readable.
+export const itemSchema = itemByType.transform((item) =>
+  item.hasGraphic && !canHave(item.type, 'hasGraphic') ? withGraphic(item, false) : item,
+)
+
+export type Item = z.infer<typeof itemByType>
 export type ItemId = z.infer<typeof itemIdSchema>
 export type WardrobeId = z.infer<typeof wardrobeIdSchema>
 export type ImageId = z.infer<typeof imageIdSchema>
@@ -196,17 +201,26 @@ export type Color = Item['primaryColor']
 export type Occasion = Item['occasions'][number]
 export type ItemStatus = Item['status']
 
-export const canSetBulk = (type: Item['type'] | undefined): boolean =>
-  layeringTypes.some((layer) => layer === type)
+// The form and import use the same properties as the stored item.
+const shapes = new Map<ItemType, z.ZodRawShape>()
+for (const { shape } of itemByType.options) {
+  for (const type of shape.type.options) shapes.set(type, shape)
+}
 
-export const canFitBlazer = (type: Item['type'] | undefined): boolean =>
-  blazerOuterwear.some((outer) => outer === type)
+export function canHave(type: ItemType | undefined, property: keyof ItemProperties): boolean {
+  if (property === 'hasGraphic') return type !== undefined && ITEM_TYPES[type].section === 'tops'
+  if (property === 'type') return true
+
+  const shape = type && shapes.get(type)
+
+  return Object.hasOwn(shape ?? sharedProperties, property)
+}
 
 /** An item without a graphic has no such property at all. */
 export function withGraphic(item: Item, hasGraphic: boolean): Item {
   const { hasGraphic: _hasGraphic, ...plain } = item
 
-  return hasGraphic ? { ...plain, hasGraphic } : plain
+  return hasGraphic && canHave(item.type, 'hasGraphic') ? { ...plain, hasGraphic } : plain
 }
 
 /** The pictures an item points to. They are stored, replaced and deleted together with it. */

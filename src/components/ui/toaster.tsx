@@ -28,7 +28,7 @@ export function showToast(title: string, action?: ToastAction): void {
 export function Toaster() {
   return (
     <Toast.Provider toastManager={toastManager} limit={1}>
-      <Toast.Viewport className="absolute inset-x-4 bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+0.5rem)] mx-auto max-w-[416px] in-[body:has([data-bottom-actions])]:bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+4.5rem)]">
+      <Toast.Viewport className="absolute inset-x-4 bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+var(--toast-offset,0.5rem))] mx-auto max-w-[416px]">
         <Toasts />
       </Toast.Viewport>
     </Toast.Provider>

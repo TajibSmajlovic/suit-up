@@ -28,3 +28,9 @@ test.for([
 ])('a $item.type needs $needs: valid is $valid', ({ item, valid }) => {
   expect(itemSchema.safeParse({ ...shared, ...item }).success).toBe(valid)
 })
+
+test('an older record with a graphic on a belt stays readable without the graphic', () => {
+  const belt = itemSchema.parse({ ...shared, type: 'belt', hasGraphic: true })
+
+  expect(belt).toEqual({ ...shared, type: 'belt' })
+})

@@ -3,9 +3,10 @@ import { useRef, type SubmitEvent } from 'react'
 import { BottomActions } from '@/components/screen.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import type { Pictures } from '@/data/items.ts'
-import { canHave, finishItem, type ItemDraft } from '@/domain/item-draft.ts'
+import { finishItem, type ItemDraft } from '@/domain/item-draft.ts'
 import {
   BULKS,
+  canHave,
   NECKLINES,
   ZIP_STYLES,
   LAYER_ROOMS,

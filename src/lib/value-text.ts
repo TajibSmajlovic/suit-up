@@ -1,20 +1,26 @@
 import { copy } from './copy.ts'
 import { formatDay } from './format-day.ts'
 
-/** An item as far as it is known, by the names that `copy` has for its values. */
-type Values = {
+const labels = {
+  type: copy.types,
+  primaryColor: copy.colors,
+  secondaryColor: copy.colors,
+  pattern: copy.patterns,
+  material: copy.materials,
+  bulk: copy.bulk,
+  neckline: copy.neckline,
+  zipStyle: copy.zipStyle,
+  layerRoom: copy.layerRoom,
+  warmth: copy.warmths,
+  waterproofing: copy.waterproofings,
+}
+
+type Values = Formatted & {
+  readonly [Field in keyof typeof labels]?: keyof (typeof labels)[Field] | undefined
+}
+
+type Formatted = {
   readonly name?: string | undefined
-  readonly type?: keyof typeof copy.types | undefined
-  readonly primaryColor?: keyof typeof copy.colors | undefined
-  readonly secondaryColor?: keyof typeof copy.colors | undefined
-  readonly pattern?: keyof typeof copy.patterns | undefined
-  readonly material?: keyof typeof copy.materials | undefined
-  readonly bulk?: keyof typeof copy.bulk | undefined
-  readonly neckline?: keyof typeof copy.neckline | undefined
-  readonly zipStyle?: keyof typeof copy.zipStyle | undefined
-  readonly layerRoom?: keyof typeof copy.layerRoom | undefined
-  readonly warmth?: keyof typeof copy.warmths | undefined
-  readonly waterproofing?: keyof typeof copy.waterproofings | undefined
   readonly fitsOverBlazer?: boolean | undefined
   readonly formality?: keyof typeof copy.formalities | undefined
   readonly occasions?: readonly (keyof typeof copy.occasions)[] | undefined
@@ -22,38 +28,32 @@ type Values = {
   readonly purchaseDate?: string | undefined
   readonly notes?: string | undefined
   readonly hasGraphic?: boolean | undefined
-  readonly figure?: object | undefined
 }
 
 export const blazerFit = (fits: boolean | undefined): keyof typeof copy.blazerFit =>
   fits === undefined ? 'unknown' : fits ? 'yes' : 'no'
 
-const TEXTS: Readonly<Record<keyof Values, (values: Values) => string | undefined>> = {
+const formatters: Record<keyof Formatted, (values: Formatted) => string | undefined> = {
   name: ({ name }) => name,
-  type: ({ type }) => type && copy.types[type],
-  primaryColor: ({ primaryColor }) => primaryColor && copy.colors[primaryColor],
-  secondaryColor: ({ secondaryColor }) => secondaryColor && copy.colors[secondaryColor],
-  pattern: ({ pattern }) => pattern && copy.patterns[pattern],
-  material: ({ material }) => material && copy.materials[material],
-  bulk: ({ bulk }) => bulk && copy.bulk[bulk],
-  neckline: ({ neckline }) => neckline && copy.neckline[neckline],
-  zipStyle: ({ zipStyle }) => zipStyle && copy.zipStyle[zipStyle],
-  layerRoom: ({ layerRoom }) => layerRoom && copy.layerRoom[layerRoom],
-  warmth: ({ warmth }) => warmth && copy.warmths[warmth],
-  waterproofing: ({ waterproofing }) => waterproofing && copy.waterproofings[waterproofing],
-  fitsOverBlazer: ({ fitsOverBlazer }) =>
-    fitsOverBlazer === undefined ? undefined : copy.blazerFit[blazerFit(fitsOverBlazer)],
+  brand: ({ brand }) => brand,
+  notes: ({ notes }) => notes,
+  purchaseDate: ({ purchaseDate }) => purchaseDate && formatDay(purchaseDate),
   formality: ({ formality }) => formality && `${formality}, ${copy.formalities[formality].name}`,
   occasions: ({ occasions }) => occasions?.map((name) => copy.occasions[name]).join(', '),
-  brand: ({ brand }) => brand,
-  purchaseDate: ({ purchaseDate }) => purchaseDate && formatDay(purchaseDate),
-  notes: ({ notes }) => notes,
+  fitsOverBlazer: ({ fitsOverBlazer }) =>
+    fitsOverBlazer === undefined ? undefined : copy.blazerFit[blazerFit(fitsOverBlazer)],
   hasGraphic: ({ hasGraphic }) =>
     hasGraphic === undefined ? undefined : copy.graphic[hasGraphic ? 'yes' : 'no'],
-  figure: ({ figure }) => figure && copy.hasFigure,
 }
 
-/** How the app writes the value of a property. Nothing when it is not known. */
+const hasLabels = (field: keyof Values): field is keyof typeof labels =>
+  Object.hasOwn(labels, field)
+
+/** How the app writes a property when its value is known. */
 export function valueText(property: keyof Values, values: Values): string | undefined {
-  return TEXTS[property](values)
+  if (!hasLabels(property)) return formatters[property](values)
+  const names: Readonly<Record<string, string>> = labels[property]
+  const value = values[property]
+
+  return value && names[value]
 }

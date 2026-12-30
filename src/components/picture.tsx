@@ -1,17 +1,17 @@
 import type { ComponentProps } from 'react'
 
-type PictureProps = Omit<ComponentProps<'img'>, 'src' | 'alt' | 'ref'> & { blob: Blob }
+type PictureProps = Omit<ComponentProps<'img'>, 'src' | 'ref'> & { blob: Blob }
 
-/** A stored picture. The name of what it shows is always next to it, so it has no text of its own. */
-export function Picture({ blob, ...props }: PictureProps) {
-  return <img alt="" decoding="async" ref={(image) => showBlob(image, blob)} {...props} />
+/** Most pictures already have the item name next to them. */
+export function Picture({ blob, alt = '', ...props }: PictureProps) {
+  return <img alt={alt} decoding="async" ref={(image) => showBlob(image, blob)} {...props} />
 }
 
-function showBlob(image: HTMLImageElement | null, blob: Blob) {
+export function showBlob(image: HTMLImageElement | SVGImageElement | null, blob: Blob) {
   if (!image) return undefined
 
   const url = URL.createObjectURL(blob)
-  image.src = url
+  image.setAttribute(image instanceof SVGImageElement ? 'href' : 'src', url)
 
   return () => URL.revokeObjectURL(url)
 }

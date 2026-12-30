@@ -39,6 +39,13 @@ test('a finished item is clean, and its texts have no space around them', () => 
   })
 })
 
+test('a new primary color can take the place of the old secondary color', () => {
+  const result = finishItem({ ...filledIn, primaryColor: 'blue', secondaryColor: 'blue' })
+
+  expect(result).toHaveProperty('item.primaryColor', 'blue')
+  expect(result).not.toHaveProperty('item.secondaryColor')
+})
+
 test('a property that the type does not have is left out', () => {
   expect(finishItem({ ...filledIn, type: 'belt' })).toEqual({
     item: {

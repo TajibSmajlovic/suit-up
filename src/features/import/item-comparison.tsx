@@ -8,24 +8,31 @@ import type { ReviewStep } from '@/domain/review.ts'
 import { copy } from '@/lib/copy.ts'
 import { valueText } from '@/lib/value-text.ts'
 
+type Detail = DescribedProperty | 'figure' | 'photoId'
+
 type ItemComparisonProps = {
   step: Extract<ReviewStep, { kind: 'alike' | 'changed' }>
   packaged: ItemDraft
-  /** Where the owner's own one is, when there are several wardrobes. */
+  /** The current wardrobe name, shown only when there is more than one. */
   place: string | undefined
-  pictures: { yours: ReactNode; packaged: ReactNode }
+  picture: (item: ItemDraft, property: 'drawingId' | 'photoId' | 'figure') => ReactNode
   onKeep: () => void
   onAccept: () => void
 }
 
 export function ItemComparison(props: ItemComparisonProps) {
-  const { step, packaged, place, pictures, onKeep, onAccept } = props
+  const { step, packaged, place, picture, onKeep, onAccept } = props
   const { current, differences } = step
   const isAlike = step.kind === 'alike'
-  const isDifferent = (property: DescribedProperty | 'figure') => differences.includes(property)
-  // What decides comes first. The names stand under the pictures.
+  const isDifferent = (property: Detail) => differences.includes(property)
+  const value = (item: ItemDraft, property: Detail) =>
+    property === 'figure' || property === 'photoId'
+      ? picture(item, property)
+      : valueText(property, item)
+
+  // Differences come first. Names are already under the pictures.
   const properties = [
-    ...(['figure'] as const).filter(isDifferent),
+    ...(['photoId', 'figure'] as const).filter(isDifferent),
     ...DESCRIBED_PROPERTIES.filter(isDifferent),
     ...DESCRIBED_PROPERTIES.filter(
       (property) => isAlike && !isDifferent(property) && valueText(property, current),
@@ -43,10 +50,10 @@ export function ItemComparison(props: ItemComparisonProps) {
 
       <div className="-mx-2 mt-4 grid grid-cols-2 gap-2">
         <Side title={copy.comparison.yours} name={current.name} note={place}>
-          {pictures.yours}
+          {picture(current, 'drawingId')}
         </Side>
         <Side title={copy.comparison.packaged} name={packaged.name}>
-          {pictures.packaged}
+          {picture(packaged, 'drawingId')}
         </Side>
       </div>
 
@@ -61,19 +68,17 @@ export function ItemComparison(props: ItemComparisonProps) {
         <tbody>
           {properties.map((property) => (
             <tr key={property}>
-              <Value isDifferent={isDifferent(property)}>{valueText(property, current)}</Value>
+              <Value isDifferent={isDifferent(property)}>{value(current, property)}</Value>
               <th scope="row" className="px-1 py-1.5 font-normal text-muted-foreground">
                 {copy.properties[property]}
               </th>
-              <Value isDifferent={isDifferent(property)}>
-                {valueText(property, packaged) ?? valueText(property, current)}
-              </Value>
+              <Value isDifferent={isDifferent(property)}>{value(packaged, property)}</Value>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <BottomActions>
+      <BottomActions stacked>
         <Button className="w-full" onClick={onKeep}>
           {isAlike ? copy.comparison.isSame : copy.comparison.keep}
         </Button>
@@ -103,7 +108,7 @@ function Side({ title, name, note, children }: SideProps) {
   )
 }
 
-type ValueProps = { isDifferent: boolean; children: string | undefined }
+type ValueProps = { isDifferent: boolean; children: ReactNode }
 
 function Value({ isDifferent, children }: ValueProps) {
   return (

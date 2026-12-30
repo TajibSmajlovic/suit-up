@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 
+import { showBlob } from '@/components/picture.tsx'
 import { imageQuery } from '@/data/items.ts'
 import { FIGURE, orderIn, type FigureLayer, type Hidden, type WornItem } from '@/domain/figure.ts'
-import { isAccessorySlot } from '@/domain/item-types.ts'
-import type { FigurePlace, Item } from '@/domain/item.ts'
+import { isAccessorySlot, type ItemType } from '@/domain/item-types.ts'
+import type { FigurePlace, ImageId, Item } from '@/domain/item.ts'
 import { slotOf } from '@/domain/outfit.ts'
+import { copy } from '@/lib/copy.ts'
 
 export type Focus = Readonly<{ item: Item; isOn: boolean }>
 
@@ -83,7 +85,22 @@ function BowTie({ className }: { className: string }) {
   )
 }
 
-const isPair = (item: WornItem) => slotOf(item) === 'gloves'
+type PlacedDrawing = { drawingId: ImageId; figure: FigurePlace; type?: ItemType | undefined }
+
+/** The drawing alone, at the position an import would give it. */
+export function Placement({ item, picture }: { item: PlacedDrawing; picture: Blob | undefined }) {
+  return (
+    <svg
+      role="img"
+      aria-label={copy.properties.figure}
+      viewBox={`0 0 ${FIGURE.width} ${FIGURE.height}`}
+      className="mx-auto h-40"
+    >
+      <Mannequin />
+      <Worn item={item} hidden="none" picture={picture} />
+    </svg>
+  )
+}
 
 /** Everything, for a path that says what to leave out of it. */
 const ALL = `M0 0H${FIGURE.width}V${FIGURE.height}H0Z`
@@ -100,7 +117,9 @@ const VISIBLE: Record<Exclude<Hidden, 'none'>, string> = {
   cuffs: `M0 273L62 291H178L240 273V${FIGURE.height}H0Z`,
 }
 
-function Worn({ item, hidden }: FigureLayer) {
+type WornProps = { item: PlacedDrawing; hidden: Hidden; picture?: Blob | undefined }
+
+function Worn({ item, hidden, picture }: WornProps) {
   const id = useId()
   const paths = [
     ...(item.figure.opening ? [around(item.figure)] : []),
@@ -116,7 +135,7 @@ function Worn({ item, hidden }: FigureLayer) {
         <g clipPath={`url(#${id}${index})`}>{drawing}</g>
       </>
     ),
-    <Drawing item={item} />,
+    <Drawing item={item} picture={picture} />,
   )
 }
 
@@ -127,11 +146,13 @@ function around({ y: top, opening = [] }: FigurePlace): string {
   return `${ALL}M${corners.join('L')}Z`
 }
 
-function Drawing({ item }: { item: WornItem }) {
-  const { data: picture } = useQuery(imageQuery(item.drawingId))
+function Drawing({ item, picture: pending }: Pick<WornProps, 'item' | 'picture'>) {
+  const { data: stored } = useQuery({ ...imageQuery(item.drawingId), enabled: !pending })
+  const picture = pending ?? stored
   const { x, y, width, height } = item.figure
   if (!picture) return null
-  if (!isPair(item)) return <Image blob={picture} x={x} y={y} width={width} height={height} />
+  if (item.type !== 'gloves')
+    return <Image blob={picture} x={x} y={y} width={width} height={height} />
 
   // One picture holds both gloves, and each hand gets its half.
   return [x, FIGURE.width - x - width].map((left, index) => (
@@ -152,15 +173,6 @@ type ImageProps = { blob: Blob; x?: number; y?: number; width: number; height: n
 
 function Image({ blob, ...place }: ImageProps) {
   return <image ref={(image) => showBlob(image, blob)} {...place} />
-}
-
-function showBlob(image: SVGImageElement | null, blob: Blob) {
-  if (!image) return undefined
-
-  const url = URL.createObjectURL(blob)
-  image.setAttribute('href', url)
-
-  return () => URL.revokeObjectURL(url)
 }
 
 /** Every sleeve is wider than the arm, so the arm shows only where nothing covers it. */

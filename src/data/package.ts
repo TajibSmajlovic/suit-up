@@ -1,12 +1,7 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
-import {
-  imageIdSchema,
-  itemIdSchema,
-  type ImageId,
-  type Item,
-  type WardrobeId,
-} from '@/domain/item.ts'
+import type { ItemDraft } from '@/domain/item-draft.ts'
+import { imageIdSchema, itemIdSchema, type ImageId, type WardrobeId } from '@/domain/item.ts'
 import { parsePackage, type PackagedItem } from '@/domain/package.ts'
 import { startReview, type ImportedItem, type Review } from '@/domain/review.ts'
 
@@ -23,10 +18,7 @@ const ITEMS_AT_ONCE = 4
 /** The pictures are stored only when their items are saved. */
 export type OpenReview = Review & { pictures: Pictures }
 
-/**
- * The review that the owner has started. It is only in memory: after the app is closed, the same package
- * brings back everything that was not saved.
- */
+/** Reviews live in memory. Reopening the package after a restart brings back unsaved items. */
 export const reviewQuery = queryOptions({
   queryKey: ['review'],
   queryFn: (): OpenReview | null => null,
@@ -55,16 +47,17 @@ export async function readPackage(
   if (!files || !packaged) return undefined
 
   const owned = await readItems(database)
+  const byId = new Map(owned.map((item) => [item.id, item]))
   const pictures = new Map<ImageId, Blob>()
 
-  /** @returns nothing when there is none, or when it looks like the one that the item has. */
+  /** A matching picture keeps its ID. An unreadable one cannot update its placement. */
   async function readPicture(path: string | undefined, currentId: ImageId | undefined) {
     const bytes = path === undefined ? undefined : files?.get(path)
     const picture = bytes && (await shrinkPicture(new Blob([bytes])))
     if (!picture) return undefined
 
     const current = currentId && (await readImage(database, currentId))
-    if (current && (await looksSame(picture, current))) return undefined
+    if (current && (await looksSame(picture, current))) return currentId
 
     const id = imageIdSchema.parse(crypto.randomUUID())
     pictures.set(id, picture)
@@ -74,23 +67,21 @@ export async function readPackage(
 
   async function readItem(item: PackagedItem): Promise<ImportedItem> {
     const id = item.id ?? itemIdSchema.parse(crypto.randomUUID())
-    const current: Item | undefined = owned.find((other) => other.id === id)
+    const current = byId.get(id)
     const drawingId = await readPicture(item.drawing, current?.drawingId)
     const photoId = await readPicture(item.photo, current?.photoId)
 
-    return {
-      draft: {
-        ...item.properties,
-        id,
-        wardrobeId,
-        status: 'clean',
-        // A new drawing also takes away the place of the old one.
-        ...(drawingId && { drawingId, figure: item.figure }),
-        ...(!drawingId && current && item.drawing && item.figure && { figure: item.figure }),
-        ...(photoId && { photoId }),
-      },
-      unsure: item.unsure,
+    const draft: ItemDraft = { ...item.properties, id, wardrobeId, status: 'clean' }
+    if (drawingId && drawingId !== current?.drawingId) {
+      draft.drawingId = drawingId
+      // A new drawing without a placement clears the old placement.
+      draft.figure = item.figure
+    } else if (drawingId && item.figure) {
+      draft.figure = item.figure
     }
+    if (photoId && photoId !== current?.photoId) draft.photoId = photoId
+
+    return { draft, unsure: item.unsure }
   }
 
   const imported = await mapInGroups(packaged, readItem)

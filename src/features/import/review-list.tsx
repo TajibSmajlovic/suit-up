@@ -127,7 +127,7 @@ function describeStep(draft: ItemDraft, step: ReviewStep): { text: string; actio
   return { text: joinFacts(facts) }
 }
 
-/** What the AI wrote, as a question. Without a value the app can read, the question is about the property. */
+/** Ask about the property itself when the package has no readable value. */
 const guess = (property: DescribedProperty, draft: ItemDraft) =>
   copy.review.guess(factAbout(property, draft) ?? copy.properties[property])
 

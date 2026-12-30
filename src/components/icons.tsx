@@ -129,7 +129,6 @@ export const NightIcon = () => (
   </Icon>
 )
 
-/** Stands before a text about something that the owner has to look at. */
 export const AttentionIcon = () => (
   <Icon size={16}>
     <circle cx="12" cy="12" r="9" />

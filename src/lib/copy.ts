@@ -321,7 +321,6 @@ export const copy = {
   neckline: { crew: 'Crew neck', 'v-neck': 'V-neck', buttoned: 'Button neck' },
   zipStyle: { plain: 'Plain', sport: 'Sporty' },
   layerRoom: { slim: 'Slim', regular: 'Regular', roomy: 'Roomy' },
-  hasFigure: 'Yes',
   /** Only where the right answer cannot be guessed from the name and the values. */
   automaticLayer: 'Automatic',
   propertyTexts: {
@@ -418,8 +417,8 @@ export const copy = {
   add: {
     title: 'Add clothes',
     package: {
-      title: 'A package from Claude',
-      text: 'Download it to your phone, then import it here.',
+      title: 'A package of clothes',
+      text: 'Choose a zip file to review the clothes before saving.',
       choose: 'Import a package',
       reading: 'Reading the package…',
     },
@@ -460,7 +459,7 @@ export const copy = {
     noDrawing: 'No picture',
     missing: (property: string) => `Missing: ${property.toLowerCase()}`,
     complete: 'Fill in',
-    /** What Claude was not sure of, as a question that one tap answers. */
+    /** A question that one tap answers. */
     guess: (value: string) => `${value}?`,
     confirm: 'Confirm',
     confirmItem: (name: string) => `Confirm ${name}`,
@@ -477,9 +476,7 @@ export const copy = {
     checkTitle: 'Check the item',
     completeText: 'Fill in what’s missing.',
     checkText: (count: number) =>
-      count === 1
-        ? 'Claude wasn’t sure about 1 detail.'
-        : `Claude wasn’t sure about ${count} details.`,
+      count === 1 ? 'Check 1 detail before saving.' : `Check ${count} details before saving.`,
     leaveOut: 'Leave it out',
     leftOut: (name: string) => `“${name}” is left out`,
   },

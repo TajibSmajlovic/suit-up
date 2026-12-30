@@ -45,7 +45,7 @@ export type DescribedProperty = (typeof DESCRIBED_PROPERTIES)[number]
 type Description = Readonly<{
   /** Only what could be read. A property that is missing here still has to be filled in. */
   properties: z.infer<typeof descriptionSchema>
-  /** What the AI was not sure of, and what it wrote in a way the app does not know. */
+  /** Fields marked for review or rejected by the parser. */
   unsure: readonly DescribedProperty[]
 }>
 
@@ -77,29 +77,34 @@ const packageSchema = z.object({
 /** @returns nothing when it is not a package. An item with a part that cannot be read is still an item. */
 export function parsePackage(contents: unknown): PackagedItem[] | undefined {
   const items = packageSchema.safeParse(contents).data?.items
-  const ids = items?.map(({ id }) => id)
+  const seen = new Set<ItemId>()
 
-  return items?.map(({ id, drawing, figure, photo, ...fields }, index) => {
+  return items?.map(({ id, drawing, figure, photo, ...fields }) => {
+    const firstId = id && !seen.has(id) ? id : undefined
+    if (firstId) seen.add(firstId)
+
     const { properties, unsure } = describe(fields)
-    // Only one item can keep an id that is there twice.
-    const isFirst = ids?.indexOf(id) === index
 
-    return { id: isFirst ? id : undefined, drawing, figure, photo, properties, unsure }
+    return { id: firstId, drawing, figure, photo, properties, unsure }
   })
 }
 
 function describe(fields: Readonly<Record<string, unknown>>): Description {
   const given = Object.fromEntries(
     DESCRIBED_PROPERTIES.flatMap((property) => {
-      const value = fields[property]
+      const field = fields[property]
+      const value = typeof field === 'string' ? field.trim() : field
 
       return value === null || value === undefined || value === '' ? [] : [[property, value]]
     }),
   )
-  const issues = descriptionSchema.safeParse(given).error?.issues ?? []
+  const parsed = descriptionSchema.safeParse(given)
+  const issues = parsed.error?.issues ?? []
   const unreadable = new Set(issues.map(({ path: [property] }) => property))
-  const readable = Object.entries(given).filter(([property]) => !unreadable.has(property))
-  const properties = descriptionSchema.parse(Object.fromEntries(readable))
+  for (const key of unreadable) {
+    if (typeof key === 'string') delete given[key]
+  }
+  const properties = parsed.data ?? descriptionSchema.parse(given)
 
   if (properties.secondaryColor === properties.primaryColor) delete properties.secondaryColor
 

@@ -1,7 +1,7 @@
 # Import
 
 Use **Add → Import a package** to bring in new clothes or review changes to existing items.
-Claude [prepares the package](preparing-a-wardrobe.md) outside the app. To move a whole wardrobe
+[Prepare a package from photos](preparing-a-wardrobe.md) or make a zip using the format below. To move a whole wardrobe
 with its history, use [Settings → Restore](../engineering/data-safety.md#backup).
 
 To try a review with sample clothes, open the [mock app](../../README.md#try-it-locally),
@@ -44,7 +44,7 @@ phone renames a file that is downloaded twice.
 - `drawing` and `photo` are paths inside the zip. The app stores the pictures under its own ids, made smaller.
 - `figure`, beside `drawing`, is the [place of the drawing on the figure](avatar.md#a-real-drawing-has-a-place-on-the-figure).
   It can also have an `opening`, such as `[[106, 74], [134, 74], [120, 137]]`. Only a real drawing has `figure`. Without
-  `drawing` it is ignored, and one that cannot be read is left out.
+  a readable `drawing`, the app ignores `figure` and keeps any existing placement.
 - An optional property may be missing or `null`.
 - `hasGraphic` is `true` or `false` and says whether a top has
   [text or a picture on the front](items.md#properties). `false` takes it away from an item that has it. Missing leaves it
@@ -53,7 +53,7 @@ phone renames a file that is downloaded twice.
   [field names and values](glossary.md#properties) for that type. Omit a field to keep the existing value.
 - `fitsOverBlazer` is an optional boolean for jackets and coats. Only include an answer from the wearer.
   A missing answer keeps the existing one. A photo cannot establish how much room the jacket leaves over a blazer.
-- `needsReview` lists the properties that Claude was not sure of. The app shows them as questions.
+- `needsReview` lists the properties to confirm. The app shows them as questions.
 - Use a stable UUID for `id`. If it is missing or invalid, the app generates one. If the package
   repeats an ID, only the first occurrence keeps it. Later rows get new IDs.
 - The app assigns new items to a wardrobe and sets their status to clean. A package cannot set
@@ -79,7 +79,7 @@ to at most 1000 px on the longer side.
 | On the list                          | What the owner can do                                                      |
 | ------------------------------------ | -------------------------------------------------------------------------- |
 | Complete                             | Save it as is, edit it or leave it out                                     |
-| "Waterproof?": Claude was not sure   | Confirm all its questions with one tap, or open it. Saving counts as a yes |
+| A question such as "Waterproof?"     | Confirm all its questions with one tap, or open it. Saving counts as a yes |
 | Without a picture or a property      | Fill it in. Until then it is not saved                                     |
 | Looks like one that the owner has    | Compare them, then skip it or add it as another one                        |
 | Different from the one the owner has | Compare them, then keep the old one or take the one from the package       |
@@ -96,6 +96,8 @@ its original contents. Items you already saved remain in the wardrobe.
 
 What the owner changes in the wardrobe while the review waits stays. Taking an item from the package changes only the
 properties that were different when the owner compared them. When one of those has changed meanwhile, the review asks again.
+This includes a field or photo cleared in the review and replaced in the wardrobe. The comparison
+shows changed photos and previews each changed placement on the figure.
 
 ## Which wardrobe
 
@@ -126,7 +128,8 @@ A new drawing without `figure` removes the old placement.
 The [review](../../src/domain/review.ts) compares type, primary color and name. Names match when
 they share more than half the words in the shorter name, ignoring case and accents. Pictures are
 compared by appearance. An update keeps the item's history, status and any descriptive properties
-the package omits.
+the package omits. Spaces around text are ignored. If the two colors would match after an
+update, the item keeps just the primary color.
 
 ## One item
 

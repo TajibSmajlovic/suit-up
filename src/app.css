@@ -139,6 +139,15 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Leave room for each row of actions between a message and the navigation. */
+  body:has([data-bottom-actions='single']) {
+    --toast-offset: 5.5rem;
+  }
+
+  body:has([data-bottom-actions='stacked']) {
+    --toast-offset: 9rem;
+  }
+
   html:has(.back-header) {
     scroll-padding-top: 5rem;
   }

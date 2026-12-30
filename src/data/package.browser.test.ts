@@ -102,6 +102,24 @@ test('a package of drawings changes only the drawing and its place, and a broken
   expect(newDrawing && (await looksSame(newDrawing, picture))).toBe(true)
 })
 
+test('only a readable drawing can update its placement on the figure', async () => {
+  await storeMockItems(database, MOCK_ITEMS.slice(0, 1))
+  const [shirt] = await readItems(database)
+  const drawing = await shrinkPicture(mockDrawing('white-t-shirt'))
+  if (!shirt || !drawing) throw new Error('The shirt or its drawing is missing.')
+  const figure = { x: 12, y: 10, width: 25, height: 50 }
+  const items = [{ id: shirt.id, drawing: 'shirt.webp', figure }]
+  const files = { 'items.json': strToU8(JSON.stringify({ version: 1, items })) }
+
+  const missing = await readPackage(database, zip(files), shirt.wardrobeId)
+  expect(missing?.skipped).toBe(1)
+
+  const file = zip({ ...files, 'shirt.webp': await drawing.bytes() })
+  const review = await readPackage(database, file, shirt.wardrobeId)
+  expect(review?.items[0]?.draft).toMatchObject({ figure })
+  expect(review?.pictures.size).toBe(0)
+})
+
 test('a package brings back a picture that was lost', async () => {
   await storeMockItems(database, MOCK_ITEMS)
   const jacket = (await readItems(database)).find(({ name }) => name === 'Rain jacket')
