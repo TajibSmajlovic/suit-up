@@ -124,7 +124,11 @@ test('the rails go on from the clothes that pass behind the bare figure', async 
 /** So that a test has all the time it needs while the rails spin, on a slow computer too. */
 function holdRail({ animationName, target }: AnimationEvent) {
   if (!['spin-rail', 'pass-by'].includes(animationName) || !(target instanceof Element)) return
-  for (const animation of target.getAnimations()) animation.pause()
+  for (const animation of target.getAnimations()) {
+    animation.pause()
+    // On a slow computer the event comes late, when the rails have rolled on already.
+    if (animationName === 'spin-rail') animation.currentTime = 0
+  }
 }
 
 /** From the head down. */
