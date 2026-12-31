@@ -33,8 +33,8 @@ changes.
 - **An import changes nothing unasked** (2026-12-28). The next package must not undo what was corrected in the app.
 - **Text or a picture on the front is a property of its own** (2026-12-28). A printed t-shirt came to work under a blazer,
   because formality alone does not say it.
-- **No permanent address yet** (2026-12-28). The clothes are tied to the address of the app, so it is chosen once, and
-  never as a step of another task.
+- **One permanent address, on Cloudflare Workers** (2026-12-31). It is free for static files, and a merge to `master`
+  deploys by itself. The clothes are tied to the address, so it never changes as a step of another task.
 - **No analytics and no error reporting.** There is one user, and the data is private. Errors show on the screen and in
   `pnpm agent:logs`.
 

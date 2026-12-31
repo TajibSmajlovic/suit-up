@@ -4,14 +4,15 @@ Start with the [project guide](../../AGENTS.md) for a task or the [README](../..
 for a new checkout. This page explains how to maintain the checks, reproduce a screen and keep
 the documentation in sync.
 
-| Task                                       | Source                                                                                    | Check                                     |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Update the guide, docs or project skills   | [Documentation checks](../../scripts/lib/docs.ts)                                         | `pnpm docs:check`                         |
-| Change import boundaries or file placement | [Architecture rules](../../tools/lint/architecture.ts)                                    | `tests/architecture/architecture.test.ts` |
-| Change design tokens                       | [Token rules](../../tools/lint/design-tokens.ts)                                          | `tests/theme/design-tokens.test.ts`       |
-| Change a check                             | [Local runner](../../scripts/verify.ts) and [CI workflow](../../.github/workflows/ci.yml) | `pnpm check` and `pnpm verify`            |
-| Reproduce a screen with mock clothes       | [Agent server](../../scripts/agent.ts)                                                    | `pnpm agent:start` and `pnpm agent:logs`  |
-| Check for unused code or private files     | [Project scripts](../../package.json)                                                     | `pnpm unused` and `pnpm private:check`    |
+| Task                                       | Source                                                                                     | Check                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Update the guide, docs or project skills   | [Documentation checks](../../scripts/lib/docs.ts)                                          | `pnpm docs:check`                         |
+| Change import boundaries or file placement | [Architecture rules](../../tools/lint/architecture.ts)                                     | `tests/architecture/architecture.test.ts` |
+| Change design tokens                       | [Token rules](../../tools/lint/design-tokens.ts)                                           | `tests/theme/design-tokens.test.ts`       |
+| Change a check                             | [Local runner](../../scripts/verify.ts) and [CI workflow](../../.github/workflows/ci.yml)  | `pnpm check` and `pnpm verify`            |
+| Change where or how the app is deployed    | [Cloudflare setup](../../wrangler.jsonc) and [CI workflow](../../.github/workflows/ci.yml) | [Deployment](#deployment)                 |
+| Reproduce a screen with mock clothes       | [Agent server](../../scripts/agent.ts)                                                     | `pnpm agent:start` and `pnpm agent:logs`  |
+| Check for unused code or private files     | [Project scripts](../../package.json)                                                      | `pnpm unused` and `pnpm private:check`    |
 
 ## When you change it
 
@@ -46,6 +47,12 @@ whether the app still behaves as described.
 
 ## Pull requests
 
+Every change reaches `master` through a pull request, and every merge there [goes live](#deployment).
+
+1. Work on a branch from the latest `master`, named after the change.
+2. Push the branch and open a pull request.
+3. Merge when `CI passed` is green and the branch has the latest `master`.
+
 The [CI workflow](../../.github/workflows/ci.yml) runs on pull requests and pushes to `master`.
 It splits `pnpm verify` across three jobs. Add new checks to the matching group in
 [scripts/verify.ts](../../scripts/verify.ts) so local and CI runs agree. Each job checks the generated route tree first.
@@ -66,6 +73,19 @@ It splits `pnpm verify` across three jobs. Add new checks to the matching group 
 - Keep private files out before a push. [The ignore list](../../.gitignore) names the permitted
   pictures and archives. [The private file check](../../scripts/check-private.ts) flags tracked
   files that match ignore rules.
+
+## Deployment
+
+After a merge, the `Deploy` job of the [CI workflow](../../.github/workflows/ci.yml) waits for `CI passed`. Then it sends
+the build that the `production` job tested to Cloudflare Workers. When a check fails, the version before stays live.
+
+- [wrangler.jsonc](../../wrangler.jsonc) holds the name of the app, which is part of its address. Changing it
+  [leaves the clothes behind](data-safety.md#moving-to-another-address).
+- Only static files are deployed. Requests for them are free without a limit, while code on the server has a daily one.
+- The repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` give access. The token needs the
+  template **Edit Cloudflare Workers**.
+- Leave Cloudflare's own connection to the repository off. It publishes a push without waiting for the checks.
+- To undo a deploy, revert its pull request and merge that.
 
 ## Real and mock data
 

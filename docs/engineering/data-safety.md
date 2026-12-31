@@ -123,7 +123,7 @@ can make a wardrobe look empty. First check the address and browser profile.
 2. Check the new address for data you want to keep. [Restore replaces it](#backup).
 3. At the new address, choose **Settings → Restore** and select the backup. Check the item count,
    pictures and History against the original. Select the wardrobe and check **Hours outside**.
-4. Keep the original data until you've checked the move. There is [no permanent address](../decisions.md#product) yet.
+4. Keep the original data until you've checked the move.
 
 The browser may reclaim storage when space runs low. SuitUp calls `navigator.storage.persist()`
 after saving items, after restoring a backup and when Settings opens with items present.

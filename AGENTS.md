@@ -72,4 +72,5 @@ Share the exact address after each start, so that others can follow along.
 - When a check is wrong for a real case, change the rule and its document together. A disabled rule
   needs its reason on the same line.
 - Update the document in the same change as the behavior it describes.
-- Commit, push and publish only when asked to.
+- A change reaches `master` through a [pull request](docs/engineering/harness.md#pull-requests), because every merge goes live.
+- Commit, push, open a pull request and merge only when asked to.
