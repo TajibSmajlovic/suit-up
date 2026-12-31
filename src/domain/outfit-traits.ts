@@ -145,7 +145,7 @@ export function traitsOf(item: Item | undefined, wear?: WearByItem): Traits {
   }
 }
 
-const lightnessOf = (item: Item) =>
+export const lightnessOf = (item: Item) =>
   item.lightness ? SHADE_LIGHTNESS[item.lightness] : LOOKS[item.primaryColor].lightness
 
 export function strengthOf(item: Item) {

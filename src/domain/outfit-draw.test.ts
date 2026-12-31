@@ -89,3 +89,32 @@ test('a pair with fewer close outfits gets a chance without dominating the draw'
   expect(times).toBeGreaterThan(25)
   expect(times).toBeLessThan(50)
 })
+
+test('Again recognizes a change from dark to light within a color family', () => {
+  const lighter = {
+    ...first,
+    middle: {
+      ...navySweater,
+      primaryColor: first.middle.primaryColor,
+      lightness: 'light' as const,
+    },
+  }
+  const recent = [pieceIdsOf(first), {}, {}, {}]
+  const picks = draw([first, lighter], recent)
+  expect(picks.filter((outfit) => outfit === lighter).length).toBeGreaterThan(50)
+})
+
+test('Again sees the same colors even across different types of clothes', () => {
+  const samePalette = {
+    ...first,
+    middle: {
+      ...navySweater,
+      primaryColor: burgundySweater.primaryColor,
+      pattern: 'stripes' as const,
+    },
+    bottom: { ...grayTrousers, primaryColor: beigeChinos.primaryColor },
+  }
+  const other = { ...samePalette, bottom: grayTrousers }
+  const picks = draw([samePalette, other], [pieceIdsOf(first), {}, {}, {}])
+  expect(picks.filter((outfit) => outfit === other).length).toBeGreaterThan(50)
+})

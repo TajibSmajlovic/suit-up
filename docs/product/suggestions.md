@@ -61,18 +61,19 @@ sky. Pass the forecast and the random number in as arguments to reproduce a choi
    [Fits over a blazer](items.md#properties). All of this holds for locks and replacements too. Wear adds its layer to the
    outfit on Today even when the rest is rejected, and the note warns. Only the fit over a blazer holds there too.
 4. **Score** the rest from 0 to 100.
-5. **Prefer warmth.** Among the outfits that differ enough, take those that are good (`GOOD_FROM`) and would not warn about the
-   cold. If there are none, keep all. Replacements and automatic layers are ordered the same way. This never hides a warning.
+5. **Prefer comfort.** Among outfits that differ enough, first take good ones (`GOOD_FROM`) with no warning
+   for cold or heat. If none pass, take good outfits that may feel warm. If those run out too, keep all
+   remaining choices. The same order applies to replacements and automatic layers. Warnings stay visible.
 6. **Choose** at random among those close to the best (`CLOSE_TO_BEST`). A better one has a better chance
    (`LESS_LIKELY_AFTER`), and outfits with the same base share theirs. Otherwise a shirt that goes with 14 sweaters would push out
    a turtleneck that is worn alone.
-   Among good, warm choices, count how often each middle layer, outer layer and pair of footwear appears
+   Among good, comfortable choices, count how often each middle layer, outer layer and pair of footwear appears
    near the best score. A piece with few such combinations gets a better chance in those combinations only.
    `BALANCE` limits the advantage per slot and for the whole outfit. A manual Replace still changes just one main piece.
 7. **Add accessories.** They never cause an outfit to be rejected.
 
 "Again" gives an outfit that differs in at least two items (`NEW_PIECES`) from every one already shown, or in one when almost
-everything is locked or no outfit with two is left. A single change also wins when only that keeps a new outfit good and warm. A change of accessories alone does not count as a new outfit. When everything
+everything is locked or no outfit with two is left. A single change also wins when it improves the comfort priority in step 5. A change of accessories alone does not count as a new outfit. When everything
 has been shown, the round starts over and says so.
 
 A piece from the last three suggestions for this occasion is less likely in the next draw (`REPEAT_COST`, `RECENT_WEIGHTS`), and
@@ -82,7 +83,10 @@ nothing.
 For the last five suggestions, the draw also discourages the same bottom with the same shoes
 and compares visible pieces by type, main color and pattern (`REPEATED_LOOK`). Indoors, the visible top
 and bottom still look alike if just the shoes or just the outer layer change. Outdoors, the same coat
-or jacket, bottom and shoes hide a change of top. Each resemblance counts at most once per draw.
+or jacket, bottom and shoes hide a change of top. When the pieces differ, repeating the same shades
+of top, bottom and footwear still costs a little. Outdoors the outer layer takes the place of the top.
+A similar light or dark combination with the same type of top costs less. Only the closest match
+in each view counts.
 
 When there is no clean top, bottom or footwear, Today says which one, before anybody taps. When there are clothes but
 nothing passes, a message says why: too cold, too warm, or they do not go together. An outfit that is not good comes
@@ -231,7 +235,7 @@ An outfit from today or the day before (`NO_REPEAT_DAYS`) does not come again, u
 
 ### Rotation
 
-In the draw among good, warm outfits, compare each main piece with the least worn alternative for
+In the draw among good, comfortable outfits, compare each main piece with the least worn alternative for
 its slot on the shortlist. Add up the extra days in the last 30 days across the outfit. Ten extra
 days reach the limit of three points in the draw (`ROTATION`). A lock or an only choice has no
 alternative and adds nothing. Rotation leaves the outfit score, warnings and shortlist unchanged.

@@ -614,6 +614,39 @@ describe('Again', () => {
     expect(differences(outfitFor({}, [pieceIdsOf(first)]), pieceIdsOf(first))).toBeGreaterThan(1)
   })
 
+  test('one good change still beats two poor ones when every option feels warm', () => {
+    const first = { base: lightBlueShirt, bottom: grayTrousers, footwear: blackShoes }
+    const shirt = clothes('striped shirt', {
+      type: 'shirt',
+      warmth: 'medium',
+      primaryColor: 'blue',
+      formality: 4,
+      pattern: 'stripes',
+    })
+    const jeans = clothes('red jeans', {
+      type: 'jeans',
+      warmth: 'warm',
+      primaryColor: 'red',
+      formality: 2,
+    })
+    const shoes = clothes('green sneakers', {
+      type: 'sneakers',
+      warmth: 'warm',
+      primaryColor: 'green',
+      formality: 2,
+      waterproofing: 'none',
+      pattern: 'stripes',
+    })
+    const next = outfitFor(
+      {
+        items: [...Object.values(first), shirt, jeans, shoes],
+        weather: { ...warm, coldest: 25, warmest: 32 },
+      },
+      [pieceIdsOf(first)],
+    )
+    expect(differences(next, pieceIdsOf(first))).toBe(1)
+  })
+
   test('says when there is nothing else', () => {
     const locked = idsOf(lightBlueShirt, navySweater, beigeChinos, brownBoots, blackRaincoat)
     const first = outfitFor({ locked })
@@ -794,3 +827,19 @@ const everyday = [
   brownBoots,
   blackRaincoat,
 ]
+
+test('a comfortable choice at the hottest hour comes before one that warns about heat', () => {
+  const light = clothes('summer shirt', {
+    type: 'shirt',
+    primaryColor: 'light-blue',
+    warmth: 'light',
+    formality: 4,
+  })
+  const items = [lightBlueShirt, light, grayTrousers, blackShoes]
+  const today = at({ items, weather: { ...warm, coldest: 25, warmest: 32 } })
+  expect(outfitFor(today).base.name).toBe('summer shirt')
+  expect(namesOf(replacementsFor('base', outfitFor(today), today))).toEqual([
+    'summer shirt',
+    'light blue shirt',
+  ])
+})

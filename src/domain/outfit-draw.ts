@@ -1,10 +1,12 @@
 import { MAIN_SLOTS, type MainSlot } from './item-types.ts'
 import type { Item, ItemId } from './item.ts'
+import { lightnessOf } from './outfit-traits.ts'
 import type { Outfit, PieceIds } from './outfit.ts'
 import type { Situation } from './situation.ts'
 import {
   LESS_LIKELY_AFTER,
   BALANCE,
+  DARK_UP_TO,
   RECENT_WEIGHTS,
   REPEAT_COST,
   REPEATED_FOOTWEAR_COST,
@@ -22,7 +24,7 @@ type Draw = Readonly<{
   situation: Pick<Situation, 'items' | 'locked'>
   /** What was suggested already, oldest first. */
   shown: readonly PieceIds[]
-  /** Only good, warm outfits take part in rotation. Without this, nothing rotates. */
+  /** Only good, comfortable outfits take part in rotation. Without this, nothing rotates. */
   wear: WearByItem | undefined
 }>
 
@@ -168,10 +170,42 @@ function repeatedLooksIn(shown: readonly PieceIds[], { items }: Draw['situation'
 
     return (
       (has(isSameBelow) ? REPEATED_LOOK.bottomAndShoes : 0) +
-      (has(isSameIndoors) ? REPEATED_LOOK.indoors : 0) +
-      (has(isSameOutdoors) ? REPEATED_LOOK.outdoors : 0)
+      (has(isSameIndoors) ? REPEATED_LOOK.indoors : paletteCost(look, recent, 'top')) +
+      (has(isSameOutdoors) ? REPEATED_LOOK.outdoors : paletteCost(look, recent, 'outer'))
     )
   }
+}
+
+/** A change from chinos to jeans can leave the whole palette unchanged. */
+function paletteCost(look: VisiblePieces, recent: VisiblePieces[], slot: 'top' | 'outer') {
+  const top = look[slot]
+  if (!top) return 0
+  let similar = false
+  for (const other of recent) {
+    const previous = other[slot]
+    if (!previous || !other.bottom || !other.footwear) continue
+    if (
+      sameShade(top, previous) &&
+      sameShade(look.bottom, other.bottom) &&
+      sameShade(look.footwear, other.footwear)
+    ) {
+      return slot === 'top' ? REPEATED_LOOK.indoorPalette : REPEATED_LOOK.outdoorPalette
+    }
+    if (
+      top.type === previous.type &&
+      tone(top) === tone(previous) &&
+      tone(look.bottom) === tone(other.bottom) &&
+      tone(look.footwear) === tone(other.footwear)
+    )
+      similar = true
+  }
+  return similar ? REPEATED_LOOK.similarTones : 0
+}
+
+function tone(item: Item | undefined) {
+  if (!item) return undefined
+  const shade = lightnessOf(item)
+  return shade <= DARK_UP_TO ? 'dark' : shade >= 100 - DARK_UP_TO ? 'light' : 'medium'
 }
 
 const isSameBelow = (one: VisiblePieces, other: VisiblePieces) =>
@@ -190,10 +224,11 @@ const isSameOutdoors = (one: VisiblePieces, other: VisiblePieces) =>
   looksLike(one.bottom, other.bottom) &&
   looksLike(one.footwear, other.footwear)
 
+const sameShade = (one: Item | undefined, other: Item | undefined) =>
+  one?.primaryColor === other?.primaryColor && tone(one) === tone(other)
+
 const looksLike = (one: Item | undefined, other: Item | undefined) =>
-  one?.type === other?.type &&
-  one?.primaryColor === other?.primaryColor &&
-  one?.pattern === other?.pattern
+  one?.type === other?.type && sameShade(one, other) && one?.pattern === other?.pattern
 
 function sumOver(outfit: Outfit, costOf: (item: Item, slot: MainSlot) => number): number {
   let sum = 0

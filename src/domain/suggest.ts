@@ -5,7 +5,7 @@ import { pickOne, type Rated } from './outfit-draw.ts'
 import {
   demandsOf,
   feelOf,
-  feelsCold,
+  comfortOf,
   insideOf,
   isClash,
   rate,
@@ -81,13 +81,13 @@ function suggestFrom(
   const wear = wearByItem(situation.worn)
 
   for (const { startsOver, ...round } of roundsOf(pools, situation, shown)) {
-    const { found, hasWarmChoice } = shortlistFor(pools, situation, round, wear)
+    const { found, hasComfortableChoice } = shortlistFor(pools, situation, round, wear)
     const outfit = pickOne({
       rated: found,
       random,
       situation,
       shown,
-      wear: hasWarmChoice ? wear : undefined,
+      wear: hasComfortableChoice ? wear : undefined,
     })
     if (outfit) return { kind: 'outfit', outfit, startsOver }
   }
@@ -129,11 +129,11 @@ function shortlistFor(
   wear: WearByItem,
 ): Shortlist {
   const strict = findBest(pools, situation, { shown, newPieces }, wear)
-  if (newPieces === 1 || strict.hasWarmChoice) return strict
+  if (newPieces === 1 || strict.hasComfortableChoice) return strict
 
   const relaxed = findBest(pools, situation, { shown, newPieces: 1 }, wear)
 
-  return relaxed.hasWarmChoice || strict.found.length === 0 ? relaxed : strict
+  return relaxed.rank > strict.rank || strict.found.length === 0 ? relaxed : strict
 }
 
 /** Where there is nothing clean for this occasion and season. */
@@ -283,21 +283,16 @@ function rateAll(pool: Pools['outer'], slot: MainSlot, outfit: Outfit, situation
       if (!layersFit(candidate.middle, candidate.outer)) return []
       const verdict = rateOutfit(candidate, situation, wear)
       const points = typeof verdict === 'number' ? verdict : undefined
-      const preferred =
-        points !== undefined &&
-        points >= GOOD_FROM &&
-        feelOf(candidate, situation.weather) !== 'cold'
+      const preferred = priority(points, feelOf(candidate, situation.weather))
 
       return [{ item, points, preferred }]
     })
     .toSorted(
-      (one, other) =>
-        Number(other.preferred) - Number(one.preferred) ||
-        (other.points ?? -1) - (one.points ?? -1),
+      (one, other) => other.preferred - one.preferred || (other.points ?? -1) - (one.points ?? -1),
     )
 }
 
-/** Keep the best alternatives until a good, warm outfit passes the same novelty check. */
+/** Keep the best alternatives until a good, comfortable outfit passes the same novelty check. */
 function findBest(
   pools: Pools,
   situation: Situation,
@@ -315,35 +310,43 @@ function findBest(
     for (const outer of outers) {
       const points = rate(inside, outer.traits, demands, situation.occasion)
       if (typeof points !== 'number') continue
-      const isPreferred = points >= GOOD_FROM && !feelsCold(inside, outer.traits, demands)
-      if (!shortlist.wants(points, isPreferred)) continue
+      const rank = priority(points, comfortOf(inside, outer.traits, demands))
+      if (!shortlist.wants(points, rank)) continue
 
       // The other ones differ enough already, whatever goes on top.
       alike ??= shown.filter((other) => differences(pieces, other, INSIDE_SLOTS) < newPieces)
       const outfit = { ...pieces, outer: outer.item }
       if (alike.some((other) => differences(outfit, other) < newPieces)) continue
 
-      shortlist.add({ outfit, points }, isPreferred)
+      shortlist.add({ outfit, points }, rank)
     }
   })
 
   return shortlist
 }
 
-/** The outfits that are close to the best one. The first good, warm one sends all the others away. */
+/** Among good outfits prefer comfort, then slight warmth, before falling back to everything else. */
+function priority(points: number | undefined, feel: ReturnType<typeof feelOf>) {
+  if (points === undefined || points < GOOD_FROM || feel === 'cold') return 0
+  return feel === 'right' ? 2 : 1
+}
+
 class Shortlist {
   found: Rated[] = []
-  hasWarmChoice = false
+  rank = 0
+  get hasComfortableChoice() {
+    return this.rank === 2
+  }
   #best = 0
 
-  wants(points: number, isPreferred: boolean): boolean {
-    return isPreferred === this.hasWarmChoice ? points >= this.#best - CLOSE_TO_BEST : isPreferred
+  wants(points: number, rank: number): boolean {
+    return rank === this.rank ? points >= this.#best - CLOSE_TO_BEST : rank > this.rank
   }
 
   /** Only for an outfit that it wants. */
-  add(rated: Rated, isPreferred: boolean): void {
-    if (isPreferred !== this.hasWarmChoice) {
-      this.hasWarmChoice = true
+  add(rated: Rated, rank: number): void {
+    if (rank !== this.rank) {
+      this.rank = rank
       this.#best = 0
       this.found = []
     }

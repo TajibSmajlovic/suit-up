@@ -274,7 +274,16 @@ function warmthShare(
     : share * warmestShare
 }
 
-export function feelsCold(inside: Inside, outer: Traits, demands: Demands): boolean {
+export function comfortOf(
+  inside: Inside,
+  outer: Traits,
+  demands: Demands,
+): 'cold' | 'warm' | 'right' {
+  if (feelsCold(inside, outer, demands)) return 'cold'
+  return inside.clo - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
+}
+
+function feelsCold(inside: Inside, outer: Traits, demands: Demands): boolean {
   const clo = demands.frost ? inside.frostClo : inside.clo
   return demands.clo - clo - outer.clo > TOO_COLD.from
 }
@@ -284,9 +293,7 @@ export function feelOf(outfit: Outfit, weather: Weather): 'cold' | 'right' | 'wa
   const demands = demandsOf(weather)
   const inside = insideOfOutfit(outfit)
 
-  if (feelsCold(inside, traitsOf(outfit.outer), demands)) return 'cold'
-
-  return inside.clo - demands.cloWithoutOuter > TOO_WARM_WITHOUT_OUTER.from ? 'warm' : 'right'
+  return comfortOf(inside, traitsOf(outfit.outer), demands)
 }
 
 /** All of it up to `from`, and nothing from `to` on. */
