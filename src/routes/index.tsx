@@ -11,6 +11,7 @@ import { chooseWardrobeMutation } from '@/data/wardrobes.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Item } from '@/domain/item.ts'
 import { goBack, situationFor, withOccasion, type Look, type Plan } from '@/domain/plan.ts'
+import type { PreferenceChange } from '@/domain/preferences.ts'
 import { missingSlots } from '@/domain/suggest.ts'
 import type { Wardrobe } from '@/domain/wardrobe.ts'
 import { WearSummary } from '@/features/history/wear-summary.tsx'
@@ -23,6 +24,7 @@ import { noteOn, shortNoteOn } from '@/features/outfit/outfit-text.ts'
 import { PassingClothes } from '@/features/outfit/passing-clothes.tsx'
 import { PieceSheet } from '@/features/outfit/piece-sheet.tsx'
 import { WearButton } from '@/features/outfit/wear-button.tsx'
+import { OutfitPreferences } from '@/features/preferences/outfit-preferences.tsx'
 import { ChoosePlace } from '@/features/wardrobe/choose-place.tsx'
 import { ItemDrawing, ItemPhoto, SmallItemDrawing } from '@/features/wardrobe/item-picture.tsx'
 import { WardrobeOptions } from '@/features/wardrobe/wardrobe-options.tsx'
@@ -34,6 +36,8 @@ import { copy, pageTitle } from '@/lib/copy.ts'
 
 import { MomentPicker } from './-components/moment-picker.tsx'
 import { useDay } from './-hooks/use-day.ts'
+import { useMakeOutfit } from './-hooks/use-make-outfit.ts'
+import { usePreferences } from './-hooks/use-preferences.ts'
 import { useSpin } from './-hooks/use-spin.ts'
 import { useWear } from './-hooks/use-wear.ts'
 
@@ -170,10 +174,22 @@ const showPhoto = ({ photoId }: Item, className: string) =>
 function Outfit({ onChange }: { onChange: (plan: Plan) => void }) {
   const { day, worn } = useDay()
   const { moment, plan, conditions, outlook, look } = day
-  const [isChoosing, setIsChoosing] = useState(false)
+  const { save, isPending } = usePreferences()
+  const { makeNext } = useMakeOutfit()
+  const [sheet, setSheet] = useState<'adjust' | 'pair'>()
   const { spin } = useSpin(look)
   const note = look && shortNoteOn(look, outlook !== undefined)
   const previous = look && goBack(plan, look)
+  function savePreference(change: PreferenceChange) {
+    save(change, () => {
+      setSheet(undefined)
+      if (!look || !('exclude' in change)) return
+      const accessoryChanges = change.exclude.some((id) =>
+        look.accessories.some((item) => item.id === id),
+      )
+      if (!accessoryChanges) makeNext()
+    })
+  }
 
   return (
     <>
@@ -203,7 +219,7 @@ function Outfit({ onChange }: { onChange: (plan: Plan) => void }) {
                 <PreviousIcon />
               </Button>
             )}
-            {look && <AdjustButton look={look} onPress={() => setIsChoosing(true)} />}
+            {look && <AdjustButton look={look} onPress={() => setSheet('adjust')} />}
             <div className="col-start-2">
               <OccasionChoice
                 chosen={plan.occasion}
@@ -216,10 +232,21 @@ function Outfit({ onChange }: { onChange: (plan: Plan) => void }) {
       </BottomActions>
       {look && (
         <ChoicesSheet
+          pairing={sheet === 'pair'}
+          preferences={
+            <OutfitPreferences
+              key={sheet}
+              pairing={sheet === 'pair'}
+              onPairing={(pair) => setSheet(pair ? 'pair' : 'adjust')}
+              look={look}
+              isPending={isPending}
+              onChange={savePreference}
+            />
+          }
           plan={plan}
           look={look}
-          isOpen={isChoosing}
-          onOpenChange={setIsChoosing}
+          isOpen={sheet !== undefined}
+          onOpenChange={(open) => setSheet(open ? 'adjust' : undefined)}
           drawing={drawItem}
           onChange={onChange}
         />

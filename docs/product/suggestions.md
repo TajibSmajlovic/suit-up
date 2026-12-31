@@ -19,6 +19,7 @@ also have open questions. For the complete flow, see [Architecture](../../ARCHIT
 | What an outfit loses points for      | [outfit-costs.ts](../../src/domain/outfit-costs.ts)                       |
 | What counts about one piece          | [outfit-traits.ts](../../src/domain/outfit-traits.ts)                     |
 | Choosing an outfit, and other pieces | [suggest.ts](../../src/domain/suggest.ts)                                 |
+| Favorites and pairs to keep apart    | [preferences.ts](../../src/domain/preferences.ts)                         |
 | Drawing from complete outfits        | [outfit-draw.ts](../../src/domain/outfit-draw.ts)                         |
 | Accessories                          | [accessories.ts](../../src/domain/accessories.ts)                         |
 | The plan and the actions on Today    | [plan.ts](../../src/domain/plan.ts) and [day.ts](../../src/domain/day.ts) |
@@ -34,7 +35,7 @@ also have open questions. For the complete flow, see [Architecture](../../ARCHIT
 
 ## Input
 
-The clothes of the open [wardrobe](items.md#wardrobes), the occasion, the locked items, the choice for each layer and accessory,
+The clothes and [preferences](#favorites-and-pairs) of the open [wardrobe](items.md#wardrobes), the occasion, the locked items, the choice for each layer and accessory,
 what was worn lately, and the forecast for the hours outside: the lowest and highest apparent temperature, rain or snow, and the
 sky. Pass the forecast and the random number in as arguments to reproduce a choice.
 
@@ -58,8 +59,9 @@ sky. Pass the forecast and the random number in as arguments to reproduce a choi
    - A locked item is fixed in its slot. A layer that is locked or set to Wear is there on a warm day too.
 3. **Reject** a combination that is too cold, too warm even without the outer layer, has two strong patterns (`checks`,
    `print`), or has items too far apart in formality (`FORMALITY_CLASH`). A blazer never goes under a jacket or coat marked No for
-   [Fits over a blazer](items.md#properties). All of this holds for locks and replacements too. Wear adds its layer to the
-   outfit on Today even when the rest is rejected, and the note warns. Only the fit over a blazer holds there too.
+   [Fits over a blazer](items.md#properties). Two items the wearer keeps apart cannot go together.
+   Locks and replacements follow these rules too. Wear can add a layer despite a score warning.
+   Fit over a blazer and pairs kept apart still apply.
 4. **Score** the rest from 0 to 100.
 5. **Prefer comfort.** Among outfits that differ enough, first take good ones (`GOOD_FROM`) with no warning
    for cold or heat. If none pass, take good outfits that may feel warm. If those run out too, keep all
@@ -70,7 +72,7 @@ sky. Pass the forecast and the random number in as arguments to reproduce a choi
    Among good, comfortable choices, count how often each middle layer, outer layer and pair of footwear appears
    near the best score. A piece with few such combinations gets a better chance in those combinations only.
    `BALANCE` limits the advantage per slot and for the whole outfit. A manual Replace still changes just one main piece.
-7. **Add accessories.** They never cause an outfit to be rejected.
+7. **Add accessories.** Skip an accessory that would bring a pair together. A locked accessory already constrains the main pieces.
 
 "Again" gives an outfit that differs in at least two items (`NEW_PIECES`) from every one already shown, or in one when almost
 everything is locked or no outfit with two is left. A single change also wins when it improves the comfort priority in step 5. A change of accessories alone does not count as a new outfit. When everything
@@ -240,6 +242,22 @@ its slot on the shortlist. Add up the extra days in the last 30 days across the 
 days reach the limit of three points in the draw (`ROTATION`). A lock or an only choice has no
 alternative and adds nothing. Rotation leaves the outfit score, warnings and shortlist unchanged.
 
+## Favorites and pairs
+
+In **Adjust**, **Add to favorites** saves the main pieces together in this wardrobe. Accessories follow the weather.
+**Keep two items apart** lets the wearer select any two pieces, including accessories. Both choices apply to
+every occasion in that wardrobe. Undo the last action in the message or remove a favorite or allow a pair in Settings.
+
+- A pair kept apart takes priority over favorites, locks, Wear, Replace and Previous. A conflict between main pieces
+  calls for another outfit. For an accessory, SuitUp can keep the main pieces and choose accessories again.
+  Saving a pair leaves wear history alone. A favorite containing both pieces can return after the pair is allowed.
+- Among good, comfortable outfits within `BALANCE.within` of the best score, a favorite gets a small advantage
+  in the draw (`PREFERENCE`). Otherwise, a visible top and bottom worn together on at least two distinct days
+  in the last 90 days get a smaller advantage. Only confirmed wear counts for that pair. These advantages
+  never add up, change the score or bypass rotation.
+- Preferences stay with the wardrobe when items move. They can apply again if the items return.
+  [Backups](../engineering/data-safety.md#backup) include them.
+
 ## History
 
 "Wore it" saves the outfit with its accessories under today's date, for the day or for the night. The circle on the button fills with a check, and a second tap takes the outfit out again.
@@ -374,7 +392,7 @@ accessories. The details are a proposal.
   the old round can be brought back.
 - A lock on something that the outfit does not have is taken off, and so is a choice about a layer that it does not keep to.
   Choices about accessories stay.
-- Skip an outfit when one piece is no longer clean or the wearer has since ruled out the fit over a blazer.
+- Skip an outfit when a main piece is no longer clean, two main pieces must stay apart or the wearer has since ruled out the fit over a blazer.
   Without another outfit there is no arrow. Today also stops showing the incompatible pair. If both pieces were
   locked, keep the outer layer locked and release the blazer for the next suggestion.
 

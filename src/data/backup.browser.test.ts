@@ -96,18 +96,32 @@ test('what older versions did not know comes back too, from a backup that they r
   newPhone.close()
 })
 
-test('a backup keeps the details about color and wash', async () => {
+test('a backup keeps the outfit preferences and shade overrides of its wardrobe', async () => {
   const db = await openDatabase(OLD_PHONE)
   await storeMockItems(db, MOCK_ITEMS)
   const items = await readItems(db)
+  const [wardrobe] = await readWardrobes(db)
+  const base = items.find((item) => item.type === 'shirt')
   const bottom = items.find((item) => item.type === 'jeans')
-  if (!bottom) throw new Error('Missing sample jeans')
+  const footwear = items.find((item) => item.type === 'boots')
+  if (!base || !bottom || !footwear) throw new Error('Missing sample outfit')
   await db.put('items', { ...bottom, lightness: 'dark', colorStrength: 'muted', wash: 'faded' })
+  await storeWardrobe(db, {
+    ...wardrobe,
+    preferences: {
+      favorites: [{ base: base.id, bottom: bottom.id, footwear: footwear.id }],
+      excluded: [[base.id, footwear.id]],
+    },
+  })
   const backup = await readBackup(await createBackup(db, '2026-12-30T09:00:00.000Z'))
   db.close()
   if (!backup || backup === 'newer') throw new Error('Unreadable backup')
   const restored = await openDatabase(NEW_PHONE)
   await restoreBackup(restored, backup)
+  expect((await readWardrobes(restored))[0].preferences).toEqual({
+    favorites: [{ base: base.id, bottom: bottom.id, footwear: footwear.id }],
+    excluded: [[base.id, footwear.id]],
+  })
   expect(await restored.get('items', bottom.id)).toMatchObject({
     lightness: 'dark',
     colorStrength: 'muted',

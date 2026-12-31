@@ -16,6 +16,7 @@ import {
   type Outfit,
   type PieceIds,
 } from './outfit.ts'
+import { compatibleLocks, excludedTogether, isExcluded } from './preferences.ts'
 import { choicesSchema, type Choices, type OptionalSlot, type Situation } from './situation.ts'
 import { layerFor, replacementsFor, suggest, type Answer } from './suggest.ts'
 import { RECENT_WEIGHTS } from './suggestion-rules.ts'
@@ -123,6 +124,7 @@ export function forgottenOn(
 
 /** What a plan is made from: the clothes of the open wardrobe, the weather, and what was worn lately. */
 export type Conditions = Readonly<{
+  preferences?: Situation['preferences']
   items: readonly Item[]
   weather: Weather
   worn: readonly Wear[]
@@ -139,7 +141,7 @@ export type Look = Readonly<{
 export function lookFor(plan: Plan, conditions: Conditions): Look | undefined {
   const suggestion = plan.suggestions[plan.occasion]
   const outfit = suggestion && findOutfit(suggestion.pieces, cleanAmong(conditions.items))
-  if (!outfit) return undefined
+  if (!outfit || isExcluded(conditions.preferences, outfit)) return undefined
 
   const situation = situationFor(plan, conditions)
 
@@ -163,12 +165,19 @@ export function situationFor(
   return { ...conditions, occasion: plan.occasion, choices, locked: locked.filter(isHere) }
 }
 
-function decisionsIn({ suggestions, occasion }: Plan, { items }: Conditions): Decisions {
+function decisionsIn(
+  { suggestions, occasion }: Plan,
+  { items, preferences }: Conditions,
+): Decisions {
   const saved = suggestions[occasion]
   if (!saved) return { choices: {}, locked: [] }
 
   // Editing the fit can invalidate two locks on an outfit that Today can no longer show.
-  const { pieces, locked, choices } = saved
+  const { pieces, choices } = saved
+  const main = Object.values(pieces)
+  const locked = compatibleLocks(saved.locked, preferences).filter(
+    (id) => main.includes(id) || !main.some((piece) => excludedTogether(preferences, [piece, id])),
+  )
   if (
     pieces.middle &&
     pieces.outer &&
@@ -292,7 +301,10 @@ export function goBack(plan: Plan, look: Look): Plan | undefined {
   const { earlier, choices, locked } = suggestion
   const clean = cleanAmong(look.situation.items)
   const previous = earlier.findLast(
-    ({ pieces }) => findOutfit(pieces, clean) && differences(look.outfit, pieces) > 0,
+    ({ pieces }) =>
+      !excludedTogether(look.situation.preferences, Object.values(pieces)) &&
+      findOutfit(pieces, clean) &&
+      differences(look.outfit, pieces) > 0,
   )
   if (!previous) return undefined
 

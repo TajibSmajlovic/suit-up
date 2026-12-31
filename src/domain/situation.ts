@@ -4,6 +4,7 @@ import { ACCESSORY_SLOTS, type Slot } from './item-types.ts'
 import type { Item, ItemId, Occasion } from './item.ts'
 import type { Weather } from './outfit-score.ts'
 import { slotOf } from './outfit.ts'
+import type { Preferences } from './preferences.ts'
 import type { Wear } from './worn.ts'
 
 export const OPTIONAL_SLOTS = ['middle', 'outer', ...ACCESSORY_SLOTS] as const
@@ -17,6 +18,7 @@ export type Choices = z.infer<typeof choicesSchema>
 
 /** Everything that a suggestion depends on. */
 export type Situation = Readonly<{
+  preferences?: Preferences | undefined
   items: readonly Item[]
   occasion: Occasion
   weather: Weather

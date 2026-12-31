@@ -6,8 +6,9 @@ import { savePlanMutation, spinQuery, type SpinStep } from '@/data/plan.ts'
 import type { Day } from '@/domain/day.ts'
 import type { Occasion } from '@/domain/item.ts'
 import { pieceIdsOf } from '@/domain/outfit.ts'
-import type { Plan } from '@/domain/plan.ts'
+import { suitUp, situationFor, type Plan } from '@/domain/plan.ts'
 import type { Answer } from '@/domain/suggest.ts'
+import { messageFor } from '@/features/outfit/outfit-text.ts'
 import { clothesPassing, piecesOnRails } from '@/features/outfit/stage.ts'
 
 import { useDay } from './use-day.ts'
@@ -49,7 +50,14 @@ export function useMakeOutfit() {
     })
   }
 
-  return { makeOutfit }
+  function makeNext() {
+    makeOutfit(({ plan, conditions }) => {
+      const next = suitUp(plan, conditions, Math.random())
+      return { ...next, message: messageFor(next.answer, situationFor(plan, conditions)) }
+    })
+  }
+
+  return { makeOutfit, makeNext }
 }
 
 function spinTo(answer: Answer, before: Plan, occasion: Occasion): SpinStep | null {

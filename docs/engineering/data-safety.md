@@ -56,7 +56,7 @@ Check that the file reached your device. The browser does not report whether the
 | [Import package](../product/import.md#the-file) with `items.json` | Add → Import a package | Review new items and changes before saving.                                 |
 | Backup with `backup.json`                                         | Settings → Restore     | Replace all wardrobes, items, pictures and wear history in one transaction. |
 
-The backup includes each wardrobe's place. Version 10 adds optional details about color and layers. Earlier backups open with automatic details. Existing database records can omit these fields. The [browser's local settings](../../ARCHITECTURE.md#where-state-lives),
+The backup includes each wardrobe's place. Version 10 adds optional details about color and layers, favorite outfits and pairs to keep apart. Earlier backups open with automatic details and no saved preferences. Existing database records can omit these fields. The [browser's local settings](../../ARCHITECTURE.md#where-state-lives),
 including hours outside, the open wardrobe selection, forecasts and the plans, stay on that device.
 
 **Restore always asks before replacing data.** Even with no items, a phone can hold wardrobe

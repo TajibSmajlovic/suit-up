@@ -1,11 +1,13 @@
 import { MAIN_SLOTS, type MainSlot } from './item-types.ts'
 import type { Item, ItemId } from './item.ts'
 import { lightnessOf } from './outfit-traits.ts'
-import type { Outfit, PieceIds } from './outfit.ts'
+import { pieceIdsOf, type Outfit, type PieceIds } from './outfit.ts'
+import { samePieces } from './preferences.ts'
 import type { Situation } from './situation.ts'
 import {
   LESS_LIKELY_AFTER,
   BALANCE,
+  PREFERENCE,
   DARK_UP_TO,
   RECENT_WEIGHTS,
   REPEAT_COST,
@@ -21,7 +23,7 @@ type Draw = Readonly<{
   rated: readonly Rated[]
   /** From 0 to 1. The same number gives the same outfit. */
   random: number
-  situation: Pick<Situation, 'items' | 'locked'>
+  situation: Pick<Situation, 'items' | 'locked' | 'preferences'> & Partial<Pick<Situation, 'worn'>>
   /** What was suggested already, oldest first. */
   shown: readonly PieceIds[]
   /** Only good, comfortable outfits take part in rotation. Without this, nothing rotates. */
@@ -38,11 +40,13 @@ export function pickOne({ rated, random, situation, shown, wear }: Draw): Outfit
   const costOfRotation = rotationIn(rated, wear)
   const balance = balanceIn(rated, best, wear !== undefined)
 
+  const preference = preferenceIn(situation)
   const chances = rated.map((one) => {
     const { outfit, points } = one
     const cost = costOfPieces(outfit) + costOfLook(outfit) + costOfRotation(outfit)
 
-    return Math.exp((points - best - cost) / LESS_LIKELY_AFTER) * balance(one)
+    const gain = wear && points >= best - BALANCE.within ? preference(outfit) : 0
+    return Math.exp((points - best - cost + gain) / LESS_LIKELY_AFTER) * balance(one)
   })
 
   let left = random * chances.reduce((sum, chance) => sum + chance, 0)
@@ -54,6 +58,35 @@ export function pickOne({ rated, random, situation, shown, wear }: Draw): Outfit
 
   // When rounding leaves a little over, no index is found, and at(-1) is the last outfit.
   return rated.at(index)?.outfit
+}
+
+/** Only confirmed days count toward a familiar top and bottom. */
+function preferenceIn({ preferences, worn = [] }: Draw['situation']) {
+  const dates = new Map<string, Set<number>>()
+  for (const { pieces, daysAgo, planned } of worn) {
+    if (
+      planned ||
+      daysAgo < 0 ||
+      daysAgo >= PREFERENCE.days ||
+      !pieces.bottom ||
+      !(pieces.middle ?? pieces.base)
+    )
+      continue
+    const key = [pieces.middle ?? pieces.base, pieces.bottom].join()
+    const days = dates.get(key) ?? new Set<number>()
+    days.add(daysAgo)
+    dates.set(key, days)
+  }
+  return (outfit: Outfit) => {
+    if (preferences?.favorites.length) {
+      const ids = pieceIdsOf(outfit)
+      if (preferences.favorites.some((favorite) => samePieces(favorite, ids)))
+        return PREFERENCE.favorite
+    }
+    if (!dates.size) return 0
+    const key = [(outfit.middle ?? outfit.base).id, outfit.bottom.id].join()
+    return (dates.get(key)?.size ?? 0) >= PREFERENCE.together ? PREFERENCE.familiarPair : 0
+  }
 }
 
 const BALANCED_SLOTS = ['outer', 'middle', 'footwear'] as const

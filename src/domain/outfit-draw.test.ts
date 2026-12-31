@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 
 import { pickOne } from './outfit-draw.ts'
 import { pieceIdsOf, type Outfit, type PieceIds } from './outfit.ts'
+import { favoriteOf } from './preferences.ts'
+import type { Situation } from './situation.ts'
 import {
   beigeChinos,
   blackRaincoat,
@@ -27,10 +29,20 @@ const situation = {
   locked: [],
 }
 
-function draw(outfits: Outfit[], shown: PieceIds[] = []) {
+function draw(
+  outfits: Outfit[],
+  shown: PieceIds[] = [],
+  options: Partial<Pick<Situation, 'preferences' | 'worn'>> = {},
+) {
   const rated = outfits.map((outfit) => ({ outfit, points: 95 }))
   return Array.from({ length: 100 }, (_, index) =>
-    pickOne({ rated, situation, shown, random: (index + 0.5) / 100, wear: new Map() }),
+    pickOne({
+      rated,
+      situation: { ...situation, ...options },
+      shown,
+      random: (index + 0.5) / 100,
+      wear: new Map(),
+    }),
   )
 }
 
@@ -88,6 +100,24 @@ test('a pair with fewer close outfits gets a chance without dominating the draw'
   const times = picks.filter((outfit) => outfit === rare).length
   expect(times).toBeGreaterThan(25)
   expect(times).toBeLessThan(50)
+})
+
+test('a favorite has a better chance than a familiar pair but leaves room for alternatives', () => {
+  const other = { ...first, bottom: grayTrousers }
+  const choices = [first, other]
+  const favorite = favoriteOf(first)
+  const wear = (daysAgo: number) => ({ pieces: pieceIdsOf(first), accessories: [], daysAgo })
+  const count = (options: Partial<Pick<Situation, 'preferences' | 'worn'>>) =>
+    draw(choices, [], options).filter((look) => look === first).length
+  const saved = count({ preferences: { favorites: [favorite], excluded: [] } })
+  const familiar = count({ worn: [wear(2), wear(12)] })
+  const baseline = count({})
+  expect(saved).toBeGreaterThan(familiar)
+  expect(saved).toBeLessThan(100)
+  expect(familiar).toBeGreaterThan(baseline)
+  expect(count({ worn: [wear(2), wear(2), { ...wear(1), planned: true }, wear(100)] })).toBe(
+    baseline,
+  )
 })
 
 test('Again recognizes a change from dark to light within a color family', () => {

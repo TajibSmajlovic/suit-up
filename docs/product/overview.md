@@ -16,7 +16,7 @@ SuitUp runs on one person's phone. It uses [local rules](suggestions.md#steps) t
 | Item     | Check the photo, properties and last wear. Edit the item, change its status or [build an outfit around it](suggestions.md#an-outfit-around-one-item). |
 | Add      | [Import a package](import.md#the-flow) or [enter an item by hand](items.md#entering-by-hand).                                                         |
 | History  | See [what you wore](suggestions.md#history) on each day, open an item, remove an outfit or answer for one that was not confirmed.                     |
-| Settings | Set the usual hours outside and [save or restore a backup](../engineering/data-safety.md#backup).                                                     |
+| Settings | Set the usual hours outside, manage favorites and pairs, and [save or restore a backup](../engineering/data-safety.md#backup).                        |
 
 ### First steps
 
@@ -31,6 +31,7 @@ an [earlier outfit](suggestions.md#the-previous-outfit).
 
 - Tap a piece to **Lock** or **Replace** it. Optional layers and accessories also offer **Leave it out**.
 - Open **Adjust** to see why SuitUp added or left out a layer or accessory and change that choice.
+- In **Adjust**, save a [favorite outfit or two items to keep apart](suggestions.md#favorites-and-pairs). Manage both in Settings.
 - Tap the button above the head to dress for today, tonight, tomorrow or tomorrow night. Each has its own outfit.
 - Tap **Wore it** to save an outfit for today or tonight to History. Tomorrow's outfit can be recorded once the day arrives.
 

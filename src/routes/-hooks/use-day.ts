@@ -54,6 +54,7 @@ export function useCurrentDay() {
     history,
     today: clock.today,
     day: dayFor({
+      preferences: chosen.preferences,
       items,
       saved,
       worn: history,
@@ -90,6 +91,7 @@ async function readDay(client: QueryClient): Promise<Day> {
   const clock = clockAt(now)
 
   return dayFor({
+    preferences: chosen.preferences,
     items: itemsIn(chosen, allItems),
     saved,
     worn: wearUntil(clock.today, worn),

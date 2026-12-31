@@ -23,6 +23,7 @@ import {
   type Outfit,
   type PieceIds,
 } from './outfit.ts'
+import { excludedTogether, isExcluded } from './preferences.ts'
 import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   BOOTS_BELOW,
@@ -59,6 +60,8 @@ export type Answer =
  * @param random From 0 to 1. The same number gives the same answer.
  */
 export function suggest(situation: Situation, shown: readonly PieceIds[], random: number): Answer {
+  if (excludedTogether(situation.preferences, situation.locked))
+    return { kind: 'nothing-fits', because: 'clash' }
   const slots = missingSlots(situation)
   if (slots.length > 0) return { kind: 'missing', slots }
 
@@ -281,6 +284,7 @@ function rateAll(pool: Pools['outer'], slot: MainSlot, outfit: Outfit, situation
       const candidate = withPiece(outfit, slot, item)
       // Even the last layer left in Wear mode must fit.
       if (!layersFit(candidate.middle, candidate.outer)) return []
+      if (isExcluded(situation.preferences, candidate, situation.locked)) return []
       const verdict = rateOutfit(candidate, situation, wear)
       const points = typeof verdict === 'number' ? verdict : undefined
       const preferred = priority(points, feelOf(candidate, situation.weather))
@@ -318,6 +322,7 @@ function findBest(
       const outfit = { ...pieces, outer: outer.item }
       if (alike.some((other) => differences(outfit, other) < newPieces)) continue
 
+      if (isExcluded(situation.preferences, outfit, situation.locked)) continue
       shortlist.add({ outfit, points }, rank)
     }
   })
@@ -358,14 +363,21 @@ class Shortlist {
   }
 }
 
-function whyNothing(pools: Pools, { weather, occasion }: Situation): Answer {
+function whyNothing(pools: Pools, situation: Situation): Answer {
+  const { weather, occasion } = situation
   const demands = demandsOf(weather)
-  const outers = pools.outer.map((item) => traitsOf(item))
+  const wear = new Map()
+  const outers = pools.outer.map((item) => withTraits(item, wear))
   const verdicts = new Set<Verdict | 'fits'>()
 
-  forEachInside(pools, new Map(), (inside) => {
+  forEachInside(pools, wear, (inside, pieces) => {
     for (const outer of outers) {
-      const verdict = rate(inside, outer, demands, occasion)
+      if (
+        situation.preferences?.excluded.length &&
+        isExcluded(situation.preferences, { ...pieces, outer: outer.item }, situation.locked)
+      )
+        continue
+      const verdict = rate(inside, outer.traits, demands, occasion)
       verdicts.add(typeof verdict === 'number' ? 'fits' : verdict)
     }
   })

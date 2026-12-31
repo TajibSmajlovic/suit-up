@@ -843,3 +843,20 @@ test('a comfortable choice at the hottest hour comes before one that warns about
     'light blue shirt',
   ])
 })
+
+test('an excluded pair never comes back through Again, Replace or two locks', () => {
+  const items = [lightBlueShirt, beigeChinos, grayTrousers, brownBoots]
+  const today = at({
+    items,
+    weather: { ...warm, coldest: 18 },
+    preferences: { favorites: [], excluded: [[lightBlueShirt.id, beigeChinos.id]] },
+  })
+  const outfit = outfitFor(today)
+  expect(outfit.bottom.name).toBe(grayTrousers.name)
+  expect(namesOf(replacementsFor('bottom', outfit, today))).toEqual([grayTrousers.name])
+  expect(suggest({ ...today, locked: idsOf(beigeChinos, lightBlueShirt) }, [], 0)).toEqual({
+    kind: 'nothing-fits',
+    because: 'clash',
+  })
+  expect(suggest(today, [pieceIdsOf(outfit)], 0)).toEqual({ kind: 'only-one' })
+})

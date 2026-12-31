@@ -1,7 +1,14 @@
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
 
 import type { Item, ItemId, WardrobeId } from '@/domain/item.ts'
-import { findChosen, wardrobesSchema, type Wardrobe, type Wardrobes } from '@/domain/wardrobe.ts'
+import { changePreferences, type PreferenceChange } from '@/domain/preferences.ts'
+import {
+  wardrobeSchema,
+  findChosen,
+  wardrobesSchema,
+  type Wardrobe,
+  type Wardrobes,
+} from '@/domain/wardrobe.ts'
 
 import { connect, type AppDatabase } from './database.ts'
 import { refreshItems, requireWardrobe } from './items.ts'
@@ -21,6 +28,18 @@ export const wardrobesQuery = queryOptions({
 export const chooseWardrobeMutation = mutationOptions({
   mutationFn: async (id: WardrobeId) => localStorage.setItem(CHOSEN_WARDROBE, id),
   onSuccess: (_result, _id, _context, { client }) => refreshWardrobes(client),
+})
+
+export const preferenceMutation = mutationOptions({
+  mutationFn: async ({ id, change }: { id: WardrobeId; change: PreferenceChange }) => {
+    const db = await connect()
+    const transaction = db.transaction('wardrobes', 'readwrite')
+    const current = wardrobeSchema.parse(await transaction.store.get(id))
+    const preferences = changePreferences(current.preferences, change)
+    await transaction.store.put({ ...current, preferences })
+    await transaction.done
+  },
+  onSuccess: (_result, _variables, _context, { client }) => refreshWardrobes(client),
 })
 
 type WardrobeWithItems = { wardrobe: Wardrobe; itemIds?: readonly ItemId[] }
@@ -79,7 +98,11 @@ export async function storeWardrobe(
 ): Promise<void> {
   const transaction = database.transaction(['wardrobes', 'items'], 'readwrite')
 
-  await transaction.objectStore('wardrobes').put(wardrobe)
+  const wardrobes = transaction.objectStore('wardrobes')
+  const current = await wardrobes.get(wardrobe.id)
+  await wardrobes.put(
+    current?.preferences ? { ...wardrobe, preferences: current.preferences } : wardrobe,
+  )
   await moveInto(transaction.objectStore('items'), wardrobe.id, itemIds)
   await transaction.done
 }

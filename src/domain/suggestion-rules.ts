@@ -92,6 +92,7 @@ export const REPEATED_LOOK = {
 } as const
 
 /** Only the draw among good, comfortable outfits changes. */
+export const PREFERENCE = { favorite: 3, familiarPair: 1, days: 90, together: 2 } as const
 export const ROTATION = { days: 30, maxCost: 3, fullAfter: 10 } as const
 /** Only among close, comfortable choices. A piece with few good combinations still gets a turn. */
 export const BALANCE = { within: 3, outer: 2.5, footwear: 2, middle: 1.5, total: 4 } as const

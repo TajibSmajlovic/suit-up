@@ -11,6 +11,7 @@ import {
   type Plan,
   type Plans,
 } from './plan.ts'
+import type { Preferences } from './preferences.ts'
 import { ASSUMED_TEMPERATURE } from './suggestion-rules.ts'
 import type { Wear } from './worn.ts'
 
@@ -33,6 +34,7 @@ type WearInPart = Wear & Readonly<{ part: Part }>
 type Known = Readonly<{
   /** The clothes of the open wardrobe. */
   items: readonly Item[]
+  preferences?: Preferences | undefined
   saved: Plans
   /** Counted from today. */
   worn: readonly WearInPart[]
@@ -42,11 +44,21 @@ type Known = Readonly<{
   now: number
 }>
 
-export function dayFor({ items, saved, worn, forecast, outside, clock, now }: Known): Day {
+export function dayFor({
+  items,
+  preferences,
+  saved,
+  worn,
+  forecast,
+  outside,
+  clock,
+  now,
+}: Known): Day {
   const ahead = momentsAhead(clock, outside).map((moment): Planned => {
     const outlook = forecast && outlookFor(forecast, moment, now)
     const plan = planFor(moment, saved)
     const conditions = {
+      preferences,
       items,
       weather: outlook ?? ASSUMED_WEATHER,
       ...wearBefore(moment, { worn, plans: saved.plans, today: clock.today }),
@@ -78,7 +90,15 @@ function wearBefore(
       plan.day === today && worn.some(({ daysAgo, part }) => daysAgo === 0 && part === plan.part)
     if (!pieces || !isBefore || isSettled) return []
 
-    return [{ pieces, accessories: [], part: plan.part, daysAgo: plan.day === moment.day ? 0 : 1 }]
+    return [
+      {
+        pieces,
+        planned: true,
+        accessories: [],
+        part: plan.part,
+        daysAgo: plan.day === moment.day ? 0 : 1,
+      },
+    ]
   })
   const confirmed = worn.map((wear) => ({
     ...wear,

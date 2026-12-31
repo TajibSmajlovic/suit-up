@@ -10,6 +10,7 @@ import {
   slotOf,
   type Outfit,
 } from './outfit.ts'
+import { excludedTogether } from './preferences.ts'
 import { cleanIn, lockedIn, preferring, type Situation } from './situation.ts'
 import {
   ACCENT,
@@ -115,7 +116,14 @@ export function chooseAccessories(
   for (const slot of ACCESSORY_SLOTS) {
     if (situation.choices[slot] === 'without') continue
     const options = accessoryOptions(slot, outfit, situation, { chosen, history, wear })
-    const kept = lockedIn(slot, situation) ?? options.find(({ id }) => picked.includes(id))
+    const locked = lockedIn(slot, situation)
+    const canKeep =
+      locked &&
+      !excludedTogether(
+        situation.preferences,
+        [...piecesOf(outfit), ...chosen, locked].map((item) => item.id),
+      )
+    const kept = canKeep ? locked : options.find(({ id }) => picked.includes(id))
     const isWorn = situation.choices[slot] === 'wear' || needFor(slot, outfit, situation).isNeeded
     const item = kept ?? (isWorn ? firstFor(slot, options, outfit) : undefined)
     if (item) chosen.push(item)
@@ -182,7 +190,9 @@ function suitableIn(
   const hasStrongPattern = [...worn, ...locked].some(isStrongPattern)
 
   const ofTheDay = slot === 'hat' ? hatsFor(clean, situation.weather, isWanted) : clean
+  const company = [...worn, ...locked].map((item) => item.id)
   const suitable = ofTheDay
+    .filter((item) => !excludedTogether(situation.preferences, [...company, item.id]))
     .filter((item) => slot !== 'belt' || goesWithFootwear(item, outfit.footwear))
     .filter((item) => isAnyLevelFine || formalityApart(item, outfit) < FORMALITY_CLASH)
     .filter((item) => !(isStrongPattern(item) && hasStrongPattern))

@@ -568,3 +568,31 @@ test('Wear puts a layer on against the weather, and leaving it to Suit up takes 
     lookIn(hot, choose(wearing, lookIn(hot, wearing), 'middle', undefined)).outfit.middle,
   ).toBeUndefined()
 })
+
+test('a newly excluded pair disappears from Today and Previous, even after both were locked', () => {
+  const first = suitedUp()
+  const { base, bottom } = lookOf(first).outfit
+  const locked = toggleLock(toggleLock(first, base.id), bottom.id)
+  const now: Conditions = {
+    ...conditions,
+    preferences: { favorites: [], excluded: [[bottom.id, base.id]] },
+  }
+  expect(lookFor(locked, now)).toBeUndefined()
+  const next = suitUp(locked, now, 0)
+  const look = lookIn(now, next.plan)
+  expect(look.outfit.base.id).toBe(base.id)
+  expect(look.outfit.bottom.id).not.toBe(bottom.id)
+  expect(goBack(next.plan, look)).toBeUndefined()
+})
+
+test('a locked scarf cannot override a later exclusion with a shirt', () => {
+  const plan = toggleLock(suitedUp(), scarf.id)
+  const now: Conditions = {
+    ...conditions,
+    preferences: { favorites: [], excluded: [[lightBlueShirt.id, scarf.id]] },
+  }
+  const look = lookIn(now, plan)
+  expect(look.outfit.base.id).toBe(lightBlueShirt.id)
+  expect(namesOf(look.accessories)).not.toContain('scarf')
+  expect(look.situation.locked).toEqual([])
+})

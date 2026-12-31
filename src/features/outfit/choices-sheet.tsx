@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Button } from '@/components/ui/button.tsx'
 import { Sheet } from '@/components/ui/sheet.tsx'
 import { ACCESSORY_SLOTS, isAccessorySlot } from '@/domain/item-types.ts'
@@ -11,6 +13,8 @@ import type { RenderDrawing } from './outfit-list.tsx'
 import { decisionOn, itemIn } from './outfit-text.ts'
 
 type ChoicesSheetProps = {
+  pairing: boolean
+  preferences: ReactNode
   plan: Plan
   look: Look
   isOpen: boolean
@@ -27,31 +31,38 @@ export function ChoicesSheet(props: ChoicesSheetProps) {
 
   return (
     <Sheet
-      title={copy.choices.title}
-      text={copy.choices.text}
+      title={props.pairing ? copy.preferences.avoid : copy.choices.title}
+      text={props.pairing ? copy.preferences.manage : copy.choices.text}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
-      <ul className="-mx-2 grid grid-cols-2 gap-2">
-        {(['middle', 'outer'] as const).filter(isOwned).map((slot) => (
-          <ChoiceTile key={slot} slot={slot} {...props} />
-        ))}
-      </ul>
-      <ul className="-mx-2 mt-2 grid grid-cols-3 gap-2">
-        {ACCESSORY_SLOTS.filter(isOwned).map((slot) => (
-          <ChoiceTile key={slot} slot={slot} {...props} />
-        ))}
-      </ul>
-      <div className="mt-5 flex gap-2">
-        {locked.length > 0 && (
-          <Button variant="secondary" onClick={() => onChange(unlockAll(plan))}>
-            {copy.outfit.unlockAll}
-          </Button>
-        )}
-        <Button className="flex-1" onClick={() => onOpenChange(false)}>
-          {copy.choices.done}
-        </Button>
-      </div>
+      {props.pairing ? (
+        props.preferences
+      ) : (
+        <>
+          <ul className="-mx-2 grid grid-cols-2 gap-2">
+            {(['middle', 'outer'] as const).filter(isOwned).map((slot) => (
+              <ChoiceTile key={slot} slot={slot} {...props} />
+            ))}
+          </ul>
+          <ul className="-mx-2 mt-2 grid grid-cols-3 gap-2">
+            {ACCESSORY_SLOTS.filter(isOwned).map((slot) => (
+              <ChoiceTile key={slot} slot={slot} {...props} />
+            ))}
+          </ul>
+          {props.preferences}
+          <div className="mt-5 flex gap-2">
+            {locked.length > 0 && (
+              <Button variant="secondary" onClick={() => onChange(unlockAll(plan))}>
+                {copy.outfit.unlockAll}
+              </Button>
+            )}
+            <Button className="flex-1" onClick={() => onOpenChange(false)}>
+              {copy.choices.done}
+            </Button>
+          </div>
+        </>
+      )}
     </Sheet>
   )
 }

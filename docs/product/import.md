@@ -57,7 +57,7 @@ phone renames a file that is downloaded twice.
 - Use a stable UUID for `id`. If it is missing or invalid, the app generates one. If the package
   repeats an ID, only the first occurrence keeps it. Later rows get new IDs.
 - The app assigns new items to a wardrobe and sets their status to clean. A package cannot set
-  status, wardrobe or wear history.
+  status, wardrobe, favorites, pairs to keep apart or wear history.
 
 ### When an import fails
 

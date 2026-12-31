@@ -18,7 +18,12 @@ export const wornOutfitSchema = z.strictObject({
 export type WornOutfit = z.infer<typeof wornOutfitSchema>
 
 /** The clothes of one worn outfit, and how many days before the day of the plan that was. */
-export type Wear = Readonly<{ pieces: PieceIds; accessories: readonly ItemId[]; daysAgo: number }>
+export type Wear = Readonly<{
+  pieces: PieceIds
+  accessories: readonly ItemId[]
+  daysAgo: number
+  planned?: true
+}>
 
 export type WearStats = Readonly<{ lastDaysAgo: number; recent: number; total: number }>
 export type WearByItem = ReadonlyMap<ItemId, WearStats>

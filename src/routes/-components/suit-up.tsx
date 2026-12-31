@@ -4,8 +4,6 @@ import { useEffect } from 'react'
 
 import { SuitUpButton } from '@/components/bottom-nav.tsx'
 import { prepareSmallImages } from '@/data/items.ts'
-import { situationFor, suitUp } from '@/domain/plan.ts'
-import { messageFor } from '@/features/outfit/outfit-text.ts'
 import { copy } from '@/lib/copy.ts'
 
 import { useDay } from '../-hooks/use-day.ts'
@@ -18,7 +16,7 @@ import { useSpin } from '../-hooks/use-spin.ts'
  */
 export function SuitUp() {
   const { day } = useDay()
-  const { makeOutfit } = useMakeOutfit()
+  const { makeNext } = useMakeOutfit()
   const navigate = useNavigate()
   // Only once Today is on the screen: until then, a second tap would replace an outfit nobody saw.
   const isOnToday = useRouterState({
@@ -44,11 +42,7 @@ export function SuitUp() {
       return
     }
 
-    makeOutfit(({ plan, conditions }) => {
-      const next = suitUp(plan, conditions, Math.random())
-
-      return { ...next, message: messageFor(next.answer, situationFor(plan, conditions)) }
-    })
+    makeNext()
   }
 
   const busy = spin === 'starting' ? 'waiting' : spin && 'rolling'
