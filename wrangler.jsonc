@@ -1,0 +1,12 @@
+{
+  "name": "suitup",
+  "compatibility_date": "2026-12-31",
+  // The files of the build, and no code on a server.
+  "assets": {
+    "directory": "./dist",
+    // A screen has no file of its own, so its address opens the app.
+    "not_found_handling": "single-page-application",
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+}

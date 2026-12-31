@@ -59,3 +59,5 @@ Each check prints what is wrong and how to fix it. Read the first problem and fi
 - [ ] There are no errors in `pnpm agent:logs`
 - [ ] The server is stopped with `pnpm agent:stop`
 - [ ] The report names what you did not check
+
+Then the change goes through a [pull request](../../../docs/engineering/harness.md#pull-requests).
