@@ -6,6 +6,12 @@ import type { Pictures } from '@/data/items.ts'
 import { finishItem, type ItemDraft } from '@/domain/item-draft.ts'
 import {
   BULKS,
+  LIGHTNESS,
+  COLOR_STRENGTHS,
+  COLOR_ROLES,
+  BLAZER_STYLES,
+  WASHES,
+  HOODS,
   canHave,
   NECKLINES,
   ZIP_STYLES,
@@ -129,6 +135,22 @@ function OptionalFields({ form }: { form: ItemFormState }) {
       <ChoiceField {...layer} property="neckline" options={NECKLINES} names={copy.neckline} />
       <ChoiceField {...layer} property="zipStyle" options={ZIP_STYLES} names={copy.zipStyle} />
       <ChoiceField {...layer} property="layerRoom" options={LAYER_ROOMS} names={copy.layerRoom} />
+      <ChoiceField {...layer} property="lightness" options={LIGHTNESS} names={copy.lightness} />
+      <ChoiceField
+        {...layer}
+        property="colorStrength"
+        options={COLOR_STRENGTHS}
+        names={copy.colorStrength}
+      />
+      <ChoiceField {...layer} property="colorRole" options={COLOR_ROLES} names={copy.colorRole} />
+      <ChoiceField
+        {...layer}
+        property="blazerStyle"
+        options={BLAZER_STYLES}
+        names={copy.blazerStyle}
+      />
+      <ChoiceField {...layer} property="wash" options={WASHES} names={copy.wash} />
+      <ChoiceField {...layer} property="hood" options={HOODS} names={copy.hood} />
       <SecondaryColorField form={form} />
       <ChoiceField
         form={form}

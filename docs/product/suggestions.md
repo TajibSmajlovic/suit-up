@@ -103,6 +103,14 @@ Then the outfit loses points for each of these. The names are in `LOST_POINTS`:
 
 | Reason                                                                                                                                     | Name                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Two hoods on top of each other                                                                                                             | `doubleHood`                 |
+| Competing accents on visible layers or on the outer layer and bottom                                                                       | `competingAccents`           |
+| A vivid base other than a shirt showing under a blazer                                                                                     | `vividUnderBlazer`           |
+| A patterned base showing against a pattern or an accent                                                                                    | `busyCollar`                 |
+| A dark full zip blending into the base, or the same color across three plain layers outdoors                                               | `flatLayers`, `flatOutside`  |
+| Faded jeans with a classic or structured blazer, or a lighter penalty for slight fading with a structured one                              | `fadedWithTailoring`         |
+| A collar under a sporty half-zip for Casual                                                                                                | `collarUnderSportHalfZip`    |
+| A light polo under a crew neck for Work, on top of the usual cost                                                                          | `poloUnderCrewForWork`       |
 | A blazer under a vest                                                                                                                      | `blazerUnderVest`            |
 | A blazer under a jacket marked Not sure. A jacket marked Yes and a coat that allows a blazer lose nothing                                  | `blazerUnderJacket`          |
 | Text or a picture on the front of the base, under a blazer                                                                                 | `graphicUnderBlazer`         |
@@ -141,12 +149,13 @@ about how the clothes go together today.
 Among otherwise close outfits, `STYLE_COST` favors a different look for each occasion. These
 preferences only cost points. They never reject an outfit, require a layer or change an item's tags.
 
-- **Work** favors shirts, especially under a blazer or coat. Jeans can work as well as trousers with
-  shoes or boots. Sneakers with jeans lean more casual than either piece alone.
+- **Work** favors quieter shirts, especially under a blazer or coat. With jeans, a soft blazer
+  works better than a structured one. Sneakers with jeans lean more casual than either piece alone.
 - **Going out** favors a roll neck or polo, a blazer or an accent on the visible top, and boots.
-  A shirt or half-zip leans towards the office. A coat cannot supply the detail missing indoors.
+  A plain tee under a blazer works too. A shirt or half-zip leans towards the office. A coat cannot supply the detail missing indoors.
 - **Casual** favors jeans or shorts, sneakers and jackets. A blazer, a shirt worn as the top layer,
-  trousers, dressier footwear and a coat make the look less relaxed.
+  trousers, dressier footwear and a coat make the look less relaxed. Under a half-zip at level 1 or 2,
+  a tee comes before a shirt or polo.
 
 ### Formality
 
@@ -162,14 +171,16 @@ Work and Going out aim for smart casual to business. Casual aims for casual to s
 
 - **Smart casual combinations** can bring level 2 pieces up to level 3 for scoring at Work or Going out.
   Plain navy or black jeans need a shirt or blazer and an upper half at level 3 or above after the blazer lift.
+  Faded jeans get this lift only with a soft blazer.
   A plain full zip over a plain short- or long-sleeve tee needs trousers at level 3 or above.
   Both looks need shoes or boots at level 3 or above. A casual jacket leaves this adjustment indoors only.
   This never changes the clash check or the levels saved in the wardrobe.
 
 ### Colors
 
-`LOOKS` says for each color how light it is and whether it is neutral, muted or bright. Blue denim counts as neutral. The points
-for colors shrink by a share (`LOST_COLOR`) for each of these:
+[`LOOKS`](../../src/domain/suggestion-rules.ts) gives each color a lightness and an intensity.
+Blue denim counts as neutral by default. The wearer can adjust these and the [color role](items.md#properties) per item.
+A background color leaves space for another accent. Color points shrink by a share (`LOST_COLOR`) for each of these:
 
 - each bright color after the first, and each color that is not neutral after the second
 - each item with a pattern after the first. A `fine` pattern looks plain from a distance, so it does not count
@@ -179,6 +190,9 @@ for colors shrink by a share (`LOST_COLOR`) for each of these:
 - denim on denim
 
 The top is the middle layer when there is one, because it shows when the outer layer comes off.
+A tee hidden by a closed sweater contributes no color or pattern to the color points. The rejection
+for two strong patterns still applies. At the neckline, the most noticeable clash counts once.
+A collar or a small opening shows less than a full zip, and a blazer shows the most (`BASE_VISIBILITY`).
 The neckline is judged indoors too. Two dark colors closer than `SAME_LIGHTNESS` under a blazer
 can blend together even when their names differ. A contrasting coat does not change this.
 
@@ -259,7 +273,7 @@ A hat with `light` warmth is a cap. Accessories too far away in formality (`FORM
 against the cold. Two strong patterns never meet here either, and a locked accessory counts for those chosen before it.
 
 **Color.** One accent, a color that is not neutral, is welcome. A second one counts half, and a third one nothing (`ACCENT`).
-Blue denim and belts are no accents.
+Belts and hidden tees do not count toward the colors already present. Blue denim is neutral unless the wearer says otherwise.
 
 **Taking turns.** `ACCESSORY_SHARES` holds what each reason brings. Options that are almost as good as the best one
 (`AS_GOOD_AS_BEST`) are equally good, and each outfit has its own stable order of them. The rest follow by their points.
@@ -267,7 +281,8 @@ Blue denim and belts are no accents.
 Among close accessory choices, pieces worn on more recent days take fewer turns. Only days before
 the plan count here so tapping "Wore it" leaves the current accessories in place.
 
-**Scarves.** A scarf paired with the same outer layer in the last five outfits of the round also waits.
+**Scarves.** A high neck or a visible accent favors a quieter scarf. A hood or a high neck favors a less bulky one.
+A scarf paired with the same outer layer in the last five outfits of the round also waits.
 An automatic scarf that was there in one of the last three suggestions waits. Each plan remembers those
 three for each occasion, including gaps. Over a patterned outer layer, a solid or fine scarf goes first. A lock or a manual choice
 still wins.

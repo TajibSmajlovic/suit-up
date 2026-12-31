@@ -50,9 +50,9 @@ const beforeDayAndNight = version1Schema.extend({
   worn: z.array(wornOutfitSchema.omit({ part: true })),
 })
 
-const CURRENT_VERSION = 9
+const CURRENT_VERSION = 10
 const currentSchema = version1Schema.extend({
-  version: z.literal(CURRENT_VERSION),
+  version: z.literal([9, CURRENT_VERSION]),
   worn: z.array(wornOutfitSchema),
 })
 
@@ -218,7 +218,7 @@ export async function readBackup(file: Blob): Promise<Backup | 'newer' | undefin
 /** Until version 9, every outfit was for the day. */
 function wornIn(contents: z.infer<typeof contentsSchema>): WornOutfit[] {
   if (contents.version === 1) return []
-  if (contents.version === CURRENT_VERSION) return contents.worn
+  if (contents.version === 9 || contents.version === CURRENT_VERSION) return contents.worn
 
   return contents.worn.map((outfit) => ({ ...outfit, part: 'day' }))
 }

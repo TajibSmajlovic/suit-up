@@ -1,9 +1,9 @@
 import { ACCESSORY_SLOTS, type AccessorySlot } from './item-types.ts'
-import type { Color, Item, ItemId } from './item.ts'
+import type { Item, ItemId } from './item.ts'
 import type { Weather } from './outfit-score.ts'
+import { baseVisibility, isAccent, strengthOf } from './outfit-traits.ts'
 import {
   hasVisiblePattern,
-  isPlainDenim,
   isStrongPattern,
   isWaterproof,
   piecesOf,
@@ -18,7 +18,6 @@ import {
   BELTS_FOR_BOTTOM,
   CAP_FROM,
   FORMALITY_CLASH,
-  LOOKS,
   RECENT_WEIGHTS,
   REPEATED_LOOK,
   ROTATION,
@@ -149,11 +148,15 @@ export function accessoryOptions(
 ): Item[] {
   const worn = [...piecesOf(outfit), ...chosen].filter((item) => slotOf(item) !== slot)
   const options = suitableIn(slot, outfit, situation, worn)
+  const visible =
+    outfit.middle && !baseVisibility(outfit.base, outfit.middle)
+      ? worn.filter((item) => item.id !== outfit.base.id)
+      : worn
 
   return bestFirst(
     options.map((item) => {
       const cost = slot === 'scarf' && history ? scarfCost(item, outfit, history) : 0
-      return { item, share: shareOf(item, outfit, worn) - cost }
+      return { item, share: shareOf(item, outfit, visible) - cost }
     }),
     outfit,
     wear,
@@ -257,27 +260,44 @@ function shareOf(item: Item, outfit: Outfit, worn: readonly Item[]): number {
 
   return (
     formality +
-    ACCESSORY_SHARES.color * accentShare(item, worn) +
+    ACCESSORY_SHARES.color * accentShare(item, worn) -
+    scarfCrowding(item, outfit) +
     (isLikeBelt ? ACCESSORY_SHARES.watchLikeBelt : 0) +
     (isWarmLikeOutfit ? ACCESSORY_SHARES.warmScarf : 0)
   )
 }
 
-function accentShare({ primaryColor }: Item, worn: readonly Item[]): number {
+function scarfCrowding(item: Item, { middle, outer, base }: Outfit) {
+  if (item.type !== 'scarf') return 0
+  const highNeck =
+    base.type === 'turtleneck' || middle?.type === 'half-zip' || middle?.type === 'zip-sweatshirt'
+  const hooded =
+    (middle && 'hood' in middle && middle.hood === 'hooded') ||
+    (outer && 'hood' in outer && outer.hood === 'hooded')
+  const busy = hasVisiblePattern(item) && (highNeck || isAccent(middle ?? base))
+  const bulky = 'warmth' in item && item.warmth === 'warm' && (hooded || highNeck)
+  return busy || bulky ? ACCESSORY_SHARES.busyScarf : 0
+}
+
+function addsColor(item: Item) {
+  return item.colorRole ? item.colorRole === 'accent' : strengthOf(item) !== 'neutral'
+}
+
+function accentShare(item: Item, worn: readonly Item[]): number {
   const accents = new Set(
     worn
-      .filter((item) => item.type !== 'belt' && !isPlainDenim(item))
-      .map((item) => item.primaryColor)
-      .filter(isAccent),
+      .filter((one) => one.type !== 'belt')
+      .filter(addsColor)
+      .map((one) => one.primaryColor),
   )
-  if (!isAccent(primaryColor) || accents.has(primaryColor)) return ACCENT.none
+  if (!addsColor(item) || accents.has(item.primaryColor)) return ACCENT.none
   if (accents.size === 0) return ACCENT.first
 
   return accents.size === 1 ? ACCENT.second : ACCENT.more
 }
 
 const hasWarmColor = ({ primaryColor }: Item) => WARM_COLORS.has(primaryColor)
-const isAccent = (color: Color) => LOOKS[color].strength !== 'neutral'
+
 const isCap = (item: Item) => 'warmth' in item && item.warmth === 'light'
 
 /** From the piece of the outfit that is furthest away. */

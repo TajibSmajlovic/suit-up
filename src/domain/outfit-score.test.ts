@@ -814,3 +814,71 @@ describe('layering in a winter wardrobe', () => {
     ).toBe('clash')
   })
 })
+
+describe('what shows when the coat comes off', () => {
+  test('a muted shirt leaves room for a strong blazer, even within one color family', () => {
+    const middle = inColor(grayBlazer, 'burgundy')
+    const base = shirt('teal')
+    expect(pointsOf({ middle, base: shirt('white') })).toBeGreaterThan(pointsOf({ middle, base }))
+    expect(pointsOf({ middle, base: { ...base, colorRole: 'base' } })).toBeGreaterThan(
+      pointsOf({ middle, base: { ...base, colorRole: 'accent' } }),
+    )
+  })
+
+  test('a sporty half-zip favors a plain tee over a shirt on a casual day', () => {
+    const middle = piece('half-zip', 'navy', 'medium', 2)
+    const under = (base: Item) =>
+      pointsOf({ base, middle, bottom: darkJeans, outer: oliveJacket }, { occasion: 'relax' })
+    expect(under(piece('t-shirt', 'white', 'medium', 2))).toBeGreaterThan(
+      under(piece('shirt', 'white', 'medium', 2)),
+    )
+  })
+
+  test('a vivid tee matters more in an open jacket than under a closed knit', () => {
+    const tee = inColor(whiteTShirt, 'red')
+    const contrast = (middle: Item) =>
+      pointsOf({ middle, base: { ...tee, colorStrength: 'muted' } }) -
+      pointsOf({ middle, base: tee })
+    expect(contrast(grayBlazer)).toBeGreaterThan(contrast(navySweater))
+  })
+
+  test('a washed pair of jeans is easier to dress up with a soft blazer', () => {
+    const bottom = clothes('washed jeans', {
+      type: 'jeans',
+      primaryColor: 'navy',
+      warmth: 'medium',
+      formality: 2,
+      wash: 'faded',
+    })
+    const score = (blazerStyle: string) =>
+      pointsOf({
+        bottom,
+        middle: clothes('blazer', {
+          type: 'blazer',
+          primaryColor: 'gray',
+          warmth: 'medium',
+          blazerStyle,
+        }),
+      })
+    expect(score('soft')).toBeGreaterThan(score('structured'))
+  })
+
+  test('two hoods leave less space around the neck', () => {
+    const outer = piece('jacket', 'navy', 'medium', 2)
+    const middle = clothes('hoodie', { type: 'sweatshirt', warmth: 'medium', hood: 'hooded' })
+    const plain = { outer, middle, base: whiteTShirt }
+    expect(pointsOf(plain)).toBeGreaterThan(
+      pointsOf({
+        ...plain,
+        outer: clothes('parka', {
+          type: 'jacket',
+          primaryColor: 'navy',
+          warmth: 'medium',
+          formality: 2,
+          waterproofing: 'none',
+          hood: 'hooded',
+        }),
+      }),
+    )
+  })
+})

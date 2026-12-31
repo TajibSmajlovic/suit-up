@@ -18,6 +18,7 @@ import version5 from './old-backups/version-5.zip?url'
 import version6 from './old-backups/version-6.zip?url'
 import version7 from './old-backups/version-7.zip?url'
 import version8 from './old-backups/version-8.zip?url'
+import version9 from './old-backups/version-9.zip?url'
 import { readWardrobes, storeWardrobe } from './wardrobes.ts'
 import { readWorn } from './worn.ts'
 
@@ -78,7 +79,7 @@ test('what older versions did not know comes back too, from a backup that they r
   oldPhone.close()
 
   const contents = strFromU8(unzipSync(await file.bytes())['backup.json'] ?? new Uint8Array())
-  expect(JSON.parse(contents)).toHaveProperty('version', 9)
+  expect(JSON.parse(contents)).toHaveProperty('version', 10)
 
   const newPhone = await openDatabase(NEW_PHONE)
   const backup = await readBackup(file)
@@ -93,6 +94,26 @@ test('what older versions did not know comes back too, from a backup that they r
   ])
 
   newPhone.close()
+})
+
+test('a backup keeps the details about color and wash', async () => {
+  const db = await openDatabase(OLD_PHONE)
+  await storeMockItems(db, MOCK_ITEMS)
+  const items = await readItems(db)
+  const bottom = items.find((item) => item.type === 'jeans')
+  if (!bottom) throw new Error('Missing sample jeans')
+  await db.put('items', { ...bottom, lightness: 'dark', colorStrength: 'muted', wash: 'faded' })
+  const backup = await readBackup(await createBackup(db, '2026-12-30T09:00:00.000Z'))
+  db.close()
+  if (!backup || backup === 'newer') throw new Error('Unreadable backup')
+  const restored = await openDatabase(NEW_PHONE)
+  await restoreBackup(restored, backup)
+  expect(await restored.get('items', bottom.id)).toMatchObject({
+    lightness: 'dark',
+    colorStrength: 'muted',
+    wash: 'faded',
+  })
+  restored.close()
 })
 
 test('a file that is not a whole backup is refused', async () => {
@@ -140,8 +161,8 @@ const fromVersion = (version: number) =>
   readBackup(zip({ 'backup.json': strToU8(JSON.stringify({ version, shoes: [] })) }))
 
 test('a backup from a newer app is told apart, whatever else is in it', async () => {
-  expect(await fromVersion(10)).toBe('newer')
-  expect(await fromVersion(9)).toBeUndefined()
+  expect(await fromVersion(11)).toBe('newer')
+  expect(await fromVersion(10)).toBeUndefined()
 })
 
 const wornIn = (part: Part): WornOutfit => ({
@@ -197,7 +218,7 @@ const WORN_IN_OLD_BACKUPS = [
   },
 ]
 
-// They stand for files that may be the only copy left, so never edit them. The app made versions 2 to 8, and
+// They stand for files that may be the only copy left, so never edit them. The app made versions 2 to 9, and
 // version 1 is the same file as that version wrote it, without the history.
 test.for([
   { version: 1, url: version1, worn: [] },
@@ -208,6 +229,7 @@ test.for([
   { version: 6, url: version6, worn: WORN_IN_OLD_BACKUPS },
   { version: 7, url: version7, worn: WORN_IN_OLD_BACKUPS },
   { version: 8, url: version8, worn: WORN_IN_OLD_BACKUPS },
+  { version: 9, url: version9, worn: WORN_IN_OLD_BACKUPS },
 ])('a backup from version $version still brings everything back', async ({ url, worn }) => {
   const phone = await openDatabase(NEW_PHONE)
 

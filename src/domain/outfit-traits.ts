@@ -2,6 +2,8 @@ import { isAccessorySlot, isMainType, type ItemType, type MainSlot } from './ite
 import { COLORS, type Color, type Item, type ItemProperties } from './item.ts'
 import { hasVisiblePattern, isPlainDenim, isStrongPattern, slotOf } from './outfit.ts'
 import {
+  BASE_VISIBILITY,
+  SHADE_LIGHTNESS,
   CLO,
   DARK_UP_TO,
   LEAST_FRESH,
@@ -41,6 +43,11 @@ export type Traits = SharedTraits &
     layerRoom: ItemProperties['layerRoom']
     neckline: ItemProperties['neckline']
     zipStyle: ItemProperties['zipStyle']
+    hooded: boolean
+    blazerStyle: ItemProperties['blazerStyle']
+    wash: ItemProperties['wash']
+    accent: boolean
+    textured: boolean
     hasGraphic: boolean
     fitsOverBlazer: boolean | undefined
     lightness: number
@@ -60,6 +67,11 @@ const NO_LAYER: Traits = {
   layerRoom: undefined,
   neckline: undefined,
   zipStyle: undefined,
+  hooded: false,
+  blazerStyle: undefined,
+  wash: undefined,
+  accent: false,
+  textured: false,
   hasGraphic: false,
   fitsOverBlazer: undefined,
   pieces: 0,
@@ -84,7 +96,16 @@ export function traitsOf(item: Item | undefined, wear?: WearByItem): Traits {
 
   const { type, formality, primaryColor: color } = item
   // No type has all of these.
-  const { warmth, bulk, layerRoom, fitsOverBlazer, waterproofing }: Partial<ItemProperties> = item
+  const {
+    warmth,
+    bulk,
+    layerRoom,
+    fitsOverBlazer,
+    waterproofing,
+    hood,
+    wash,
+    blazerStyle,
+  }: Partial<ItemProperties> = item
 
   return {
     type,
@@ -106,15 +127,56 @@ export function traitsOf(item: Item | undefined, wear?: WearByItem): Traits {
     strongPatterns: Number(isStrongPattern(item)),
     denim: Number(type === 'jeans' || item.material === 'denim'),
     ...colorBits(item),
+    hooded: hood === 'hooded',
+    wash,
+    blazerStyle:
+      type === 'blazer' ? (blazerStyle ?? (formality <= 3 ? 'soft' : 'classic')) : undefined,
+    textured:
+      hasVisiblePattern(item) ||
+      item.material === 'denim' ||
+      type === 'jeans' ||
+      type === 'sweater' ||
+      type === 'half-zip' ||
+      blazerStyle === 'soft',
+    accent: isAccent(item),
     warmColors: Number(WARM_COLORS.has(color)),
-    lightness: LOOKS[color].lightness,
+    lightness: lightnessOf(item),
     waterproofing: waterproofing ?? 'none',
   }
 }
 
+const lightnessOf = (item: Item) =>
+  item.lightness ? SHADE_LIGHTNESS[item.lightness] : LOOKS[item.primaryColor].lightness
+
+export function strengthOf(item: Item) {
+  if (item.colorStrength) return item.colorStrength
+  return isPlainDenim(item) ? 'neutral' : LOOKS[item.primaryColor].strength
+}
+
+export function isAccent(item: Item) {
+  if (item.colorRole) return item.colorRole === 'accent'
+  const strength = strengthOf(item)
+  return (
+    strength === 'bright' ||
+    (strength === 'muted' && (item.primaryColor === 'burgundy' || item.primaryColor === 'teal'))
+  )
+}
+
+export function baseVisibility(
+  base: Pick<Traits, 'type'>,
+  middle: Pick<Traits, 'type'> & Partial<Pick<Traits, 'neckline'>>,
+) {
+  if (middle.type === 'none' || middle.type === 'blazer') return BASE_VISIBILITY.open
+  if (middle.type === 'zip-sweatshirt') return BASE_VISIBILITY.zip
+  const collar = base.type === 'shirt' || base.type === 'polo'
+  const opening =
+    middle.type === 'half-zip' || middle.neckline === 'buttoned' || middle.neckline === 'v-neck'
+  return collar || opening ? BASE_VISIBILITY.collar : BASE_VISIBILITY.closed
+}
+
 function colorBits(item: Item): Pick<Traits, 'bright' | 'muted'> {
-  const { strength } = LOOKS[item.primaryColor]
-  const bit = isPlainDenim(item) ? 0 : 1 << COLORS.indexOf(item.primaryColor)
+  const strength = item.colorRole === 'base' ? 'neutral' : strengthOf(item)
+  const bit = 1 << COLORS.indexOf(item.primaryColor)
 
   return { bright: strength === 'bright' ? bit : 0, muted: strength === 'muted' ? bit : 0 }
 }
@@ -126,7 +188,8 @@ function necklineOf(item: Item): Traits['neckline'] {
 
 function zipStyleOf(item: Item): Traits['zipStyle'] {
   if (item.type !== 'zip-sweatshirt') return undefined
-  const looksSporty = item.hasGraphic || item.formality === 1 || hasVisiblePattern(item)
+  const looksSporty =
+    item.hood === 'hooded' || item.hasGraphic || item.formality === 1 || hasVisiblePattern(item)
 
   return item.zipStyle ?? (looksSporty ? 'sport' : 'plain')
 }

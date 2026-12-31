@@ -6,7 +6,17 @@ import { imageIdSchema } from '@/domain/item.ts'
 import type { DescribedProperty } from '@/domain/package.ts'
 import { valueText } from '@/lib/value-text.ts'
 
-export type LayerProperty = 'bulk' | 'neckline' | 'zipStyle' | 'layerRoom'
+export type LayerProperty =
+  | 'bulk'
+  | 'neckline'
+  | 'zipStyle'
+  | 'layerRoom'
+  | 'lightness'
+  | 'colorStrength'
+  | 'colorRole'
+  | 'blazerStyle'
+  | 'wash'
+  | 'hood'
 
 /** The properties that are chosen in a sheet. The others are typed in. */
 type SheetProperty =

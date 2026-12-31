@@ -55,6 +55,12 @@ backticks.
 | formality                    | `formality`                      | 1 to 5                                                                                   |
 | waterproofing                | `waterproofing`                  | `none`, `partial`, `full`                                                                |
 | fits over a blazer           | `fitsOverBlazer`                 | `true`, `false`. Leave it out when nobody knows                                          |
+| lightness                    | `lightness`                      | `light`, `medium`, `dark`                                                                |
+| color intensity              | `colorStrength`                  | `neutral`, `muted`, `bright`                                                             |
+| color role                   | `colorRole`                      | `base`, `accent`                                                                         |
+| blazer style                 | `blazerStyle`                    | `soft`, `classic`, `structured`                                                          |
+| denim wash                   | `wash`                           | `even`, `lightly`, `faded`                                                               |
+| hood                         | `hood`                           | `hooded`, `none`                                                                         |
 | thickness                    | `bulk`                           | `thin`, `regular`, `bulky`                                                               |
 | neckline                     | `neckline`                       | `crew`, `v-neck`, `buttoned`                                                             |
 | zip style                    | `zipStyle`                       | `plain`, `sport`                                                                         |

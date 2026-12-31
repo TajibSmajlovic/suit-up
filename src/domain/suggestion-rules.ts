@@ -13,6 +13,15 @@ export const POINTS = { warmth: 35, colors: 25, formality: 25, freshness: 15 } a
 export const LOST_POINTS = {
   /** A blazer goes under a jacket or a coat. */
   blazerUnderVest: 15,
+  competingAccents: 6,
+  vividUnderBlazer: 4,
+  fadedWithTailoring: 6,
+  doubleHood: 8,
+  busyCollar: 4,
+  flatLayers: 3,
+  flatOutside: 3,
+  poloUnderCrewForWork: 3,
+  collarUnderSportHalfZip: 4,
   /** Only while we don't know whether the jacket fits over a blazer. */
   blazerUnderJacket: 8,
   sportswearAtWork: 6,
@@ -37,7 +46,7 @@ export const LOST_POINTS = {
   /** A half-zip for work or going out looks better over a shirt. */
   halfZipWithoutCollar: 5,
   /** The collar of a dark shirt or polo does not stand out from the sweater over it. */
-  darkCollar: 7,
+  darkCollar: 8,
   /** One brown, beige, olive or taupe piece that nothing else picks up. */
   loneWarmColor: 9,
   brownFootwearWithBlack: 10,
@@ -108,10 +117,10 @@ export const POINTS_PER_FORMALITY_LEVEL = 12
 /** How much of formality comes from what stays on after taking off the coat. */
 export const INDOOR_SHARE = { work: 0.8, date: 0.6, relax: 0 } satisfies Record<Occasion, number>
 
-/** Style only separates close outfits. Each occasion can cost at most five points. */
+/** Style only separates close outfits. */
 export const STYLE_COST = {
-  work: { tee: 3, poloOrRollNeck: 1, casualBottom: 1, sneakers: 1 },
-  date: { sportswear: 3, officeTop: 2, plainTop: 1, noAccent: 1, otherFootwear: 1 },
+  work: { tee: 4, poloOrRollNeck: 2, casualBottom: 2, sneakers: 1, denim: 1, officeColor: 1 },
+  date: { sportswear: 3, officeTop: 3, plainTop: 1, noAccent: 1, otherFootwear: 1 },
   relax: { blazer: 2, shirt: 1, trousers: 1, otherFootwear: 1, coat: 1 },
 } as const
 /** A blazer makes the less formal base under it and outer layer over it count as this much more formal. */
@@ -175,6 +184,8 @@ export const WARM_BASES_BELOW = 18
 /** The same for turtlenecks, in the warmest hour. */
 export const TURTLENECKS_BELOW = 20
 
+export const SHADE_LIGHTNESS = { dark: 22, medium: 52, light: 82 } as const
+export const BASE_VISIBILITY = { closed: 0, collar: 0.35, zip: 0.7, open: 1 } as const
 type Look = {
   /** From 0 for black to 100 for white. */
   lightness: number
@@ -239,6 +250,7 @@ export const ACCESSORY_SHARES = {
   color: 0.5,
   watchLikeBelt: 0.2,
   warmScarf: 0.15,
+  busyScarf: 0.35,
   repeatedScarf: 0.2,
 } as const
 /** How well the color of an accessory suits an outfit. One accent is welcome, and a third one is not. */

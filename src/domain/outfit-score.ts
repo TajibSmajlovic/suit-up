@@ -2,6 +2,7 @@ import type { Outlook } from './forecast.ts'
 import type { Occasion } from './item.ts'
 import { lostForOccasion, lostInside, lostWithOuter, styleCost } from './outfit-costs.ts'
 import {
+  baseVisibility,
   areBothDark,
   isAlikeInLightness,
   traitsOf,
@@ -95,7 +96,9 @@ export function insideOf(pieces: InsidePieces): Inside {
   const { base, middle, bottom, footwear } = pieces
   const top = middle.type === 'none' ? base : middle
   const torso = UNDERWEAR_CLO + base.clo + middle.clo
-  const upper = together(liftedBy(middle, base), middle)
+  const visible = baseVisibility(base, middle)
+  const under = visible === 0 ? { ...base, bright: 0, muted: 0, warmColors: 0, patterns: 0 } : base
+  const upper = together(liftedBy(middle, under), middle)
 
   return {
     pieces,
@@ -108,7 +111,7 @@ export function insideOf(pieces: InsidePieces): Inside {
     smartCasualLift: smartCasualLift(pieces, upper),
     lostToLikeness: likenessOf(top, bottom),
     lostPoints: lostInside(pieces),
-    hasLoneWarmColor: hasLoneWarmColor(pieces),
+    hasLoneWarmColor: hasLoneWarmColor({ ...pieces, base: under }),
   }
 }
 
@@ -126,7 +129,11 @@ function smartCasualLift(pieces: InsidePieces, upper: SharedTraits): number {
 function hasDressedUpJeans({ base, middle, bottom }: InsidePieces, upper: SharedTraits): boolean {
   const isDark = bottom.color === 'navy' || bottom.color === 'black'
   const areSmartJeans =
-    bottom.type === 'jeans' && bottom.mostFormal === 2 && isDark && isPlain(bottom)
+    bottom.type === 'jeans' &&
+    bottom.mostFormal === 2 &&
+    isDark &&
+    isPlain(bottom) &&
+    (bottom.wash !== 'faded' || middle.blazerStyle === 'soft')
 
   return (
     areSmartJeans && upper.leastFormal >= 3 && (middle.type === 'blazer' || base.type === 'shirt')

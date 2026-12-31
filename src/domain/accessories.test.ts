@@ -66,6 +66,23 @@ function accessoriesFor(changes: Partial<Situation> = {}, worn = outfit) {
 }
 
 describe('automatic accessories', () => {
+  test('a hidden tee leaves room for the scarf to add color', () => {
+    const olive = clothes('olive scarf', { type: 'scarf', primaryColor: 'olive', warmth: 'medium' })
+    const green = clothes('green scarf', { type: 'scarf', primaryColor: 'green', warmth: 'medium' })
+    const tee = clothes('green tee', { type: 't-shirt', warmth: 'light', primaryColor: 'green' })
+    const sweater = clothes('plain sweater', { type: 'sweater', warmth: 'medium' })
+    const cold = { weather: { ...cloudy, coldest: 4 }, items: [olive, green] }
+    const look = { ...outfit, middle: sweater, base: tee }
+    expect(accessoriesFor(cold, look)).toEqual(['olive scarf'])
+    expect(
+      accessoriesFor(cold, {
+        ...look,
+        middle: { ...sweater, primaryColor: 'green' },
+        bottom: { ...beigeChinos, colorRole: 'accent' },
+      }),
+    ).toEqual(['green scarf'])
+  })
+
   test('a striped coat gets a plain scarf, unless there is no choice or a scarf is locked', () => {
     const checked = clothes('checked scarf', {
       type: 'scarf',

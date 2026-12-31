@@ -58,6 +58,16 @@ export const NECKLINES = ['crew', 'v-neck', 'buttoned'] as const
 export const ZIP_STYLES = ['plain', 'sport'] as const
 export const LAYER_ROOMS = ['slim', 'regular', 'roomy'] as const
 
+export const LIGHTNESS = ['light', 'medium', 'dark'] as const
+export const COLOR_STRENGTHS = ['neutral', 'muted', 'bright'] as const
+export const COLOR_ROLES = ['base', 'accent'] as const
+export const BLAZER_STYLES = ['soft', 'classic', 'structured'] as const
+export const WASHES = ['even', 'lightly', 'faded'] as const
+export const HOODS = ['hooded', 'none'] as const
+
+const hood = z.enum(HOODS).optional()
+const wash = z.enum(WASHES).optional()
+const blazerStyle = z.enum(BLAZER_STYLES).optional()
 const bulk = z.enum(BULKS).optional()
 const neckline = z.enum(NECKLINES).optional()
 const zipStyle = z.enum(ZIP_STYLES).optional()
@@ -110,6 +120,9 @@ const sharedProperties = {
   photoId: imageIdSchema.optional(),
   name: z.string().trim().min(1),
   primaryColor: z.enum(COLORS),
+  lightness: z.enum(LIGHTNESS).optional(),
+  colorStrength: z.enum(COLOR_STRENGTHS).optional(),
+  colorRole: z.enum(COLOR_ROLES).optional(),
   secondaryColor: z.enum(COLORS).optional(),
   pattern: z.enum(PATTERNS),
   material: z.enum(MATERIALS).optional(),
@@ -130,12 +143,41 @@ const itemByType = z.discriminatedUnion('type', [
   }),
   z.strictObject({
     ...sharedProperties,
-    type: warmTypes.exclude(layeringTypes),
+    type: warmTypes.exclude(layeringTypes).exclude(['jeans']),
     warmth,
   }),
   z.strictObject({
     ...sharedProperties,
-    type: warmTypes.extract(layeringTypes).exclude(['sweater', 'zip-sweatshirt']),
+    type: z.enum(['jeans']),
+    warmth,
+    wash,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: z.enum(['vest']),
+    hood,
+    waterproofing,
+    warmth,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: z.enum(['blazer']),
+    warmth,
+    bulk,
+    blazerStyle,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: z.enum(['sweatshirt']),
+    warmth,
+    bulk,
+    hood,
+  }),
+  z.strictObject({
+    ...sharedProperties,
+    type: warmTypes
+      .extract(layeringTypes)
+      .exclude(['sweater', 'zip-sweatshirt', 'sweatshirt', 'blazer']),
     warmth,
     bulk,
   }),
@@ -149,19 +191,21 @@ const itemByType = z.discriminatedUnion('type', [
   z.strictObject({
     ...sharedProperties,
     type: z.enum(['zip-sweatshirt']),
+    hood,
     warmth,
     bulk,
     zipStyle,
   }),
   z.strictObject({
     ...sharedProperties,
-    type: weatherproofTypes.exclude(blazerOuterwear),
+    type: weatherproofTypes.exclude(blazerOuterwear).exclude(['vest']),
     warmth,
     waterproofing,
   }),
   z.strictObject({
     ...sharedProperties,
     type: weatherproofTypes.extract(blazerOuterwear),
+    hood,
     warmth,
     waterproofing,
     fitsOverBlazer,
@@ -187,6 +231,9 @@ export const everyProperty = z.object({
   warmth,
   waterproofing,
   fitsOverBlazer,
+  hood,
+  wash,
+  blazerStyle,
   bulk,
   layerRoom,
   neckline,

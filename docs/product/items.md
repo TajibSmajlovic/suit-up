@@ -46,7 +46,7 @@ Agreed on 2026-12-28, from real clothes:
 - A **blazer** goes over a t-shirt too. The jacket or coat above it needs room at the shoulders and enough length to cover it.
 - A **vest** is outerwear without sleeves. SuitUp prefers it on dry days and [penalizes a vest over a blazer](suggestions.md#score).
 
-For work and going out, a **half-zip** goes best over a shirt. A polo or a t-shirt can still work, especially for casual wear.
+For work and going out, a **half-zip** goes best over a shirt. For Casual, a sporty half-zip favors a plain t-shirt. A polo can still work.
 
 ## Accessories
 
@@ -68,6 +68,11 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
   | 4     | Business       | shirt, gray trousers, coat               |
   | 5     | Formal         | black oxford shoes, suit                 |
 
+- **Lightness** and **Color intensity** describe the main color in daylight. Automatic uses the usual shade of that color and treats blue denim as neutral.
+- **Color role** lets the wearer call a color Background or Accent. Automatic treats vivid colors, muted burgundy and muted teal as accents.
+- **Blazer style** describes the cut. Automatic treats formality up to level 3 as soft and the rest as classic. Choose Structured for a firmer shoulder.
+- **Denim wash** describes fading on jeans. Leave it on Automatic when unsure. Only a known fade affects a pairing with a blazer.
+- **Hood** applies to sweatshirts, zip sweatshirts, jackets, coats and vests. Only a known hood counts when checking for two hoods or choosing a scarf.
 - **Occasions** are your own choice for each item. Work, Going out and Casual use the stored values `work`, `date` and `relax` in packages, backups and history. [Style and formality](suggestions.md#style-for-the-occasion) then guide the choice of a whole outfit.
 - **Fits over a blazer** applies to jackets and coats. Yes allows the pairing and No rules it out.
   The default, Not sure, costs [points](suggestions.md#score) for a jacket. A coat gets no such
@@ -77,8 +82,8 @@ version, and the app suggests them by itself. A cap is a hat with warmth `light`
 - **Room for layers** describes a jacket or coat. Automatic assumes a slim fit if Fits over a blazer is No.
   Choosing Regular or Roomy can make space for a thick knit, but cannot override No for a blazer.
 - **Neckline** applies to sweaters. Automatic is a crew neck, so choose a V-neck or a button neck by hand.
-- **Zip style** applies to full-zip sweatshirts. Automatic treats a graphic, visible pattern or formality level 1 as sporty,
-  and everything else as plain. Choose Sporty by hand for a fleece or a hood. A half-zip has its own type.
+- **Zip style** applies to full-zip sweatshirts. Automatic treats a hood, graphic, visible pattern or formality level 1 as sporty,
+  and everything else as plain. Choose Sporty by hand for a fleece. A half-zip has its own type.
 - **Pattern** `fine` is for tiny dots or lines that look plain from a distance. It goes with everything, as `solid` does.
 - **Text or picture on the front** exists only on tops. It means lettering, a logo larger than a small emblem, or a
   picture that people notice. Such an item stays at home for work when there is another one, and it loses points under a

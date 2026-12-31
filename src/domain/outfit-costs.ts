@@ -1,6 +1,12 @@
 import type { Occasion } from './item.ts'
 import type { Demands, Inside } from './outfit-score.ts'
-import { areBothDark, isAlikeInLightness, type InsidePieces, type Traits } from './outfit-traits.ts'
+import {
+  baseVisibility,
+  areBothDark,
+  isAlikeInLightness,
+  type InsidePieces,
+  type Traits,
+} from './outfit-traits.ts'
 import { DARK_COLLAR_BELOW, LOST_POINTS, SAME_LIGHTNESS, STYLE_COST } from './suggestion-rules.ts'
 
 const isTee = ({ type }: Traits) => type === 't-shirt' || type === 'long-sleeve'
@@ -12,6 +18,8 @@ const isLightPolo = ({ type, warmth }: Traits) => type === 'polo' && warmth === 
 export function lostInside({ base, middle, bottom, footwear }: InsidePieces): number {
   return (
     (middle.type === 'blazer' && base.hasGraphic ? LOST_POINTS.graphicUnderBlazer : 0) +
+    visibleTopCost(base, middle) +
+    tailoringCost(middle, bottom) +
     turtleneckCost(base, middle) +
     (isSweatshirt(middle)
       ? underSweatshirtCost(base, middle)
@@ -19,6 +27,37 @@ export function lostInside({ base, middle, bottom, footwear }: InsidePieces): nu
     necklineCost(base, middle) +
     footwearColorCost(bottom, footwear)
   )
+}
+
+function visibleTopCost(base: Traits, middle: Traits) {
+  if (middle.type === 'none') return 0
+  const visible = baseVisibility(base, middle)
+  if (!visible) return 0
+  const compete = base.accent && middle.accent && base.color !== middle.color
+  const vivid =
+    middle.type === 'blazer' && base.bright !== 0 && base.accent && base.type !== 'shirt'
+  const busy = base.patterns > 0 && (middle.accent || middle.patterns > 0)
+  const flat =
+    middle.type === 'zip-sweatshirt' &&
+    areBothDark(base, middle) &&
+    isAlikeInLightness(base, middle)
+  return (
+    visible *
+    Math.max(
+      compete ? LOST_POINTS.competingAccents : 0,
+      vivid ? LOST_POINTS.vividUnderBlazer : 0,
+      busy ? LOST_POINTS.busyCollar : 0,
+      flat ? LOST_POINTS.flatLayers : 0,
+    )
+  )
+}
+
+function tailoringCost(middle: Traits, bottom: Traits) {
+  if (middle.type !== 'blazer' || middle.blazerStyle === 'soft' || bottom.type !== 'jeans') return 0
+  if (bottom.wash === 'faded') return LOST_POINTS.fadedWithTailoring
+  return middle.blazerStyle === 'structured' && bottom.wash === 'lightly'
+    ? LOST_POINTS.fadedWithTailoring / 2
+    : 0
 }
 
 function turtleneckCost(base: Traits, middle: Traits): number {
@@ -90,14 +129,18 @@ function footwearColorCost(bottom: Traits, footwear: Traits): number {
 }
 
 export function lostForOccasion({ base, middle }: InsidePieces, occasion: Occasion): number {
-  if (middle.type === 'half-zip') return halfZipCost(base, occasion)
+  if (middle.type === 'half-zip') return halfZipCost(base, middle, occasion)
+  if (occasion === 'work' && middle.neckline === 'crew' && isLightPolo(base))
+    return LOST_POINTS.poloUnderCrewForWork
   if (occasion !== 'work' || !isSweatshirt(middle)) return 0
 
   return middle.zipStyle === 'plain' ? LOST_POINTS.plainZipAtWork : LOST_POINTS.sportswearAtWork
 }
 
-function halfZipCost(base: Traits, occasion: Occasion): number {
+function halfZipCost(base: Traits, middle: Traits, occasion: Occasion): number {
   if (isLightPolo(base)) return LOST_POINTS.lightPoloUnderHalfZip
+  if (occasion === 'relax' && middle.mostFormal <= 2 && hasCollar(base))
+    return LOST_POINTS.collarUnderSportHalfZip
   if (occasion === 'relax') return 0
   if (base.type === 'polo') return LOST_POINTS.poloUnderHalfZip
 
@@ -112,9 +155,26 @@ export function lostWithOuter(
 ): number {
   return (
     fitCost(pieces, outer) +
+    outsideColorCost(pieces, outer) +
     (hasLoneWarmColor && outer.warmColors === 0 ? LOST_POINTS.loneWarmColor : 0) +
     weatherCost(pieces, outer, demands)
   )
+}
+
+function outsideColorCost({ middle, base, bottom }: InsidePieces, outer: Traits) {
+  if (outer.type === 'none') return 0
+  const top = middle.type === 'none' ? base : middle
+  if (outer.accent && bottom.accent && outer.color !== bottom.color)
+    return LOST_POINTS.competingAccents
+  const contrast =
+    middle.type !== 'none' && baseVisibility(base, middle) > 0 && !isAlikeInLightness(base, middle)
+  const flat =
+    outer.color === top.color &&
+    top.color === bottom.color &&
+    !contrast &&
+    !outer.textured &&
+    !top.textured
+  return flat ? LOST_POINTS.flatOutside : 0
 }
 
 function fitCost({ base, middle }: InsidePieces, outer: Traits): number {
@@ -122,6 +182,7 @@ function fitCost({ base, middle }: InsidePieces, outer: Traits): number {
   const isBulky = middle.bulk === 'bulky' || (isRollNeck && base.bulk === 'bulky')
 
   return (
+    (middle.hooded && outer.hooded ? LOST_POINTS.doubleHood : 0) +
     (isBulky && isSlim(outer) ? LOST_POINTS.bulkyUnderSlimOuter : 0) +
     (middle.type === 'blazer' ? overBlazerCost(outer) : 0)
   )
@@ -177,7 +238,16 @@ function workCost(pieces: InsidePieces, outer: Traits): number {
 
   return (
     workTopCost(pieces, outer) +
-    (isCasualBottom ? cost.casualBottom : 0) +
+    (isCasualBottom
+      ? cost.casualBottom
+      : bottom.type === 'jeans' &&
+          pieces.middle.type === 'blazer' &&
+          pieces.middle.blazerStyle !== 'soft'
+        ? cost.denim
+        : 0) +
+    (pieces.base.bright !== 0 && baseVisibility(pieces.base, pieces.middle) > 0
+      ? cost.officeColor
+      : 0) +
     (areSneakers ? cost.sneakers : 0)
   )
 }
@@ -196,7 +266,11 @@ function goingOutCost({ base, middle, footwear }: InsidePieces): number {
   const top = middle.type === 'none' ? base : middle
   const hasColor = top.muted !== 0 || top.bright !== 0
   const hasAccent =
-    hasColor || top.patterns > 0 || top.type === 'blazer' || base.type === 'turtleneck'
+    top.accent ||
+    hasColor ||
+    top.patterns > 0 ||
+    top.type === 'blazer' ||
+    base.type === 'turtleneck'
 
   return (
     goingOutTopCost(base, middle) +
@@ -210,6 +284,7 @@ function goingOutTopCost(base: Traits, middle: Traits): number {
   if (middle.zipStyle === 'plain') return cost.plainTop
   if (isSweatshirt(middle)) return cost.sportswear
   if (middle.type === 'half-zip' || base.type === 'shirt') return cost.officeTop
+  if (middle.type === 'blazer' && isTee(base) && !base.hasGraphic) return 0
 
   return base.type === 'turtleneck' || base.type === 'polo' ? 0 : cost.plainTop
 }

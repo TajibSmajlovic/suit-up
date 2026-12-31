@@ -49,7 +49,7 @@ phone renames a file that is downloaded twice.
 - `hasGraphic` is `true` or `false` and says whether a top has
   [text or a picture on the front](items.md#properties). `false` takes it away from an item that has it. Missing leaves it
   as it is.
-- For optional [layering properties](items.md#properties), use the
+- For optional [color and layering properties](items.md#properties), including blazer style, denim wash and hood, use the
   [field names and values](glossary.md#properties) for that type. Omit a field to keep the existing value.
 - `fitsOverBlazer` is an optional boolean for jackets and coats. Only include an answer from the wearer.
   A missing answer keeps the existing one. A photo cannot establish how much room the jacket leaves over a blazer.

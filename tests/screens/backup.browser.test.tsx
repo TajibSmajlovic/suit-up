@@ -11,7 +11,7 @@ import { shrinkPicture } from '@/data/picture-file.ts'
 import { openApp } from './open-app.tsx'
 
 const newerBackup = new File(
-  [zipSync({ 'backup.json': strToU8('{ "version": 10 }') })],
+  [zipSync({ 'backup.json': strToU8('{ "version": 11 }') })],
   'newer.zip',
 )
 
